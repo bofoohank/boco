@@ -523,7 +523,7 @@ jobs:
 
       - name: Upload the Signal E2E report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signal-security-e2e-${{ matrix.shard }}
           path: |
@@ -676,7 +676,7 @@ jobs:
 
       - name: Upload the Local scripts CLI E2E report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: automation-cli-e2e
           path: .openbot-build/automation-cli-e2e/
@@ -684,7 +684,7 @@ jobs:
 
       - name: Upload the Team API routes E2E report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: team-api-routes-e2e
           path: |
@@ -1381,7 +1381,7 @@ jobs:
 
       - name: Upload the reports
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reverse-actions-e2e-${{ matrix.shard }}
           path: |
@@ -1749,7 +1749,7 @@ jobs:
 
       - name: Upload the reports
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: provider-fakes-e2e-${{ matrix.shard }}
           path: |
@@ -1861,7 +1861,7 @@ jobs:
         run: bun run --cwd apps/obsidian-plugin build
 
       - name: Upload the Obsidian plugin
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           path: apps/obsidian-plugin/dist/openbot.zip
           archive: false
@@ -1893,7 +1893,7 @@ jobs:
 
       - name: Upload the Live Activity send window report
         if: ${{ !cancelled() && needs.detect.outputs.desktop != 'true' && needs.detect.outputs.api != 'true' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: live-activity-send-window-report-surfaces
           path: .openbot-build/live-activity-send-window-e2e/
@@ -1906,7 +1906,7 @@ jobs:
 
       - name: Upload the share extension page E2E report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-share-sender-e2e
           path: .openbot-build/mobile-share-sender-e2e/report.json
@@ -1918,7 +1918,7 @@ jobs:
 
       - name: Upload the mobile chart view E2E report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-chart-view-e2e
           path: .openbot-build/mobile-chart-view-e2e/
@@ -1938,7 +1938,7 @@ jobs:
 
       - name: Upload the mobile chat and connection E2E reports
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-stream-reconcile-e2e
           path: |
@@ -1966,7 +1966,7 @@ jobs:
 
       - name: Upload the mobile update E2E reports
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-ota-e2e
           path: |
@@ -2107,7 +2107,7 @@ jobs:
 
       - name: Upload preview build
         if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cloudflare-preview
           path: apps/auth-api/dist
@@ -2124,7 +2124,7 @@ jobs:
         run: bun run test:revocation-latency
       - name: Upload the revocation latency report
         if: ${{ (!cancelled() && needs.detect.outputs.remote != 'true') && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: revocation-latency-report
           path: .openbot-build/revocation-latency-e2e/
@@ -2135,7 +2135,7 @@ jobs:
         run: bun run test:auth-event-push
       - name: Upload the auth event push report
         if: ${{ (!cancelled() && needs.detect.outputs.remote != 'true') && (matrix.shard == 4 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: auth-event-push-report
           path: .openbot-build/auth-event-push/report.json
@@ -2144,7 +2144,7 @@ jobs:
 
       - name: Upload the account Worker cost report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: worker-cost-report
           path: .openbot-build/worker-cost/report.json
@@ -2156,7 +2156,7 @@ jobs:
         run: bun run test:host-truth-shadow
       - name: Upload the host truth shadow report
         if: ${{ (!cancelled()) && (matrix.shard == 4 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-truth-shadow-report
           path: .openbot-build/host-truth-shadow/report.json
@@ -2168,7 +2168,7 @@ jobs:
         run: bun run test:ticket-truth
       - name: Upload the ticket truth report
         if: ${{ (!cancelled()) && (matrix.shard == 4 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ticket-truth-report
           path: .openbot-build/ticket-truth/report.json
@@ -2180,7 +2180,7 @@ jobs:
         run: bun run test:signal-route-cache
       - name: Upload the Signal route cache report
         if: ${{ (!cancelled()) && (matrix.shard == 4 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signal-route-cache-report
           path: .openbot-build/signal-route-cache/report.json
@@ -2192,7 +2192,7 @@ jobs:
         run: bun run test:d1-split-state-cache
       - name: Upload the D1 split state cache report
         if: ${{ (!cancelled()) && (matrix.shard == 2 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: d1-split-state-cache-report
           path: .openbot-build/d1-split-state-cache/report.json
@@ -2204,7 +2204,7 @@ jobs:
         run: bun run test:host-truth-source
       - name: Upload the host truth source report
         if: ${{ (!cancelled()) && (matrix.shard == 4 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-truth-source-report
           path: .openbot-build/host-truth-source/report.json
@@ -2216,7 +2216,7 @@ jobs:
         run: bun run test:truth-add-back-cuts
       - name: Upload the truth add-back cuts report
         if: ${{ (!cancelled()) && (matrix.shard == 3 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: truth-add-back-cuts-report
           path: .openbot-build/truth-add-back-cuts/report.json
@@ -2228,7 +2228,7 @@ jobs:
         run: bun run test:billing-d1-dual-write
       - name: Upload the billing D1 dual write report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: billing-d1-dual-write-report
           path: .openbot-build/billing-d1-dual-write/report.json
@@ -2240,7 +2240,7 @@ jobs:
         run: bun run test:apps-d1-dual-write
       - name: Upload the apps D1 dual write report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apps-d1-dual-write-report
           path: .openbot-build/apps-d1-dual-write/report.json
@@ -2252,7 +2252,7 @@ jobs:
         run: bun run test:host-d1-capture
       - name: Upload the host D1 capture report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-capture-report
           path: .openbot-build/host-d1-capture/report.json
@@ -2263,7 +2263,7 @@ jobs:
         run: bun run test:host-d1-capture-writes
       - name: Upload the host D1 capture writes report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-capture-writes-report
           path: .openbot-build/host-d1-capture-writes/report.json
@@ -2274,7 +2274,7 @@ jobs:
         run: bun run test:host-d1-auth-event-outbox
       - name: Upload the host D1 auth event outbox report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-auth-event-outbox-report
           path: .openbot-build/host-d1-auth-event-outbox/report.json
@@ -2285,7 +2285,7 @@ jobs:
         run: bun run test:host-d1-ordered-writes
       - name: Upload the host D1 ordered writes report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-ordered-writes-report
           path: .openbot-build/host-d1-ordered-writes/report.json
@@ -2296,7 +2296,7 @@ jobs:
         run: bun run test:host-d1-truth-copy-order
       - name: Upload the host D1 truth copy order report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-truth-copy-order-report
           path: .openbot-build/host-d1-truth-copy-order/report.json
@@ -2307,7 +2307,7 @@ jobs:
         run: bun run test:host-d1-mobile-revoke-order
       - name: Upload the host D1 mobile revoke order report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-mobile-revoke-order-report
           path: .openbot-build/host-d1-mobile-revoke-order/report.json
@@ -2318,7 +2318,7 @@ jobs:
         run: bun run test:host-d1-main-guard
       - name: Upload the host D1 main guard report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-main-guard-report
           path: .openbot-build/host-d1-main-guard/report.json
@@ -2329,7 +2329,7 @@ jobs:
         run: bun run test:host-d1-bookmarks
       - name: Upload the host D1 bookmarks report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-bookmarks-report
           path: .openbot-build/host-d1-bookmarks/report.json
@@ -2340,7 +2340,7 @@ jobs:
         run: bun run test:host-d1-statements
       - name: Upload the host D1 statements report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-statements-report
           path: .openbot-build/host-d1-statements/report.json
@@ -2351,7 +2351,7 @@ jobs:
         run: bun run test:host-d1-write-stale-reads
       - name: Upload the host D1 write stale reads report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-stale-reads-report
           path: .openbot-build/host-d1-write-stale-reads/report.json
@@ -2362,7 +2362,7 @@ jobs:
         run: bun run test:host-d1-write-host-writes
       - name: Upload the host D1 write host writes report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-host-writes-report
           path: .openbot-build/host-d1-write-host-writes/report.json
@@ -2373,7 +2373,7 @@ jobs:
         run: bun run test:host-d1-write-host-reads
       - name: Upload the host D1 write host reads report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-host-reads-report
           path: .openbot-build/host-d1-write-host-reads/report.json
@@ -2384,7 +2384,7 @@ jobs:
         run: bun run test:host-d1-write-outer-wiring
       - name: Upload the host D1 write outer wiring report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-outer-wiring-report
           path: .openbot-build/host-d1-write-outer-wiring/report.json
@@ -2395,7 +2395,7 @@ jobs:
         run: bun run test:host-d1-write-rcp-wiring
       - name: Upload the host D1 write RemoteControlPlane wiring report
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-rcp-wiring-report
           path: .openbot-build/host-d1-write-rcp-wiring/report.json
@@ -2406,7 +2406,7 @@ jobs:
         run: bun run test:host-d1-write-company-sign-in
       - name: Upload the host D1 write company sign-in report
         if: ${{ (!cancelled()) && (matrix.shard == 2 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-d1-write-company-sign-in-report
           path: .openbot-build/host-d1-write-company-sign-in/report.json
@@ -2420,7 +2420,7 @@ jobs:
 
       - name: Upload the Live Activity send window report
         if: ${{ (!cancelled() && needs.detect.outputs.desktop != 'true') && (matrix.shard == 1 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: live-activity-send-window-report-api
           path: .openbot-build/live-activity-send-window-e2e/
@@ -2437,7 +2437,7 @@ jobs:
 
       - name: Upload the session truth shadow report
         if: ${{ (!cancelled()) && (matrix.shard == 5 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: session-truth-shadow-report
           path: .openbot-build/session-truth-shadow/report.json
@@ -2450,7 +2450,7 @@ jobs:
 
       - name: Upload the activity truth report
         if: ${{ (!cancelled()) && (matrix.shard == 5 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: activity-truth-report
           path: .openbot-build/activity-truth/report.json
@@ -2463,7 +2463,7 @@ jobs:
 
       - name: Upload the billing object report
         if: ${{ (!cancelled()) && (matrix.shard == 5 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: billing-object-report
           path: .openbot-build/billing-object/report.json
@@ -2476,7 +2476,7 @@ jobs:
 
       - name: Upload the billing D1 split report
         if: ${{ (!cancelled()) && (matrix.shard == 5 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: billing-d1-split-report
           path: .openbot-build/billing-d1-split/report.json
@@ -2489,7 +2489,7 @@ jobs:
 
       - name: Upload the sign-in D1 report
         if: ${{ (!cancelled()) && (matrix.shard == 5 || matrix.shard == 0) }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signin-d1-report
           path: .openbot-build/signin-d1/report.json
