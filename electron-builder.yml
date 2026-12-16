@@ -1,8 +1,8 @@
 appId: app.openbot.desktop
-productName: OpenBot
+productName: BO&CO
 copyright: Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością
 protocols:
-  - name: OpenBot invitations
+  - name: BO&CO invitations
     schemes:
       - openbot
 asar: true
@@ -20,8 +20,8 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 publish:
   provider: github
-  owner: openbot-hub
-  repo: openbot
+  owner: bofoohank
+  repo: boco
 files:
   - out/**/*
   - package.json
@@ -116,16 +116,16 @@ mac:
   extendInfo:
     CFBundleIconName: Icon
     ElectronTeamID: ZTRDTUL87R
-    NSMicrophoneUsageDescription: OpenBot uses the microphone to transcribe voice prompts locally on this Mac.
-    NSLocationUsageDescription: OpenBot shares the location of this Mac with a page in the OpenBot browser only when you allow it.
-    NSLocationWhenInUseUsageDescription: OpenBot shares the location of this Mac with a page in the OpenBot browser only when you allow it.
-    NSScreenCaptureUsageDescription: OpenBot captures the screen so an agent can see the app windows you ask it to control.
-    NSAppleEventsUsageDescription: OpenBot sends Automation events so an agent can control the apps you ask it to control.
-    NSCalendarsFullAccessUsageDescription: OpenBot lets the commands that an agent runs read and change your calendar events.
-    NSCalendarsWriteOnlyAccessUsageDescription: OpenBot lets the commands that an agent runs add events to your calendars.
-    NSCalendarsUsageDescription: OpenBot lets the commands that an agent runs use your calendars.
-    NSRemindersFullAccessUsageDescription: OpenBot lets the commands that an agent runs read and change your reminders.
-    NSRemindersUsageDescription: OpenBot lets the commands that an agent runs use your reminders.
+    NSMicrophoneUsageDescription: BO&CO uses the microphone to transcribe voice prompts locally on this Mac.
+    NSLocationUsageDescription: BO&CO shares the location of this Mac with a page in the BO&CO browser only when you allow it.
+    NSLocationWhenInUseUsageDescription: BO&CO shares the location of this Mac with a page in the BO&CO browser only when you allow it.
+    NSScreenCaptureUsageDescription: BO&CO captures the screen so an agent can see the app windows you ask it to control.
+    NSAppleEventsUsageDescription: BO&CO sends Automation events so an agent can control the apps you ask it to control.
+    NSCalendarsFullAccessUsageDescription: BO&CO lets the commands that an agent runs read and change your calendar events.
+    NSCalendarsWriteOnlyAccessUsageDescription: BO&CO lets the commands that an agent runs add events to your calendars.
+    NSCalendarsUsageDescription: BO&CO lets the commands that an agent runs use your calendars.
+    NSRemindersFullAccessUsageDescription: BO&CO lets the commands that an agent runs read and change your reminders.
+    NSRemindersUsageDescription: BO&CO lets the commands that an agent runs use your reminders.
     NSUserActivityTypes:
       - NSUserActivityTypeBrowsingWeb
   target:

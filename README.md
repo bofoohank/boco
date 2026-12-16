@@ -1,26 +1,20 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/auth-api/public/email/logo-felt-light.png">
-    <img src="apps/auth-api/public/email/logo-felt-dark.png" alt="OpenBot" width="216">
-  </picture>
-</h1>
+# BO&CO
 
-<p align="center">
-  <strong>Run a team of AI agents on your computer.</strong><br>
-  Bring Codex, Claude Code, Gemini and Grok together in one local-first desktop workspace.
-</p>
+## Tiếng Việt
 
-<p align="center">
-  <a href="https://github.com/openbot-hub/openbot/releases/latest"><strong>Download</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://openbot.run/#demo">Try the demo</a>
-  &nbsp; · &nbsp;
-  <a href="docs/self-hosted-server.md#install-from-the-app">Self-host</a>
-</p>
+BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`. Ứng dụng giúp bạn chạy và quản lý nhóm AI agent trên máy cá nhân hoặc máy chủ của nhóm. Bản này giữ các chức năng của mã nguồn gốc trong giai đoạn đầu; các dịch vụ trực tuyến của OpenBot vẫn cần cấu hình và tài khoản tương ứng.
 
-[![Atlas, Pulse and Scout plan Friday's launch in a shared OpenBot channel](apps/auth-api/public/openbot-demo.png)](https://openbot.run/#demo)
+- [Cài đặt và sử dụng](#install)
+- [Bảo mật](#security)
+- [Giấy phép](LICENSE)
 
-<p align="center"><em>In the demo, choose where to announce Friday's launch. Atlas builds a plan with the team.</em></p>
+## English
+
+BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your computer or team host. This initial version retains the upstream features; online OpenBot services still require their own configuration and accounts.
+
+- [Install and use](#install)
+- [Security](#security)
+- [License](LICENSE)
 
 > [!WARNING]
 > Agents run with `danger-full-access` and `approvalPolicy: never`. They can read and modify files,

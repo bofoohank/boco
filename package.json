@@ -1,6 +1,6 @@
 {
   "name": "openbot",
-  "productName": "OpenBot",
+  "productName": "BO&CO",
   "desktopName": "openbot.desktop",
   "version": "0.90.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
@@ -11,12 +11,12 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openbot-hub/openbot.git"
+    "url": "git+https://github.com/bofoohank/boco.git"
   },
   "bugs": {
-    "url": "https://github.com/openbot-hub/openbot/issues"
+    "url": "https://github.com/bofoohank/boco/issues"
   },
-  "homepage": "https://github.com/openbot-hub/openbot#readme",
+  "homepage": "https://github.com/bofoohank/boco#readme",
   "keywords": [
     "ai-agents",
     "bun",
