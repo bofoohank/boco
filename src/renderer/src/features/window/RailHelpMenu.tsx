@@ -17,6 +17,7 @@ export function RailHelpMenu(props: {
   onOpenWhatsNew: () => void;
   onOpenLink: (destination: HelpLink) => void;
   onOpenUrl: (url: string) => Promise<void>;
+  showCredits?: boolean;
 }) {
   const i18n = useI18n();
   const creditModels = useCreditModels();
@@ -57,6 +58,7 @@ export function RailHelpMenu(props: {
   return (
     <HelpMenu
       news={news()}
+      showCredits={props.showCredits}
       creditModels={creditModels()}
       triggerClass="window-rail-button"
       onOpen={() => void loadNews()}

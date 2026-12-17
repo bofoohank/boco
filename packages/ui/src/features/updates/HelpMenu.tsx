@@ -22,6 +22,7 @@ export interface HelpMenuProps {
   onOpenCreditsExplainer?: () => void;
   onOpenCreditPrices?: () => void;
   creditModels?: readonly CreditMediaModel[] | undefined;
+  showCredits?: boolean;
 }
 
 function releaseDate(value: string): Date {
@@ -80,10 +81,12 @@ export function HelpMenu(props: HelpMenuProps) {
               <BookOpen class="agent-context-icon size-4" aria-hidden="true" />
               <span>{t("app.help.guides")}</span>
             </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={explain}>
-              <CreditIcon class="agent-context-icon size-4" />
-              <span>{t("billing.credits.explainer.title")}</span>
-            </DropdownMenu.Item>
+            <Show when={props.showCredits !== false}>
+              <DropdownMenu.Item onSelect={explain}>
+                <CreditIcon class="agent-context-icon size-4" />
+                <span>{t("billing.credits.explainer.title")}</span>
+              </DropdownMenu.Item>
+            </Show>
             <DropdownMenu.Item onSelect={() => props.onReportProblem()}>
               <Bug class="agent-context-icon size-4" aria-hidden="true" />
               <span>{t("app.help.reportProblem")}</span>
@@ -91,12 +94,14 @@ export function HelpMenu(props: HelpMenuProps) {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <CreditsExplainerDialog
-        open={explaining()}
-        onOpenChange={setExplaining}
-        onOpenPrices={props.onOpenCreditPrices}
-        models={props.creditModels}
-      />
+      <Show when={props.showCredits !== false}>
+        <CreditsExplainerDialog
+          open={explaining()}
+          onOpenChange={setExplaining}
+          onOpenPrices={props.onOpenCreditPrices}
+          models={props.creditModels}
+        />
+      </Show>
     </>
   );
 }

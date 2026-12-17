@@ -47,6 +47,7 @@ import { setDiskRestoreProbe } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { LATEST_SCHEMA_VERSION, NewerDatabaseError } from "../backend/openbot-database-schema";
 import { perfTime } from "../backend/perf-probe-hooks";
+import { BOCO_LOCAL_ONLY } from "./account-service-access";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
 import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath, resolveMenuBarIconPath } from "./app-icon";
@@ -298,6 +299,7 @@ try {
 const commandLineUserDataDirectory = app.commandLine.getSwitchValue("user-data-dir").trim();
 const developmentProfile = !app.isPackaged ? readDevelopmentProfile(process.env.OPENBOT_DEV_PROFILE) : null;
 const developmentRemoteRole =
+  !BOCO_LOCAL_ONLY &&
   !app.isPackaged &&
   (process.env.OPENBOT_DEV_REMOTE_ROLE === "host" || process.env.OPENBOT_DEV_REMOTE_ROLE === "client")
     ? process.env.OPENBOT_DEV_REMOTE_ROLE
@@ -1420,6 +1422,12 @@ function centralAuthPrincipalId(state: CentralAuthState): string | null {
 
 function forwardCentralAuth(state: CentralAuthState): void {
   if (localServerChild) return;
+  if (BOCO_LOCAL_ONLY) {
+    for (const secondary of windows.getSecondaryWindows()) sendToRenderer(secondary, IPC_ENDPOINTS.auth.event, state);
+    const window = windowHolder.current;
+    if (window && !window.isDestroyed()) sendToRenderer(window, IPC_ENDPOINTS.auth.event, state);
+    return;
+  }
   const automaticSignIn =
     previousCentralAuthStatus === null ||
     previousCentralAuthStatus === "loading" ||
@@ -1791,7 +1799,7 @@ if (!hasSingleInstanceLock) {
         centralAuthPrincipalId(currentAccount) !== centralAuthPrincipalId(appliedAccount)
       ) {
         forwardCentralAuth(currentAccount);
-      } else if (currentAccount.status === "signed_in") {
+      } else if (!BOCO_LOCAL_ONLY && currentAccount.status === "signed_in") {
         built.analyticsPreferences.followAccount(currentAccount.user);
       }
       const {
@@ -1941,7 +1949,8 @@ if (!hasSingleInstanceLock) {
         built.centralAuthInitialization.pipe(
           Effect.flatMap(() =>
             Effect.sync(() => {
-              if (built.centralAuth.getState().status === "signed_in") remoteServers.connectActiveServer();
+              if (!BOCO_LOCAL_ONLY && built.centralAuth.getState().status === "signed_in")
+                remoteServers.connectActiveServer();
             }),
           ),
           Effect.catch(() => Effect.void),
@@ -1954,17 +1963,21 @@ if (!hasSingleInstanceLock) {
         exitAfterLogFlush();
       });
       built.requestedUpdate.on("preference", forwardUpdatePreference);
-      updater.start();
-      built.requiredUpdate?.start();
+      if (!BOCO_LOCAL_ONLY) {
+        updater.start();
+        built.requiredUpdate?.start();
+      }
       built.hostUpdateCoordinator.setStopHandler(async () => {
         await prepareForUpdateInstall(SHUTDOWN_DEADLINE_MS);
         app.quit();
       });
       registerIpcHandlers(built);
       const renewHostSignal = () =>
-        void runCauseEffect(built.teamWebRtcBridge.renewHostSignal()).catch((error) =>
-          logger.warn("Unable to renew the host Signal connection after sleep:", toLogValue(error)),
-        );
+        BOCO_LOCAL_ONLY
+          ? undefined
+          : void runCauseEffect(built.teamWebRtcBridge.renewHostSignal()).catch((error) =>
+              logger.warn("Unable to renew the host Signal connection after sleep:", toLogValue(error)),
+            );
       if (localServerChild) {
         const childRoutineWake = new RoutineWake({
           routines: routinesAndSignInsAfterWake(service),
@@ -1981,6 +1994,7 @@ if (!hasSingleInstanceLock) {
         return;
       }
       const publishOnLaunch = () => {
+        if (BOCO_LOCAL_ONLY) return;
         const teamIdentity = teamStore.getIdentity();
         if (built.serverMode) {
           const serverModeControl = built.serverMode;
@@ -2147,7 +2161,7 @@ if (!hasSingleInstanceLock) {
       startAttempts?.finished();
       built.startup?.rendererLoaded();
       Effect.runFork(built.prewarmAgentDatabase);
-      await Effect.runPromise(remoteServers.startEventConnections());
+      if (!BOCO_LOCAL_ONLY) await Effect.runPromise(remoteServers.startEventConnections());
       screen.on("display-added", reconcileDynamicIsland);
       screen.on("display-removed", reconcileDynamicIsland);
       screen.on("display-metrics-changed", reconcileDynamicIsland);
@@ -2267,7 +2281,7 @@ if (!hasSingleInstanceLock) {
           refresh: () => directoryRefresh.refresh(),
         });
       };
-      startDirectoryWatch();
+      if (!BOCO_LOCAL_ONLY) startDirectoryWatch();
       teardown.push(0, "joined-server directory refresh", () => {
         stopDirectoryWatch();
         remoteServers.off("directoryInvalidated", refreshMemberships);

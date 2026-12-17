@@ -4,7 +4,6 @@ import { createEffect, createMemo, createSignal, onCleanup, untrack } from "soli
 import { appPort } from "../../app-port";
 import { useLayout } from "../../layout";
 import { createSimpleContext } from "../../simple-context";
-import { useAuth } from "../account/account-context";
 import { useServerSettings } from "../servers/server-settings";
 import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
@@ -49,10 +48,9 @@ const context = createSimpleContext({
     const serverSettings = useServerSettings();
     const usage = useUsage();
     const { activeServerId, hostStatus } = useServers();
-    const { signedInAccount } = useAuth();
     const credits = createCreditsSummary(
       () => appPort().credits,
-      () => signedInAccount()?.id ?? null,
+      () => null,
     );
     const [creditsChanges, setCreditsChanges] = createSignal(0);
     onCleanup(

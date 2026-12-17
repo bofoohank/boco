@@ -129,6 +129,7 @@ type AuthFetcher = (input: string | URL | Request, init?: RequestInit) => Promis
 
 interface CentralAuthManagerOptions {
   apiUrl: string;
+  localUser?: CentralAuthUser | null;
   mobileConnectApiUrl?: string;
   storagePath: string;
   encrypt: (value: string) => Buffer;
@@ -292,10 +293,15 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   constructor(options: CentralAuthManagerOptions) {
     super();
-    const fetcher = detectBlockingNetwork(options.fetch ?? fetch, options.apiUrl);
+    const fetcher = options.localUser
+      ? async () => {
+          throw new Error("The BO&CO account service is disabled in local mode.");
+        }
+      : detectBlockingNetwork(options.fetch ?? fetch, options.apiUrl);
     this.#transport = CentralAuthTransport.layer(fetcher);
     this.#options = {
       ...options,
+      localUser: options.localUser ?? null,
       mobileConnectApiUrl: options.mobileConnectApiUrl ?? options.apiUrl,
       canPersist: options.canPersist ?? (() => true),
       keyringChanged: options.keyringChanged ?? (() => false),
@@ -2004,6 +2010,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   readonly #initialize = Effect.fn("CentralAuth.initialize")(function* (
     this: CentralAuthManager,
   ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+    if (this.#options.localUser) return this.#setState({ status: "signed_in", user: this.#options.localUser });
     this.#setState({ status: "loading" });
     let keyringChanged = false;
     if (this.#options.canPersist()) {
@@ -2084,6 +2091,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   readonly requestEmailCode = Effect.fn("CentralAuth.requestEmailCode")(
     function* (this: CentralAuthManager, email: string) {
+      if (this.#options.localUser) return this.getState();
       const normalizedEmail = email.trim().toLowerCase();
       const existingRequest = this.#emailCodeRequest;
       if (existingRequest?.email === normalizedEmail && existingRequest.pending)
@@ -2177,6 +2185,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       code: string,
       referralCode?: string,
     ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+      if (this.#options.localUser) return this.getState();
       const challenge = this.#state.status === "code_sent" ? this.#state : null;
       if (challenge) {
         const { issue: _previousIssue, ...pendingChallenge } = challenge;
@@ -2580,6 +2589,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     function* (
       this: CentralAuthManager,
     ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+      if (this.#options.localUser) return this.getState();
       this.#emailCodeRequest = null;
       this.#endCompanySignIn();
       this.#endCompanySignInTest();

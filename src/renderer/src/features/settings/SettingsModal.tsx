@@ -144,7 +144,12 @@ export interface SettingsModalProps {
 export function SettingsModal(props: SettingsModalProps) {
   const i18n = useI18n();
   const [activeTab, setActiveTab] = createSignal<SettingsTab>(
-    untrack(() => (props.initialTab === "hosted-servers" ? "billing" : props.initialTab)) ?? "general",
+    untrack(() =>
+      props.initialTab &&
+      settingsTabShown(props.initialTab, { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true })
+        ? props.initialTab
+        : "general",
+    ),
   );
   let modalElement: HTMLElement | undefined;
   const profile = createSettingsProfileStore(props, () => activeTab() === "profile");
@@ -213,7 +218,9 @@ export function SettingsModal(props: SettingsModalProps) {
   createEffect(
     () => {
       const tab = props.open ? props.openTab : undefined;
-      return tab === "hosted-servers" ? "billing" : tab;
+      return tab && settingsTabShown(tab, { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true })
+        ? tab
+        : undefined;
     },
     (tab) => {
       if (!tab) return;
@@ -254,7 +261,8 @@ export function SettingsModal(props: SettingsModalProps) {
         value === "mobile-connect" ||
         value === "updates"
       ) {
-        setActiveTab(value);
+        if (settingsTabShown(value, { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true }))
+          setActiveTab(value);
       }
     },
     orientation: "vertical" as const,

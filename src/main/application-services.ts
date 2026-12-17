@@ -164,7 +164,12 @@ import {
 } from "../backend/workflows/workflows";
 import { ACCOUNT_ACTIVITY_PATH, HostAccountActivity } from "./account-activity-reporter";
 import { type AccountLiveConnection, createAccountLiveConnection } from "./account-live-connection";
-import { centralAuthApiUrl, createCentralAuthManager, safeStorageCipher } from "./account-service-access";
+import {
+  BOCO_LOCAL_ONLY,
+  centralAuthApiUrl,
+  createCentralAuthManager,
+  safeStorageCipher,
+} from "./account-service-access";
 import { type AcpRegistry, createAcpRegistry } from "./acp-registry";
 import { AGENT_ACCESS_FILE, AgentAccessStore } from "./agent-access-store";
 import { type AgentAdminSettingsService, createAgentAdminSettings } from "./agent-admin-settings";
@@ -1050,6 +1055,7 @@ async function createMessagingServices({
   const signalIngress = new SignalIngress({
     hostId: readHostId,
     signedIn: () => {
+      if (BOCO_LOCAL_ONLY) return false;
       const hostId = readHostId();
       if (hostId && centralAuth.hostSiteCredential(hostId)) return true;
       try {
@@ -1557,9 +1563,11 @@ export async function createApplicationServices({
     );
     profileTimer.unref();
   };
-  if (mainWindow.isFocused()) startProfileTimer();
-  mainWindow.on("focus", startProfileTimer);
-  mainWindow.on("focus", wakeAccountLive);
+  if (!BOCO_LOCAL_ONLY && mainWindow.isFocused()) startProfileTimer();
+  if (!BOCO_LOCAL_ONLY) {
+    mainWindow.on("focus", startProfileTimer);
+    mainWindow.on("focus", wakeAccountLive);
+  }
   mainWindow.on("blur", stopProfileTimer);
   teardown.push(TEARDOWN_ORDER.updater, "account profile refresh", () => {
     profileRefreshActive = false;
@@ -2620,10 +2628,12 @@ export async function createApplicationServices({
     ),
     resolveApiUrl: (path) => centralAuth.resolveApiUrl(path),
   });
-  const pluginCatalogRefresh = Effect.runFork(pluginCatalog.refreshLoop());
-  teardown.push(TEARDOWN_ORDER.pluginCatalog, "the plugin catalog refresh", () =>
-    Effect.runPromise(Fiber.interrupt(pluginCatalogRefresh)),
-  );
+  if (!BOCO_LOCAL_ONLY) {
+    const pluginCatalogRefresh = Effect.runFork(pluginCatalog.refreshLoop());
+    teardown.push(TEARDOWN_ORDER.pluginCatalog, "the plugin catalog refresh", () =>
+      Effect.runPromise(Fiber.interrupt(pluginCatalogRefresh)),
+    );
+  }
   providerRuntimes.setCatalogNpxApps(
     (config) =>
       config.transport === "stdio" &&
@@ -3514,7 +3524,7 @@ export async function createApplicationServices({
   });
   teardown.push(TEARDOWN_ORDER.machineAlerts, "the machine alert check", () => machineAlerts.close());
   ingressHostId = () => teamStore.getIdentity()?.serverId ?? null;
-  signalIngress.reconnect();
+  if (!BOCO_LOCAL_ONLY) signalIngress.reconnect();
   const webhookDomain = hostWebhookDomain(join(app.getPath("userData"), WEBHOOK_DOMAIN_PREFERENCE_FILE), (url, init) =>
     net.fetch(url, { ...init, credentials: "omit", cache: "no-store" }),
   );
@@ -4075,7 +4085,7 @@ export async function createApplicationServices({
       : null;
   };
   const accountActivity = new HostAccountActivity({
-    analyticsOn: analyticsPreference.enabled,
+    analyticsOn: !BOCO_LOCAL_ONLY && analyticsPreference.enabled,
     resolveOwner: resolveHostOwner,
     memberAccountId: (memberId) => teamStore.getMemberAccountId(memberId),
     send: (accounts) =>
@@ -4088,7 +4098,7 @@ export async function createApplicationServices({
   const serverUsage = runsAsServer
     ? new ServerUsageReporter({
         path: join(app.getPath("userData"), "server-usage.json"),
-        analyticsOn: analyticsPreference.enabled,
+        analyticsOn: !BOCO_LOCAL_ONLY && analyticsPreference.enabled,
         canSend: () => resolveHostOwner() !== null && Boolean(teamStore.getIdentity()?.serverId),
         send: (report) =>
           centralAuth.requestAuthorized(
@@ -4615,12 +4625,11 @@ export async function createApplicationServices({
   );
   watchCommands = new WatchRelayCommands(watchTeamApi, { widgetPush: watchWidgetPush });
   signalIngress.handleWatch((delivery) => watchRelay.deliver(delivery));
-  Effect.runFork(watchRelay.start());
+  if (!BOCO_LOCAL_ONLY) Effect.runFork(watchRelay.start());
   const signedInState = centralAuth.getState();
-  if (localServerChild) {
-  } else if (signedInState.status === "signed_in") {
+  if (!localServerChild && !BOCO_LOCAL_ONLY && signedInState.status === "signed_in") {
     await runCauseEffect(host.applySignedInAccount(signedInState.user));
-  } else if (signedInState.status === "signed_out") {
+  } else if (!localServerChild && !BOCO_LOCAL_ONLY && signedInState.status === "signed_out") {
     await runCauseEffect(host.applySignedInAccount(null));
   }
   const analyticsPlatform = process.platform;
@@ -4628,7 +4637,8 @@ export async function createApplicationServices({
     throw new Error(`Unsupported analytics platform: ${analyticsPlatform}`);
   }
   performance.mark("openbot:services.remote-desktop");
-  const analyticsEnabled = (app.isPackaged && appVariant === "production") || analyticsCaptureUrl !== null;
+  const analyticsEnabled =
+    !BOCO_LOCAL_ONLY && ((app.isPackaged && appVariant === "production") || analyticsCaptureUrl !== null);
   const analyticsInstallId = analyticsEnabled
     ? await Effect.runPromise(
         readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
@@ -4738,9 +4748,9 @@ export async function createApplicationServices({
     account: centralAuth,
     server: runsAsServer,
     setTrackingEnabled: (enabled) => {
-      accountActivity.setAnalyticsOn(enabled);
-      serverUsage?.setAnalyticsOn(enabled);
-      analytics.setTrackingEnabled(enabled);
+      accountActivity.setAnalyticsOn(!BOCO_LOCAL_ONLY && enabled);
+      serverUsage?.setAnalyticsOn(!BOCO_LOCAL_ONLY && enabled);
+      analytics.setTrackingEnabled(!BOCO_LOCAL_ONLY && enabled);
     },
     followed: (enabled) => {
       for (const window of BrowserWindow.getAllWindows())
@@ -4843,37 +4853,41 @@ export async function createApplicationServices({
         wake: (serverId) => hostedServers.wake(serverId),
         status: (serverId) => hostedServers.status(serverId),
       },
-      webrtcTransport: new TeamWebRtcClientTransport({
-        bridge: teamWebRtcBridge,
-        listHosts: () => centralAuth.listRemoteHosts(),
-        startSession: (hostId, clientPublicKey) => centralAuth.startRemoteSession(hostId, clientPublicKey),
-        issueTicket: (sessionId, clientPublicKey) =>
-          (accountLive?.requestTicket(sessionId, clientPublicKey) ?? Effect.succeed(null)).pipe(
-            Effect.flatMap((ticket) =>
-              ticket ? Effect.succeed(ticket) : centralAuth.issueRemoteSessionTicket(sessionId, clientPublicKey),
-            ),
-          ),
-        endSession: (sessionId) => centralAuth.endRemoteSession(sessionId),
-        createInvite: (hostId, input) => centralAuth.createRemoteInvite(hostId, input),
-        listInvites: (hostId) => centralAuth.listRemoteInvites(hostId),
-        previewInvite: (token) => centralAuth.previewRemoteInvite(token),
-        acceptInvite: (token) => centralAuth.acceptRemoteInvite(token),
-        revokeInvite: (inviteId) => centralAuth.revokeRemoteInvite(inviteId),
-        listMembers: (hostId) => centralAuth.listRemoteMembers(hostId),
-        updateMember: (hostId, membershipId, role, reactivate) =>
-          centralAuth.updateRemoteMember(hostId, membershipId, role, reactivate),
-        removeMember: (hostId, membershipId) => centralAuth.removeRemoteMember(hostId, membershipId),
-        removeOwnedHost: (hostId) => centralAuth.removeOwnedRemoteHost(hostId),
-        setHostHidden: (hostId, hidden) => centralAuth.setRemoteHostHidden(hostId, hidden),
-        getPrincipalId: () => centralAuth.getSignedInUser().id,
-        controlPlaneUrl: centralAuth.resolveApiUrl("/"),
-        downloadHostLogo: (hostId, version) => centralAuth.downloadRemoteHostLogo(hostId, version),
-        transferDirectory: join(app.getPath("userData"), "remote-transfers"),
-        connectTrace,
-        sessionCache: remoteSessionCache,
-        developmentRoundTripMs,
-        developmentDownlinkKbps,
-      }),
+      ...(BOCO_LOCAL_ONLY
+        ? {}
+        : {
+            webrtcTransport: new TeamWebRtcClientTransport({
+              bridge: teamWebRtcBridge,
+              listHosts: () => centralAuth.listRemoteHosts(),
+              startSession: (hostId, clientPublicKey) => centralAuth.startRemoteSession(hostId, clientPublicKey),
+              issueTicket: (sessionId, clientPublicKey) =>
+                (accountLive?.requestTicket(sessionId, clientPublicKey) ?? Effect.succeed(null)).pipe(
+                  Effect.flatMap((ticket) =>
+                    ticket ? Effect.succeed(ticket) : centralAuth.issueRemoteSessionTicket(sessionId, clientPublicKey),
+                  ),
+                ),
+              endSession: (sessionId) => centralAuth.endRemoteSession(sessionId),
+              createInvite: (hostId, input) => centralAuth.createRemoteInvite(hostId, input),
+              listInvites: (hostId) => centralAuth.listRemoteInvites(hostId),
+              previewInvite: (token) => centralAuth.previewRemoteInvite(token),
+              acceptInvite: (token) => centralAuth.acceptRemoteInvite(token),
+              revokeInvite: (inviteId) => centralAuth.revokeRemoteInvite(inviteId),
+              listMembers: (hostId) => centralAuth.listRemoteMembers(hostId),
+              updateMember: (hostId, membershipId, role, reactivate) =>
+                centralAuth.updateRemoteMember(hostId, membershipId, role, reactivate),
+              removeMember: (hostId, membershipId) => centralAuth.removeRemoteMember(hostId, membershipId),
+              removeOwnedHost: (hostId) => centralAuth.removeOwnedRemoteHost(hostId),
+              setHostHidden: (hostId, hidden) => centralAuth.setRemoteHostHidden(hostId, hidden),
+              getPrincipalId: () => centralAuth.getSignedInUser().id,
+              controlPlaneUrl: centralAuth.resolveApiUrl("/"),
+              downloadHostLogo: (hostId, version) => centralAuth.downloadRemoteHostLogo(hostId, version),
+              transferDirectory: join(app.getPath("userData"), "remote-transfers"),
+              connectTrace,
+              sessionCache: remoteSessionCache,
+              developmentRoundTripMs,
+              developmentDownlinkKbps,
+            }),
+          }),
     },
   );
   teamWebRtcBridge.on("accountServersChanged", () => void Effect.runPromise(remoteServers.invalidateDirectory()));
@@ -4895,8 +4909,10 @@ export async function createApplicationServices({
   centralAuth.useLiveHostList(() => liveConnection.requestHosts());
   const accountLiveAuthChanged = (state: CentralAuthState) => liveConnection.authChanged(state);
   centralAuth.on("changed", accountLiveAuthChanged);
-  liveConnection.authChanged(centralAuth.getState());
-  powerMonitor.on("resume", wakeAccountLive);
+  if (!BOCO_LOCAL_ONLY) {
+    liveConnection.authChanged(centralAuth.getState());
+    powerMonitor.on("resume", wakeAccountLive);
+  }
   teardown.push(TEARDOWN_ORDER.remoteServers, "the account live socket", () => {
     centralAuth.off("changed", accountLiveAuthChanged);
     centralAuth.useLiveHostList(null);
@@ -4994,6 +5010,7 @@ export async function createApplicationServices({
           trash: (path) => shell.trashItem(path),
           account: {
             accountId: () => {
+              if (BOCO_LOCAL_ONLY) return null;
               const state = centralAuth.getState();
               return state.status === "signed_in" ? state.user.id : null;
             },
@@ -5251,6 +5268,7 @@ export async function createApplicationServices({
       (process.env.OPENBOT_HOSTED_SERVER === "1" || (serverModeEnvironment !== null && installationMode === "self")) &&
       existsSync(HOSTED_UPDATE_TRIGGER));
   const updatesEnabled =
+    !BOCO_LOCAL_ONLY &&
     !localServerChild &&
     app.isPackaged &&
     !isNixStoreInstall() &&
@@ -5434,7 +5452,7 @@ export async function createApplicationServices({
   });
   teardown.push(TEARDOWN_ORDER.idleRestart, "the restart when idle", () => idleRestart.dispose());
   const requiredUpdate =
-    app.isPackaged && !localServerChild
+    app.isPackaged && !localServerChild && !BOCO_LOCAL_ONLY
       ? new RequiredUpdate({
           surface: hostedServer || serverModeEnvironment ? "host" : "desktop",
           currentVersion,
@@ -5449,7 +5467,7 @@ export async function createApplicationServices({
       Effect.runPromise(requiredUpdate.dispose()),
     );
   }
-  if (hostedServer) {
+  if (hostedServer && !BOCO_LOCAL_ONLY) {
     const hostedServerStartRetry = new HostedServerStartRetry({
       hostPhase: () => host.getStatus().phase,
       startHost: () =>
@@ -5489,7 +5507,7 @@ export async function createApplicationServices({
     teardown.push(TEARDOWN_ORDER.hostedServerActivity, "the hosted server activity report", () =>
       Effect.runPromise(hostedServerActivity.stop()),
     );
-  } else if (!serverModeEnvironment && !localServerChild) {
+  } else if (!BOCO_LOCAL_ONLY && !serverModeEnvironment && !localServerChild) {
     const launchPublishRetry = new HostedServerStartRetry({
       hostPhase: () => host.getStatus().phase,
       startHost: () =>

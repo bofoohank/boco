@@ -101,7 +101,7 @@ export function servicesForTarget(target: DevelopmentTarget): DevelopmentService
   if (target === "all") return ["api", "remote", "app"];
   if (target === "test-client") return ["api", "remote", "app", "test-client"];
   if (target === "api") return ["api"];
-  return ["api", "remote", "app"];
+  return ["app"];
 }
 
 export function createDevelopmentServiceSpec(
@@ -277,10 +277,11 @@ async function main(): Promise<void> {
   if (!dryRun && prepareDevelopmentEnvironment() === "created") {
     logger.info("Prepared local development state.");
   }
-  const services = servicesForTarget(target);
+  const services = slack || tunnel ? servicesForTarget("all") : servicesForTarget(target);
   if (!dryRun && services.includes("app")) prepareVoiceRuntime();
   const developmentEnvironment = dryRun ? {} : await loadDevelopmentEnvironment(projectRoot);
   const sharedEnvironment = developmentEnvironmentForTarget(target);
+  if (target === "app" && !slack && !tunnel) sharedEnvironment.OPENBOT_DEV_REMOTE_ROLE = "none";
   if (hostingTest) {
     sharedEnvironment.OPENBOT_AUTH_API_URL = TEST_ACCOUNT_API_URL;
     sharedEnvironment.OPENBOT_MOBILE_AUTH_API_URL = TEST_ACCOUNT_API_URL;

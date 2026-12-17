@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { app } from "electron";
 import { CentralAuthManager, readCentralAuthApiUrl, readMobileConnectApiUrl } from "./central-auth-manager";
@@ -12,6 +13,14 @@ import {
 import { sessionFetch } from "./session-fetch";
 
 const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
+export const BOCO_LOCAL_ONLY = true;
+const LOCAL_OWNER: CentralAuthUser = {
+  id: "boco-local-owner",
+  email: "",
+  name: "BO&CO",
+  avatarUrl: null,
+  analyticsEnabled: false,
+};
 
 let userDataSecretStorage: SecretStorage | null = null;
 
@@ -29,6 +38,7 @@ export function safeStorageCipher(
 }
 
 export function centralAuthApiUrl(): string {
+  if (BOCO_LOCAL_ONLY) return "http://127.0.0.1:9";
   return readCentralAuthApiUrl(
     process.env.OPENBOT_AUTH_API_URL,
     app.isPackaged ? "https://api.openbot.run" : "http://127.0.0.1:3100",
@@ -42,6 +52,7 @@ export function createCentralAuthManager(options: {
   const apiUrl = centralAuthApiUrl();
   return new CentralAuthManager({
     apiUrl,
+    localUser: BOCO_LOCAL_ONLY ? LOCAL_OWNER : null,
     mobileConnectApiUrl: readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiUrl),
     storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
     fetch: sessionFetch,

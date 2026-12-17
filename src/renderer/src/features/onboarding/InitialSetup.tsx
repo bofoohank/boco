@@ -25,10 +25,11 @@ interface InitialSetupProps extends SetupProviderProps {
   state: AppSetupState;
   platform: DesktopPlatform;
   accountEmail: string;
+  localOnly?: boolean;
   inviteUrl?: string;
   onSave: (provider: AgentProviderId, model?: AgentModelId | null) => Promise<void>;
-  onPreviewInvite: (input: JoinServerInput) => Promise<InvitePreview>;
-  onJoinRemote: (input: JoinServerInput, provider: AgentProviderId) => Promise<void>;
+  onPreviewInvite?: (input: JoinServerInput) => Promise<InvitePreview>;
+  onJoinRemote?: (input: JoinServerInput, provider: AgentProviderId) => Promise<void>;
   onLogout?: () => Promise<void>;
   onClose?: () => void;
 }
@@ -44,7 +45,9 @@ const TEXT_MARKER = "\u0000";
 export function InitialSetup(props: InitialSetupProps) {
   const { t, errorMessage } = useText();
   const initialInviteUrl = untrack(() => props.inviteUrl?.trim() ?? "");
-  const [route, setRoute] = createSignal<SetupRoute | null>(untrack(() => (initialInviteUrl ? "remote" : null)));
+  const [route, setRoute] = createSignal<SetupRoute | null>(
+    untrack(() => (props.localOnly ? "local" : initialInviteUrl ? "remote" : null)),
+  );
   const savedState = untrack(() => props.state);
   const savedEndpointModel = createMemo(() =>
     savedCustomModel(savedState.preferredProvider, savedState.preferredModel, props.customProviders),
@@ -101,7 +104,7 @@ export function InitialSetup(props: InitialSetupProps) {
   }
 
   async function previewRemote(value = inviteUrl().trim()): Promise<boolean> {
-    if (!value || saving()) return false;
+    if (!value || saving() || !props.onPreviewInvite) return false;
     setSaving(true);
     setError("");
     try {
@@ -118,7 +121,7 @@ export function InitialSetup(props: InitialSetupProps) {
 
   async function connectRemote(): Promise<void> {
     const provider = selectedProvider() ?? "codex";
-    if (saving()) return;
+    if (saving() || !props.onJoinRemote) return;
     if (!invitePreview()) {
       await previewRemote();
       return;
@@ -170,36 +173,38 @@ export function InitialSetup(props: InitialSetupProps) {
       <main class="initial-setup-screen">
         <Dialog.Content as="section" class="initial-setup" data-dialog-surface="unstyled" ref={setDialogElement}>
           <header class="initial-setup-header">
-            <div class="initial-setup-account-row">
-              <Show when={route()}>
-                <Button
-                  variant="ghost"
-                  type="button"
-                  class="initial-setup-back"
-                  aria-label={t("onboarding.setup.back")}
-                  onClick={() => {
-                    providers.clearErrors();
-                    setRoute(null);
-                  }}
-                >
-                  <ChevronLeft />
-                </Button>
-              </Show>
-              <span class="initial-setup-account">
-                <i aria-hidden="true" />
-                {props.accountEmail}
-              </span>
-              <Show when={props.onLogout}>
-                <Button
-                  variant="ghost"
-                  type="button"
-                  class="initial-setup-signout"
-                  onClick={() => void props.onLogout?.()}
-                >
-                  {t("onboarding.setup.signOut")}
-                </Button>
-              </Show>
-            </div>
+            <Show when={!props.localOnly}>
+              <div class="initial-setup-account-row">
+                <Show when={route()}>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    class="initial-setup-back"
+                    aria-label={t("onboarding.setup.back")}
+                    onClick={() => {
+                      providers.clearErrors();
+                      setRoute(null);
+                    }}
+                  >
+                    <ChevronLeft />
+                  </Button>
+                </Show>
+                <span class="initial-setup-account">
+                  <i aria-hidden="true" />
+                  {props.accountEmail}
+                </span>
+                <Show when={props.onLogout}>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    class="initial-setup-signout"
+                    onClick={() => void props.onLogout?.()}
+                  >
+                    {t("onboarding.setup.signOut")}
+                  </Button>
+                </Show>
+              </div>
+            </Show>
             <p class="initial-setup-eyebrow">{t("onboarding.setup.eyebrow")}</p>
             <Dialog.Title as="h1" id="initial-setup-title">
               {title()}
@@ -209,7 +214,7 @@ export function InitialSetup(props: InitialSetupProps) {
             </Dialog.Description>
           </header>
 
-          <Show when={route() === null}>
+          <Show when={!props.localOnly && route() === null}>
             <ul class="setup-route-list" aria-label={t("onboarding.setup.connectionType")}>
               <li>
                 <Button variant="ghost" type="button" class="setup-route-button" onClick={() => chooseRoute("local")}>
@@ -259,7 +264,7 @@ export function InitialSetup(props: InitialSetupProps) {
             </div>
           </Show>
 
-          <Show when={route() === "remote"}>
+          <Show when={!props.localOnly && route() === "remote"}>
             <form
               class="setup-remote-form"
               onSubmit={(event) => {
