@@ -11,6 +11,7 @@ import {
 } from "@openbot/contracts/hosted-servers";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { BOCO_LOCAL_ONLY } from "../account-service-access";
 import { measureServerLatency, parseTestSite } from "../hosted-server-latency";
 import type { HostedServerDesktopService } from "../hosted-server-service";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
@@ -33,7 +34,9 @@ export function hostedServerIpcHandlers({
         },
         (input) => runCauseEffect(hostedServers.lifecycle(input)),
       ),
-      list: handler(() => runCauseEffect(hostedServers.list())),
+      list: handler(() =>
+        BOCO_LOCAL_ONLY ? { available: false, servers: [], maxServers: null } : runCauseEffect(hostedServers.list()),
+      ),
       measureLatency: payloadHandler(parseTestSite, (site) => runCauseEffect(measureServerLatency(site))),
       plans: handler(() => runCauseEffect(hostedServers.plans())),
       create: payloadHandler(parseCreate, (input) => runCauseEffect(hostedServers.create(input))),

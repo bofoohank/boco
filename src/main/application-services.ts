@@ -2251,7 +2251,7 @@ export async function createApplicationServices({
   }
   let mcpOAuthAuthority: McpOAuth | null = null;
   const mcpOAuthDeepLink = () =>
-    (process.platform === "linux" || app.isPackaged) && app.isDefaultProtocolClient("openbot")
+    (process.platform === "linux" || app.isPackaged) && app.isDefaultProtocolClient("boco")
       ? MCP_OAUTH_REDIRECT_URL
       : undefined;
   const signInRelayClient = new SignInRelayClient({
@@ -2310,19 +2310,22 @@ export async function createApplicationServices({
       );
     if (!googleHostReady()) return yield* Effect.fail(new Error(sourceText("error.backend.googleSignInUnavailable")));
   });
-  const mcpGoogleSignIn = googleSignIn({
-    prepare: () => googleHostLock.withPermit(setUpGoogleHost()),
-    ticket: async (signal) => {
-      const hostId = ingressHostId();
-      return hostId ? Effect.runPromise(centralAuth.issueRemoteHostTicket(hostId), { signal }) : null;
-    },
-  });
+  const mcpGoogleSignIn = BOCO_LOCAL_ONLY
+    ? null
+    : googleSignIn({
+        prepare: () => googleHostLock.withPermit(setUpGoogleHost()),
+        ticket: async (signal) => {
+          const hostId = ingressHostId();
+          return hostId ? Effect.runPromise(centralAuth.issueRemoteHostTicket(hostId), { signal }) : null;
+        },
+      });
   mcpGoogleSignIn?.usage.useAppsMeter(googleAppsAllowance);
   const mcpOAuth = new McpOAuth({
     storage: mcpOAuthStore,
     openExternal: openLink,
     redirectUrl: mcpOAuthRedirect?.redirectUrl ?? MCP_OAUTH_REDIRECT_URL,
     deepLinkRedirectUrl: mcpOAuthDeepLink,
+    hostedRelay: !BOCO_LOCAL_ONLY,
     logger: createOpenBotLogger("mcp-oauth"),
     ...(mcpGoogleSignIn ? { googleSignIn: mcpGoogleSignIn } : {}),
   });
@@ -2347,9 +2350,11 @@ export async function createApplicationServices({
   await Effect.runPromise(linkAccount.load());
   teardown.push(TEARDOWN_ORDER.linkAccount, "the Link account", () => Effect.runPromise(linkAccount.dispose()));
   const nearHost: { serverId: () => string | null } = { serverId: () => null };
-  const nearSigningPageOrigin = app.isPackaged
-    ? NEAR_PASSKEY_WALLET_ORIGIN
-    : nearPasskeyPageOrigin(process.env.OPENBOT_DEV_NEAR_SIGNING_ORIGIN || centralAuthApiUrl());
+  const nearSigningPageOrigin = BOCO_LOCAL_ONLY
+    ? centralAuthApiUrl()
+    : app.isPackaged
+      ? NEAR_PASSKEY_WALLET_ORIGIN
+      : nearPasskeyPageOrigin(process.env.OPENBOT_DEV_NEAR_SIGNING_ORIGIN || centralAuthApiUrl());
   const nearWallet = new NearWalletService({
     gateway: createNearIntentsGateway({
       auth: centralAuth,
@@ -2366,7 +2371,7 @@ export async function createApplicationServices({
   });
   await Effect.runPromise(nearWallet.load());
   centralAuth.on("changed", (state) => {
-    if (state.status === "signed_in") void Effect.runPromise(nearWallet.refresh());
+    if (!BOCO_LOCAL_ONLY && state.status === "signed_in") void Effect.runPromise(nearWallet.refresh());
   });
   teardown.push(TEARDOWN_ORDER.nearWallet, "the NEAR wallet", () => Effect.runPromise(nearWallet.dispose()));
   const bitwardenCliTarget = runtimeTarget(process.platform, process.arch);
@@ -2759,17 +2764,21 @@ export async function createApplicationServices({
     feedbackFacts: feedbackFacts(
       hostedServer ? "Hosted server" : serverModeEnvironment || localServerChild ? "Server" : "Desktop app",
     ),
-    feedback: feedbackSender(centralAuth),
-    creditMedia: createCreditMediaGateway({
-      auth: centralAuth,
-      hostId: () => teamStore.getIdentity()?.serverId ?? null,
-      serverWallet: Boolean(hostedServer || serverModeEnvironment || localServerChild),
-    }),
-    serverClaims: {
-      signedIn: () => centralAuth.getState().status === "signed_in",
-      signInFromTerminal: Boolean(serverModeEnvironment) && !hostedServer,
-      create: () => hostedServers.createServerClaim().pipe(toToolOperationFailed),
-    },
+    feedback: BOCO_LOCAL_ONLY ? null : feedbackSender(centralAuth),
+    creditMedia: BOCO_LOCAL_ONLY
+      ? null
+      : createCreditMediaGateway({
+          auth: centralAuth,
+          hostId: () => teamStore.getIdentity()?.serverId ?? null,
+          serverWallet: Boolean(hostedServer || serverModeEnvironment || localServerChild),
+        }),
+    serverClaims: BOCO_LOCAL_ONLY
+      ? null
+      : {
+          signedIn: () => centralAuth.getState().status === "signed_in",
+          signInFromTerminal: Boolean(serverModeEnvironment) && !hostedServer,
+          create: () => hostedServers.createServerClaim().pipe(toToolOperationFailed),
+        },
     marketplaceAppServer: (appId) => {
       const listed = pluginCatalog.servers().filter((server) => server.slug === appId);
       const [server] = listed;
@@ -2883,7 +2892,7 @@ export async function createApplicationServices({
     ]),
     vaultItems: vault.items,
     linkWallet: linkAccount,
-    nearWallet,
+    nearWallet: BOCO_LOCAL_ONLY ? null : nearWallet,
     agentApiKeys,
     localSkillTools: () => localSkillTools(skills),
     browserProfiles: () => agentBrowserProfiles,

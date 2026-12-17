@@ -22,15 +22,14 @@ export interface LatestReleaseContext {
   fetch: Fetch;
 }
 
-const BLOCKED_VERSIONS_URL =
-  "https://raw.githubusercontent.com/openbot-hub/openbot/main/provider-runtime-blocklist.json";
+const BLOCKED_VERSIONS_URL = "https://raw.githubusercontent.com/bofoohank/boco/main/provider-runtime-blocklist.json";
 
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_METADATA_BYTES = 4 * 1024 * 1024;
 const VERSION = /^\d+\.\d+\.\d+$/u;
 const CURSOR_DATE = /^\d{4}\.\d{2}\.\d{2}$/u;
 const CURSOR_BUILD = /^\d{4}\.\d{2}\.\d{2}(?:-\d{2}-\d{2}-\d{2})?-[0-9a-f]{7,40}$/u;
-const HEADERS = { "User-Agent": "OpenBot-runtime-installer" };
+const HEADERS = { "User-Agent": "BoCo-runtime-installer" };
 
 export type BlockedVersions = ReadonlyMap<ManagedProviderId, ReadonlySet<string>>;
 

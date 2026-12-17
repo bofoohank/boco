@@ -18,7 +18,7 @@ const WM_CLASS = "boco";
 const LAUNCHER_READ_CONCURRENCY = 16;
 const GSETTINGS_TIMEOUT_MS = 2_000;
 const DESKTOP_TOOL_TIMEOUT_MS = 5_000;
-const SCHEME_MIME_TYPE = "x-scheme-handler/openbot";
+const SCHEME_MIME_TYPE = "x-scheme-handler/boco";
 const EXEC_CHARACTERS_THAT_NEED_QUOTES = /[\s"'\\><~|&;$*?#()`]/u;
 const execFileAsync = promisify(execFile);
 
@@ -147,7 +147,7 @@ const registerSchemeHandler = Effect.fn("LinuxDesktopEntry.registerSchemeHandler
   const result = yield* Effect.result(runDesktopTool("xdg-mime", ["default", DESKTOP_FILE_NAME, SCHEME_MIME_TYPE]));
   if (result._tag === "Success") return;
   logger.warn(
-    "Unable to register the openbot:// scheme. Invitation links will not open BO&CO.",
+    "Unable to register the boco:// scheme. Invitation links will not open BO&CO.",
     toLogValue(result.failure.cause),
   );
 });
@@ -188,7 +188,7 @@ export const installLinuxDesktopEntry = Effect.fn("LinuxDesktopEntry.install")(f
     return result.success;
   }
   logger.warn(
-    "Unable to install the desktop entry, so openbot:// links stay unregistered.",
+    "Unable to install the desktop entry, so boco:// links stay unregistered.",
     toLogValue(result.failure.cause),
   );
   return null;

@@ -6,15 +6,15 @@ Bản desktop hiện vào workspace local bằng danh tính trên máy, không y
 
 Chạy local hoặc tạo DMG chưa ký không cần domain, Apple Team ID hay dịch vụ tài khoản. Quy trình phát hành có ký vẫn cần thông tin phát hành riêng của BO&CO.
 
-Các phần phụ thuộc tài khoản OpenBot như credit, máy chủ đã tham gia, Mobile Connect và cập nhật tự động đã được tắt trên desktop. Mã tương thích vẫn còn trong nguồn để giữ dữ liệu và giao thức cũ; không dùng nó làm cơ chế đăng nhập desktop. Tích hợp cần dịch vụ OpenBot, gồm một số luồng OAuth, chưa có phương án local và không nên dùng trong chế độ này. Web và mobile chưa được chuyển sang kết nối LAN.
+Các phần phụ thuộc tài khoản OpenBot như credit, máy chủ đã tham gia, Mobile Connect, báo cáo qua tài khoản, ví NEAR và cập nhật tự động đã được tắt trên desktop. BO&CO tải danh sách phiên bản CLI bị chặn từ repo BOCO và dùng URL biểu tượng plugin gốc, không dùng proxy hình ảnh OpenBot. OAuth của MCP có thể dùng callback local; luồng cần relay hoặc ứng dụng OAuth đăng ký riêng của OpenBot không hoạt động. Google MCP qua broker OpenBot cũng đã tắt. Mã tương thích vẫn còn trong nguồn để giữ dữ liệu và giao thức cũ. Web và mobile chưa được chuyển sang kết nối LAN.
 
 BO&CO bắt đầu từ bản phát hành ổn định OpenBot `v0.90.0` (commit `6716a8bd56`). Nhánh `main` giữ mã BO&CO đã kiểm tra; nhánh `dev` nhận các thay đổi tiếp theo. Remote `upstream` trỏ đến `openbot-hub/openbot`, còn `origin` trỏ đến `bofoohank/boco`.
 
-Giai đoạn đầu đã giữ các chức năng và dịch vụ hiện có. Những định danh đã phát hành như `openbot://`, `@openbot/*` và giao thức mạng vẫn giữ nguyên để tránh làm hỏng kết nối. BO&CO có app ID, thư mục dữ liệu desktop và mobile riêng để cài song song với OpenBot. Web, mobile và một số tích hợp vẫn dùng dịch vụ OpenBot theo cấu hình tạm thời; desktop đã chuyển sang chế độ local nêu trên.
+Những định danh nội bộ như `@openbot/*`, tên tệp và giao thức mạng cũ vẫn giữ để tương thích. Bản desktop đăng ký `boco://` với hệ điều hành; bộ đọc liên kết vẫn hiểu `openbot://` cũ nếu liên kết được chuyển trực tiếp vào BO&CO. BO&CO có app ID và thư mục dữ liệu riêng để cài song song với OpenBot. Web và mobile vẫn dùng cấu hình dịch vụ OpenBot tạm thời.
 
 Mã nguồn hiện chỉ chọn tiếng Việt, tiếng Anh và tiếng Trung giản thể; tiếng Việt là ngôn ngữ mặc định. Tài liệu hướng dẫn chính đặt tiếng Việt trước tiếng Anh. Bản dịch giao diện cần được người dùng bản ngữ rà soát thêm. BO&CO chưa phát hành gói cài đặt, ứng dụng mobile, Docker image hoặc dịch vụ tài khoản riêng. Không phát hành mobile với URL OTA OpenBot hiện tại.
 
-BO&CO vẫn dùng liên kết `openbot://` cho dịch vụ tài khoản tạm thời. Khi cài song song hai ứng dụng, hệ điều hành có thể mở liên kết đó bằng OpenBot thay vì BO&CO. Trước khi phát hành độc lập, BO&CO cần domain, cơ chế callback và URL OTA riêng.
+Bản desktop dùng `boco://` và không cần domain để chạy local. Web, mobile và các tích hợp cần callback công khai vẫn cần phương án kết nối riêng của BO&CO trước khi phát hành.
 
 Quy trình phát hành desktop yêu cầu `BOCO_WEB_ORIGIN`, Apple Team ID và hồ sơ ký riêng của BO&CO. Nó sẽ dừng trước khi tạo bản phát hành nếu các giá trị này chưa có. Không dùng chứng chỉ, domain hoặc hồ sơ ký của OpenBot cho BO&CO.
 
@@ -34,15 +34,15 @@ The desktop now opens the local workspace with an on-device identity and does no
 
 Local use and an unsigned DMG do not need a domain, Apple Team ID, or account service. The signed release workflow still needs BO&CO's own release details.
 
-OpenBot account features such as credits, joined servers, Mobile Connect, and automatic updates are off on desktop. Compatibility code remains in the source to preserve existing data and protocols; it is not used for desktop email sign-in. Integrations that need OpenBot services, including some OAuth flows, do not yet have a local replacement and should not be used in this mode. Web and mobile have not yet moved to LAN connections.
+OpenBot account features such as credits, joined servers, Mobile Connect, account mediated reports, the NEAR wallet, and automatic updates are off on desktop. BO&CO reads the blocked CLI version list from its own repository and uses original plugin icon URLs instead of the OpenBot image proxy. MCP OAuth can use a local callback. Flows that need OpenBot's relay or registered OAuth app do not work, and the OpenBot Google MCP broker is off. Compatibility code remains in the source to preserve existing data and protocols. Web and mobile have not yet moved to LAN connections.
 
 BO&CO starts from the stable OpenBot release `v0.90.0` (commit `6716a8bd56`). The `main` branch holds verified BO&CO source; the `dev` branch takes the next changes. The `upstream` remote points to `openbot-hub/openbot`, and `origin` points to `bofoohank/boco`.
 
-The initial phase retained existing features and services. Released identifiers such as `openbot://`, `@openbot/*`, and network protocols remain unchanged to preserve connectivity. BO&CO has separate desktop and mobile app IDs and data directories so it can be installed beside OpenBot. Web, mobile, and some integrations still use OpenBot services temporarily; desktop now uses the local mode described above.
+Internal identifiers such as `@openbot/*`, file names, and older network protocols remain for compatibility. Desktop registers `boco://` with the operating system; its parser still accepts an old `openbot://` link passed directly to BO&CO. BO&CO has separate app IDs and data directories so it can be installed beside OpenBot. Web and mobile still use temporary OpenBot service settings.
 
 The source now selects only Vietnamese, English, and Simplified Chinese, with Vietnamese as the default. The main user guides place Vietnamese before English. Native speakers should review the translated interface text. BO&CO has not published installers, a mobile app, a Docker image, or its own account service. Do not publish mobile with the current OpenBot OTA URL.
 
-BO&CO still uses `openbot://` links for the temporary account service. When both apps are installed, the operating system may open such a link in OpenBot instead of BO&CO. Independent distribution needs a BO&CO domain, callback flow, and OTA URL.
+Desktop uses `boco://` and needs no domain for local use. Web, mobile, and integrations that require a public callback need BO&CO connection settings before release.
 
 The desktop release workflow requires `BOCO_WEB_ORIGIN`, an Apple Team ID, and a BO&CO signing profile. It stops before a release when these values are missing. Do not use OpenBot certificates, domains, or signing profiles for BO&CO.
 

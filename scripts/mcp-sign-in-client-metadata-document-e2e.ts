@@ -200,7 +200,12 @@ function httpConfig(url: string): McpServerConfig {
   };
 }
 
-function oauthOn(records: Map<string, McpOAuthRecord>, server: FakeServer, redirectUrl = REDIRECT_URL): McpOAuth {
+function oauthOn(
+  records: Map<string, McpOAuthRecord>,
+  server: FakeServer,
+  redirectUrl = REDIRECT_URL,
+  hostedRelay = true,
+): McpOAuth {
   const oauth: McpOAuth = new McpOAuth({
     storage: {
       read: (resource) => records.get(resource) ?? null,
@@ -217,6 +222,7 @@ function oauthOn(records: Map<string, McpOAuthRecord>, server: FakeServer, redir
       setTimeout(() => oauth.receiveAuthorizationCode(state, "e2e-grant"), 50);
     },
     redirectUrl,
+    hostedRelay,
     signInTimeoutMs: 10_000,
   });
   return oauth;
@@ -236,6 +242,7 @@ async function runCase(
   refused: Refusal = false,
   document = true,
   storedDocument = false,
+  hostedRelay = true,
 ): Promise<Case> {
   const server = await fakeServer(registration, refused, document);
   const records = new Map<string, McpOAuthRecord>();
@@ -250,12 +257,12 @@ async function runCase(
       },
       discovery: { authorizationServerUrl: issuer },
     });
-  const oauth = oauthOn(records, server);
+  const oauth = oauthOn(records, server, REDIRECT_URL, hostedRelay);
   let restarted: McpOAuth | null = null;
   try {
     const first = await probe(oauth, server.url);
     await runCauseEffect(oauth.close());
-    restarted = oauthOn(records, server);
+    restarted = oauthOn(records, server, REDIRECT_URL, hostedRelay);
     const afterRestart = await probe(restarted, server.url);
     const client = records.get(server.url)?.client;
     return {
@@ -451,6 +458,22 @@ async function main(): Promise<void> {
     check(both, both.signedIn, "no token is stored after the sign-in");
     report.cases.push(both);
 
+    const local = await runCase("local-registration", true, false, true, false, false);
+    check(local, local.attempts[0]?.error === null, `the local sign-in failed: ${local.attempts[0]?.error}`);
+    check(local, local.pageClientIds.join() === REGISTERED_CLIENT, `the pages named ${local.pageClientIds.join()}`);
+    check(local, local.registrations === 1, `the local sign-in registered ${local.registrations} times`);
+    check(local, local.signedIn, "the local sign-in did not keep its token");
+    report.cases.push(local);
+
+    const localWithoutRegistration = await runCase("local-no-registration", false, false, true, false, false);
+    check(
+      localWithoutRegistration,
+      localWithoutRegistration.pageClientIds.length === 0,
+      `the local sign-in opened ${localWithoutRegistration.pageClientIds.join()}`,
+    );
+    check(localWithoutRegistration, !localWithoutRegistration.signedIn, "the local sign-in stored a token");
+    report.cases.push(localWithoutRegistration);
+
     const refused = await runCase("registration-refused", true, "access");
     check(refused, refused.attempts[0]?.error === null, `the sign-in failed: ${refused.attempts[0]?.error}`);
     check(refused, refused.attempts[0]?.toolCount === 1, "the tools were not listed after the sign-in");
@@ -480,7 +503,7 @@ async function main(): Promise<void> {
     const noDocument = await runCase("registration-refused-no-document", true, "access", false);
     check(
       noDocument,
-      noDocument.attempts[0]?.error?.startsWith("The sign-in server does not accept OpenBot as an app yet.") ?? false,
+      noDocument.attempts[0]?.error === sourceText("error.backend.mcpRegistrationRefused"),
       `the sign-in said: ${noDocument.attempts[0]?.error}`,
     );
     check(noDocument, noDocument.pageClientIds.length === 0, `the pages named ${noDocument.pageClientIds.join()}`);
@@ -501,7 +524,7 @@ async function main(): Promise<void> {
       );
       check(
         redirect,
-        redirect.attempts[0]?.error?.startsWith("The sign-in server does not accept OpenBot as an app yet.") ?? false,
+        redirect.attempts[0]?.error === sourceText("error.backend.mcpRegistrationRefused"),
         `the sign-in said: ${redirect.attempts[0]?.error}`,
       );
       check(redirect, redirect.pageClientIds.length === 0, `the pages named ${redirect.pageClientIds.join()}`);
@@ -513,7 +536,7 @@ async function main(): Promise<void> {
     const stored = await runCase("redirect-refused-stored-document", true, "redirect", true, true);
     check(
       stored,
-      stored.attempts[0]?.error?.startsWith("The sign-in server does not accept OpenBot as an app yet.") ?? false,
+      stored.attempts[0]?.error === sourceText("error.backend.mcpRegistrationRefused"),
       `the sign-in said: ${stored.attempts[0]?.error}`,
     );
     check(stored, stored.pageClientIds.length === 0, `the pages named ${stored.pageClientIds.join()}`);

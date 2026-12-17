@@ -370,10 +370,10 @@ function clientInfo(client: McpOAuthProxyClient, agentKey: string | null): Clien
         .trim()
     : null;
   return {
-    name: "openbot",
-    title: name ? `${name} (OpenBot)` : "OpenBot",
+    name: "boco",
+    title: name ? `${name} (BO&CO)` : "BO&CO",
     version: client.version,
-    websiteUrl: "https://openbot.run",
+    websiteUrl: "https://github.com/bofoohank/boco",
   };
 }
 

@@ -4,7 +4,7 @@ copyright: Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzia
 protocols:
   - name: BO&CO invitations
     schemes:
-      - openbot
+      - boco
 asar: true
 artifactName: BoCo-${version}-${arch}.${ext}
 electronUpdaterCompatibility: ">=2.16"

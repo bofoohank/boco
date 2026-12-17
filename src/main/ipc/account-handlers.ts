@@ -11,6 +11,7 @@ import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect
 import { isOneOf } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { BOCO_LOCAL_ONLY } from "../account-service-access";
 import type { CentralAuthManager } from "../central-auth-manager";
 import type { HostService } from "../host-service";
 import type { HumanCheckWindow } from "../human-check-window";
@@ -124,7 +125,7 @@ export function accountIpcHandlers({
       revokeCompanySignInScimToken: payloadHandler(stringPayload("serverId"), (serverId) =>
         runCauseEffect(centralAuth.revokeCompanySignInScimToken(hostId(serverId))),
       ),
-      listOwnerTransfers: handler(() => runCauseEffect(centralAuth.incomingOwnerTransfers())),
+      listOwnerTransfers: handler(() => (BOCO_LOCAL_ONLY ? [] : runCauseEffect(centralAuth.incomingOwnerTransfers()))),
       acceptOwnerTransfer: payloadHandler(stringPayload("transferId", INPUT_LIMITS.identifier), async (transferId) => {
         const accepted = await runCauseEffect(centralAuth.acceptOwnerTransfer(transferId));
         refreshServers();
@@ -133,7 +134,9 @@ export function accountIpcHandlers({
       declineOwnerTransfer: payloadHandler(stringPayload("transferId", INPUT_LIMITS.identifier), (transferId) =>
         runCauseEffect(centralAuth.declineOwnerTransfer(transferId)),
       ),
-      listExtensionSignInRequests: handler(() => runCauseEffect(centralAuth.extensionSignInRequests())),
+      listExtensionSignInRequests: handler(() =>
+        BOCO_LOCAL_ONLY ? { requests: [], snoozedUntil: null } : runCauseEffect(centralAuth.extensionSignInRequests()),
+      ),
       answerExtensionSignInRequest: payloadHandler(parseExtensionSignInAnswer, ({ id, number }) =>
         runCauseEffect(centralAuth.answerExtensionSignIn(id, number)),
       ),

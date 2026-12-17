@@ -5,11 +5,6 @@ import {
   pluginsForHost,
   withBundledPlugins,
 } from "@openbot/contracts/plugin-catalog";
-import {
-  createPluginShareUrl,
-  OPENBOT_PLUGIN_ORIGIN,
-  OPENBOT_PLUGIN_PATH_PREFIX,
-} from "@openbot/contracts/plugin-links";
 import type { MarketplacePluginDetail } from "@openbot/ui/features/settings/marketplace-plugins";
 import { createSignal } from "solid-js";
 import { serverSupportsCapability } from "../servers/server-capabilities";
@@ -19,7 +14,10 @@ const CATALOG_LIFETIME_MS = 30 * 60 * 1000;
 
 const BUNDLED_SLUGS: ReadonlySet<string> = new Set(MARKETPLACE_PLUGINS.map((plugin) => plugin.slug));
 
-const BUNDLED_PLUGINS: readonly MarketplacePluginDetail[] = MARKETPLACE_PLUGINS.map(withAccountServiceIcons);
+const BUNDLED_PLUGINS: readonly MarketplacePluginDetail[] = MARKETPLACE_PLUGINS.map((plugin) => ({
+  ...plugin,
+  shareUrl: plugin.websiteUrl ?? "https://github.com/bofoohank/boco",
+}));
 
 const [loadedPlugins, setLoadedPlugins] = createSignal<readonly MarketplacePluginDetail[] | null>(null);
 let loadedAt = Number.NEGATIVE_INFINITY;
@@ -40,7 +38,7 @@ export function loadMarketplacePlugins(read: () => Promise<PluginCatalog | null>
   pending = read()
     .then((catalog) => {
       if (!catalog || catalog.plugins.length === 0) return;
-      const remote = catalog.plugins.map((plugin) => withAccountServiceIcons(marketplacePluginDetail(plugin)));
+      const remote = catalog.plugins.map(marketplacePluginDetail);
       setLoadedPlugins(withBundledPlugins(remote, BUNDLED_PLUGINS));
       loadedAt = Date.now();
     })
@@ -71,21 +69,6 @@ function marketplacePluginDetail(plugin: CatalogPlugin): MarketplacePluginDetail
     installs: 0,
     featured: plugin.featured,
     updatedAt: plugin.updatedAt,
-    shareUrl: createPluginShareUrl(plugin.slug),
-  };
-}
-
-function accountServiceIconUrl(slug: string, iconUrl: string | null, appId?: string): string | null {
-  if (!iconUrl) return null;
-  const url = new URL(`${OPENBOT_PLUGIN_PATH_PREFIX}icon/${encodeURIComponent(slug)}`, OPENBOT_PLUGIN_ORIGIN);
-  if (appId) url.searchParams.set("app", appId);
-  return url.toString();
-}
-
-function withAccountServiceIcons(plugin: MarketplacePluginDetail): MarketplacePluginDetail {
-  return {
-    ...plugin,
-    iconUrl: accountServiceIconUrl(plugin.slug, plugin.iconUrl),
-    apps: plugin.apps.map((app) => ({ ...app, iconUrl: accountServiceIconUrl(plugin.slug, app.iconUrl, app.id) })),
+    shareUrl: plugin.websiteUrl ?? "https://github.com/bofoohank/boco",
   };
 }

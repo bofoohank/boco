@@ -50,8 +50,8 @@ import { hostedServerDefaultName } from "./hosted-server-name";
 
 type PlansEvent = DesktopAnalyticsProperties<"hosted_server_plans_action">;
 
-const PRIVACY_URL = "https://openbot.run/privacy";
-const TERMS_URL = "https://openbot.run/terms";
+const PRIVACY_URL = "https://github.com/bofoohank/boco/blob/dev/PRIVACY.md";
+const TERMS_URL = "https://github.com/bofoohank/boco/blob/dev/LICENSE";
 
 const SETUP_POLL_INTERVAL_MS = 3_000;
 const DELIVERY_POLL_INTERVAL_MS = 60_000;

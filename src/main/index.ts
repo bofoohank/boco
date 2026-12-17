@@ -1410,8 +1410,8 @@ async function presentApplication(): Promise<void> {
     }),
   );
   if ((process.platform === "darwin" || process.platform === "win32") && app.isPackaged) {
-    if (!app.setAsDefaultProtocolClient("openbot")) {
-      logger.warn("Unable to register the openbot:// scheme. Invitation links will not open BO&CO.");
+    if (!app.setAsDefaultProtocolClient("boco")) {
+      logger.warn("Unable to register the boco:// scheme. Invitation links will not open BO&CO.");
     }
   }
 }

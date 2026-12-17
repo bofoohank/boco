@@ -720,11 +720,7 @@ function ServerSettings() {
       apiKeys: vaultApiKeys(),
       twoStep: vaultTwoStep(),
       link: local ? createLinkAccountStore() : undefined,
-      near: local
-        ? createNearWalletStore()
-        : vaultNear()
-          ? createNearWalletStore(() => serverNearWalletApi(serverId))
-          : undefined,
+      near: local ? undefined : vaultNear() ? createNearWalletStore(() => serverNearWalletApi(serverId)) : undefined,
       nearAgents,
       listAgents: () => appPort().agent.listAgents(serverId),
     };

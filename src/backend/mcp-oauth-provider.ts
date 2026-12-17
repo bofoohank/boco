@@ -153,6 +153,7 @@ export interface McpOAuthOptions {
   logger?: Pick<Logger, "warn">;
   lookup?: AddressLookup;
   googleSignIn?: GoogleSignIn;
+  hostedRelay?: boolean;
 }
 
 export const MCP_TOKEN_TIMEOUT_MS = 10_000;
@@ -623,7 +624,9 @@ export class McpOAuth implements McpOAuthAuthority {
   }
 
   signInAppRedirectUrl(url: string): string {
-    return signInAppRedirectUrl(url, this.#options.redirectUrl);
+    return this.#options.hostedRelay === false
+      ? this.#options.redirectUrl
+      : signInAppRedirectUrl(url, this.#options.redirectUrl);
   }
 
   readonly forget = Effect.fn("McpOAuth.forget")(function* (this: McpOAuth, url: string) {
@@ -790,6 +793,7 @@ export class McpOAuth implements McpOAuthAuthority {
       hasUnboundCredentials: hasUnboundCredentials(stored),
       unansweredRedirectUrl,
       googleSignIn: this.#options.googleSignIn,
+      hostedRelay: this.#options.hostedRelay,
     });
   }
 }
@@ -818,6 +822,7 @@ interface ClientProviderOptions {
   hasUnboundCredentials: boolean;
   unansweredRedirectUrl?: string | undefined;
   googleSignIn?: GoogleSignIn | undefined;
+  hostedRelay?: boolean | undefined;
 }
 
 class McpOAuthClientProvider implements OAuthClientProvider {
@@ -877,8 +882,10 @@ class McpOAuthClientProvider implements OAuthClientProvider {
     if (this.#exchangingCode && this.#openedRedirectUrl) return this.#openedRedirectUrl;
     const record = this.#record();
     const own = this.#options.redirectUrl;
-    if (record.app) return signInAppRedirectUrl(this.#options.resource, own);
-    const builtIn = builtInMcpClient(this.#options.resource, this.#activeIssuer);
+    if (record.app)
+      return this.#options.hostedRelay === false ? own : signInAppRedirectUrl(this.#options.resource, own);
+    const builtIn =
+      this.#options.hostedRelay === false ? undefined : builtInMcpClient(this.#options.resource, this.#activeIssuer);
     if (builtIn) return builtIn.redirectUrl;
     const client = this.#registeredClient ?? record.client;
     if (!client) return own;
@@ -899,9 +906,9 @@ class McpOAuthClientProvider implements OAuthClientProvider {
     const scope = app ? app.scope : this.#authorizationServerScope();
     const methods = this.#discoveryState?.authorizationServerMetadata?.token_endpoint_auth_methods_supported;
     return {
-      client_name: MCP_CLIENT_NAME,
-      client_uri: "https://openbot.run",
-      logo_uri: "https://openbot.run/icon-512x512.png",
+      client_name: this.#options.hostedRelay === false ? "BO&CO" : MCP_CLIENT_NAME,
+      client_uri: this.#options.hostedRelay === false ? "https://github.com/bofoohank/boco" : "https://openbot.run",
+      ...(this.#options.hostedRelay === false ? {} : { logo_uri: "https://openbot.run/icon-512x512.png" }),
       redirect_uris: [this.#retryRedirectUrl ?? this.#options.firstRedirectUrl],
       application_type: "native",
       grant_types: ["authorization_code", "refresh_token"],
@@ -934,11 +941,16 @@ class McpOAuthClientProvider implements OAuthClientProvider {
       return {
         client_id: record.app.clientId,
         ...(record.app.clientSecret ? { client_secret: record.app.clientSecret } : {}),
-        redirect_uris: [signInAppRedirectUrl(this.#options.resource, this.#options.redirectUrl)],
+        redirect_uris: [
+          this.#options.hostedRelay === false
+            ? this.#options.redirectUrl
+            : signInAppRedirectUrl(this.#options.resource, this.#options.redirectUrl),
+        ],
         ...(issuer ? { issuer } : {}),
       };
     }
-    const builtIn = builtInMcpClient(this.#options.resource, this.#activeIssuer);
+    const builtIn =
+      this.#options.hostedRelay === false ? undefined : builtInMcpClient(this.#options.resource, this.#activeIssuer);
     if (builtIn)
       return {
         client_id: builtIn.clientId,
@@ -1093,6 +1105,7 @@ class McpOAuthClientProvider implements OAuthClientProvider {
   }
 
   #documentReplacesRefusal(status: number): boolean {
+    if (this.#options.hostedRelay === false) return false;
     if (status !== 401 && status !== 403) return false;
     const metadata = this.#discoveryState?.authorizationServerMetadata;
     return (
@@ -1333,7 +1346,8 @@ class McpOAuthClientProvider implements OAuthClientProvider {
         this.#activeIssuer = discovery.authorizationServerUrl;
         this.#discoveryState = discovery;
         const metadata = discovery.authorizationServerMetadata;
-        if (metadata && !metadata.registration_endpoint) this.clientMetadataUrl = MCP_CLIENT_METADATA_URL;
+        if (this.#options.hostedRelay !== false && metadata && !metadata.registration_endpoint)
+          this.clientMetadataUrl = MCP_CLIENT_METADATA_URL;
         if (
           this.#options.hasUnboundCredentials &&
           (!this.#options.legacyIssuer || !issuersMatch(this.#options.legacyIssuer, discovery.authorizationServerUrl))

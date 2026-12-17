@@ -1,8 +1,8 @@
 # Quyền riêng tư của BO&CO
 
-BO&CO đang được phát triển từ OpenBot `v0.90.0` và chưa có dịch vụ tài khoản hay bản cài đặt độc lập. Workspace, cuộc trò chuyện, tệp đính kèm, dữ liệu trình duyệt và dữ liệu nhóm nằm trên máy chạy ứng dụng. Ứng dụng mobile đã đăng nhập có thể giữ bản sao được mã hóa và bộ nhớ đệm trên điện thoại như phần tiếng Anh bên dưới mô tả.
+BO&CO đang được phát triển từ OpenBot `v0.90.0`. Bản desktop chạy với danh tính local, không dùng email đăng nhập hoặc dịch vụ tài khoản OpenBot. Workspace, cuộc trò chuyện, tệp đính kèm và dữ liệu trình duyệt nằm trên máy chạy ứng dụng. Web và mobile chưa được chuyển sang chế độ local.
 
-Đăng nhập email, thông tin tài khoản, cấu hình máy chủ từ xa, thành viên, lời mời và phiên đăng nhập hiện vẫn dùng dịch vụ tài khoản OpenBot. Khi bạn dùng provider, plugin, trang web, tính năng tạo media bằng credit hoặc tích hợp bên ngoài, dữ liệu cần cho yêu cầu có thể đi qua mạng tới các dịch vụ đó. BO&CO chưa có hạ tầng riêng để thay thế các luồng này. Đọc phần tiếng Anh bên dưới để biết chi tiết hành vi của mã nguồn OpenBot đang được giữ lại trong giai đoạn đầu.
+Bản desktop tắt credit, máy chủ từ xa, Mobile Connect, ví NEAR, báo cáo gửi qua tài khoản và các luồng đăng nhập Google cần dịch vụ OpenBot. Tích hợp MCP hỗ trợ OAuth qua callback local vẫn có thể đăng nhập trực tiếp với dịch vụ đó. Khi bạn dùng provider, plugin hoặc duyệt web, dữ liệu cần cho yêu cầu có thể đi qua mạng tới dịch vụ tương ứng. Phần tiếng Anh bên dưới mô tả mã nguồn OpenBot còn giữ để tương thích; nó chưa mô tả chính xác mọi luồng desktop BO&CO hiện tại.
 
 **Đường dẫn dữ liệu của BO&CO khác bản OpenBot trong phần tham khảo bên dưới:** dữ liệu ứng dụng ở `~/Library/Application Support/BO&CO` trên macOS, `%APPDATA%\BO&CO` trên Windows và `~/.config/BO&CO` trên Linux; workspace tác nhân ở `~/BoCo`. Không xóa thư mục OpenBot để reset BO&CO. Tên các tệp bên trong như `openbot.db` vẫn được giữ để tương thích mã nguồn.
 
@@ -10,7 +10,7 @@ BO&CO đang được phát triển từ OpenBot `v0.90.0` và chưa có dịch v
 
 # Privacy
 
-This is the upstream OpenBot implementation reference. BO&CO keeps the described behavior in its initial source fork, but its desktop application data is in `~/Library/Application Support/BO&CO` on macOS, `%APPDATA%\BO&CO` on Windows, and `~/.config/BO&CO` on Linux. Agent workspaces are in `~/BoCo`. Do not remove OpenBot folders to reset BO&CO. Internal file names such as `openbot.db` remain for source compatibility.
+The text below is the upstream OpenBot implementation reference. BO&CO desktop now uses a local identity and disables OpenBot account, credit, remote server, NEAR wallet, and account mediated sign-in paths. Web and mobile have not moved to local mode. BO&CO desktop data is in `~/Library/Application Support/BO&CO` on macOS, `%APPDATA%\BO&CO` on Windows, and `~/.config/BO&CO` on Linux. Agent workspaces are in `~/BoCo`. Do not remove OpenBot folders to reset BO&CO. Internal file names such as `openbot.db` remain for source compatibility.
 
 OpenBot is local-first, but it is not offline-only. Agent workspaces, conversations, attachments,
 browser data, and team data stay on the computer that runs OpenBot. The one exception is the

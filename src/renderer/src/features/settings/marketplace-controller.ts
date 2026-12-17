@@ -41,7 +41,6 @@ import {
   withOwnMcpAccount,
 } from "@openbot/contracts/mcp-accounts";
 import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@openbot/contracts/mcp-connect-flows";
-import { createPluginShareUrl } from "@openbot/contracts/plugin-links";
 import { TOAST_DURATION, toast } from "@openbot/ui";
 import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
 import { connectorSummary } from "@openbot/ui/features/connectors/ConnectorDetailPanel";
@@ -88,6 +87,7 @@ import type { McpServerSignIn, McpServerTools } from "../servers/mcp-server-tool
 import { mcpSignInRecord } from "../servers/mcp-servers";
 import { desktopMarketplaceCalls, type MarketplaceCalls, type MarketplaceSignInRelay } from "./marketplace-calls";
 import { createPluginAppConfig } from "./marketplace-plugin-catalog";
+import { marketplacePlugins } from "./marketplace-plugin-source";
 import { localizedPlugin } from "./marketplace-plugin-text";
 import { agentHomeCache, marketplaceErrorMessage, skillHomeCache } from "./marketplace-shared";
 import {
@@ -1863,7 +1863,11 @@ export function createMarketplaceController(
 
   function copyLink(slug: string) {
     void Promise.resolve()
-      .then(() => writeClipboardText(createPluginShareUrl(slug)))
+      .then(() =>
+        writeClipboardText(
+          marketplacePlugins().find((plugin) => plugin.slug === slug)?.shareUrl ?? "https://github.com/bofoohank/boco",
+        ),
+      )
       .catch((cause) => setError(t("marketplace.error.copyLink"), cause));
   }
 
