@@ -1,3 +1,42 @@
+# Gợi ý tin nhắn tiếp theo
+
+Sau khi một lượt trả lời kết thúc, máy chủ có thể hỏi nhà cung cấp mô hình về tin nhắn mà người dùng có thể gửi tiếp. Ô soạn thảo hiển thị gợi ý bằng chữ màu xám khi đang trống. Ý tưởng này bắt nguồn từ T3 Code.
+
+## Máy chủ
+
+- `src/backend/agent/prompt-suggestions.ts` giữ một gợi ý đang chờ cho mỗi luồng của nhà cung cấp. `turn-lifecycle.ts` tạo gợi ý trong `#completeTurn` và xóa nó khi nhận `turn/started`.
+- Máy chủ chỉ tạo gợi ý sau một lượt đã hoàn thành trong cuộc trò chuyện chính của tác nhân và khi tất cả tin nhắn của lượt đó đều đến từ người dùng. Lượt chạy im lặng, lượt tiếp diễn, tác vụ, kênh, quy trình định kỳ và luồng nhắn tin không có gợi ý.
+- Claude: tùy chọn Agent SDK `promptSuggestions: true` gửi tin `prompt_suggestion` sau kết quả. `claude-client.ts` chuyển nó thành thông báo `openbot/prompt-suggestion` cho lượt vừa kết thúc. SDK không gửi gợi ý ở lượt đầu của phiên. Nó cũng không gửi khi bộ đệm prompt còn lạnh (hơn 10.000 token chưa được lưu, khoảng 5 phút sau lượt trước hoặc sau khi khởi động lại) hoặc khi bộ lọc từ chối văn bản, chẳng hạn văn bản dài hơn 12 từ. Vì vậy, sau khi tạm dừng, lượt nhanh thứ hai thường là lượt đầu có gợi ý (đã kiểm tra với Claude Code 2.1.309).
+- Codex: yêu cầu App Server `thread/sample` dùng `expectedTurnId` và prompt cố định `PROMPT_SUGGESTION_SAMPLE_PROMPT`. Yêu cầu này không đổi lịch sử luồng và không phát thông báo lượt hay mục (đã kiểm tra với Codex 0.174.0). Lượt cũ trả lỗi `-32600`.
+- Pi không tự dự đoán. Sau lượt trả lời, `pi-client.ts` sao chép các dòng đầy đủ của tệp phiên vào thư mục tạm riêng và chạy Pi thứ hai trên bản sao với `--session`. Bản sao dùng đối số, môi trường, mô hình và mức suy luận của Pi đang chạy. Một extension chặn mọi lệnh công cụ và thao tác rút gọn, đồng thời hủy các hộp thoại extension. Bản sao trả lời `PROMPT_SUGGESTION_SAMPLE_PROMPT`. BO&CO dừng nó sau 2 phút, xóa thư mục và dọn các thư mục cũ hơn 10 phút do tiến trình đã dừng để lại. Tệp phiên lớn hơn 32 MB không có gợi ý. Bản sao cũng kết nối máy chủ MCP và tải extension Pi của người dùng nên hook khởi động và phiên chạy lại; phiên đang dùng không thay đổi.
+- Tác nhân ACP: khi bật công tắc lúc tiến trình bắt đầu, `initialize` gửi `clientCapabilities.session.promptSuggestions: {}`. Tác nhân có thể gửi bản cập nhật chưa ổn định `prompt_suggestions_update`. `acp-client.ts` đọc nó trước ACP SDK 1.9.0, chọn gợi ý đầu tiên chỉ gồm văn bản và gửi `openbot/prompt-suggestion` cho lượt đang chạy hoặc vừa kết thúc. Chưa biết tác nhân nào gửi bản cập nhật này; `claude-agent-acp` 0.117.1 không gửi.
+- Mỗi luồng chỉ chạy một yêu cầu lấy mẫu. Lượt mới hoặc yêu cầu mới dừng yêu cầu cũ (`PromptSuggestions.sample`), kể cả bản sao Pi.
+- Máy chủ che dữ liệu nhạy cảm bằng `redactPostText` và các giá trị bí mật đã lưu. Nó bỏ văn bản không có chữ hoặc số, hoặc dài hơn 500 ký tự. Sau đó nó phát AgentEvent `prompt-suggestion` với ID luồng công khai.
+- Mỗi gợi ý là một yêu cầu mô hình ngắn bổ sung trên cùng tài khoản nhà cung cấp. Phần lớn đầu vào dùng bộ đệm prompt.
+
+## Cài đặt
+
+Mỗi máy chủ có một công tắc, mặc định bật. Chỉ quản trị viên có thể đổi nó (`src/main/prompt-suggestions-preference-store.ts`, `host-admin:*-prompt-suggestions`). Phiên Claude luôn bắt đầu với `promptSuggestions: true`. Trước mỗi lượt, `claude-client.ts` dùng `applyFlagSettings` để đặt `promptSuggestionEnabled` khi công tắc đổi: `false` khi tắt và `null` khi bật. Vì vậy, thiết lập `promptSuggestionEnabled: false` của người dùng trong Claude vẫn có hiệu lực. Thay đổi áp dụng cho phiên đang chạy từ lượt tiếp theo. Tác nhân ACP chỉ nhận công tắc khi tiến trình bắt đầu. Máy chủ kiểm tra lại công tắc trước khi phát gợi ý nên thao tác tắt cũng chặn gợi ý đang xử lý.
+
+## Team API
+
+Khả năng tùy chọn `prompt-suggestion-v1` (giao thức 10) cho phép sự kiện `prompt-suggestion` và các tuyến quản trị `/v1/admin/host/prompt-suggestions`, `/v1/admin/host/prompt-suggestions/update`. Client không gửi khả năng này sẽ không nhận sự kiện. Thành viên không có quyền xem tác nhân cũng không nhận sự kiện.
+
+## Client
+
+- Desktop và web: `ComposerEditor` hiển thị gợi ý cùng chỉ dẫn phím Tab. Nhấn Tab, mũi tên phải hoặc nhấp chỉ dẫn để chèn vào ô soạn. Escape xóa gợi ý trong lượt đó. Renderer chỉ hiển thị gợi ý của lượt hoàn thành gần nhất trong luồng chính của tác nhân (`src/renderer/src/features/conversation/prompt-suggestions.ts`).
+- Mobile: ô soạn chat hiển thị gợi ý thay cho văn bản giữ chỗ. Nhập dấu cách làm ký tự đầu tiên để chèn gợi ý. Điện thoại chỉ giữ gợi ý trong bộ nhớ.
+
+## Kiểm tra
+
+- `scripts/claude-prompt-suggestion-smoke.ts`: kiểm tra hai phiên Claude thật, gồm bật và tắt công tắc trong khi chạy; xác nhận CLI không gợi ý khi tắt và có gợi ý cho lượt cuối khi bật.
+- `scripts/claude-prompt-suggestion-e2e.ts`: kiểm tra dịch vụ tác nhân với Claude CLI mô phỏng, gồm che dữ liệu, đổi cờ trong phiên, không phát khi tắt và không gợi ý cho lượt của tác nhân khác.
+- `scripts/pi-prompt-suggestion-e2e.ts`: kiểm tra bản sao Pi giữ ID phiên và đối số, bỏ câu trả lời trống, dừng bản sao chậm khi có lượt mới, không tạo bản sao khi tắt và xóa thư mục sau mỗi lần chạy.
+- `scripts/acp-prompt-suggestion-e2e.ts`: kiểm tra khả năng ACP theo công tắc, gợi ý trước và sau câu trả lời, chọn gợi ý chỉ có văn bản và không phát khi tắt.
+- `scripts/team-api-routes-e2e.ts`: kiểm tra các tuyến quản trị và khả năng.
+
+---
+
 # Suggested next prompt
 
 After a turn completes, the host can ask the provider for the next message that the user will

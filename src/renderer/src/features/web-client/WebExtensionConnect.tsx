@@ -13,7 +13,7 @@ import {
   rememberExtensionAllowed,
 } from "./web-extension-connect";
 
-const PRODUCT_NAME = "OpenBot";
+const PRODUCT_NAME = "BO&CO";
 
 interface WebExtensionConnectProps {
   variant: AppVariant;

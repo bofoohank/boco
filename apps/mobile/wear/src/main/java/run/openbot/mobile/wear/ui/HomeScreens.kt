@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -53,15 +53,15 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.transformedHeight
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.AgentCounts
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchAgentState
-import run.openbot.mobile.wear.core.WatchReadySnapshot
-import run.openbot.mobile.wear.core.chosenServer
-import run.openbot.mobile.wear.core.forServer
-import run.openbot.mobile.wear.core.isEmpty
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.AgentCounts
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchAgentState
+import run.boco.mobile.wear.core.WatchReadySnapshot
+import run.boco.mobile.wear.core.chosenServer
+import run.boco.mobile.wear.core.forServer
+import run.boco.mobile.wear.core.isEmpty
 
 private const val SETTINGS_PAGE = 0
 private const val SUMMARY_PAGE = 1

@@ -1,10 +1,10 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.runBlocking
-import run.openbot.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.data.WatchStore
 
 class PhoneListenerService : WearableListenerService() {
   override fun onDataChanged(events: DataEventBuffer) {

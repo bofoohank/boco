@@ -14,18 +14,17 @@ const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${
 const browserExecutable = option("browser-executable");
 const givenOrigin = option("origin");
 
-const LOCALES = ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "th", "tr", "zh"] as const;
-const RIGHT_TO_LEFT = new Set<string>(["ar", "he"]);
+const LOCALES = ["vi", "zh"] as const;
 const PAGES = ["/", "/teams", "/pricing", "/contact"] as const;
 const SITEMAP_PAGES = ["/", "/teams", "/pricing"] as const;
 const ALTERNATE_COUNT = LOCALES.length + 2;
 const SCREENSHOTS = [
-  { path: "/ar", file: "ar-home.png" },
-  { path: "/he/teams", file: "he-teams.png" },
-  { path: "/he/pricing", file: "he-pricing.png" },
-  { path: "/ar/contact", file: "ar-contact.png" },
+  { path: "/vi", file: "vi-home.png" },
+  { path: "/vi/teams", file: "vi-teams.png" },
+  { path: "/vi/pricing", file: "vi-pricing.png" },
+  { path: "/vi/contact", file: "vi-contact.png" },
   { path: "/zh/teams", file: "zh-teams.png" },
-  { path: "/ja", file: "ja-home.png" },
+  { path: "/zh", file: "zh-home.png" },
 ] as const;
 
 rmSync(OUT, { recursive: true, force: true });
@@ -91,7 +90,7 @@ async function checkPages(origin: string) {
       const path = localizedPath(locale, page);
       const head = await pageHead(origin, path);
       assert.ok(head.lang.startsWith(locale), `${path} has lang="${head.lang}"`);
-      assert.equal(head.dir, RIGHT_TO_LEFT.has(locale) ? "rtl" : "ltr", `${path} has dir="${head.dir}"`);
+      assert.equal(head.dir, "ltr", `${path} has dir="${head.dir}"`);
       assert.equal(head.alternates, ALTERNATE_COUNT, `${path} has ${head.alternates} hreflang links`);
       assert.notEqual(head.description, english.description, `${path} shows the English description`);
       results[path] = head;
@@ -101,15 +100,15 @@ async function checkPages(origin: string) {
 }
 
 const CLOSING_HEADINGS = [
-  { path: "/he/teams", contains: "שעמיתי" },
-  { path: "/zh/teams", contains: "同事完成" },
-  { path: "/teams", contains: "your AI coworkers to" },
+  { path: "/vi/teams", contains: "đồng nghiệp AI" },
+  { path: "/zh/teams", contains: "AI 同事" },
+  { path: "/teams", contains: "AI coworkers" },
 ] as const;
 
 async function checkClosingHeadings(origin: string): Promise<Record<string, string>> {
   const headings: Record<string, string> = {};
   for (const check of CLOSING_HEADINGS) {
-    const html = await (await fetch(new URL(check.path, origin))).text();
+    const html = await (await fetch(new URL(check.path, origin), { headers: { "accept-language": "en" } })).text();
     const inner = html.match(/<h2[^>]*id="teams-closing-title"[^>]*>([\s\S]*?)<\/h2>/u)?.[1] ?? "";
     const text = inner
       .replace(/<!--[\s\S]*?-->/gu, "")
@@ -134,27 +133,27 @@ async function checkSitemap(origin: string): Promise<string[]> {
 }
 
 async function checkLanguageMenu(browser: Browser, origin: string) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 640 }, locale: "es-ES" });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 640 }, locale: "en-US" });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(`${origin}/es/pricing`);
+  await page.goto(`${origin}/vi/pricing`);
   const list = page.locator(".site-language-list");
   await page.locator(".site-language-trigger").click();
   await list.waitFor({ state: "visible" });
   const links = await list.getByRole("link").count();
-  const target = list.locator('a[hreflang^="ja"]');
+  const target = list.locator('a[hreflang^="zh"]');
   await target.scrollIntoViewIfNeeded();
   const box = await list.boundingBox();
   assert.ok(box, "The language list has no box");
   assert.ok(box.y + box.height <= 640, "The language list goes past the bottom of the window");
   await page.screenshot({ path: resolve(OUT, "language-menu.png") });
   await target.click();
-  await page.waitForURL(`${origin}/ja/pricing`);
-  await page.locator('html[lang^="ja"]').waitFor({ state: "attached" });
-  const languageCookie = async () => (await context.cookies()).find((item) => item.name === "openbot_lang")?.value;
+  await page.waitForURL(`${origin}/zh/pricing`);
+  await page.locator('html[lang^="zh"]').waitFor({ state: "attached" });
+  const languageCookie = async () => (await context.cookies()).find((item) => item.name === "boco_lang")?.value;
   const cookie = await languageCookie();
-  assert.equal(cookie, "ja");
+  assert.equal(cookie, "zh");
   await page.locator(".site-language-trigger").click();
   await list.locator('a[hreflang^="en"]').click();
   await page.waitForURL(`${origin}/pricing`);
@@ -166,7 +165,7 @@ async function checkLanguageMenu(browser: Browser, origin: string) {
   return {
     links,
     listBottom: Math.round(box.y + box.height),
-    switchedTo: "/ja/pricing",
+    switchedTo: "/zh/pricing",
     cookie,
     switchedBack: "/pricing",
     cookieAfterEnglish,
@@ -180,7 +179,7 @@ async function takeScreenshots(browser: Browser, origin: string) {
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${origin}${shot.path}`);
+    await page.goto(`${origin}${shot.path}`, { waitUntil: "networkidle" });
     await page.locator("h1").first().waitFor();
     overflow[shot.path] = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

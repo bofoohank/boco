@@ -174,7 +174,7 @@ export function setWindowTaskbarIdentity(window: BrowserWindow, identity: Window
       appIconPath: identity.iconPath,
       appIconIndex: 0,
       relaunchCommand: `"${identity.executablePath}"`,
-      relaunchDisplayName: "OpenBot",
+      relaunchDisplayName: "BO&CO",
     });
     window.setAppDetails({ appId: identity.appId });
   } catch (error) {

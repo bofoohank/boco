@@ -22,6 +22,9 @@ export function webLink(href: string): string | null {
 function isSharedPath(path: string): boolean {
   const normalized = path.replaceAll("\\", "/");
   return (
+    normalized.startsWith("~/BoCo/Shared/") ||
+    normalized.startsWith("BoCo/Shared/") ||
+    normalized.includes("/BoCo/Shared/") ||
     normalized.startsWith("~/OpenBot/Shared/") ||
     normalized.startsWith("OpenBot/Shared/") ||
     normalized.includes("/OpenBot/Shared/")

@@ -2,15 +2,139 @@
 
 ## Tiếng Việt
 
-BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`. Ứng dụng giúp bạn chạy và quản lý nhóm AI agent trên máy cá nhân hoặc máy chủ của nhóm. Bản này giữ các chức năng của mã nguồn gốc trong giai đoạn đầu; các dịch vụ trực tuyến của BO&CO vẫn cần cấu hình và tài khoản tương ứng.
+BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`, dùng để chạy và quản lý AI agent trên máy cá nhân hoặc máy chủ của nhóm. Mã nguồn đang trong giai đoạn chuẩn bị, chưa có bản cài đặt BO&CO chính thức. Các luồng tài khoản và kết nối từ xa hiện vẫn dùng dịch vụ OpenBot.
 
 - [Cài đặt và sử dụng](#install)
 - [Bảo mật](#security)
 - [Giấy phép](LICENSE)
 
+### Trước khi dùng
+
+> [!WARNING]
+> Agent chạy với `danger-full-access` và `approvalPolicy: never`. Sau lần đồng ý đầu tiên, agent có thể đọc và sửa tệp, chạy lệnh, dùng mạng và điều khiển trình duyệt nhúng mà không hỏi lại cho từng thao tác. Chỉ giao công việc cho agent mà bạn tin cậy, giữ bản sao lưu và đọc [Bảo mật](#security).
+
+### Chức năng chính
+
+- Tạo và sửa agent bằng mô tả trên máy tính và điện thoại. Mỗi agent có phiên, cuộc trò chuyện và không gian làm việc riêng.
+- Dùng Codex App Server, Claude Code và các CLI được hỗ trợ. Bạn cũng có thể kết nối điểm cuối tương thích OpenAI và agent ACP riêng.
+- Theo dõi ngữ cảnh của từng agent và tự rút gọn cuộc trò chuyện dài.
+- Xếp hàng tin nhắn, tạm dừng, tiếp tục, hủy và lưu hàng đợi khi ứng dụng gặp lỗi.
+- Gửi tin nhắn giữa các agent, trả lời, phản ứng, gửi ảnh và chuyển tệp.
+- [Trò chuyện trong Obsidian](#obsidian-plugin), kèm ghi chú hoặc đoạn văn bản đã chọn.
+- Dùng kênh chung của nhóm với một agent phụ trách, lịch sử chung và các thao tác dừng, tiếp tục, giao lại, lưu trữ và khôi phục.
+- Dùng trình duyệt nhúng lâu dài và chức năng Computer Use tùy chọn trên macOS, Windows và Linux.
+- Hỏi về màn hình bằng `Option+Space` trên Mac hoặc `Alt+Q` trên Windows và Linux. Trong bản phát triển, dùng `Shift+Option+Space` hoặc `Shift+Alt+Q`.
+- Lưu dữ liệu trên máy và xuất dữ liệu chẩn đoán đã che thông tin riêng tư. Luồng đăng nhập bằng email hiện dùng tài khoản OpenBot.
+
+BO&CO cần mạng cho một số chức năng. Nhà cung cấp mô hình, trang web đã mở và plugin có thể kết nối đến dịch vụ của họ.
+
+### Cài đặt
+
+Mã nguồn BO&CO nhắm tới macOS 13 trở lên, Windows 10 trở lên và Linux x64 hoặc arm64. Hiện chưa có gói cài đặt BO&CO được phát hành; hãy dùng [hướng dẫn phát triển](#phát-triển) để chạy từ mã nguồn. Không tải gói OpenBot rồi đổi tên thành BO&CO.
+
+Các bước tải gói bên dưới chỉ áp dụng sau khi BO&CO có bản phát hành riêng.
+
+1. **macOS:** Tải `BoCo-*-arm64.dmg` hoặc `BoCo-*-x64.dmg` cho Intel từ [BO&CO Releases](https://github.com/bofoohank/boco/releases). Kéo BO&CO vào Applications và mở ứng dụng.
+2. **Windows:** Tải `BoCo-*-x64.exe` từ [BO&CO Releases](https://github.com/bofoohank/boco/releases), chạy trình cài đặt rồi mở BO&CO.
+3. **Linux:** Tải `BoCo-*-x86_64.AppImage` hoặc `BoCo-*-arm64.AppImage` từ [BO&CO Releases](https://github.com/bofoohank/boco/releases). Chạy `chmod +x BoCo-*.AppImage`, rồi mở tệp.
+
+Trên Ubuntu 23.10 trở lên và Debian 13, AppArmor hạn chế user namespace. Cài cấu hình AppArmor trước khi mở BO&CO:
+
+```bash
+sudo install -m 0644 build/linux/boco.apparmor /etc/apparmor.d/boco
+sudo systemctl reload apparmor
+```
+
+Không chạy BO&CO với `--no-sandbox` vì tùy chọn này bỏ ranh giới bảo vệ giữa renderer và phần còn lại của máy tính.
+
+Để chạy máy chủ không có màn hình trên Ubuntu 24.04 hoặc 26.04, làm theo [hướng dẫn máy chủ tự lưu trữ](docs/self-hosted-server.md). Với Docker, xem [Docker](docs/docker.md); với Umbrel, xem [Umbrel](docs/umbrel.md).
+
+---
+
+### Plugin Obsidian
+
+Có thể phát triển plugin BO&CO từ [mã nguồn Obsidian](apps/obsidian-plugin/README.md). Bản trong [Obsidian Community plugins](https://community.obsidian.md/plugins/openbot) hiện là OpenBot; BO&CO chưa phát hành plugin riêng. Sau khi cài bản phù hợp, dùng lệnh mở chat, đăng nhập bằng mã email, chọn máy chủ và agent, rồi nhập tin nhắn. Dùng **Attach note** hoặc **Attach selection** để kèm văn bản từ ghi chú Markdown đang mở. Xem lại tệp đính kèm trước khi chọn **Send**.
+
+Bạn cần tài khoản OpenBot đang dùng tạm thời và quyền truy cập máy chủ. Máy chủ có thể chạy trên máy bạn hoặc VPS. Dịch vụ lưu trữ và nhà cung cấp mô hình có thể tính phí. Bạn không cần Obsidian Sync hoặc plugin API cho kho ghi chú.
+
+Plugin dùng dịch vụ tài khoản để đăng nhập và truy cập máy chủ. Signal thiết lập WebRTC hoặc relay mã hóa. Agent và nhà cung cấp nhận tin nhắn cùng văn bản bạn đính kèm. Plugin không gửi dữ liệu phân tích. Xem [thông báo quyền riêng tư](PRIVACY.md#obsidian-plugin) và [hướng dẫn plugin](apps/obsidian-plugin/README.md). [PolyForm Noncommercial License 1.0.0](LICENSE) áp dụng.
+
+### Phát triển
+
+[![CI](https://github.com/bofoohank/boco/actions/workflows/ci.yml/badge.svg)](https://github.com/bofoohank/boco/actions/workflows/ci.yml)
+
+Bạn cần [Bun](https://bun.sh/) 1.4.2 ổn định, Node.js 24 (phiên bản trong `.nvmrc`, khớp Node đi kèm Electron; chạy `nvm use`) và ít nhất một agent CLI được hỗ trợ.
+
+Cài đúng phiên bản Bun trên macOS hoặc Linux:
+
+```bash
+curl -fsSL https://bun.com/install | bash -s "bun-v1.4.2"
+```
+
+Trên Windows, dùng PowerShell:
+
+```powershell
+iex "& {$(irm https://bun.com/install.ps1)} -Version 1.4.2"
+```
+
+```bash
+git clone https://github.com/bofoohank/boco.git
+cd boco
+bun install --frozen-lockfile
+bun run codex:doctor
+bun run dev
+```
+
+`codex:doctor` kiểm tra phiên bản CLI, App Server handshake và đăng nhập ChatGPT mà không bắt đầu lượt mô hình. `bun run cua-driver:doctor` báo riêng driver Computer Use.
+
+Trong git worktree mới, chạy `bun run dev:bootstrap`. Lệnh sao chép các tệp được `.worktreeinclude` liệt kê từ checkout chính nếu thiếu, cài phần phụ thuộc, migration API cục bộ và tạo dữ liệu cho hồ sơ cô lập. Đặt nó làm lệnh chuẩn bị worktree của agent harness.
+
+Trên macOS, `node_modules` của worktree dùng rất ít đĩa mới. Bun clone package từ cache; `postinstall` ở root clone Electron từ `~/Library/Caches/BO&CO/electron-dist`. `du` vẫn hiện đầy đủ dung lượng từng bản clone. Lần cài đầu của một phiên bản Electron giải nén một lần và lưu ở đó. Xóa thư mục để dọn cache; mục không ai dùng trong 30 ngày bị xóa ở lần lưu tiếp theo.
+
+Để reset riêng trạng thái phát triển cục bộ, thoát dev app và test client rồi chạy `bun run dev:reset`. Lệnh chỉ xóa hồ sơ development của BO&CO app và test client, gồm `openbot.db` và WAL. Nó in từng hồ sơ trước khi xóa và không xóa khi dev app đang mở một hồ sơ. Nó không đổi hồ sơ production, hồ sơ OpenBot, hồ sơ worktree mà `bun run dev` mở (`BoCo Dev wt-<hash>`), workspace agent, `~/.codex` hoặc `~/.claude`.
+
+`bun run dev` tạo dữ liệu cho hồ sơ development nên lần mở đầu đã có dữ liệu. `bun run dev:seed` thay hồ sơ chung `BoCo Dev`. Để dùng, thoát dev app rồi chạy:
+
+```bash
+bun run dev:seed
+bun run dev --shared
+```
+
+Agent được tạo dùng `opencode-go/muse-spark-1.3-contributor` ở mức suy luận medium khi OpenCode CLI trên máy này liệt kê nó, nếu không dùng `gpt-6.3-astra` ở mức low. Dev build dùng cùng cặp cho agent mới; packaged build luôn dùng `gpt-6.3-astra`.
+
+Seed thêm agent, cuộc trò chuyện nhiều nội dung, tệp và tham chiếu có quản lý, phản ứng, trao đổi agent hoàn tất, hai kênh với tác vụ được giao, ký ức và routine của kênh cùng dữ liệu nhóm cục bộ. Nó đặt thời gian bản ghi lùi từ lúc chạy để bản ghi đọc thành Today và Yesterday. Không có queue item còn sống, routine đang chạy hoặc tác vụ kênh đang chờ, nên không bắt đầu lượt mô hình. Dùng `bun run dev:seed --dry-run` để xem mục tiêu và số fixture mà không đổi tệp. `dev:seed`, `dev:reset`, `dev:verify`, `dev:bench` và `dev:automation` in hướng dẫn với `--help` và không đổi gì; tùy chọn không biết làm chúng thoát mã 2.
+
+#### Catalog ra mắt Marketplace
+
+Dùng `bun run marketplace:seed:local` để thêm catalog BO&CO team đã duyệt cục bộ, rồi chạy hoặc dùng lại `bun run dev`. Tìm **BO&CO** trong Marketplace để xem Skills và Agents. Seed này thêm bản ghi catalog mà không reset dữ liệu ứng dụng.
+
+`bun run marketplace:build` tạo bundle ra mắt. `bun run marketplace:publish:production` là dry run; ghi production cần flag rõ ràng và thông tin đăng nhập admin. Xem [hướng dẫn catalog và công bố](marketplace/production-catalog/README.md).
+
+Tác giả skill có thể thêm `example-prompt` tùy chọn vào YAML frontmatter của `SKILL.md`:
+
+```yaml
+example-prompt: Turn the latest commits into release notes.
+```
+
+Preview skill hiển thị văn bản này. **Try skill** thêm nó và tham chiếu skill vào bản nháp của agent đã chọn, không gửi tin nhắn. Trường nhận tối đa 1.000 ký tự sau khi cắt khoảng trắng. Thiếu hoặc sai sẽ dùng ví dụ mặc định. Không cần định dạng package hay database migration mới.
+
+### Skill cục bộ
+
+Yêu cầu agent tạo skill từ quy trình có thể dùng lại. Agent chuẩn bị thư mục có `SKILL.md` và gọi `create_skill`. Skill được lưu trong thư viện cục bộ dùng chung và bật cho agent đó. Agent khác có thể thêm qua **Settings → Skills → Local skills**.
+
+Agent dùng được `list_local_skills`, `read_local_skill`, `revise_skill` và `install_local_skill`. Sửa đổi cần phiên bản agent đã đọc và giữ các phiên bản trước. Bản sửa cũng cài cho agent sửa skill nếu agent đang dùng nó. Bản sao đã cài của agent khác không tự cập nhật; dùng chip Update hoặc cài revision chính xác. Tệp đã sửa trong bản cài được bảo vệ. Để công bố skill cục bộ, gửi riêng thư mục của nó qua Marketplace.
+
+Script, tham chiếu và asset tùy chọn theo cấu trúc thư mục skill của Codex. PNG tại `assets/icon.png` làm logo preview cục bộ. Hướng dẫn `openbot-skill-creator` có sẵn giải thích định dạng và giới hạn xác minh. Đăng ký skill không chạy script.
+
+### Nhập agent từ Grok Bot
+
+Mở **Server settings → Import** trên máy này hoặc trên joined server trong desktop app hay browser client. Mọi thành viên máy chủ đều có thể nhập, không chỉ chủ sở hữu hoặc quản trị viên. Thêm [agent xuất dữ liệu BO&CO](https://x.ai/bot/pOUBH2kQK8CKvM7nW8stG) vào Grok Bot và nói "Export my agents for BO&CO". Nó lưu một tệp `.zip` vào Downloads. Chọn tệp trong BO&CO, chọn agent và nhập.
+
+Lệnh nhập thêm tên, chỉ dẫn, avatar, skill, routine và ký ức của từng agent. Tệp workspace được sao chép vào `imported/` trong workspace agent nếu bạn đưa vào. Lịch sử chat không được sao chép: agent xuất lưu thông tin quan trọng thành ký ức. Với máy này, tệp được đọc tại đây, không tải lên và không có giới hạn kích thước: BO&CO đọc từng tệp từ đĩa và bỏ qua agent không đủ chỗ trống. Với joined server, tệp đến máy chạy server qua kết nối host mã hóa theo từng phần nên cũng không giới hạn kích thước; máy chủ phải có chỗ trống. Máy chủ BO&CO phiên bản cũ nhận tệp tối đa 100 MB. Lần nhập của thành viên dùng skill đã có trên máy chủ thay vì đổi nó. Skill xuất và định dạng nằm tại [`resources/agent-import/grok-bot/SKILL.md`](resources/agent-import/grok-bot/SKILL.md).
+
 ## English
 
-BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your computer or team host. This initial version retains the upstream features; online BO&CO services still require their own configuration and accounts.
+BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your computer or team host. This source tree is still being prepared; no BO&CO installer has been released. Account and remote connection flows still use OpenBot services.
 
 - [Install and use](#install)
 - [Security](#security)
@@ -52,7 +176,7 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - Optional Computer Use on macOS, Windows and Linux through the `cua-driver` binary in the release, which BO&CO starts as its own child process and gives to every provider.
 - Per-agent model, reasoning, profile, notification, browser, and panel state.
 - Local data and privacy-safe diagnostics exports from the account menu.
-- Optional BO&CO accounts through one-time email codes. The account API runs on Cloudflare Workers and D1.
+- One-time email sign-in currently uses the OpenBot account service.
 
 BO&CO is local-first, not offline-only. Codex connects to OpenAI, Claude connects to Anthropic,
 Grok connects to xAI, Gemini connects to Google, Cursor connects to Cursor, Cline connects to Cline,
@@ -61,25 +185,25 @@ visited pages use the network, and installed plugins may connect to their own se
 
 ## Install
 
-BO&CO is ready for production use. A new release ships almost every day.
+BO&CO has not published a packaged release yet. Build from source for development. The download steps below apply after BO&CO publishes its own artifacts.
 
 BO&CO supports macOS 13 or newer on Apple silicon or Intel, Windows 10 or newer on x64 systems, and x64
 or arm64 Linux as an AppImage.
 
 ### macOS
 
-1. Download the latest `BO&CO-*-arm64.dmg` (or `BO&CO-*-x64.dmg` on an Intel Mac) from [GitHub Releases](https://github.com/openbot-hub/openbot/releases).
+1. Download the latest `BoCo-*-arm64.dmg` (or `BoCo-*-x64.dmg` on an Intel Mac) from [BO&CO Releases](https://github.com/bofoohank/boco/releases).
 2. Drag BO&CO to Applications and open it.
 
 ### Windows
 
-1. Download the latest `BO&CO-*-x64.exe` from [GitHub Releases](https://github.com/openbot-hub/openbot/releases).
+1. Download the latest `BoCo-*-x64.exe` from [BO&CO Releases](https://github.com/bofoohank/boco/releases).
 2. Run the installer and open BO&CO.
 
 ### Linux
 
-1. Download the latest `BO&CO-*-x86_64.AppImage` (or `BO&CO-*-arm64.AppImage` on arm64) from [GitHub Releases](https://github.com/openbot-hub/openbot/releases).
-2. Make it executable with `chmod +x BO&CO-*.AppImage`, then run it.
+1. Download the latest `BoCo-*-x86_64.AppImage` (or `BoCo-*-arm64.AppImage` on arm64) from [BO&CO Releases](https://github.com/bofoohank/boco/releases).
+2. Make it executable with `chmod +x BoCo-*.AppImage`, then run it.
 
 The AppImage does not need libfuse2, so it also runs on Arch Linux and Omarchy. It mounts itself
 with `fusermount3` from the `fuse3` package.
@@ -88,22 +212,21 @@ On Ubuntu 23.10 or newer and on Debian 13, unprivileged user namespaces are rest
 and BO&CO exits during launch until you install an AppArmor profile:
 
 ```bash
-sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+sudo install -m 0644 build/linux/boco.apparmor /etc/apparmor.d/boco
 sudo systemctl reload apparmor
 ```
 
-The same file ships inside the AppImage at `resources/linux/openbot.apparmor`. Edit the attachment
+The same file ships inside the AppImage at `resources/linux/boco.apparmor`. Edit the attachment
 path in the profile if you keep the AppImage outside the usual locations. Do not start BO&CO with
 `--no-sandbox`: that removes the boundary between a renderer and the rest of the computer.
 
 At each start of a release build (the AppImage, or an extracted AppImage), BO&CO writes
-`~/.local/share/applications/openbot.desktop` and
-`~/.local/share/icons/hicolor/256x256/apps/openbot.png`, and makes the entry the `openbot://` handler with `xdg-mime` (the `x-scheme-handler/openbot` line in
+`~/.local/share/applications/boco.desktop` and
+`~/.local/share/icons/hicolor/256x256/apps/boco.png`, and makes the entry the `openbot://` handler with `xdg-mime` (the `x-scheme-handler/openbot` line in
 `~/.config/mimeapps.list`). An extracted AppImage keeps an entry that starts another installed copy.
 This lets an `openbot://` link - an invitation, or a plugin listing - open the app and gives the
-launcher an icon that stays after the app exits. The entry names the icon `openbot`, so an icon theme
-can replace it. Delete the two files, `~/.local/share/icons/openbot.png` from earlier versions,
-and the `mimeapps.list` line to undo it.
+launcher an icon that stays after the app exits. The entry names the icon `boco`, so an icon theme
+can replace it. Delete the desktop file, icon and `mimeapps.list` line to undo it.
 
 #### Theme palette files
 
@@ -150,8 +273,9 @@ desktop session on the same host or VM. Google sends the callback to that host t
 
 #### Linux server with no screen
 
-To run BO&CO as an always-on server of your account on a VPS or home server (Ubuntu 24.04 or
-26.04 with systemd), install it from a terminal and sign in with an email code:
+The commands below install an OpenBot server, not BO&CO. BO&CO has no independent server installer yet.
+To run the upstream server on a VPS or home server (Ubuntu 24.04 or 26.04 with systemd), install it
+from a terminal and sign in with an email code:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/openbot-hub/openbot/main/scripts/install-server.sh | sudo bash
@@ -163,7 +287,7 @@ Then use it from the desktop app, the iPhone app or `openbot.run/app`. See
 
 #### Docker
 
-The same server runs as a container (`linux/amd64` and `linux/arm64`). The seccomp profile lets the
+The commands below run the OpenBot container. BO&CO has no independent Docker image yet. The seccomp profile lets the
 Electron sandbox stay on:
 
 ```bash
@@ -180,23 +304,23 @@ see [AWS ECS](docs/aws-ecs.md). For an Umbrel home server, see [Umbrel](docs/umb
 
 ### Nix
 
-The flake installs the desktop app from the latest release on x64 or arm64 Linux and on Apple silicon:
+The upstream flake installs OpenBot from its latest release on x64 or arm64 Linux and on Apple silicon. BO&CO has no Nix package yet:
 
 ```bash
 nix run github:openbot-hub/openbot
 nix profile install github:openbot-hub/openbot
 ```
 
-`overlays.default` adds `pkgs.openbot`. BO&CO is not free software, so your nixpkgs must allow it,
+`overlays.default` adds `pkgs.openbot`. OpenBot is not free software, so your nixpkgs must allow it,
 for example with `nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "openbot";`.
-Nix installs BO&CO updates. BO&CO does not update itself from the Nix store. On Linux, the Nix
+Nix installs OpenBot updates. OpenBot does not update itself from the Nix store. On Linux, the Nix
 package does not include the remote desktop runtime, because nixpkgs does not have a library that it
 needs.
 
 > [!IMPORTANT]
-> Windows releases are signed by `SYNTHETIFY LABS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ`. Older
-> releases are not code-signed. SmartScreen can still warn about a new release. Check the release
-> checksum or GitHub build attestation before you run the installer.
+> OpenBot Windows releases are signed by `SYNTHETIFY LABS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ`.
+> BO&CO has not published a signed Windows installer. Check the release checksum and GitHub build
+> attestation before you run any future BO&CO installer.
 
 ### Agent setup
 
@@ -326,12 +450,11 @@ For setup problems, data reset, and uninstall instructions, see
 
 ## Obsidian plugin
 
-Install [BO&CO for Obsidian](https://community.obsidian.md/plugins/openbot) from **Settings → Community plugins**.
-Run **BO&CO: Open chat** in the Obsidian command palette. Sign in with an email code.
+The BO&CO plugin source is in the [Obsidian plugin guide](apps/obsidian-plugin/README.md). The listing in [Obsidian Community plugins](https://community.obsidian.md/plugins/openbot) is still OpenBot; a BO&CO plugin has not been published. After installing a compatible build, open chat from the command palette and sign in with an email code.
 Choose a server and an agent. Type a message. Use **Attach note** or **Attach selection** to
 add text from the open Markdown note. Review the attachment before you select **Send**.
 
-You need an BO&CO account and access to a server. You can run the server on your computer
+You currently need an OpenBot account and access to a server. You can run the server on your computer
 or a VPS. Hosting and model providers can charge for use. You do not need Obsidian Sync or
 a vault API plugin.
 
@@ -343,7 +466,7 @@ self-hosting and testing. The [PolyForm Noncommercial License 1.0.0](LICENSE) ap
 
 ## Development
 
-[![CI](https://github.com/openbot-hub/openbot/actions/workflows/ci.yml/badge.svg)](https://github.com/openbot-hub/openbot/actions/workflows/ci.yml)
+[![CI](https://github.com/bofoohank/boco/actions/workflows/ci.yml/badge.svg)](https://github.com/bofoohank/boco/actions/workflows/ci.yml)
 
 Development requires stable [Bun](https://bun.sh/) 1.4.2, Node.js 24 (the version in `.nvmrc`, matching
 the Node that Electron bundles - run `nvm use`), and at least one supported agent CLI.
@@ -361,8 +484,8 @@ iex "& {$(irm https://bun.com/install.ps1)} -Version 1.4.2"
 ```
 
 ```bash
-git clone https://github.com/openbot-hub/openbot.git
-cd openbot
+git clone https://github.com/bofoohank/boco.git
+cd boco
 bun install --frozen-lockfile
 bun run codex:doctor
 bun run dev
@@ -383,14 +506,14 @@ to clear the cache; an entry that nobody used for 30 days is removed by the next
 
 To reset only the local development state, quit the dev app and test client, then run
 `bun run dev:reset`.
-The command deletes the app and test-client development profiles plus the legacy host profile,
+The command deletes only the BO&CO app and test-client development profiles,
 including `openbot.db` and its WAL files. It prints each profile before it deletes it, and it
-deletes nothing while a dev app has one of them open. It does not change the production profile,
-the worktree profiles that `bun run dev` opens (`BO&CO Dev wt-<hash>`), agent workspaces,
+deletes nothing while a dev app has one of them open. It does not change the production or OpenBot profiles,
+the worktree profiles that `bun run dev` opens (`BoCo Dev wt-<hash>`), agent workspaces,
 `~/.codex`, or `~/.claude`.
 
 `bun run dev` seeds a development profile it creates, so a first start already shows this data.
-`bun run dev:seed` replaces the shared `BO&CO Dev` profile. To use it, quit the dev app, then run:
+`bun run dev:seed` replaces the shared `BoCo Dev` profile. To use it, quit the dev app, then run:
 
 ```bash
 bun run dev:seed
@@ -451,8 +574,8 @@ When a dev command or the dev app does not behave as expected, read
 
 | Command | Purpose |
 | --- | --- |
-| `bun run dev` | Start the local Auth API, Signal service, and Electron client with renderer HMR on its app profile. Ports are allocated through the dev registry, so a sibling worktree never takes one this stack won. It refuses a second stack in the same worktree unless you pass `--force`. Each worktree opens a profile of its own, keyed to its path; `--shared` opens the shared `BO&CO Dev` profile instead. The main window opens behind the active app and does not take the keyboard focus, also after each `src/main` rebuild, so a stack that an agent starts does not interrupt your work in another app. In this mode the main window is not throttled when other windows cover it, so automation stays fast; `--foreground` opens it in front with focus, as before. `--isolated` is still accepted and changes nothing. A profile that you used before stays on disk unchanged. `--hosting=test` signs the app in to the `test` account Worker, on a profile that all worktrees share, so that a hosted server is a real VM; see [docs/hosted-servers.md](docs/hosted-servers.md#real-servers-from-a-development-build). A profile that does not exist yet is seeded with the showcase data of `bun run dev:seed` before the client starts, so a first start never opens an empty app; an existing profile is left as it is. An isolated profile still shares the computer's provider CLI store, so it does not download the pinned CLIs again, and a provider CLI Delete in the dev app also removes it from the installed app. Before it starts, it runs `bun install --frozen-lockfile` and `bun run api:migrate:local` only when `bun.lock`, a workspace `package.json`, a patch, or a migration changed since their last successful run. The stamps are in `node_modules` and `apps/auth-api/.wrangler/state/v3/d1`, and each `bun install` writes the install stamp too; delete one to run its step again. |
-| `bun run preview` | Preview the built Electron client with the green preview icon. It runs the real app on the shared `BO&CO Dev` profile and applies the migrations of this checkout to its database, and `main` then cannot open that database. Do not run it from a branch that adds a migration; use Storybook or `bun run dev` to see that UI. |
+| `bun run dev` | Start the local Auth API, Signal service, and Electron client with renderer HMR on its app profile. Ports are allocated through the dev registry, so a sibling worktree never takes one this stack won. It refuses a second stack in the same worktree unless you pass `--force`. Each worktree opens a profile of its own, keyed to its path; `--shared` opens the shared `BoCo Dev` profile instead. The main window opens behind the active app and does not take the keyboard focus, also after each `src/main` rebuild, so a stack that an agent starts does not interrupt your work in another app. In this mode the main window is not throttled when other windows cover it, so automation stays fast; `--foreground` opens it in front with focus, as before. `--isolated` is still accepted and changes nothing. A profile that you used before stays on disk unchanged. `--hosting=test` signs the app in to the `test` account Worker, on a profile that all worktrees share, so that a hosted server is a real VM; see [docs/hosted-servers.md](docs/hosted-servers.md#real-servers-from-a-development-build). A profile that does not exist yet is seeded with the showcase data of `bun run dev:seed` before the client starts, so a first start never opens an empty app; an existing profile is left as it is. An isolated profile still shares the computer's provider CLI store, so it does not download the pinned CLIs again, and a provider CLI Delete in the dev app also removes it from the installed app. Before it starts, it runs `bun install --frozen-lockfile` and `bun run api:migrate:local` only when `bun.lock`, a workspace `package.json`, a patch, or a migration changed since their last successful run. The stamps are in `node_modules` and `apps/auth-api/.wrangler/state/v3/d1`, and each `bun install` writes the install stamp too; delete one to run its step again. |
+| `bun run preview` | Preview the built Electron client with the green preview icon. It runs the real app on the shared `BoCo Dev` profile and applies the migrations of this checkout to its database, and `main` then cannot open that database. Do not run it from a branch that adds a migration; use Storybook or `bun run dev` to see that UI. |
 | `bun run mobile:go` | Start the mobile app in Expo Go and clear the Metro cache. When the branch name ends in `-<number>`, such as `mobile-triage-12555`, Expo Go shows the server as `Issue #12555`; on other branches it shows the branch name. Expo Go shows only one server for each name, so each worktree gets its own name and the servers of all worktrees show. Set `OPENBOT_EXPO_SESSION_NAME` to use a different name. |
 | `bun mobile:ios` | Build and launch the iOS simulator app without RocketSim. |
 | `bun run dev:remote <ssh host> [issue number \| branch \| worktree path]` | Run the desktop dev app on this computer with the code of a worktree on another computer, for example a Mac on the same Tailscale network. With no worktree argument, it lists the open T3 Code threads of that host that have a worktree, as `WORKTREE_NAME | THREAD_TITLE` (read-only from `~/.t3/userdata/statev2.sqlite` on the host; the worktrees by branch when it cannot read them), and you choose one with ↑/↓ and Enter. Otherwise it finds the worktree on that host whose branch ends with `-<issue number>`, or that has the given branch (`--root=<folder>`, default `~/.t3/worktrees/openbot`). It fetches the commit over SSH into a local mirror worktree in the BO&CO cache folder (`~/Library/Caches/BO&CO/dev-remote/<host>/<name>` on macOS, `$XDG_CACHE_HOME/openbot/dev-remote` or `~/.cache/openbot/dev-remote` on Linux; also in `git worktree list`), copies the uncommitted files with `rsync` (without the files that git ignores on either computer), installs the dependencies and applies the migrations, and starts `bun run dev app --foreground` there. A file watcher on the host syncs each later change, so HMR shows the edits of the agent on the host. Do not edit the mirror: the next sync replaces it. Each mirror has its own dev profile. Ctrl+C stops the app and the sync. `--dry-run` shows the worktree and the mirror only. Mirrors stay after a stop, so the next start is fast. `bun run dev:remote <ssh host> --prune` removes each mirror of that host whose worktree no longer exists there: the mirror worktree, its `refs/dev-remote/<host>/<name>` ref and its dev profile. It checks the exact remote path that each mirror recorded, skips a mirror with no record or whose dev app runs, and removes nothing when it cannot reach the host; with `--dry-run` it only lists them. |
@@ -589,9 +712,8 @@ only the credential in secure storage for revocation retries at startup, on retu
 and on the next connection attempt. Remote revocation completes when the account API is reachable.
 
 For manual team testing, `bun run dev:test-client` starts a complete two-client harness. The second
-client uses the `BO&CO Dev Test Client wt-<hash>` profile of this worktree (`BO&CO Dev Test Client`
-with `--shared`) and renderer port 5174. `dev:reset` removes the shared one and the legacy
-`BO&CO Dev Host` profile. It does not remove the downloaded
+client uses the `BoCo Dev Test Client wt-<hash>` profile of this worktree (`BoCo Dev Test Client`
+with `--shared`) and renderer port 5174. `dev:reset` removes only the shared BO&CO app and test-client profiles. It does not remove the downloaded
 provider CLIs, which the whole computer shares. Press `Ctrl+C` in the runner terminal
 to stop only the processes started by that runner, or run `bun run dev:stop` from the worktree once
 that terminal is gone. Never stop a dev stack with `pkill -f electron` or `pkill -f bun`: on a
@@ -808,7 +930,7 @@ respective products and services.
 ### Shared macOS hosts
 
 For one native Standard user per tenant, install the normal BO&CO DMG and the optional
-`BO&CO-Host-<VERSION>-arm64.pkg` from the same release. The Host package provides
+`BoCo-Host-<VERSION>-arm64.pkg` from the same release. The Host package provides
 `sudo openbot-host setup --create-user client-acme --create-user client-bravo` and
 `sudo openbot-host verify`. `sudo openbot-host status [--json]` and `sudo openbot-host watch`
 show the update phase, the staged version, and each tenant's work state. No Git checkout, Bun,

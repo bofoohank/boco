@@ -1,3 +1,69 @@
+# Bot OpenBot cho Telegram
+
+Bot OpenBot trên Telegram là `@meetOpenBot` (bot ID `8630107594`). Ứng dụng OpenBot liên kết cuộc trò chuyện bằng liên kết `t.me` dùng một lần. Cuộc trò chuyện được liên kết với máy chủ OpenBot đã tạo liên kết. Mọi người nhắc bot trong nhóm, trả lời bot hoặc gửi tin nhắn trực tiếp. Agent Telegram Orchestrator trên máy chủ OpenBot đó hỏi agent phù hợp rồi trả lời. Không có mã chạy ở đây; tệp này ghi các cài đặt bot trong @BotFather.
+
+Chỉ Signal (`remote/api`) giữ bot token. Telegram gửi mỗi update cho Signal, rồi Signal gọi Bot API cho các máy chủ. Account Worker (`apps/auth-api`) chỉ giữ bot ID và username. Máy chủ không giữ bí mật Telegram.
+
+## Cài đặt BotFather
+
+Tạo bot bằng `/newbot` trong [@BotFather](https://t.me/BotFather) và sao chép token một lần.
+
+- **Privacy mode** (`/setprivacy`): tắt. Khi bật, Telegram không gửi lời nhắc `@meetOpenBot` thông thường đến bot không phải admin của nhóm, nên chỉ câu trả lời đến được bot. Khi tắt, Telegram gửi mọi tin nhắn trong nhóm đến bot. OpenBot chỉ trả lời lời nhắc, câu trả lời cho bot hoặc tin nhắn trong chuỗi trả lời mà agent đang xử lý. Nhóm phải xóa bot rồi thêm lại để cài đặt mới có hiệu lực. Bot có quyền admin nhận mọi tin nhắn trong cả hai trường hợp.
+- **Allow groups**: để bật như mặc định.
+- **Commands**: không đặt lệnh. `/start` chỉ là liên kết từ ứng dụng OpenBot; `stop` là một từ hoặc nút, không phải lệnh.
+- **Profile photo** (`/setuserpic`): ảnh vuông từ 512×512 trở lên, có nền đặc. Telegram lưu ảnh thành JPEG nên nền trong suốt thành màu đen. Telegram hiển thị ảnh trong hình tròn; giữ logo ở giữa.
+- **Name** (`/setname`): `OpenBot`.
+- **About** (`/setabouttext`, tối đa 120 ký tự): giữ văn bản sản phẩm sau đây:
+
+  ```
+  Your OpenBot AI teammates in Telegram. Mention @meetOpenBot in a group or send a direct message to delegate work.
+  ```
+
+- **Description** (`/setdescription`, tối đa 512 ký tự): Telegram hiển thị văn bản này khi cuộc trò chuyện trống. Giữ nguyên văn bản sản phẩm sau đây:
+
+  ```
+  OpenBot brings your AI teammates into Telegram.
+
+  Mention @meetOpenBot in a group, reply to it, or send it a direct message to delegate work, follow progress, and get results without leaving the chat.
+
+  Your AI teammates run in your own OpenBot workspace, with distinct roles, instructions, and context. Use them for research, writing, planning, summaries, and daily work. When an action needs approval, OpenBot asks first.
+
+  To start, connect Telegram in the OpenBot app: Marketplace → Apps → Telegram.
+  ```
+
+Không tự đặt webhook. Signal đặt nó khi khởi động.
+
+## Bí mật
+
+| Nơi lưu | Tên | Giá trị |
+| --- | --- | --- |
+| Worker | `TELEGRAM_BOT_ID` | Phần token trước `:`; không phải toàn bộ token. |
+| Worker | `TELEGRAM_BOT_USERNAME` | Username không có `@`. |
+| Worker | `SLACK_ROUTE_PRIVATE_JWK`, `SLACK_ROUTE_KEY_ID` | Khóa route Slack. Nó cũng ký Telegram route ticket. |
+| Signal | `TELEGRAM_BOT_TOKENS` | Bot token dạng `<bot ID>:<secret>`. Ngăn cách bằng dấu phẩy nếu có nhiều bot. |
+| Signal | `TELEGRAM_WEBHOOK_SECRET` | Giá trị ngẫu nhiên ít nhất 32 byte. Signal dùng nó để tạo webhook secret của từng bot. |
+| Signal | `TELEGRAM_WEBHOOK_ORIGIN` | `https://signal.openbot.run`. Signal đặt webhook của từng bot thành `<origin>/v1/telegram/updates/<bot ID>`. |
+
+Giá trị Worker nằm trong các tệp mã hóa `apps/auth-api/.env.production` và `.env.dev`; giá trị Signal nằm trong `remote/.env.production` đã mã hóa. `scripts/deploy-auth-api.ts` (`bun run api:deploy`) đặt giá trị Worker. Nếu thiếu, các route Telegram trả về 503 `telegram_not_configured`.
+
+Production và development hiện dùng cùng một bot. Một bot chỉ có một webhook, nên kiểm tra cục bộ (xem [docs/messaging.md](../../docs/messaging.md#test-telegram-locally)) chuyển webhook khỏi production. Signal production đặt lại webhook khi khởi động.
+
+Để kiểm tra webhook:
+
+```sh
+curl -s "https://api.telegram.org/bot<token>/getWebhookInfo"
+```
+
+## Giới hạn của Telegram
+
+- Khi bật privacy mode, lời nhắc thông thường không đến bot nếu bot không phải admin của nhóm. Chỉ câu trả lời cho bot và lệnh đến được. Vì vậy privacy mode được tắt.
+- Nhóm cơ bản không có reply thread. OpenBot giữ chuỗi trả lời trong bộ nhớ; sau khi khởi động lại, chuỗi cũ cần lời nhắc hoặc câu trả lời cho bot.
+- Nhóm không có tin nhắn riêng tư. Khi người không phải người yêu cầu nhấn nút chấp thuận, bot trả lời trong cuộc trò chuyện.
+- Bot có thể gửi và nhận tệp tối đa 20 MB.
+- Telegram không gửi lại update. Update đến khi máy chủ ngoại tuyến sẽ mất.
+
+---
+
 # OpenBot Telegram bot
 
 The one OpenBot Telegram bot, `@meetOpenBot` (bot ID `8630107594`). The OpenBot app links a chat

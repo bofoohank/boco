@@ -1,0 +1,7 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+profile boco "/{home/*/{Applications,Desktop,Downloads,.local/bin},opt/BoCo}/BoCo*.AppImage" flags=(unconfined) {
+  userns,
+  include if exists <local/boco>
+}

@@ -1,3 +1,177 @@
+# Phát hành web client
+
+Browser client có cho mọi tài khoản. Bản MVP gồm giao diện trò chuyện dùng chung, đăng nhập email, kết nối host, tệp, các thao tác agent được hỗ trợ và xem trình duyệt từ xa. Người dùng đã hoãn ma trận kiểm tra nhiều trình duyệt ngày 2026-09-21. CI vẫn bắt buộc trước khi merge. Các thay đổi mã nguồn này không tự triển khai hoặc tạo pull request.
+
+## Giao diện ứng dụng dùng chung
+
+Trình duyệt dùng các thành phần hiện có `AccountLogin`, `PageRail`, `ServerRail`, `Sidebar`, `Conversation`, `AgentSettingsPanel` và `FirstAgentSetup`. Sau đăng nhập, nó kết nối host đầu tiên sẵn có và chọn một agent cùng nhóm. Không có web dashboard, màn hình chào mừng, thanh công cụ trò chuyện riêng hoặc biểu mẫu lời mời luôn hiển thị. Lời mời dùng hộp thoại **Add remote server** hiện có.
+
+Cuộc trò chuyện nhận `ConversationRuntime` rõ ràng. Desktop vẫn gọi qua preload; web adapter dùng kết nối host đã xác thực. Bản nháp trình duyệt chỉ ở trong bộ nhớ. Thao tác chỉ có trên native bị ẩn. Truyền hình trình duyệt từ xa dùng panel trình duyệt chung của desktop qua runtime riêng. Trên điện thoại (con trỏ cảm ứng và màn hình hẹp hoặc chiều cao ngang), client trước tiên hiển thị `WebPhoneAppScreen` với liên kết đến ứng dụng điện thoại trên App Store và Google Play. Liên kết hoặc thông tin quay lại trong địa chỉ (lời mời, plugin, thanh toán, đăng nhập) bỏ qua màn hình này vì client xóa liên kết khỏi địa chỉ khi đọc. Sau **Continue in browser**, được trình duyệt ghi nhớ, màn hình nhỏ chuyển giữa pane trò chuyện và workspace hiện có. Bố cục điện thoại này được giữ, không mở rộng. Bố cục desktop giữ nguyên. Quyền sở hữu trình duyệt và phục hồi stream vẫn cần các bước kiểm tra phát hành dưới đây.
+
+## Phạm vi xem xét
+
+Xem xét và phát hành theo thứ tự. PR 1–4 tạo bản đầu tiên dùng được.
+
+| PR | Phạm vi | Phần chính |
+| --- | --- | --- |
+| 1 | Browser entry, khung giao diện chung, ranh giới runtime có kiểu, preview | `apps/auth-api/src/routes/app*`, renderer `web-client`, shared sidebar, approval và preview component |
+| 2 | Mã email, phiên cookie, account endpoint giới hạn, CSRF và thu hồi | `apps/auth-api/src/server/browser-api.ts`, browser API route, remote session binding |
+| 3 | Cookie mode của danh mục, xác minh host, lời mời, kết nối và trạng thái thiết lập | `packages/team-client/src/remote-directory.ts`, renderer `web-runtime.ts`, Web Lock |
+| 4 | Lịch sử, cập nhật trực tiếp, văn bản, dừng, câu hỏi, chấp thuận và phục hồi bản nháp | `web-client-context.tsx`, `WebWorkspace.tsx` |
+| 5 | Tệp, hủy, preview chung, tìm kiếm, ghim/ẩn và thao tác ngược | Shared file sender, web runtime, shared file panel, search component |
+| 6 | Tạo agent, cài đặt tên/mô tả/mô hình và điều khiển thông báo | `WebAgentSettings.tsx`, quyền host API hiện có |
+| 7 | Điều hướng màn hình nhỏ của khung chung và tích hợp browser panel | Web stylesheet, shared `BrowserLiveView`, team-client browser-view adapter và stream codec |
+
+Trình duyệt ghép các điều khiển SolidJS hiện có; nó không cài preload API giả trong production. Điều khiển trò chuyện dùng chung đã nhận dữ liệu có kiểu và callback thao tác. Desktop tiếp tục dùng preload; desktop preview dùng mock hiện có. Web preview riêng triển khai browser runtime với cùng dữ liệu mock.
+
+## Hành vi và giới hạn
+
+- `/api/browser/*` chỉ cung cấp bắt đầu/xác minh email, đọc/đăng xuất phiên, ghi nhận nguồn thanh toán (`checkout-attribution`), danh sách host, gỡ host sở hữu, đọc logo host, bắt đầu/ticket/kết thúc phiên, xem trước/chấp nhận/gửi email lời mời, quản trị thành viên và lời mời host, tên hiển thị, avatar, danh sách/thu hồi phiên (`v1/me/profile`, `v1/me/avatar`, `v1/me/sessions`), thanh toán (`v1/me/billing`, `v1/me/billing/portal`, `v1/me/billing/storage`), máy chủ được lưu trữ (danh sách và tạo `v2/hosting/servers` với `{name, plan, interval, currency}`, `v2/hosting/plans`, xóa `v2/hosting/servers/:id`, và `/wake`, `/restart`, `/status`, `/lifecycle`, `/checkout`), cùng danh sách/xóa site được lưu trữ của tài khoản (`v1/sites`). Web client không còn gọi site qua route đó; site nằm trong **Server settings > Sites** qua `hosted-sites-v1` của host. Đây không phải proxy tổng quát cho tài khoản hoặc host. Mọi lệnh ghi cần cùng origin và `X-OpenBot-Browser: 1`; chúng gửi JSON, trừ tải avatar gửi byte ảnh. Xóa site còn cần `Idempotency-Key`. Logo host chỉ được cấp cho thành viên host đó với `logoKey` hiện tại.
+- Page rail giống desktop: Agents, các trang đã ghim, More, Marketplace, Settings và Help. More liệt kê Routines, Tasks (khi host hỗ trợ), Schedule và Usage; mỗi hàng có nút ghim lên rail. Usage mặc định được ghim. Trình duyệt này lưu ghim (`openbot:rail-pins`). Settings mở trang có tab Profile như desktop (gồm Sign out), Preferences (ngôn ngữ và âm thanh hoàn tất) và nút Billing dưới các tab. Menu máy chủ mở Server settings của host đang kết nối. Trình duyệt lưu hai lựa chọn này kể cả trước đăng nhập (`web-language-preference.ts`, `completion-sound.ts`). Phiên trình duyệt được liệt kê là Desktop; nó có thể ngắt phiên tài khoản khác như desktop. Providers & permissions và cập nhật ứng dụng chỉ có trên desktop.
+- Thông tin đăng nhập chỉ nằm trong cookie. Trình duyệt nhận connection ticket ngắn cho Signal handshake hiện có. Tạo phiên, cấp ticket và kết thúc đều ràng buộc với credential của nó.
+- Website production nhận liên kết lời mời cho `https://api.openbot.run`; yêu cầu vẫn gửi đến origin của website. Dịch vụ khác bị từ chối. Host fingerprint được kiểm tra trước khi dùng.
+- Một tab có thể kết nối đến một host bằng một tài khoản. Tài khoản và host khác có lock riêng. Tab thứ hai nhận thông báo rõ ràng thay vì thay peer của tab đầu.
+- Như mobile, server rail hiển thị trạng thái thật của mọi host. Host chưa có tab nào mở nhận status connection (kết nối và đọc tương thích, không nhận sự kiện) trong một tab đang giữ lock của host đó. Các tab khác biết trạng thái qua `BroadcastChannel`. Tab mở host yêu cầu qua channel; status connection kết thúc phiên rồi bỏ lock, và tab đó chờ 30 giây trước khi xin lock lại. Chỉ tab giữ lock của host đang mở mới báo trạng thái host đó. Tab bị ẩn vẫn thử lại, khác mobile, vì nó giữ lock và không tab nào thay được. Mỗi status connection dùng một Signal socket và host xem người dùng đang hiện diện.
+- Thứ tự rail được lưu trong trình duyệt theo tài khoản. Menu máy chủ có Mute, Notification settings, Usage và Settings. Mute và mức thông báo được lưu theo tài khoản và host (`web-notification-preferences.ts`). Chúng điều khiển thông báo trình duyệt và âm thanh hoàn tất với cùng quy tắc như desktop (`@openbot/team-client/agent-notifications`). Thông báo chỉ hiện khi có tab đang mở và không tab ứng dụng nào đang có focus; các tab chia sẻ tab có focus qua local storage vì tab đại diện cho host thường chạy nền. Trình duyệt xin quyền khi người dùng gửi prompt đầu tiên hoặc bật thông báo trong menu. Âm thanh cũng dừng khi người dùng tắt ở **Account settings > Preferences**. Status connection đọc sự kiện prompt, chấp thuận, lượt hoàn tất và danh sách agent của host để mọi host đang kết nối đều có thể báo. Mỗi click hoặc nhấn phím khởi động lại audio context vì Safari chỉ phát âm thanh sau thao tác người dùng và iOS có thể ngắt.
+
+- Kiểm tra capability ẩn browser view và điều khiển tạo agent hoặc chọn mô hình khi không sẵn có. Host không có phân trang dùng endpoint cuộc trò chuyện đầy đủ. Media và EML không hỗ trợ bị từ chối trước khi truyền. Quyền của host vẫn quyết định cuối cùng cho mọi thao tác.
+- Tạo và sửa agent cùng nhóm theo quyền thành viên hiện có của host. Quản trị host, cài nhà cung cấp và đăng nhập nhà cung cấp chỉ dành cho chủ sở hữu hoặc quản trị viên nếu host có route tương ứng; thành viên không thấy. Xóa agent dùng xác nhận chung và bị ẩn với thành viên; host cũng thực thi giới hạn vai trò.
+- Marketplace đọc catalog công khai ở origin của chính nó. Chủ sở hữu hoặc quản trị viên cài skill, plugin app và agent mới trên host đã kết nối, rồi thêm ví dụ Try skill và prompt plugin vào bản nháp agent. Agent do host thêm từ listing có **Update** khi host phục vụ `agent-update-v1`. Gửi listing và chọn package chỉ có trên desktop. Chủ sở hữu hoặc quản trị viên công bố, cập nhật hoặc hủy công bố share link của agent từ tiêu đề cuộc trò chuyện khi host phục vụ `agent-publish-v1`; host dùng tài khoản của nó để công bố. Plugin app cần đăng nhập trong trình duyệt được cài trên máy host như thao tác quản trị từ xa bằng desktop.
+- Join, marketplace, shared agent, server settings, tìm kiếm toàn cục và tạo kênh dùng view chung trong `src/renderer/src/WorkspaceOverlayViews.tsx` như desktop. Overlay đang mở tạm dừng browser view như desktop; toast thì không.
+- `/app` nhận ba loại liên kết: `?agent=<id>` từ trang agent chia sẻ, bốn trường lời mời từ trang `/join` và `?plugin=<slug>` từ trang plugin. Client xóa các trường sau khi đọc để bí mật lời mời không ở lại thanh địa chỉ hoặc lịch sử. Liên kết mở preview, hộp thoại join hoặc listing; nó không tự cài hoặc tham gia khi chưa nhấn.
+- Billing mở hộp thoại có cùng nội dung như **Desktop Settings > Billing**: gói của từng máy chủ mà tài khoản trả phí. Thao tác mở Stripe Customer Portal trong cùng tab và chỉ ở URL `billing.stripe.com`. Stripe trở lại `/app?billing=portal`. Client xóa trường và mở hộp thoại. Webhook có thể đến sau lượt quay về nên hộp thoại tải lại khi focus.
+- Trang Settings của ứng dụng (quyền, cập nhật), xem xét quyền và công bố site được lưu trữ chỉ có trên desktop. Công bố gửi thư mục máy này qua bộ chọn thư mục và đọc tệp cục bộ trong main process. Trình duyệt có thể liệt kê và mở site của host đã kết nối trong **Server settings > Sites**. Chủ sở hữu hoặc quản trị viên có thể xóa tại đó.
+- Tải lên và tải xuống giữ giới hạn 10 MB của shared client. Số tệp đính kèm tin nhắn dùng giới hạn hợp đồng chung. Hủy truyền gửi file-cancel frame hiện có. Nếu host đã xác nhận tệp đính kèm, hủy sẽ gỡ bản nháp đó sau phản hồi.
+- Preview tệp đính kèm dùng byte đã tải và shared preview panel. Đường dẫn tệp của host và host preview URL không được dùng làm liên kết tệp trong trình duyệt. Blob URL được thu hồi khi đóng preview, đổi host hoặc unmount workspace. Liên kết tệp shared hoặc workspace đọc qua route `/v1/shared-files` hoặc `/v1/workspace-files` của host và mở cùng panel. **Open** trên thẻ tệp mở panel; **Download** lưu tệp.
+- Media trong tin nhắn (`web-attachment-media.ts`): thẻ ảnh không quá 2 MB tải tệp khi trò chuyện hiển thị thẻ rồi hiện thumbnail. Thẻ MP3 hoặc MOV không quá 10 MB có nút phát; click tải cả tệp rồi trình phát bắt đầu. Tệp lớn hơn chỉ có Download. Chỉ PNG, JPEG, GIF, WebP, AVIF, MP3 và MOV nhận object URL, với type lấy từ danh sách đó, không lấy từ file type do host cung cấp: object URL có app origin nên HTML, SVG và XHTML không bao giờ nhận URL đó. Tối đa hai tệp tải cùng lúc. URL dùng chung cache 64 MB; URL ít dùng gần đây nhất bị thu hồi trước. Đổi host hoặc unmount sẽ thu hồi hết. Thumbnail ảnh mở preview panel, không mở image viewer.
+- Câu trả lời trực quan và tệp HTML: trình duyệt không có page URL, nên `web-attachments.ts` tải tệp HTML (không quá 8 MB, có HTML type trên attachment và tệp) rồi frame hiển thị bằng `srcdoc`, với sandbox `allow-scripts allow-forms` như desktop và không bao giờ có `allow-same-origin`. Trang có opaque origin, không đọc được storage hoặc host key của web client. Tối đa bốn trang tải cùng lúc trên một kết nối host vì web client nhận tối đa 10 file transfer mở từ host. Tám trang gần nhất ở trong bộ nhớ. Frame kế thừa CSP của `/app`, nên `script-src` hoặc `default-src` ở đó sẽ chặn mọi trang. Khác desktop: URL tương đối trong trang trỏ đến `/app` origin, còn trình duyệt chặn tải `http:` và private-network từ trang.
+- Agent và kênh đã ghim cùng các mục đã thu gọn được lưu trong local storage theo tài khoản và host, dùng cùng module lưu trữ như desktop. Chỉ ID được lưu. Ghim không xóa cuộc trò chuyện. Đổi thông báo dùng cài đặt hiện có của host, gồm mute và unmute. Truy vấn tìm kiếm không lưu. Thanh công cụ hide/show riêng đã bị gỡ.
+- Hàng đợi của agent đã chọn đến từ queue route của host. Client đọc lại khi host gửi `queue-invalidated`. Steer, cancel, reorder và edit dùng cùng Team API route như desktop client kết nối remote host; edit giữ tin nhắn khi host có `queue-edit-v1`. Một lượt edit đang mở vẫn trong local storage sau reload hoặc đổi host để người dùng có thể thả hold trên host đó. Đăng xuất hủy hold và xóa edit. Nếu host không xác nhận, edit vẫn dành cho cùng tài khoản. Tài khoản khác hoặc phiên bị thu hồi sẽ xóa nó.
+- Kết nối lại đọc trạng thái có thẩm quyền, không gửi lại tin nhắn. Tin nhắn đã gửi hiện trong trò chuyện dưới trạng thái đang chờ, ô soạn vẫn dùng được. Lần gửi lỗi vẫn trong trò chuyện với lý do và **Edit**, **Dismiss**; chỉ có **Retry** khi host có `message-client-id-v1`, trả biên nhận đầu tiên cho `clientMessageId` lặp lại. Yêu cầu tạo agent mới có kết quả không rõ cần đóng biểu mẫu và làm mới trước khi thử lại.
+
+- Truyền browser view dùng stream và input protocol hiện có của host. Panel chung chỉ hiện khi host quảng bá browser control và browser view. Tab, back, forward, reload và thanh địa chỉ dùng cùng Team API route như desktop client của remote host. Picture in Picture chỉ có trên desktop. Live view mở rộng là thẻ có hình dáng của host frame.
+- Copy và paste trong live view dùng clipboard của thành viên, không phải của host, khi host quảng bá `browser-view-clipboard`. Client gửi văn bản dán như một input `paste`; host phát sự kiện `paste` trên phần tử có focus và, nếu trang không hủy, chèn văn bản bằng CDP `Input.insertText`. Copy bắt đầu ở lần nhấn phím bằng `ClipboardItem` chờ phản hồi của host, là một tin nhắn văn bản trên view socket. Host trả lời mọi `copy`. Cut là copy rồi gửi input `cut` sau khi văn bản vào clipboard; host chỉ xóa cùng vùng chọn. Host xử lý từng input của view theo thứ tự. Host không bao giờ đọc hoặc ghi clipboard của chính nó. Trường mật khẩu không cho văn bản. Host theo focus qua shadow root mở và frame: nó đi vào frame cùng origin với trang, hoặc tìm frame khác origin qua CDP (`DOM.describeNode` trên phần tử frame đang có focus cho frame ID; frame ở process khác có target riêng). Input `email` hoặc `number` không có vùng chọn để đọc, nên copy không lấy được văn bản; paste vẫn hoạt động.
+- Không gồm remote desktop đầy đủ, push notification hoặc hoạt động offline. Xem [Remote desktop](#remote-desktop) để biết lý do.
+- Các phần chỉ có trên desktop: trang Settings ứng dụng (quyền, cập nhật), xem xét quyền, công bố hosted site, công bố marketplace, Picture in Picture, các mục Memories, Routines và Files trong cài đặt agent, panel Files của cuộc trò chuyện và hiện tệp trong hệ thống. Trình duyệt hiển thị tệp host trong **Server settings > Storage**.
+
+## Remote desktop
+
+Moonlight Web viewer đã chạy dưới dạng mã trình duyệt: nó dùng WebRTC, WebCodecs và TURN server của host. Chỉ cách tải và signaling socket phụ thuộc Electron. Trên desktop, `RemoteViewerProxy` phục vụ viewer từ origin cục bộ và gửi yêu cầu HTTP cùng signaling socket qua kết nối host.
+
+Trình duyệt không có proxy này. Viewer là mã từ host nên không được chạy trong origin của web app: ở đó nó có thể dùng cookie tài khoản và đọc trang web app. Opaque sandboxed iframe chưa đủ. Viewer đọc `location` để tìm phiên và signaling path, tải khoảng 100 ES module tương đối và mở module Worker từ `import.meta.url`. Service Worker không thể điều khiển opaque iframe. Để phục vụ viewer ở đó, client sẽ phải viết lại và bundle mã của host.
+
+Một thiết kế khả thi dùng viewer origin riêng, ví dụ `viewer.openbot.run`, trên cùng Worker. Origin đó chỉ phục vụ bootstrap page đáng tin cậy và Service Worker. Service Worker gửi yêu cầu viewer đến web app. Web app chuyển chúng qua kết nối host, giới hạn một phiên remote screen. Ngày 2026-09-23, người dùng quyết định không thêm origin này cho MVP.
+
+## Kiểm tra cục bộ
+
+Chạy `bun install --frozen-lockfile` trong worktree mới. Khởi động API bằng `bun run dev:api`. Supervisor chọn và in cổng. Với kiểm tra email tổng hợp cục bộ, `AUTH_EXPOSE_DEVELOPMENT_CODE=true` trả mã phát triển; không bật trong production hoặc in mã và cookie vào nhật ký. Giữ các thuộc tính bảo mật cookie trong development. Trình duyệt từ chối secure loopback cookie cần origin HTTPS cục bộ.
+
+Dùng `bun run storybook --no-open` cho **Web/Workspace/Connected**. Nó dùng cùng desktop mock cho tin nhắn, mô hình, cài đặt và sự kiện. Preview tệp dùng fixture văn bản tổng hợp nhỏ; truyền tệp và stream trình duyệt vẫn cần kiểm tra với host thật. `/app-preview` và story desktop hiện có là bề mặt so sánh. Không commit ảnh chụp.
+
+Chỉ lint tệp đã đổi. CI chịu trách nhiệm typecheck rộng, build, UI check và toàn bộ test suite. Thay đổi team-client dùng chung cũng ảnh hưởng mobile; kiểm tra xác thực bearer và peer connection của nó. Import stream trong main process dùng compatibility re-export. Signal và database schema không đổi.
+
+## Điều kiện phát hành
+
+Kiểm tra API cục bộ bao gồm bắt đầu/xác minh email, khôi phục phiên cookie, danh sách host, từ chối đăng xuất cross-origin, đăng xuất và từ chối cookie đã thu hồi. Kiểm tra browser preview bao gồm render shell, gửi/trả lời văn bản, cài đặt và preview tệp.
+
+Host `bun run dev --isolated` cũng được kiểm tra với in-app browser. Đăng nhập email, tìm host, kết nối WebRTC, tải agent và lịch sử, tin nhắn trực tiếp cùng phản hồi nhà cung cấp, và chuyển tệp JSON vào shared preview panel đều qua. Tin nhắn đã gửi cũng hiện trong desktop app. Đây là kiểm tra cục bộ tập trung, chưa phải toàn bộ điều kiện phát hành. Khi dịch vụ tài khoản cục bộ trả mã phát triển, biểu mẫu web hiển thị mã như biểu mẫu desktop. Production không được bật `AUTH_EXPOSE_DEVELOPMENT_CODE`.
+
+Trước khi bật cờ đã triển khai:
+
+- Hoàn tất CI và so ảnh desktop với trình duyệt cho từng phạm vi xem xét UI.
+- Kiểm tra đăng nhập email sau khi khởi động lại trình duyệt, đăng xuất và thu hồi giữa các tab, cùng lock một tab cho một host. Người dùng đã hoãn ma trận Chrome, Edge, Firefox và Safari.
+- Kiểm tra lời mời hết hạn, thu hồi, đã dùng và sai tài khoản; hướng dẫn khi không có host; host offline hoặc không tương thích; host key không khớp; đổi host và kết nối lại.
+- Kiểm tra phân trang lịch sử, đầu ra trực tiếp, gửi đang chờ hoặc lỗi, stop, chấp thuận, prompt đã trả lời/hết hạn và dọn subscription với host.
+- Kiểm tra byte tệp, preview, giới hạn, hủy khi đang truyền, tải xuống bị ngắt, quyền tạo/cài đặt, capability gate cho host cũ và quyền sở hữu/bỏ takeover.
+- Xác nhận tắt cờ sẽ từ chối đăng nhập, phiên và ticket mới nhưng vẫn cho đăng xuất.
+
+Tác vụ triển khai này không ghi nhận chấp thuận phát hành nhiều trình duyệt hoặc host thật.
+
+### Kiểm tra web cục bộ — 2026-09-21
+
+In-app browser đã truy cập host phát triển cô lập tại `http://localhost:3101/app`. Tài khoản tổng hợp dùng loopback origin khác tab trình duyệt mà người dùng đã đăng nhập. Các kiểm tra sau qua trên host đang chạy:
+
+- Nền và biểu mẫu đăng nhập dễ đọc; từ chối mã sai; dán lại toàn bộ mã thành công; khôi phục phiên và kết nối lại host sau reload.
+- Nhập văn bản, gửi và nhận câu trả lời trực tiếp; chọn câu hỏi của agent và nhận câu trả lời hoàn tất; dừng lượt chạy.
+- Giữ bản nháp khi đổi agent; tìm kiếm cuộc trò chuyện và chuyển đến kết quả tiếp theo.
+- Preview JSON; tải lên tệp văn bản thật, đính kèm tin nhắn và preview đúng nội dung.
+- Hủy tải lên tệp văn bản 8,1 MB, không còn tệp đính kèm trong ô soạn.
+- Đăng xuất xóa phiên ở cả hai tab tài khoản tổng hợp mà không đổi phiên tài khoản riêng của người dùng.
+
+Lượt kiểm tra tìm và sửa lỗi dán toàn bộ mã bắt đầu ở ô OTP đang chọn, prompt hết hạn vẫn còn active và host lock còn sau khi kết nối lỗi. Hủy tải lên giờ được thử trước khi kết nối lại hoặc ngắt kết nối. Test OTP, workspace và runtime tập trung bao phủ các sửa đổi này. Xử lý phím khi shared editor bị vô hiệu hóa đã được kiểm tra ở lượt regression trước.
+
+Đã gọi tải xuống nhưng công cụ trình duyệt không báo sự kiện tải; chưa xác minh byte tệp lưu. Quyết định chấp thuận, đổi giữa hai host, phục hồi kết nối bị ngắt, tương thích host cũ, trường hợp lời mời đặc biệt và ma trận bốn trình duyệt vẫn còn mở. Điều hướng tìm kiếm qua trên lịch sử đã seed; tải kết quả chưa có trong bộ nhớ có test tập trung nhưng không có kiểm tra trực tiếp riêng trên lịch sử lớn. Các kiểm tra cục bộ này không cho phép phát hành hoặc merge.
+
+Lượt theo dõi kiểm tra phone shell chung ở 390 × 844 px. Chuyển chat/workspace, chọn agent, panel cài đặt và mute/unmute thông báo qua với host. Đã tìm và sửa việc account dock chồng điều hướng dưới. Liên kết lời mời sai bị từ chối trong hộp thoại chung. Agent thử nghiệm được tạo qua biểu mẫu chung, hiện ở sidebar và trả phản hồi đầu. Shared browser panel hiển thị frame trực tiếp của landing page cục bộ do host mở. Đã sửa ánh xạ con trỏ qua khoảng trống của màn hình dọc; click liên kết App trên trang host sau đó mở trang đăng nhập. Phím in được nhập văn bản vào biểu mẫu host mà không gửi. Yêu cầu takeover host hiện trong chat; chọn “I’m done” hoàn tất và tiếp tục agent. Chưa xác minh End/PageDown, tranh chấp quyền takeover và bỏ quyền khi ngắt kết nối. Capability mô hình khi tạo agent và hành vi phản hồi cũ có test tập trung. Cập nhật mã phát triển trực tiếp có thể để lỗi host lock đến khi reload; reload thông thường kết nối lại.
+
+Các kiểm tra tập trung sau qua: workspace (13), tạo agent (3), đăng nhập web (4), ghép browser desktop (45), web runtime (12) và ánh xạ con trỏ live view (1). Biome cho tệp đổi và `git diff --check` qua. Test browser desktop phát cảnh báo jsdom canvas đã có. Typecheck rộng, build và toàn bộ test suite dành cho CI.
+
+Nếu yêu cầu đính kèm đến host trước khi kết nối bị hủy, bản nháp không tham chiếu có thể còn trên host: protocol đã phát hành không hủy được HTTP request đã được commit. Hủy trước khi ngắt kết nối giảm khả năng đó nhưng không bảo đảm xóa bản nháp remote đã commit.
+
+### Kiểm tra sau main — 2026-09-21
+
+Sau cập nhật đến main `735bcb3f`, dev stack cô lập hiện có được kiểm tra lại. In-app browser dùng `http://localhost:3101/app` và tài khoản tổng hợp. Gửi/trả lời trực tiếp, giữ bản nháp trò chuyện, host lock của tab thứ hai, đăng xuất xóa cả hai tab thử nghiệm, đăng nhập email, khôi phục phiên và kết nối lại host sau reload đều qua. Tệp văn bản đã tải lên hiển thị đúng nội dung trong shared preview panel. Không có lỗi console trình duyệt. Development reload cho tab thử nghiệm thứ hai lấy host lock; rời tab và reload phục hồi kết nối đầu.
+
+Desktop automation kiểm tra instance của cùng worktree. Shared shell, ô soạn và cài đặt General, Computer Use, Profile, Mobile Connect, Updates hiển thị. Có cảnh báo cleanup reactive và focus đã biết; không thấy runtime error. Không thử cài nhà cung cấp, đăng nhập, cập nhật hoặc ngắt kết nối tài khoản.
+
+Theo dõi phát hiện hai khoảng trống: thao tác chấp thuận lỗi có thể tiếp tục bận và tệp tải xuống không có giới hạn kích thước trong trình duyệt. Shared approval card giờ báo lỗi và cho thử lại. Web runtime từ chối tải tệp trên 10 MB trước khi tạo Blob. Kiểm tra tập trung bao phủ hai trường hợp, gồm giới hạn tải chính xác và byte tệp nhỏ không đổi. Các test tập trung của account API, remote session service, workspace state, file sender và browser-view adapter cũng qua. Dev vẫn chạy; không đổi cờ công khai hoặc triển khai.
+
+Lượt này chưa đóng điều kiện phát hành. Còn phải xác minh trực tiếp lỗi/thử lại chấp thuận, byte tệp đã lưu, đổi giữa hai host, tranh chấp browser ownership và bỏ quyền khi ngắt kết nối, host cũ và ma trận Chrome/Edge/Firefox/Safari. Cấu hình cục bộ hiện có một development host và in-app browser. CI phải chạy kiểm tra rộng.
+
+### Theo dõi tải xuống và takeover — 2026-09-21
+
+Trình duyệt lưu `web-transfer-smoke.txt` vào Downloads. 76 byte của tệp khớp chính xác fixture tải lên tổng hợp, kể cả kết thúc dòng. SHA-256: `622d4809e80e2a16dc269b4518aa3616c8e5bb59ee6f9080e79b2963238db572`. Điều này xác minh byte tệp lưu cho fixture đó, chưa xác minh truyền bị ngắt hoặc tệp lớn.
+
+Yêu cầu browser takeover thật hiện trên web UI và desktop app cô lập tương ứng. Hủy từ web xóa yêu cầu ở cả hai client và tiếp tục agent, agent xác nhận đã hủy. Desktop trở lại ô soạn thông thường. Việc này chưa xác minh tranh chấp quyền nhập hoặc bỏ quyền khi ngắt kết nối. Test tập trung của host browser-view gateway qua cả bốn trường hợp: frame/tỷ lệ con trỏ, quyền, vô hiệu hóa phiên và dọn socket.
+
+Lệnh shell vô hại dùng để tìm yêu cầu chấp thuận hoàn tất mà không hỏi chấp thuận; vì vậy nó không cung cấp bằng chứng quyết định chấp thuận trực tiếp hoặc lỗi/thử lại. Chưa bắt đầu kiểm tra Chrome vì Chrome không chạy; đã yêu cầu quyền khởi động. Các kiểm tra phát hành còn lại vẫn áp dụng, trừ byte tệp đã lưu của fixture được nêu.
+
+### Sidebar dùng chung và đồng nhất Usage
+
+Trình duyệt giờ đưa snapshot `sidebar-layout` và thao tác sửa đổi của host vào shared Sidebar hiện có. Điều này bật điều khiển kéo gốc, menu mục và nhóm mà không cần bản web riêng. Thay đổi bố cục vẫn ở host và theo capability gate; host cũ giữ bố cục mặc định chỉ đọc. Phản hồi muộn của host trước hoặc revision thấp hơn sau sự kiện mới không thay được bố cục hiện tại. Ghim và mục thu gọn dùng `createSidebarPreferences` của desktop, theo tài khoản và host.
+
+Page rail hiển thị vòng Usage và trang Usage trong web client. Dữ liệu đến từ Team API host hiện có, với cùng kiểm tra hợp đồng, điều khiển làm mới và thành phần hình ảnh như desktop. Đổi host xóa Usage và từ chối cập nhật UI cũ. Web preview cũng dùng desktop mock cho Usage và sidebar layout.
+
+Kiểm tra cục bộ bao phủ hiển thị/làm mới mức dùng nhà cung cấp, kéo để ghim/bỏ ghim, tạo mục và gán agent, lưu gán sau reload, thu/mở và xóa mục tạm mà không xóa agent. Đã thử kéo native giữa các mục nhưng browser harness không quan sát được việc di chuyển; cách kéo chung của desktop không đổi. People và cài đặt chỉ desktop nằm ngoài điều khiển web đã triển khai.
+
+### Kênh
+
+Trình duyệt dùng UI kênh của desktop: hàng và menu sidebar, `ChannelCreateDialog`, view `Conversation` chung với nguồn kênh của `createChannelConversation`, và cài đặt kênh với ký ức và routine. `createChannelsController` giữ logic kênh cho cả hai client. Mỗi client cấp `ChannelsEnvironment` và `ChannelsPort`: desktop dùng preload, trình duyệt dùng `createWebChannelsPort` qua kết nối host. Lệnh gọi Team API đến từ `teamChannelsApi` trong `packages/team-client`, có cùng method type như desktop IPC.
+
+Kênh cần capability `channel-chats-v1` của host. Tùy chọn xóa hiện cho chủ sở hữu và quản trị viên; host cũng thực thi vai trò. Trang kênh đến trình duyệt mà không có host preview URL. Tệp được chọn bằng bộ chọn tệp trình duyệt, tải lên như bản nháp và tải xuống qua host. Trình duyệt không thể hiện tệp trong hệ thống hoặc tải nhiều tệp cùng lúc. Kênh đã chọn được lưu trong local storage theo tài khoản và host như desktop.
+
+### Đồng nhất thao tác agent
+
+Trình duyệt dùng context menu Sidebar chung và xác nhận xóa cho duplicate/delete. Nhân bản cần capability hiện có của host. Operation ID giữ ổn định khi kết quả phản hồi không chắc chắn để lần thử lại rõ ràng có thể dùng hợp đồng idempotency của host. Không tự động thử lại. Menu mục cũng có **Duplicate** cho mục tùy chỉnh khi host có `agent-duplication` và `sidebar-layout`. Nó gọi cùng thao tác nhân bản agent một lần cho mỗi agent trong mục, không thêm Team API route. Xóa làm mới trạng thái host và xóa bản nháp cục bộ cùng ghim của agent đã xóa. Các hàm activity và avatar state chung của desktop giờ dùng trạng thái cuộc trò chuyện web đã tải cùng prompt/chấp thuận đang chờ; cuộc trò chuyện chưa tải không tạo activity hoặc số chưa đọc giả.
+
+Kiểm tra trực tiếp chỉ nhân bản agent Web Smoke tổng hợp, chọn bản sao duy nhất, hủy hộp thoại xóa đầu, rồi xóa bản sao tạm qua xác nhận chung. Bản gốc còn và được chọn lại. Không thấy browser runtime error. Không cần UI component, host protocol, database migration hoặc thay đổi mobile native mới.
+
+### An toàn và lần dùng đầu của MVP — 2026-09-21
+
+Tài khoản không có host giờ nhận chỉ dẫn thiết lập, liên kết tải desktop, làm mới và hộp thoại lời mời hiện có trong pane trò chuyện. Có thể thử lại khi danh mục lỗi. Lời mời dùng một lần đã nhận có thể thử lại kết nối host mà không tiêu thụ lời mời lần nữa, kể cả khi trình duyệt đã nối host khác.
+
+Lần gửi đã xác nhận vẫn được xác nhận nếu đọc lịch sử sau đó lỗi. Lần gửi chưa rõ giữ bản nháp và yêu cầu người dùng xem lại rõ ràng; không tự gửi lại. Thu hồi xóa ngay trạng thái trò chuyện riêng tư kể cả khi yêu cầu danh mục đang chờ. Bản nháp controller bị xóa khi thu hồi hoặc đổi host, nhưng giữ qua kết nối lại tạm thời.
+
+Phiên browser-view đóng trước khi peer bị hủy rõ ràng. Attachment draft ID đã hoàn tất được theo dõi theo host và bỏ trước khi đổi hoặc kết thúc quyền truy cập. Attachment đã gửi không bị xóa. Kết nối lại cùng host giữ bản nháp. Dọn dẹp được thử hết sức nếu host không sẵn có. Dọn dẹp rõ ràng bị lỗi được thử lại sau khi kết nối thành công đến cùng host. API đã phát hành không thể tìm lại bản tải lên mà host đã commit nhưng phản hồi chứa attachment ID bị mất; dọn host draft vẫn chịu trách nhiệm cho các tệp đó.
+
+Kiểm tra tập trung qua: workspace 25 test, account UI 6, runtime 23 và Biome cho tệp đổi. Kiểm tra in-app browser trực tiếp bao phủ tài khoản mới không có host, làm mới, phản hồi lời mời sai, đăng xuất, đăng nhập development host và mở/đóng browser view hiện có. Không thấy console error trong lượt đó.
+
+Remote desktop đầy đủ đã hoãn (xem [Remote desktop](#remote-desktop)). Xem trình duyệt từ xa và takeover dùng host API hiện có. Các khoảng trống kiểm tra trực tiếp trước đó vẫn được ghi ở trên; test tập trung không xác nhận đầy đủ việc đổi hai host hoặc tranh chấp chủ sở hữu. Kiểm tra rộng giao CI. Development vẫn chạy và cờ phát hành công khai chưa bật.
+
+### Theo dõi xác minh PR — 2026-09-21
+
+CI qua trên `50bfa658`, gồm Check, API, cả hai desktop shard, browser smoke, Storybook, Cloudflare preview, remote, hosted sites và Surfaces. NorbiAI hết 15 phút mà không có kết quả review. Hết hạn đó không phải phát hiện lỗi mã hoặc review thành công. PR vẫn mở và tác vụ này không được merge.
+
+Kiểm tra ngắt kết nối trình duyệt trực tiếp tìm ra host session leak: stream đóng đột ngột vẫn chiếm một browser-view slot. Gateway giờ xóa phiên đã tách. Năm test tập trung qua; năm chu kỳ unload/reconnect trang liên tiếp đều mở lại browser view của host thật mà không hết giới hạn phiên.
+
+Hai host cô lập kết nối cùng dịch vụ tài khoản và Signal cục bộ. Trình duyệt đổi giữa chúng, gửi tin nhắn đến host thứ hai, nhận câu trả lời và khôi phục đúng lịch sử khi quay lại từng host. Câu trả lời của host thứ hai không hiện trong cuộc trò chuyện host đầu. Văn bản chưa gửi bị xóa khi đổi host và không chuyển sang host khác. Không thấy console error. Host cục bộ phụ phải cho cùng Signal URL trong Electron CSP mà dịch vụ tài khoản chung trả về trong ticket.
+
+Theo dõi chấp thuận phát hiện lượt bị ngắt xóa prompt nhưng giữ approval trong web state. Web controller giờ xóa approval theo agent, thread và turn đã hoàn tất như desktop. Workspace suite tập trung qua 26 test, gồm xóa approval bị ngắt trong khi approval của turn và agent khác vẫn còn.
+
+Vẫn chưa xác minh trực tiếp lỗi/thử lại của approval: lệnh vô hại không tạo thẻ approval thủ công, kể cả sau khi tắt tự động chấp thuận cho agent thử nghiệm tạm. Agent đó được gỡ qua xác nhận chung. Test approval lỗi/thử lại tập trung trước đó vẫn là bằng chứng cho đường này. Tranh chấp takeover giữa các tài khoản riêng cũng chưa xác minh; lượt trực tiếp kiểm tra lock tab cùng tài khoản và phục hồi browser stream. Kiểm tra cờ phát hành và ma trận nhiều trình duyệt vẫn được hoãn.
+
+---
+
 # Web client delivery
 
 The browser client is available to all accounts. The MVP includes shared chat UI,

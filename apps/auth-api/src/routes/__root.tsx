@@ -18,12 +18,15 @@ import { loadSiteChrome } from "../lib/site-locale";
 import { OPENBOT_SECURITY_HEADERS, openBotRootHead } from "../lib/site-metadata";
 import type { SiteChrome } from "../lib/site-text";
 
-const NOT_FOUND_TITLE = "Page not found · OpenBot";
+const NOT_FOUND_TITLE = "Page not found · BO&CO";
 
 export const Route = createRootRoute({
   beforeLoad: () => ({ siteUrl: servingSiteUrl(), locale: requestLocale() }),
   loader: async ({ context }) => {
-    const [page, site] = await Promise.all([loadPageText(context.locale, rootPageText), loadSiteChrome("en")]);
+    const [page, site] = await Promise.all([
+      loadPageText(context.locale, rootPageText),
+      loadSiteChrome(context.locale),
+    ]);
     return { ...page, site };
   },
   shouldReload: false,
@@ -52,7 +55,7 @@ function RootError(props: ErrorComponentProps) {
   const [fallback, setFallback] = createSignal<PageText<RootPageText> & { site: SiteChrome }>();
   onSettled(() => {
     if (loaded()) return;
-    void Promise.all([loadPageText("en", rootPageText), loadSiteChrome("en")]).then(([page, site]) =>
+    void Promise.all([loadPageText("vi", rootPageText), loadSiteChrome("vi")]).then(([page, site]) =>
       setFallback({ ...page, site }),
     );
   });
@@ -71,7 +74,7 @@ const NO_SCRIPT_STYLE = "<style>[data-revealed=false],[data-revealed=false] *{op
 
 function RootDocument(props: { children: JSX.Element }) {
   const chrome = useRouteSiteChrome();
-  const lang = () => chrome()?.lang ?? "en";
+  const lang = () => chrome()?.lang ?? "vi";
   const dir = () => chrome()?.dir ?? "ltr";
   return (
     <html lang={lang()} dir={dir()}>

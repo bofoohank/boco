@@ -38,6 +38,8 @@ async function build(): Promise<void> {
   const identity = required("HOST_APPLICATION_IDENTITY");
   const installer = required("HOST_INSTALLER_IDENTITY");
   const keychain = required("HOST_SIGNING_KEYCHAIN");
+  const teamId = required("BOCO_APPLE_TEAM_ID");
+  if (!/^[A-Z0-9]{10}$/.test(teamId)) throw new Error("Invalid BOCO_APPLE_TEAM_ID.");
   if (
     !identity.startsWith("Developer ID Application:") ||
     !installer.startsWith("Developer ID Installer:") ||
@@ -48,22 +50,23 @@ async function build(): Promise<void> {
     await command("/usr/libexec/PlistBuddy", [
       "-c",
       "Print CFBundleShortVersionString",
-      "dist/mac-arm64/OpenBot.app/Contents/Info.plist",
+      "dist/mac-arm64/BO&CO.app/Contents/Info.plist",
     ])
   ).trim();
-  if (appVersion !== version) throw new Error("OpenBot.app and Host package versions differ.");
-  const temp = await mkdtemp(join(tmpdir(), "openbot-host-build-"));
+  if (appVersion !== version) throw new Error("BO&CO.app and Host package versions differ.");
+  const temp = await mkdtemp(join(tmpdir(), "boco-host-build-"));
   const payload = join(temp, "payload");
   const installerScripts = join(temp, "scripts");
-  const destination = resolve(`dist/OpenBot-Host-${version}-arm64.pkg`);
+  const destination = resolve(`dist/BoCo-Host-${version}-arm64.pkg`);
   try {
     await mkdir(join(payload, HOST_MANAGER_DIRECTORY), { recursive: true });
-    for (const name of ["host-manager", "openbot-host"]) {
+    for (const name of ["host-manager", "boco-host"]) {
       await command("bun", [
         "build",
         `scripts/${name}.ts`,
         "--compile",
         "--target=bun-darwin-arm64",
+        "--env=BOCO_APPLE_TEAM_ID*",
         "--outfile",
         join(payload, HOST_MANAGER_DIRECTORY, name),
       ]);
@@ -92,7 +95,7 @@ async function build(): Promise<void> {
         "--options",
         "runtime",
         "--identifier",
-        `app.openbot.host.${name}`,
+        `app.boco.host.${name}`,
         ...(name === "create-tenants" ? [] : ["--entitlements", "build/macos/host-updates/entitlements.plist"]),
         binary,
       ]);
@@ -106,10 +109,10 @@ async function build(): Promise<void> {
       ]);
     }
     for (const [source, target] of [
-      ["openbot-host", "/usr/local/bin/openbot-host"],
-      ["openbot-relaunch.sh", `${HOST_MANAGER_DIRECTORY}/openbot-relaunch.sh`],
-      ["app.openbot.host-manager.plist", "/Library/LaunchDaemons/app.openbot.host-manager.plist"],
-      ["app.openbot.desktop.relaunch.plist", "/Library/LaunchAgents/app.openbot.desktop.relaunch.plist"],
+      ["boco-host", "/usr/local/bin/boco-host"],
+      ["boco-relaunch.sh", `${HOST_MANAGER_DIRECTORY}/boco-relaunch.sh`],
+      ["app.boco.host-manager.plist", "/Library/LaunchDaemons/app.boco.host-manager.plist"],
+      ["app.boco.desktop.relaunch.plist", "/Library/LaunchAgents/app.boco.desktop.relaunch.plist"],
     ] as const) {
       await mkdir(dirname(join(payload, target)), { recursive: true });
       await copyFile(`build/macos/host-updates/${source}`, join(payload, target));

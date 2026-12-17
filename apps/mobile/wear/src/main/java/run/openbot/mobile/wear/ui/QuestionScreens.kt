@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,12 +26,12 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchQuestion
-import run.openbot.mobile.wear.core.WatchQuestionWait
-import run.openbot.mobile.wear.core.WatchWait
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchQuestion
+import run.boco.mobile.wear.core.WatchQuestionWait
+import run.boco.mobile.wear.core.WatchWait
 
 val WatchQuestionWait.single: WatchQuestion?
   get() = questions.singleOrNull()?.takeIf { !it.multiSelect }

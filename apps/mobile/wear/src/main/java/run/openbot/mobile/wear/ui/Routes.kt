@@ -1,9 +1,9 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import android.net.Uri
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
-import run.openbot.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.AgentKey
 
 enum class RouteKind(val path: String) {
   Agent("agent"),

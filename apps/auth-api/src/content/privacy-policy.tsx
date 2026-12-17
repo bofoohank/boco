@@ -964,9 +964,9 @@ export function PrivacyPolicy() {
         the Platform and cannot be disabled without affecting its core functionality.
       </p>
       <p>
-        When you choose a language on the openbot.run website, the website saves that choice in the{" "}
-        <code>openbot_lang</code> cookie for one year, so that the next pages open in the same language. The cookie
-        holds only the language code. To remove it, clear the site data of openbot.run.
+        When you choose a language on this website, it saves that choice in the <code>boco_lang</code> cookie for one
+        year, so that the next pages open in the same language. The cookie holds only the language code. To remove it,
+        clear this site's data.
       </p>
 
       <h2>Children's Privacy</h2>

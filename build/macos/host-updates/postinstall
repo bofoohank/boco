@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C
-ROOT='/Library/Application Support/OpenBot/HostManager'
-"$ROOT/openbot-host" --verify-installation
+ROOT='/Library/Application Support/BoCo/HostManager'
+"$ROOT/boco-host" --verify-installation
 if [ -f "$ROOT/config.json" ] && [ ! -L "$ROOT/config.json" ]; then
-  launchctl bootstrap system /Library/LaunchDaemons/app.openbot.host-manager.plist
+  launchctl bootstrap system /Library/LaunchDaemons/app.boco.host-manager.plist
 fi
-echo 'OpenBot Host installed. Run sudo openbot-host setup, then sudo openbot-host verify.'
+echo 'BO&CO Host installed. Run sudo boco-host setup, then sudo boco-host verify.'

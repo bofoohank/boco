@@ -1,5 +1,111 @@
 # Umbrel
 
+> BO&CO chưa phát hành ứng dụng Umbrel riêng. Cửa hàng và ứng dụng bên dưới thuộc OpenBot; dùng tạm để kết nối trong giai đoạn chuẩn bị mã nguồn.
+
+Ứng dụng Umbrel chạy [OpenBot image](docker.md) trên máy chủ gia đình [Umbrel](https://umbrel.com). Đây là [máy chủ tự lưu trữ](self-hosted-server.md) của tài khoản bạn. Bạn dùng nó từ ứng dụng máy tính, iPhone hoặc `openbot.run/app` như mọi máy chủ khác.
+
+## Cài đặt
+
+Ứng dụng có trong community app store của OpenBot: [openbot-hub/openbot-umbrel-store](https://github.com/openbot-hub/openbot-umbrel-store). Nó chưa có trong Umbrel App Store chính thức.
+
+1. Trên Umbrel, mở **App Store**.
+2. Mở menu **⋯** ở góc trên bên phải và chọn **Community App Stores**.
+3. Dán `https://github.com/openbot-hub/openbot-umbrel-store` và chọn **Add**.
+4. Mở cửa hàng **OpenBot** và cài **OpenBot**.
+
+Umbrel giữ dữ liệu ứng dụng trong thư mục mang app id của nó, ở đây là `openbot-server`. Ứng dụng OpenBot từ cửa hàng khác có id khác và không nhận dữ liệu đó.
+
+## Đăng nhập
+
+1. Mở ứng dụng từ màn hình chính Umbrel.
+2. Trang thiết lập hiển thị màn hình đăng nhập. Nhập email và chọn **Send sign-in code**.
+3. Nhập mã OpenBot gửi qua email. Trang sẽ đăng nhập khi bạn nhập đủ mã.
+4. Trang cho biết khi máy chủ trực tuyến. Sau đó mở OpenBot trên máy tính, điện thoại hoặc tại `openbot.run/app`, đăng nhập bằng cùng email và chọn máy chủ.
+5. Kết nối nhà cung cấp từ ứng dụng, như trên [máy chủ được lưu trữ](hosted-servers.md#providers).
+
+Máy chủ có tên mặc định là `OpenBot`. Để đổi tên, mở Server Settings trong ứng dụng.
+
+Trang thiết lập chỉ hiển thị trạng thái và đăng nhập máy chủ. Để đăng xuất hoặc dùng tài khoản khác, mở terminal của ứng dụng trong Umbrel (**Settings › Advanced settings › Terminal**) và chạy `openbot logout`. Các lệnh khác trong [Commands](docker.md#commands), như `openbot mobile-connect` và `openbot login --claim`, cũng có ở đó.
+
+## Trang thiết lập
+
+`OPENBOT_SETUP_PAGE_PORT` khởi động trang trong container. Trang là một phần của OpenBot: `src/main/server-setup-page.ts` phục vụ entry `server-setup` của renderer build (`out/renderer/server-setup.html` và `assets/`). Entry ở `src/renderer/src/features/server-setup/` hiển thị màn hình `AccountLogin` dùng chung của ứng dụng. Trang chỉ chạy trong OpenBot image, nơi `/opt/OpenBot/hosted/mode` là `container`. Máy chủ tự lưu trữ chạy bằng systemd sẽ ghi cảnh báo và không khởi động trang.
+
+Umbrel yêu cầu mật khẩu Umbrel trước khi gửi yêu cầu đến trang. Trên umbrelOS cũ, dịch vụ `app_proxy` của Compose làm việc này. umbrelOS 2.0 bỏ dịch vụ đó và dùng app gateway riêng. Trang lắng nghe trên mọi địa chỉ của container, nên ứng dụng khác trên mạng Docker của Umbrel có thể truy cập mà không cần mật khẩu. Vì vậy trang:
+
+- chỉ có bốn yêu cầu: trạng thái, gửi mã, đăng nhập bằng mã và thử lại sau lỗi tài khoản. Trang không có đăng xuất, claim máy chủ, đổi tên hoặc mã Mobile Connect.
+- từ chối đăng nhập và gửi mã khi máy chủ đã có phiên, kể cả phiên mà dịch vụ tài khoản chưa xác nhận. Ứng dụng khác không thể chuyển máy chủ sang tài khoản của họ hoặc xóa phiên.
+- chỉ nhận mã cho lần đăng nhập hiện tại. Ứng dụng khác không thể hoàn tất lần đăng nhập cũ sau khi bạn yêu cầu mã mới.
+- chỉ nhận yêu cầu có header `x-openbot-setup` của trang, ở dạng form và từ cùng origin khi trình duyệt cung cấp origin. Trang web khác không thể gửi yêu cầu qua trình duyệt của bạn.
+- không hiển thị bí mật. Trang chỉ hiển thị email tài khoản và tên máy chủ.
+- chỉ phục vụ trang và các tệp build trong `assets/`, với chính sách bảo mật nội dung của cửa sổ ứng dụng và không có nguồn bên ngoài.
+
+Trước khi máy chủ đăng nhập, ứng dụng khác trên mạng đó có thể đăng nhập nó vào tài khoản của họ trước. Hãy đăng nhập ngay sau khi cài. Sau đó trang hiển thị email của tài khoản sở hữu máy chủ.
+
+Trang dùng ngôn ngữ và bảng màu của trình duyệt.
+
+## Cập nhật
+
+Umbrel cài bản mới khi app store có bản đó. Bản ứng dụng mới ghim image mới bằng digest. OpenBot không tự cập nhật trong container và **Server settings › Updates** không có tùy chọn cập nhật. Không quay lại phiên bản cũ; xem [Upgrades](docker.md#upgrades).
+
+## Tạo ứng dụng cho bản phát hành
+
+```sh
+bun scripts/umbrel-app.ts --version <x.y.z> [--id <app id>]
+bun scripts/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
+```
+
+Script ghi vào `.openbot-build/umbrel/<app id>`: manifest và tệp Compose có app id, phiên bản và digest của image index trên GHCR, thư mục `data` trống, hook `pre-start` và `seccomp.json`. Sao chép thư mục này vào app store với tên thư mục bằng app id. App id mặc định là `openbot`. Trong community app store, app id phải bắt đầu bằng id của cửa hàng. Bản phát hành phải có trang thiết lập; bản 0.71.0 và cũ hơn không có.
+
+Community app store tạo ứng dụng `openbot-server` bằng script này. Workflow `update.yml` tìm bản phát hành mới mỗi sáu giờ, chạy script của bản đó với `--id openbot-server` và commit thư mục. Nó bỏ qua bản phát hành có template không chứa app id và không trở về bản cũ. Umbrel đề nghị cập nhật khi cửa hàng có bản mới. Để tạo ứng dụng ngay, chạy workflow trong tab Actions của cửa hàng.
+
+| Tệp | Công dụng |
+| --- | --- |
+| `umbrel-app.yml` | Manifest. Umbrel mở ứng dụng trên cổng 4180. Biểu tượng là `openbot.run/icon-512x512.png`, trừ khi dùng `--official`. |
+| `docker-compose.yml` | Container, với cùng tùy chọn như `docker/compose.yaml`. Umbrel gửi yêu cầu của ứng dụng đến trang thiết lập trên cổng 8080. |
+| `data/.gitkeep` | Giữ thư mục nguồn của bind mount `/data` trong app store. Linter của Umbrel cần tệp này. |
+| `hooks/pre-start` | Tạo thư mục dữ liệu và giao nó cho UID 1000, người dùng của image. |
+| `seccomp.json` | Bản sao `docker/seccomp.json`. Container dừng nếu thiếu; xem [Security](docker.md#security). |
+
+### Umbrel
+
+> BO&CO has not published an Umbrel app. The store and app below belong to OpenBot and are a temporary option while BO&CO source is being prepared. App Store chính thức
+
+`--official` tạo ứng dụng cho [getumbrel/umbrel-apps](https://github.com/getumbrel/umbrel-apps): id `openbot` và không có dòng `icon`, vì Umbrel giữ biểu tượng và ảnh giới thiệu của cửa hàng này trong kho khác. Umbrel thêm ảnh giới thiệu. `--submission` ghi URL của pull request gửi đến cửa hàng vào manifest. Linter của Umbrel chấp nhận gói khi có URL đó:
+
+```sh
+npm run lint:apps -- openbot --check-images
+```
+
+Ghi các lý do sau trong pull request theo yêu cầu của Umbrel:
+
+- `security_opt`: Electron sandbox trong image tạo user namespace. Seccomp profile mặc định của Docker từ chối các lệnh gọi đó và container dừng. `seccomp.json` là profile mặc định có thêm một quy tắc: `clone` và `unshare` không giới hạn flag (xem [Security](docker.md#security)). `no-new-privileges` cũng được bật.
+- `restart: unless-stopped`: OpenBot thoát với mã 0 khi chủ sở hữu khởi động lại máy chủ từ Server Settings. Với `on-failure`, ứng dụng sẽ tiếp tục dừng.
+
+`bun run test:server-setup-page` chạy trang thiết lập với dịch vụ tài khoản giả trong Chrome và ghi `.openbot-build/server-setup-page-e2e/report.json`.
+
+## Kiểm tra trên umbrelOS
+
+Ứng dụng đã được kiểm tra trên umbrelOS 2.0.2 trong container (`ghcr.io/getumbrel/umbrelos`, arm64, Docker Desktop trên macOS), với trang thiết lập của nhánh này trên image 0.71.0:
+
+- umbreld cài `openbot-server` từ community app store. Nó nhận `seccomp.json`; hook `pre-start` giao thư mục dữ liệu cho UID 1000 với mode 0700. Electron sandbox khởi động.
+- Khi chưa đăng nhập Umbrel, cổng ứng dụng chuyển trình duyệt đến trang đăng nhập Umbrel. Sau đó trang thiết lập hiển thị màn hình đăng nhập OpenBot.
+- Sau khi khởi động lại ứng dụng trong umbreld, dữ liệu và `openbot.db` vẫn còn.
+- `openbot logout` chạy trong container của ứng dụng.
+- Linter của Umbrel (`lint:apps`) không báo lỗi trên ứng dụng `--official` có submission URL.
+
+## Chưa xác nhận
+
+- Chưa cài ứng dụng trên Umbrel Home, Raspberry Pi hoặc máy x86_64. Chưa biết Umbrel review có chấp nhận `security_opt: seccomp=${APP_DATA_DIR}/seccomp.json` hay không. Không ứng dụng nào trong Umbrel store chính thức đặt seccomp profile.
+- Chưa kiểm tra AppArmor. Kernel thử nghiệm không có AppArmor. Trên umbrelOS 2.0.1 (Docker 28.5.0) có AppArmor, người dùng báo container dừng khi khởi động với `Permission denied` từ kiểm tra user namespace (#14843, #21460, #28732). Chưa xác nhận nguyên nhân trên mọi thiết bị. [User namespace check](docker.md#user-namespace-check) có các lệnh tìm nguyên nhân.
+- Chưa mở trang Terminal của Umbrel. `openbot logout` được chạy bằng `docker exec` trong container.
+- Cửa hàng được thêm bằng API của umbreld, không phải từ trang App Store. Cửa hàng chưa có ứng dụng trước bản phát hành đầu tiên có trang thiết lập nên bài kiểm tra đã sao chép ứng dụng vào bản clone của cửa hàng.
+- Chưa kiểm tra bản sao lưu dữ liệu ứng dụng của Umbrel. Bản sao lưu phải có toàn bộ `/data`; xem [Data](docker.md#data).
+
+---
+
+# Umbrel
+
 The Umbrel app runs the [OpenBot image](docker.md) on an [Umbrel](https://umbrel.com) home server. It
 is a [self-hosted server](self-hosted-server.md) of your account. You use it from the desktop app, the
 iPhone app or `openbot.run/app`, as any other server.

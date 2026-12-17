@@ -1,12 +1,12 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import run.openbot.mobile.wear.data.WatchStore
-import run.openbot.mobile.wear.data.WidgetSource
-import run.openbot.mobile.wear.surface.WearSurfaces
+import run.boco.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.data.WidgetSource
+import run.boco.mobile.wear.surface.WearSurfaces
 
 object WearRefresh {
   const val FRESHNESS_MS = 5_000L

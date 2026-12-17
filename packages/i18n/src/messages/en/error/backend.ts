@@ -2,7 +2,7 @@ import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.backend", {
   "error.backend.eventsUnavailable": "Events are not available on this host.",
-  "error.backend.databaseIntegrity": "OpenBot database failed its integrity check.",
+  "error.backend.databaseIntegrity": "BO&CO database failed its integrity check.",
   "error.backend.creditsHoldAdminOnly": "Only an owner or admin of this server can let agents use credits.",
   "error.backend.creditsHoldShort": "There are not enough credits yet.",
   "error.backend.creditsHoldAgentsOff":
@@ -21,8 +21,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.browserViewLimit": "Too many browser views are open on this host.",
   "error.backend.browserViewEnded": "The live view of this page ended.",
   "error.backend.browserViewFailed": "The live view of this page failed.",
-  "error.backend.windowTemporarilyUnavailable": "The OpenBot window is temporarily unavailable.",
-  "error.backend.windowUnavailable": "The OpenBot window is unavailable.",
+  "error.backend.windowTemporarilyUnavailable": "The BO&CO window is temporarily unavailable.",
+  "error.backend.windowUnavailable": "The BO&CO window is unavailable.",
   "error.backend.sunshineApiHttp": "Sunshine API failed with HTTP {status}.",
   "error.backend.sunshinePortsUnavailable": "Could not reserve a free Sunshine port family for Remote Desktop.",
   "error.backend.moonlightPortsUnavailable": "Could not reserve a free Moonlight WebRTC port range for Remote Desktop.",
@@ -37,7 +37,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.moonlightRejectedPairing": "Moonlight rejected Sunshine pairing.",
   "error.backend.moonlightNoPin": "Moonlight did not return a pairing PIN.",
   "error.backend.moonlightPairingIncomplete": "Moonlight pairing did not complete.",
-  "error.backend.moonlightWebNotEmbedded": "Moonlight Web is not an OpenBot embedded build.",
+  "error.backend.moonlightWebNotEmbedded": "Moonlight Web is not an BO&CO embedded build.",
   "error.backend.moonlightEmptyResponse": "Moonlight returned an empty response.",
   "error.backend.remoteDesktopTimeout": "Remote desktop request timed out.",
   "error.backend.moonlightApiHttp": "Moonlight API failed with HTTP {status}.",
@@ -55,12 +55,12 @@ export const messages = defineMessages("error.backend", {
   "error.backend.browserTeachUnsupported": "This remote host does not support the recording of a task.",
   "error.backend.browserUserControlUnsupported": "This remote host does not support taking control of a browser tab.",
   "error.backend.browserSignInUnsupported": "This remote host cannot take a sign-in from this computer.",
-  "error.backend.browserSignInOpenFailed": "OpenBot could not open the sign-in window.",
+  "error.backend.browserSignInOpenFailed": "BO&CO could not open the sign-in window.",
   "error.backend.browserSignInLoadFailed":
-    "OpenBot could not load the page in the sign-in window. Check the internet connection, then open the sign-in window again.",
-  "error.backend.browserSignInReadFailed": "OpenBot could not read the sign-in from the window.",
+    "BO&CO could not load the page in the sign-in window. Check the internet connection, then open the sign-in window again.",
+  "error.backend.browserSignInReadFailed": "BO&CO could not read the sign-in from the window.",
   "error.backend.browserSignInSitePrompt":
-    "This site asks for its own username and password. OpenBot cannot send that kind of sign-in from this computer.",
+    "This site asks for its own username and password. BO&CO cannot send that kind of sign-in from this computer.",
   "error.backend.browserStopUnsupported": "This remote host cannot stop a page load.",
   "error.backend.browserLocationFailed": "Could not set the location for the page.",
   "error.backend.browserPermissionsUnsupported": "This remote host cannot answer location requests.",
@@ -74,23 +74,23 @@ export const messages = defineMessages("error.backend", {
   "error.backend.sunshineNotReadyReason": "Sunshine did not become ready. {reason}",
   "error.backend.channelLeadModelUnavailable": "The channel lead model is unavailable.",
   "error.backend.contextCompactionIneffective":
-    "Compaction does not make this chat smaller: after two compactions it still uses {percent}% of the model's context window, so OpenBot stops compacting it. Tools and instructions use most of the window. Turn off the MCP servers or computer use that this agent does not need, or select a model with a larger window. Then start a new chat.",
+    "Compaction does not make this chat smaller: after two compactions it still uses {percent}% of the model's context window, so BO&CO stops compacting it. Tools and instructions use most of the window. Turn off the MCP servers or computer use that this agent does not need, or select a model with a larger window. Then start a new chat.",
   "error.backend.contextCompactionStopped":
-    "Two compactions of this chat failed in a row, so OpenBot stops compacting it automatically. Each try sends the whole chat to the model and uses your plan limit. Select Compact now to try again, or start a new chat.",
+    "Two compactions of this chat failed in a row, so BO&CO stops compacting it automatically. Each try sends the whole chat to the model and uses your plan limit. Select Compact now to try again, or start a new chat.",
   "error.backend.contextCompactionRetrying":
-    "The provider could not compact this chat and tries again. New messages in this chat wait until the compaction ends. If it does not end soon, OpenBot stops it and sends your messages.",
+    "The provider could not compact this chat and tries again. New messages in this chat wait until the compaction ends. If it does not end soon, BO&CO stops it and sends your messages.",
   "error.backend.contextCompactionFailed":
     "Compacting this chat failed. The chat did not change. Messages that wait go to the agent now.",
   "error.backend.contextCompactionTimedOut":
-    "Compacting this chat timed out, so OpenBot stopped it. The chat did not change. Messages that wait go to the agent now.",
+    "Compacting this chat timed out, so BO&CO stopped it. The chat did not change. Messages that wait go to the agent now.",
   "error.backend.providerModelAtCapacity":
     "The model is at capacity. The provider tries again in a few minutes. To continue now, stop the turn and choose a different model.",
   "error.backend.providerRetrying":
     "The provider failed this request {attempts} times and tries again. If the agent does not continue, stop the turn.",
   "error.backend.providerRetryingLargeContext":
-    "The provider failed this request {attempts} times and tries again. This chat uses {percent}% of the model's context window. If the agent does not continue, stop the turn: OpenBot then compacts the chat before the next message.",
+    "The provider failed this request {attempts} times and tries again. This chat uses {percent}% of the model's context window. If the agent does not continue, stop the turn: BO&CO then compacts the chat before the next message.",
   "error.backend.sharedDataUnavailable": "Shared data is unavailable.",
-  "error.backend.shuttingDown": "OpenBot is shutting down.",
+  "error.backend.shuttingDown": "BO&CO is shutting down.",
   "error.backend.channelUnconfirmedStart":
     "The channel has an unconfirmed assignment start. Check its outcome before deleting it.",
   "error.backend.channelNotFound": "Channel not found.",
@@ -169,7 +169,7 @@ export const messages = defineMessages("error.backend", {
     "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
   "error.backend.turnNotStarted": "The provider did not start this turn.",
   "error.backend.turnStartUnconfirmed":
-    "{provider} did not confirm in time that it started this message. OpenBot does not send it again, so the work does not run twice. OpenBot waits up to 5 minutes for the agent to start.",
+    "{provider} did not confirm in time that it started this message. BO&CO does not send it again, so the work does not run twice. BO&CO waits up to 5 minutes for the agent to start.",
   "error.backend.turnStartAbandoned": "The agent did not start this message in 5 minutes. Send the message again.",
   "error.backend.routineResultConnectionOff": "This messaging connection is off or removed. Choose another place.",
   "error.backend.routineResultNoDelivery": "This run has no answer to send again.",
@@ -207,7 +207,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.fileGone": "The file does not exist or is already deleted.",
   "error.backend.managedAttachmentChanged": "Managed attachment is missing or has changed: {name}",
   "error.backend.mailboxStateCorrupt":
-    "Mailbox state is corrupt or from a newer OpenBot version; refusing to overwrite it.",
+    "Mailbox state is corrupt or from a newer BO&CO version; refusing to overwrite it.",
   "error.backend.recipientDeleting": "The recipient is being deleted. Retry after deletion finishes.",
   "error.backend.recipientHidden": "This agent is hidden. Restore it to send messages.",
   "error.backend.agentIdUnknown": "No agent has the id {id}. Get the ids from openbot.list_agents, then try again.",
@@ -225,7 +225,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.videoGenerationInterrupted": "Video generation was interrupted.",
   "error.backend.grokVideoNoQuota": "Your Grok account cannot make videos. Generate the video with credits instead.",
   "error.backend.attachmentNotRegularFile": "Only regular files can be attached: {name}",
-  "error.backend.attachmentCopyFailed": "OpenBot could not copy {name}.",
+  "error.backend.attachmentCopyFailed": "BO&CO could not copy {name}.",
   "error.backend.routineNameRequired": "A routine name is required.",
   "error.backend.routineNameTooLong": "The routine name is too long.",
   "error.backend.routineInstructionRequired": "A routine instruction is required.",
@@ -247,15 +247,14 @@ export const messages = defineMessages("error.backend", {
   "error.backend.routineWaitForAgent": "Wait until the agent operation finishes before running a routine.",
   "error.backend.routineRunStarting": "This routine run is still starting. Try again after its turn starts.",
   "error.backend.routineRunNoSession":
-    "OpenBot cannot interrupt the active routine run because its provider session is unavailable.",
+    "BO&CO cannot interrupt the active routine run because its provider session is unavailable.",
   "error.backend.interruptSelf": "An agent cannot interrupt itself.",
   "error.backend.interruptOtherWork":
     "This agent works on a task that your message did not start. Only the user or the sender of that task can stop it.",
   "error.backend.interruptSharedWork":
     "This agent's turn works on your message and also on a message from the user or another agent. Only the user can stop it, with Stop agent in that agent's chat.",
   "error.backend.interruptStarting": "This agent is still starting a turn. Try again after the turn starts.",
-  "error.backend.interruptNoSession":
-    "OpenBot cannot interrupt this agent because its provider session is unavailable.",
+  "error.backend.interruptNoSession": "BO&CO cannot interrupt this agent because its provider session is unavailable.",
   "error.backend.memoryTextRequired": "Memory text is required.",
   "error.backend.memoryTextTooLong": "Memory text is too long.",
   "error.backend.mcpServerGone": "This MCP server no longer exists.",
@@ -286,9 +285,9 @@ export const messages = defineMessages("error.backend", {
   "error.backend.messagePinNotFound": "The message to pin is not in this chat.",
   "error.backend.messagePinLimit": "This chat has 50 pinned messages. Unpin one before you pin another.",
   "error.backend.routineFlowHandoffFailed": "The routine could not pass the work on to this agent.",
-  "error.backend.mcpServerLimit": "OpenBot keeps up to {limit} MCP servers.",
+  "error.backend.mcpServerLimit": "BO&CO keeps up to {limit} MCP servers.",
   "error.backend.mcpServerNameTaken": "An MCP server named {name} already exists.",
-  "error.backend.mcpServerInvalid": "OpenBot cannot save this MCP server configuration.",
+  "error.backend.mcpServerInvalid": "BO&CO cannot save this MCP server configuration.",
   "error.backend.mcpHeaderNameInvalid":
     "Header names cannot contain spaces or symbols such as : ( ) /. Use a name such as Authorization, and put the key or token in Value.",
   "error.backend.mcpServerNoAnswer": "The server did not answer in {seconds} seconds.",
@@ -299,18 +298,18 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpSignInAccountRefused":
     "The server refused the account that you signed in with. Check that this account can use the service. To use another account, sign out, then sign in again.",
   "error.backend.mcpSignInClientRefused":
-    "The sign-in server did not accept OpenBot when it completed the sign-in. Sign in again: OpenBot registers with the server again.",
+    "The sign-in server did not accept BO&CO when it completed the sign-in. Sign in again: BO&CO registers with the server again.",
   "error.backend.googleSignInNeedsAccount":
-    "Sign in to your OpenBot account first. OpenBot needs it to complete a Google sign-in.",
-  "error.backend.googleSignInUnavailable": "OpenBot could not complete the Google sign-in. Try again later.",
+    "Sign in to your OpenBot account first. BO&CO needs it to complete a Google sign-in.",
+  "error.backend.googleSignInUnavailable": "BO&CO could not complete the Google sign-in. Try again later.",
   "error.backend.googleMcpDailyLimit":
-    "{service} reached today's OpenBot limit for this Google account. It works again tomorrow.",
+    "{service} reached today's BO&CO limit for this Google account. It works again tomorrow.",
   "error.backend.googleMcpLimited": "Google limited {service} use for now. Try again later.",
   "error.backend.googleAppsLimitReached":
     "{service} stopped: this server used its monthly credit limit for Google apps. An owner or admin can change the limit in Server Settings > Google apps.",
   "error.backend.googleAppsNoCredits":
     "{service} stopped: this server does not have sufficient credits for more Google app calls. An owner or admin can buy credits in Server Settings > Google apps.",
-  "error.backend.googleAppsCreditsUnavailable": "OpenBot cannot get credits for {service} calls now. Try again later.",
+  "error.backend.googleAppsCreditsUnavailable": "BO&CO cannot get credits for {service} calls now. Try again later.",
   "error.backend.googleAppsMonthlyLimit":
     "This server has no paid Google app calls left this month. Add credits, then try again.",
   "error.backend.mcpSignInAppRefused":
@@ -321,20 +320,20 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpProviderLimit":
     "This agent can use only a limited number of MCP servers. To use this server, turn off an MCP server that the agent does not need.",
   "error.backend.mcpRegistrationRefused":
-    "The sign-in server does not accept OpenBot as an app yet. Your account is not the cause. Use another way to connect, such as a local MCP server.",
+    "The sign-in server does not accept BO&CO as an app yet. Your account is not the cause. Use another way to connect, such as a local MCP server.",
   "error.backend.mcpRegistrationUnavailable":
-    "The sign-in server cannot register OpenBot as an app. Your account is not the cause. To connect, save this server in Marketplace, Apps, then add a sign-in app to it.",
+    "The sign-in server cannot register BO&CO as an app. Your account is not the cause. To connect, save this server in Marketplace, Apps, then add a sign-in app to it.",
   "error.backend.mcpSignInAppNeeded":
-    "The sign-in server cannot register OpenBot as an app. Your account is not the cause. To connect, open this server in Marketplace, Apps, click Test connection, then add a sign-in app.",
+    "The sign-in server cannot register BO&CO as an app. Your account is not the cause. To connect, open this server in Marketplace, Apps, click Test connection, then add a sign-in app.",
   "error.backend.mcpSignInAbandonedGeneric": "The sign-in was abandoned.",
   "error.backend.mcpSignInForgotten": "The MCP sign-in was forgotten while it was running.",
   "error.backend.mcpSignInAbandoned": "The MCP sign-in was abandoned.",
   "error.backend.mcpSignInNoBrowser": "This MCP sign-in cannot open a browser.",
   "error.backend.mcpSignInNotWebPage": "The sign-in address is not a web page.",
   "error.backend.mcpSignInRequired": "This server asks you to sign in. Choose Sign in to continue in your browser.",
-  "error.backend.mcpSignInOnHost": "This server asks for a sign-in. Sign in to it in OpenBot on the host computer.",
+  "error.backend.mcpSignInOnHost": "This server asks for a sign-in. Sign in to it in BO&CO on the host computer.",
   "error.backend.mcpSignInNeedsHttps":
-    "This server asks for a sign-in, and OpenBot signs in only over https. Change the URL to {url}.",
+    "This server asks for a sign-in, and BO&CO signs in only over https. Change the URL to {url}.",
   "error.backend.mcpSignInOtherAddress":
     "This server signs in only at {url}. Change the URL to this address, then sign in again.",
   "error.backend.mcpSignInCancelled": "The sign-in was cancelled.",
@@ -342,9 +341,9 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpSignInRefused": "The sign-in page refused access. Sign in again.",
   "error.backend.mcpSignInResponseTimedOut": "The sign-in response did not arrive in time.",
   "error.backend.mcpSignInMetadataUnreadable":
-    "OpenBot could not read the sign-in information of this server. Check the server address and try again.",
+    "BO&CO could not read the sign-in information of this server. Check the server address and try again.",
   "error.backend.mcpSignInAnswerUnreadable":
-    "The sign-in server sent an answer that OpenBot cannot read. If the service gives you an API key or a token, add it to the settings of this server, then test the connection again.",
+    "The sign-in server sent an answer that BO&CO cannot read. If the service gives you an API key or a token, add it to the settings of this server, then test the connection again.",
   "error.backend.mcpServerExited":
     "The server stopped before it answered. Run the command in a terminal to see its error.",
   "error.backend.mcpServerExitedWithOutput": "The server stopped before it answered. It wrote: {detail}",
@@ -352,11 +351,11 @@ export const messages = defineMessages("error.backend", {
     "The server did not start, because its download failed. Check the internet connection, then try again.",
   "error.backend.mcpServerFailedToStart": "The server did not start: {reason}",
   "error.backend.mcpServerProgramMissing":
-    "OpenBot could not start the MCP server {name}, because its program is not installed on the computer that runs OpenBot. Install the app that gives {name} on that computer, or turn {name} off in Marketplace, Apps.",
+    "BO&CO could not start the MCP server {name}, because its program is not installed on the computer that runs BO&CO. Install the app that gives {name} on that computer, or turn {name} off in Marketplace, Apps.",
   "error.backend.mcpServerToolSchemaUnsupported":
     "{provider} cannot use the MCP server {name}, because its tool {tool} has an input format that {provider} does not support. {provider} agents work without {name}. Agents with other providers can still use it.",
   "error.backend.mcpServerToolCheckPending":
-    "{provider} agents do not use the MCP server {name} in this chat, because {name} did not send its tool list in time. A later chat can use {name} when OpenBot has checked its tools.",
+    "{provider} agents do not use the MCP server {name} in this chat, because {name} did not send its tool list in time. A later chat can use {name} when BO&CO has checked its tools.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} stopped waiting before the server started, so its agents do not get the tools of this server.",
   "error.backend.mcpServerStoppedDuringCall": "The MCP server stopped before it answered this call.",
@@ -369,7 +368,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpServerFailedForProvider":
     "{provider} could not start the MCP server {name}. Open {name} in Marketplace, Apps, and choose Test connection to see the cause.",
   "error.backend.mcpServerFailedInProvider":
-    "{provider} could not start the MCP server {name}. Its tools are not available to {provider}. {provider} starts the server itself, so the connection test in OpenBot can pass. Start a new chat to try again.",
+    "{provider} could not start the MCP server {name}. Its tools are not available to {provider}. {provider} starts the server itself, so the connection test in BO&CO can pass. Start a new chat to try again.",
   "error.backend.mcpServerTimedOutInProvider":
     "{provider} could not start the MCP server {name}, because the server did not answer in time. Start a new chat to try again.",
   "error.backend.mcpServerUnavailableInProvider":
@@ -379,30 +378,29 @@ export const messages = defineMessages("error.backend", {
   "error.backend.githubToolsNotStarted":
     "{provider} could not get the GitHub tools, because GitHub did not answer. Open GitHub in Marketplace, Apps, and connect it again if it asks you to. Then start a new chat to try again.",
   "error.backend.computerUseNotStarted":
-    "{provider} could not start Computer Use, so agents cannot use other apps now. Start a new chat to try again. If it fails again, restart OpenBot and check the setup in Settings, Computer Use.",
+    "{provider} could not start Computer Use, so agents cannot use other apps now. Start a new chat to try again. If it fails again, restart BO&CO and check the setup in Settings, Computer Use.",
   "error.backend.mcpAppReconnect":
     "{name} on ChatGPT asks you to sign in again. Reconnect {name} on ChatGPT, then ask the agent again.",
   "error.backend.mcpAppAutoReview":
-    "This ChatGPT app does not run when the agent has Ask first or Full access. The app needs the automatic approval review of Codex, which OpenBot does not support yet. You can try Workspace only for Access in the agent settings, then ask the agent again.",
+    "This ChatGPT app does not run when the agent has Ask first or Full access. The app needs the automatic approval review of Codex, which BO&CO does not support yet. You can try Workspace only for Access in the agent settings, then ask the agent again.",
   "error.backend.mcpServerSignInPage":
-    "The MCP server {name} asked you to sign in on a web page. OpenBot does not open this page for a server, so it declined. Open {name} in Marketplace, Apps, and sign in, then ask the agent again.",
+    "The MCP server {name} asked you to sign in on a web page. BO&CO does not open this page for a server, so it declined. Open {name} in Marketplace, Apps, and sign in, then ask the agent again.",
   "error.backend.mcpServerRequestDeclined":
-    "The MCP server {name} asked for something that OpenBot cannot show, so OpenBot declined it.",
-  "error.backend.mcpRequestDeclined":
-    "An MCP server asked for something that OpenBot cannot show, so OpenBot declined it.",
+    "The MCP server {name} asked for something that BO&CO cannot show, so BO&CO declined it.",
+  "error.backend.mcpRequestDeclined": "An MCP server asked for something that BO&CO cannot show, so BO&CO declined it.",
   "error.backend.mcpOAuthProxyUnavailable":
-    "OpenBot could not start its local sign-in connection for this server. Restart OpenBot, then try again.",
+    "BO&CO could not start its local sign-in connection for this server. Restart BO&CO, then try again.",
   "error.backend.mcpOAuthSignInNeeded":
-    "The sign-in to this MCP server has ended. The user must sign in to it again in OpenBot.",
+    "The sign-in to this MCP server has ended. The user must sign in to it again in BO&CO.",
   "error.backend.mcpOAuthRequestRefused":
-    "The MCP server refused this request, but the sign-in to it is still active. Possibly the account cannot use this tool, or the sign-in did not give all the necessary access. The user can examine the plan and the access of the account at the service, or sign in to the server again in OpenBot and allow all the access that it asks for.",
+    "The MCP server refused this request, but the sign-in to it is still active. Possibly the account cannot use this tool, or the sign-in did not give all the necessary access. The user can examine the plan and the access of the account at the service, or sign in to the server again in BO&CO and allow all the access that it asks for.",
   "error.backend.mcpOAuthScopeNeeded":
-    "The MCP server needs more access for this request than the sign-in gives. The sign-in is kept for the other tools. The user must sign in to the server again in OpenBot and allow the access that it asks for.",
+    "The MCP server needs more access for this request than the sign-in gives. The sign-in is kept for the other tools. The user must sign in to the server again in BO&CO and allow the access that it asks for.",
   "error.backend.mcpApprovalUnavailable":
     "This app asks for the user's approval for this action, but this agent cannot show the approval yet. Nothing was changed. The user can do this action in the app itself, for example on its web page.",
-  "error.backend.mcpServerUnreachable": "OpenBot could not reach the server. Check the URL and your network.",
+  "error.backend.mcpServerUnreachable": "BO&CO could not reach the server. Check the URL and your network.",
   "error.backend.mcpServerCertificateUntrusted":
-    "OpenBot does not trust the security certificate of this server. Make sure that the computer that runs OpenBot trusts it. If you trusted it after OpenBot started, quit OpenBot on that computer and open it again.",
+    "BO&CO does not trust the security certificate of this server. Make sure that the computer that runs BO&CO trusts it. If you trusted it after BO&CO started, quit BO&CO on that computer and open it again.",
   "error.backend.mcpLocalServerOff":
     "No server answers at {address} on this computer. Start the server, or turn it on in the app that runs it, then try again.",
   "error.backend.mcpServerBlocked":
@@ -411,7 +409,7 @@ export const messages = defineMessages("error.backend", {
     "Something answered at this address, but not as an MCP server over Streamable HTTP. Check the URL, and update the app that runs the server.",
   "error.backend.mcpServerKeyNotAccepted": "The server did not accept the API key. Check the key, then try again.",
   "error.backend.mcpRemoteBridge":
-    "{reason} This command runs the mcp-remote bridge. Choose Streamable HTTP with the URL {url} instead, and OpenBot signs you in.",
+    "{reason} This command runs the mcp-remote bridge. Choose Streamable HTTP with the URL {url} instead, and BO&CO signs you in.",
   "error.backend.oauthNotHttps": "The OAuth endpoint {origin} is not https, so the credentials were not sent.",
   "error.backend.oauthTooManyRedirects": "The OAuth endpoint redirected too many times.",
   "error.backend.oauthRedirectOrigin":
@@ -441,7 +439,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.dashboardRefresh": "The automatic update needs a command and an interval from 10 seconds to 1 day.",
   "error.backend.dashboardPageLimit": "The Dashboard can hold only {limit} pages.",
   "error.backend.dashboardPageGone": "The page does not exist or is already removed.",
-  "error.backend.dashboardPagePublishUnavailable": "Sign in to OpenBot to publish a page.",
+  "error.backend.dashboardPagePublishUnavailable": "Sign in to BO&CO to publish a page.",
   "error.backend.dashboardPageContent":
     "The page title or text is empty or too long, or its sources or routine are not valid.",
   "error.backend.workflowFolderLimit": "A server can have up to {limit} workflow folders.",
@@ -480,14 +478,14 @@ export const messages = defineMessages("error.backend", {
   "error.backend.approvalInactive": "This approval is no longer active.",
   "error.backend.approvalOwnerOnly": "Only the server owner can approve this action.",
   "error.backend.feedbackNeedsPhone":
-    "Only the OpenBot phone app can send this report, because it adds the phone's version and support log. Open this chat on the phone. If you see this message there, update the phone app.",
+    "Only the BO&CO phone app can send this report, because it adds the phone's version and support log. Open this chat on the phone. If you see this message there, update the phone app.",
   "error.backend.takeoverInactive": "This browser takeover is no longer active.",
   "error.backend.authSubmitting": "Authentication submission is already in progress.",
-  "error.backend.apiKeyListFailed": "OpenBot could not read the saved API keys.",
-  "error.backend.apiKeySaveFailed": "OpenBot could not save the API key. Try again.",
+  "error.backend.apiKeyListFailed": "BO&CO could not read the saved API keys.",
+  "error.backend.apiKeySaveFailed": "BO&CO could not save the API key. Try again.",
   "error.backend.apiKeySaving": "The API key is already being saved.",
   "error.backend.apiKeyAnswerUnreadable":
-    "OpenBot could not read the API key. Enter a key of 8,000 characters or less, and select who can use it.",
+    "BO&CO could not read the API key. Enter a key of 8,000 characters or less, and select who can use it.",
   "error.backend.vaultItemSaving": "The Vault item is already being saved.",
   "error.backend.authRequestInactive": "This secure authentication request is no longer active.",
   "error.backend.secureAuthUnavailable": "Secure authentication is unavailable.",
@@ -509,17 +507,17 @@ export const messages = defineMessages("error.backend", {
   "error.backend.browserProxyUnreachable": "The proxy {name} does not answer, so the page did not open.",
   "error.backend.browserProxySignInRefused": "The proxy {name} refused the sign-in, so the page did not open.",
   "error.backend.browserSystemProxyFailed":
-    "The proxy in the settings of the computer that runs OpenBot does not answer or refused the connection, so the page did not open. Check the proxy settings of that computer.",
+    "The proxy in the settings of the computer that runs BO&CO does not answer or refused the connection, so the page did not open. Check the proxy settings of that computer.",
   "error.backend.browserSystemProxyOrSiteClosed":
-    "The site or the proxy in the settings of the computer that runs OpenBot closed the connection with no answer, so the page did not open. If no site opens, check the proxy settings of that computer.",
+    "The site or the proxy in the settings of the computer that runs BO&CO closed the connection with no answer, so the page did not open. If no site opens, check the proxy settings of that computer.",
   "error.backend.browserProfileProxyOrSiteClosed":
     "The site or the proxy of this browser profile closed the connection with no answer, so the page did not open. If no site opens, check the proxy of the profile.",
   "error.backend.browserProxyComputerUnreachable":
     "The computer that this profile uses does not answer, so the page did not open.",
   "error.backend.browserProxyMemberComputerOffline":
-    "{name}'s computer is offline, so the page did not open. Open OpenBot on that computer. An owner or admin can also change the proxy of this browser profile to Automatic.",
+    "{name}'s computer is offline, so the page did not open. Open BO&CO on that computer. An owner or admin can also change the proxy of this browser profile to Automatic.",
   "error.backend.browserProxyComputerOffline":
-    "The computer that this profile uses is offline, so the page did not open. Open OpenBot on that computer. An owner or admin can also change the proxy of this browser profile to Automatic.",
+    "The computer that this profile uses is offline, so the page did not open. Open BO&CO on that computer. An owner or admin can also change the proxy of this browser profile to Automatic.",
   "error.backend.browserProxyComputerSiteNotFound":
     "The computer that this profile uses cannot find this site, so the page did not open. Check the address. If no site opens, check the internet connection of that computer.",
   "error.backend.browserProxyComputerSiteNoAnswer":
@@ -563,13 +561,13 @@ export const messages = defineMessages("error.backend", {
     "The server answered {status}. Check the URL. The link may be wrong, expired, or deleted.",
   "error.backend.mcpServerTemporaryFailure": "{host} has a problem now. Try again in a few minutes.",
   "error.backend.mcpServerBlocksNetwork":
-    "{host} blocks connections from the network of the computer that runs OpenBot. Signing in again does not help. Try again later, or use a different network.",
+    "{host} blocks connections from the network of the computer that runs BO&CO. Signing in again does not help. Try again later, or use a different network.",
   "error.backend.mcpServerBearerKey":
     "This server takes an API key, not a sign-in. Under Headers, set the key to Authorization and the value to Bearer, a space, and your API key.",
   "error.backend.mcpSignInAppUrl": "The sign-in app needs a valid server URL.",
   "error.backend.mcpSignInAppClientId": "Enter the client ID of the sign-in app.",
   "error.backend.mcpSignInAppIssuerChanged":
-    "The sign-in server of this MCP server changed, so OpenBot did not send it the sign-in app. If the change is correct, remove the sign-in app and add it again.",
+    "The sign-in server of this MCP server changed, so BO&CO did not send it the sign-in app. If the change is correct, remove the sign-in app and add it again.",
   "error.backend.mcpSignInAppNoServer": "Save this MCP server as a URL server before you add a sign-in app.",
   "error.backend.mcpSignInAppUnavailable": "This computer cannot keep a sign-in app.",
   "error.backend.taskMoveRefused": "Only a message that you sent to this agent alone can run as a task.",
@@ -598,17 +596,17 @@ export const messages = defineMessages("error.backend", {
   "error.backend.taskOpenLimitReached":
     "This agent has {count} open tasks. Close a task, then start or open another one.",
   "error.backend.taskRemoteUnsupported": "Tasks are only available for agents on this computer.",
-  "error.backend.taskMessageFailed": "OpenBot could not send the message to the task. Try again later.",
-  "error.backend.taskStartFailed": "OpenBot could not start the task. Do the work in this turn instead.",
-  "error.backend.uiBlockActionRunning": "OpenBot is still doing this. Wait until it is done.",
+  "error.backend.taskMessageFailed": "BO&CO could not send the message to the task. Try again later.",
+  "error.backend.taskStartFailed": "BO&CO could not start the task. Do the work in this turn instead.",
+  "error.backend.uiBlockActionRunning": "BO&CO is still doing this. Wait until it is done.",
   "error.backend.gmailDraftChanged":
-    "The draft changed after OpenBot showed it, so it was not sent. Ask the agent to show it again.",
+    "The draft changed after BO&CO showed it, so it was not sent. Ask the agent to show it again.",
   "error.backend.gmailSendFailed": "Gmail did not send the draft: {reason}",
   "error.backend.memorySourceSignedOut":
     "{name} is not signed in for this agent. Ask the user to sign in again in your settings.",
   "error.backend.webhookDomainInvalid": "Enter a domain name, for example hooks.example.com.",
   "error.backend.webhookDomainUnreachable":
-    "OpenBot could not reach https://{domain}. Check the DNS record and the TLS certificate, then try again.",
+    "BO&CO could not reach https://{domain}. Check the DNS record and the TLS certificate, then try again.",
   "error.backend.webhookDomainNotForwarded":
     "{domain} does not send webhook requests unchanged to hooks.openbot.run. Check the proxy, then try again.",
   "error.backend.dashboardPageChanged": "The Dashboard page changed. Review it and try again.",

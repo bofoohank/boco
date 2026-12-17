@@ -94,7 +94,6 @@ export const messages = defineMessages("app", {
   "app.help.whatsNew": "What’s new",
   "app.help.changelog": "Full changelog",
   "app.help.guides": "Guides",
-  "app.help.discord": "Join the Discord",
   "app.help.reportProblem": "Report a problem",
   "app.githubStar.title": "Like BO&CO so far?",
   "app.githubStar.description": "A star on GitHub helps more people find BO&CO.",

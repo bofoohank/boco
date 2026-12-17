@@ -1,10 +1,10 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import run.openbot.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.data.WatchStore
 
 class WearMessagingService : FirebaseMessagingService() {
   companion object {

@@ -1,3 +1,9 @@
+# Máy chủ lưu trữ: tài liệu OpenBot
+
+Phần tiếng Anh bên dưới là tài liệu vận hành hạ tầng **OpenBot**. BO&CO chưa có dịch vụ máy chủ lưu trữ riêng. Các lệnh ở đây có thể thay đổi dữ liệu hoặc máy chủ production của OpenBot; không dùng chúng để triển khai BO&CO. Xem [trạng thái phát triển](boco-migration.md).
+
+---
+
 # Hosted servers
 
 A hosted server is an OpenBot server that runs in a [boat](https://boat.dev) sandbox, so it works

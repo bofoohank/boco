@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 fun WatchReadySnapshot.chosenServer(id: String): WatchServer? = servers.firstOrNull { it.id == id } ?: servers.firstOrNull()
 

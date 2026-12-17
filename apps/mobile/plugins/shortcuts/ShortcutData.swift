@@ -37,7 +37,7 @@ struct ShortcutDirectory: Decodable {
   /// The app's accent color, as `#rrggbb`.
   let accent: String
 
-  private static let appGroup = "group.run.openbot.mobile"
+  private static let appGroup = "group.run.boco.mobile"
   private static let directoryFile = "shortcuts.json"
   /// `src/features/share/model/share-extension.ts` writes this file and this folder.
   private static let shareDirectoryFile = "share-extension.json"
@@ -114,26 +114,26 @@ struct ShortcutSession: Decodable {
   }
 }
 
-/// The text of the cards. The app writes these keys in its language. English shows only when the
+/// The text of the cards. The app writes these keys in its language. Vietnamese shows only when the
 /// app wrote no file, so there is no language to read.
 enum ShortcutText {
   static let fallback: [String: String] = [
-    "mobile.settings.shortcuts.card.agents": "Agents",
-    "mobile.settings.shortcuts.card.noAgents": "No agents yet",
-    "mobile.settings.shortcuts.card.setUp.title": "Open OpenBot to set up shortcuts",
-    "mobile.settings.shortcuts.card.setUp.action": "Open OpenBot",
-    "mobile.settings.shortcuts.card.noAgent.title": "Choose an agent for shortcuts",
-    "mobile.settings.shortcuts.card.noAgent.detail": "Shortcuts send to one agent.",
-    "mobile.settings.shortcuts.card.noAgent.action": "Choose agent",
-    "mobile.settings.shortcuts.card.locked.title": "OpenBot is locked",
-    "mobile.settings.shortcuts.card.locked.action": "Open OpenBot",
-    "mobile.settings.shortcuts.card.message": "Message {name}",
-    "mobile.settings.shortcuts.card.messagePrompt": "Message to {name}",
-    "mobile.settings.shortcuts.card.talk": "Talk to {name}",
-    "mobile.settings.shortcuts.voice.failed": "OpenBot could not start the voice conversation.",
-    "mobile.settings.shortcuts.voice.noVoice": "Set up the voice conversation in OpenBot Settings > Voice.",
-    "mobile.chat.liveVoice.phase.starting": "Starting",
-    "mobile.chat.liveVoice.ended": "Voice conversation ended",
+    "mobile.settings.shortcuts.card.agents": "Trợ lý",
+    "mobile.settings.shortcuts.card.noAgents": "Chưa có trợ lý",
+    "mobile.settings.shortcuts.card.setUp.title": "Mở BO&CO để thiết lập phím tắt",
+    "mobile.settings.shortcuts.card.setUp.action": "Mở BO&CO",
+    "mobile.settings.shortcuts.card.noAgent.title": "Chọn trợ lý cho phím tắt",
+    "mobile.settings.shortcuts.card.noAgent.detail": "Phím tắt gửi đến một trợ lý.",
+    "mobile.settings.shortcuts.card.noAgent.action": "Chọn trợ lý",
+    "mobile.settings.shortcuts.card.locked.title": "BO&CO đã khóa",
+    "mobile.settings.shortcuts.card.locked.action": "Mở BO&CO",
+    "mobile.settings.shortcuts.card.message": "Nhắn cho {name}",
+    "mobile.settings.shortcuts.card.messagePrompt": "Tin nhắn gửi {name}",
+    "mobile.settings.shortcuts.card.talk": "Trò chuyện với {name}",
+    "mobile.settings.shortcuts.voice.failed": "BO&CO không thể bắt đầu cuộc trò chuyện bằng giọng nói.",
+    "mobile.settings.shortcuts.voice.noVoice": "Thiết lập trò chuyện bằng giọng nói trong Cài đặt BO&CO > Giọng nói.",
+    "mobile.chat.liveVoice.phase.starting": "Đang bắt đầu",
+    "mobile.chat.liveVoice.ended": "Cuộc trò chuyện bằng giọng nói đã kết thúc",
   ]
 
   static func text(_ key: String, in directory: ShortcutDirectory?) -> String {

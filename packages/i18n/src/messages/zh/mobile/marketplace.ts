@@ -114,8 +114,7 @@ export const messages = {
   "mobile.marketplace.app.docs": "申请密钥",
   "mobile.marketplace.app.local": "此应用运行在装有 BO&CO 的电脑上。请在那台电脑上设置。",
   "mobile.marketplace.app.needsMac": "此应用仅在运行 BO&CO 的 Mac 上可用，而此服务器不是 Mac。",
-  "mobile.marketplace.app.relayUnsupported":
-    "此应用需要在浏览器中登录。请在服务器上更新 BO&CO，或在电脑上连接该应用。",
+  "mobile.marketplace.app.relayUnsupported": "此应用需要在浏览器中登录。请在服务器上更新 BO&CO，或在电脑上连接该应用。",
   "mobile.marketplace.app.waiting": "等待登录页面…",
   "mobile.marketplace.app.openAgain": "再次打开登录页面",
   "mobile.marketplace.app.pasteLabel": "登录后的网址",

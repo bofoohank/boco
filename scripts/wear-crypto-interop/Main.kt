@@ -1,10 +1,10 @@
-package run.openbot.mobile.wear.interop
+package run.boco.mobile.wear.interop
 
 import kotlin.system.exitProcess
-import run.openbot.mobile.wear.core.Base64Url
-import run.openbot.mobile.wear.core.WatchCrypto
-import run.openbot.mobile.wear.core.WatchJson
-import run.openbot.mobile.wear.core.WatchSigningKey
+import run.boco.mobile.wear.core.Base64Url
+import run.boco.mobile.wear.core.WatchCrypto
+import run.boco.mobile.wear.core.WatchJson
+import run.boco.mobile.wear.core.WatchSigningKey
 
 private const val PROOF_SAMPLES = 64
 

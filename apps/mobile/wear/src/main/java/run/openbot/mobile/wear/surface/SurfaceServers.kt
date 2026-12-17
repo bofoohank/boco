@@ -1,11 +1,11 @@
-package run.openbot.mobile.wear.surface
+package run.boco.mobile.wear.surface
 
 import androidx.core.content.edit
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.data.ComplicationServer
-import run.openbot.mobile.wear.data.ComplicationStore
-import run.openbot.mobile.wear.data.WearPreferences
-import run.openbot.mobile.wear.data.WidgetSource
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.data.ComplicationServer
+import run.boco.mobile.wear.data.ComplicationStore
+import run.boco.mobile.wear.data.WearPreferences
+import run.boco.mobile.wear.data.WidgetSource
 
 object SurfaceServers {
   private const val TILE_KEY = ComplicationData.SURFACE_PREFIX + "tile.server"

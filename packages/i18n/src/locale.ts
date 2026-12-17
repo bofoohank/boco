@@ -1,25 +1,7 @@
 import type { AppLanguage } from "@openbot/contracts/app-language";
 import type { HourCycle } from "@openbot/contracts/ipc";
 
-export const TRANSLATED_LOCALES = [
-  "en",
-  "ar",
-  "de",
-  "es",
-  "fr",
-  "he",
-  "it",
-  "ja",
-  "ko",
-  "nl",
-  "pl",
-  "pt",
-  "ru",
-  "th",
-  "tr",
-  "zh",
-  "zh-Hant",
-] as const;
+export const TRANSLATED_LOCALES = ["vi", "en", "zh"] as const;
 
 export type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
 
@@ -27,25 +9,16 @@ function isTranslatedLocale(value: string): value is TranslatedLocale {
   return TRANSLATED_LOCALES.some((locale) => locale === value);
 }
 
-const TRADITIONAL_CHINESE_REGIONS: ReadonlySet<string> = new Set(["tw", "hk", "mo"]);
-
-function chineseScript(subtags: readonly string[]): TranslatedLocale {
-  if (subtags.includes("hans")) return "zh";
-  if (subtags.includes("hant") || subtags.some((subtag) => TRADITIONAL_CHINESE_REGIONS.has(subtag))) return "zh-Hant";
-  return "zh";
-}
-
 function systemTranslatedLocale(systemLocale: string): TranslatedLocale {
   const subtags = systemLocale.toLowerCase().split(/[-_]/u);
   const language = subtags[0] ?? "";
-  if (language === "zh") return chineseScript(subtags);
-  if (language === "yue") return subtags.includes("hans") ? "zh" : "zh-Hant";
-  return isTranslatedLocale(language) ? language : "en";
+  if (language === "zh" || language === "yue") return "zh";
+  return isTranslatedLocale(language) ? language : "vi";
 }
 
 export function resolveLocale(language: AppLanguage, systemLocale: string): TranslatedLocale {
   if (language !== "system") {
-    return isTranslatedLocale(language) ? language : "en";
+    return isTranslatedLocale(language) ? language : "vi";
   }
   return systemTranslatedLocale(systemLocale);
 }
@@ -87,10 +60,8 @@ function dateLocale(language: AppLanguage, systemLocale: string): string {
   }
 }
 
-const RIGHT_TO_LEFT_LOCALES: ReadonlySet<TranslatedLocale> = new Set(["ar", "he"]);
-
 export type LayoutDirection = "ltr" | "rtl";
 
-export function localeDirection(locale: TranslatedLocale): LayoutDirection {
-  return RIGHT_TO_LEFT_LOCALES.has(locale) ? "rtl" : "ltr";
+export function localeDirection(_locale: TranslatedLocale): LayoutDirection {
+  return "ltr";
 }

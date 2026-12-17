@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -18,9 +18,9 @@ import javax.crypto.spec.GCMParameterSpec
 
 object WatchKeychain {
   private const val PROVIDER = "AndroidKeyStore"
-  private const val SIGNING_ALIAS = "run.openbot.mobile.watch.direct.signing-key"
-  private const val STORAGE_ALIAS = "run.openbot.mobile.watch.direct.storage-key"
-  private const val PREFERENCES = "run.openbot.mobile.watch.direct"
+  private const val SIGNING_ALIAS = "run.boco.mobile.watch.direct.signing-key"
+  private const val STORAGE_ALIAS = "run.boco.mobile.watch.direct.storage-key"
+  private const val PREFERENCES = "run.boco.mobile.watch.direct"
   private const val CREDENTIALS = "credentials"
   private const val IV_BYTES = 12
   private const val TAG_BITS = 128

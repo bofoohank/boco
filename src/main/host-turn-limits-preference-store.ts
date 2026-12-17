@@ -16,7 +16,7 @@ const logger = createOpenBotLogger("host-turn-limits");
 function savedLimit<T>(name: string, value: unknown, isValid: (value: unknown) => value is T): T | null {
   if (isValid(value)) return value;
   if (value !== null && value !== undefined)
-    logger.warn(`The saved ${name} is not valid. OpenBot uses the default.`, { value });
+    logger.warn(`The saved ${name} is not valid. BO&CO uses the default.`, { value });
   return null;
 }
 

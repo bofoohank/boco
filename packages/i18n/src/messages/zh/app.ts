@@ -58,6 +58,7 @@ export const messages = {
   "app.rail.creditsBalanceAgentsOff": { other: "积分 · {amount} 积分 · 智能体无法使用积分" },
   "app.rail.creditsBuy": "购买",
   "app.rail.creditsAgents": "允许智能体使用积分",
+  "app.rail.creditsAgentsSaveFailed": "无法更改智能体的信用额度。",
   "app.rail.creditsAsk": "需要积分时询问",
   "app.rail.creditsAskSaveFailed": "无法更改积分询问设置。",
   "app.rail.creditsHere": "此处 {amount}",
@@ -91,7 +92,6 @@ export const messages = {
   "app.help.whatsNew": "更新内容",
   "app.help.changelog": "完整更新记录",
   "app.help.guides": "使用指南",
-  "app.help.discord": "加入 Discord 社区",
   "app.help.reportProblem": "反馈问题",
   "app.githubStar.title": "喜欢 BO&CO 吗？",
   "app.githubStar.description": "在 GitHub 上加星，能帮助更多人发现 BO&CO。",
@@ -135,9 +135,7 @@ export const messages = {
   "app.settingsPage.results": "设置查找结果",
   "app.settingsPage.noResults": "找不到相符的设置。",
   "app.settingsPage.marketplaceApps": "连接器和 MCP 服务器",
-  "app.settingsPage.resultCount": {
-    other: "{count} 个匹配的设置。",
-  },
+  "app.settingsPage.resultCount": { other: "{count} 个匹配的设置。" },
   "app.standingApproval.description":
     "{name} 将切换为完全访问。它会在运行它的电脑上运行命令和工具、更改文件、发布网站，并扩大自己的文件系统和网络访问权限，而不再询问。你可以在该助手的“权限”设置中更改。",
   "app.standingApproval.descriptionUnnamed":

@@ -152,7 +152,7 @@ function drawByline(context: CanvasRenderingContext2D, x: number, y: number, mar
   context.fillText("by", x, textY);
   const markX = x + context.measureText("by").width + BYLINE.markGap;
   context.drawImage(mark, markX, y, BYLINE.mark, BYLINE.mark);
-  context.fillText("OpenBot", markX + BYLINE.mark + BYLINE.markGap, textY);
+  context.fillText("BO&CO", markX + BYLINE.mark + BYLINE.markGap, textY);
 }
 
 function setNameFont(context: CanvasRenderingContext2D, size: number): void {

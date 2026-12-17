@@ -4,26 +4,13 @@ import { SITE_LOCALES, type SiteLocale } from "./site-paths";
 import { type SiteChrome, siteText } from "./site-text";
 
 export const SITE_OPEN_GRAPH_LOCALES: Record<SiteLocale, string> = {
+  vi: "vi_VN",
   en: "en_US",
-  ar: "ar_AR",
-  de: "de_DE",
-  es: "es_ES",
-  fr: "fr_FR",
-  he: "he_IL",
-  it: "it_IT",
-  ja: "ja_JP",
-  ko: "ko_KR",
-  nl: "nl_NL",
-  pl: "pl_PL",
-  pt: "pt_BR",
-  ru: "ru_RU",
-  th: "th_TH",
-  tr: "tr_TR",
   zh: "zh_CN",
 };
 
 export function siteLocale(locale: TranslatedLocale): SiteLocale {
-  return SITE_LOCALES.find((item) => item === locale) ?? "en";
+  return SITE_LOCALES.find((item) => item === locale) ?? "vi";
 }
 
 export async function loadSiteChrome(locale: SiteLocale): Promise<SiteChrome> {

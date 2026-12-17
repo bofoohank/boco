@@ -20,7 +20,7 @@ import { AgentInstructionsRefusedError } from "../src/main/agent-instructions-fi
 import { AutomationServer, type AutomationTeammateInput, type UpdatedAgent } from "../src/main/automation-server";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/automation-cli-e2e");
-const CLI = resolve(import.meta.dirname, "../resources/cli/openbot-cli.mjs");
+const CLI = resolve(import.meta.dirname, "../resources/cli/boco-cli.mjs");
 
 interface Check {
   name: string;
@@ -693,7 +693,7 @@ try {
   });
   busy = false;
   await Effect.runPromise(server.stop());
-  await check("a stopped app exits 5", ["list"], 5, (run) => run.stderr.includes("OpenBot is not running"));
+  await check("a stopped app exits 5", ["list"], 5, (run) => run.stderr.includes("BO&CO is not running"));
   await check("a wrong command line exits 2 also when the app is stopped", ["agent", "foo", "Ada"], 2, (run) =>
     run.stderr.includes("Usage:"),
   );

@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 import android.content.Context
 import android.media.AudioAttributes

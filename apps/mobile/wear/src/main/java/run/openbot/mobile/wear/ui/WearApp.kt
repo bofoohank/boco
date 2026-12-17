@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,14 +23,14 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchChannel
-import run.openbot.mobile.wear.data.WatchFeedback
-import run.openbot.mobile.wear.data.WatchPhase
-import run.openbot.mobile.wear.data.WatchStore
-import run.openbot.mobile.wear.data.WatchStore.Companion.FAILURE_FEEDBACK_MS
-import run.openbot.mobile.wear.data.WatchStore.Companion.SUCCESS_FEEDBACK_MS
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.data.WatchFeedback
+import run.boco.mobile.wear.data.WatchPhase
+import run.boco.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.data.WatchStore.Companion.FAILURE_FEEDBACK_MS
+import run.boco.mobile.wear.data.WatchStore.Companion.SUCCESS_FEEDBACK_MS
 
 @Composable
 fun WearApp(store: WatchStore) {

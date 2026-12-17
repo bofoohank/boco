@@ -32,7 +32,8 @@ export const messages = defineMessages("mobile.auth", {
   "mobile.auth.done.title": "Connected",
   "mobile.auth.done.body": "You are signed in.",
   "mobile.auth.email.title": "Sign in with email",
-  "mobile.auth.email.description": "Enter your email address. We will send you a one-time code.",
+  "mobile.auth.email.description":
+    "Enter your email address. We will send you a one-time code. BO&CO currently uses the OpenBot account service.",
   "mobile.auth.email.label": "Email",
   "mobile.auth.email.placeholder": "you@example.com",
   "mobile.auth.email.inviteCode": "Invite link or code (optional)",

@@ -13,7 +13,7 @@ struct LiveActivityAttributes: ActivityAttributes {
   }
 }
 
-private let voiceActivityLog = Logger(subsystem: "run.openbot.mobile", category: "VoiceIntent")
+private let voiceActivityLog = Logger(subsystem: "run.boco.mobile", category: "VoiceIntent")
 
 enum ShortcutVoiceActivity {
   private static let activityName = "VoiceCall"

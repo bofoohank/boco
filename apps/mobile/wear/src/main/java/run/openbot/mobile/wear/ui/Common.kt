@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -51,11 +51,11 @@ import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import kotlinx.coroutines.delay
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.AgentStateKind
-import run.openbot.mobile.wear.core.AgentStateStyle
-import run.openbot.mobile.wear.core.AgentStateTint
-import run.openbot.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.AgentStateKind
+import run.boco.mobile.wear.core.AgentStateStyle
+import run.boco.mobile.wear.core.AgentStateTint
+import run.boco.mobile.wear.core.WatchAgent
 
 const val ARM_DELAY_MS = 600L
 

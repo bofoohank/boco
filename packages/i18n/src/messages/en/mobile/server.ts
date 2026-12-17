@@ -593,8 +593,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.settings.voiceModelLoading": "Loading speech recognition…",
   "mobile.server.settings.voiceModelLoadFailed": "Could not load the speech recognition model of the server.",
   "mobile.server.settings.voiceModelSaveFailed": "Could not change the speech recognition model. Try again.",
-  "mobile.server.settings.voiceModelUnsupported":
-    "Update BO&CO on this server to change its speech recognition here.",
+  "mobile.server.settings.voiceModelUnsupported": "Update BO&CO on this server to change its speech recognition here.",
   "mobile.server.settings.voiceModelReady": "Ready",
   "mobile.server.settings.voiceModelDownloading": "Downloading: {percent}",
   "mobile.server.settings.voiceModelSize": "{size} download",
@@ -798,8 +797,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.vault.loading": "Loading the Vault…",
   "mobile.server.vault.loadFailed": "Could not read the Vault of this server.",
   "mobile.server.vault.statusUnavailable": "{host} has no secret storage, so its Vault cannot save items.",
-  "mobile.server.vault.statusUnreadable":
-    "The Vault file on {host} is unreadable. Reset the Vault in BO&CO on {host}.",
+  "mobile.server.vault.statusUnreadable": "The Vault file on {host} is unreadable. Reset the Vault in BO&CO on {host}.",
   "mobile.server.vault.description":
     "Agents on {host} use these items to sign in, pay and fill in forms. Passwords, card numbers and security codes stay on {host}. This phone cannot show them.",
   "mobile.server.vault.logins": "Logins",
@@ -974,7 +972,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.bitwarden.title": "Bitwarden",
   "mobile.server.connectors.bitwarden.description": "Fill browser logins on {host} from Bitwarden or Vaultwarden.",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with BO&CO and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key.",
+    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with OpenBot and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key.",
   "mobile.server.connectors.bitwarden.serverUrl": "Server address",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden, or the address of your Vaultwarden server. {host} must reach it over HTTPS.",
@@ -988,7 +986,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.bitwarden.connectingBody":
     "{host} is signing in to Bitwarden. The first sign-in can take a few minutes.",
   "mobile.server.connectors.bitwarden.folderTitle": "Shared folder",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with BO&CO",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with OpenBot",
   "mobile.server.connectors.bitwarden.folderKind": "Folder in Bitwarden",
   "mobile.server.connectors.bitwarden.folderFooter":
     "Move a login into this folder in Bitwarden to let agents sign in with it. Remove it to stop.",
@@ -1091,7 +1089,7 @@ export const messages = defineMessages("mobile.server", {
     "{host} deletes its access key. The vault and its logins stay in your {name} account.",
   "mobile.server.connectors.slack.title": "Slack",
   "mobile.server.connectors.slack.description":
-    "People mention @BO&CO in Slack or send it a direct message. The Slack Orchestrator asks the right agent and answers.",
+    "People mention @OpenBot in Slack or send it a direct message. The Slack Orchestrator asks the right agent and answers.",
   "mobile.server.connectors.slack.attention": {
     one: "{count} workspace needs attention",
     other: "{count} workspaces need attention",
@@ -1105,7 +1103,7 @@ export const messages = defineMessages("mobile.server", {
     other: "You can connect a maximum of {count} workspaces.",
   },
   "mobile.server.connectors.slack.workspaceTitle": "Workspace",
-  "mobile.server.connectors.slack.workspaceDescription": "People mention @BO&CO or send it a direct message.",
+  "mobile.server.connectors.slack.workspaceDescription": "People mention @OpenBot or send it a direct message.",
   "mobile.server.connectors.slack.missingScopes":
     "BO&CO does not have these permissions in Slack: {scopes}. Disconnect the workspace, then connect it again.",
   "mobile.server.connectors.slack.retryAt": "Slack asked BO&CO to wait. It tries again at {time}.",
@@ -1122,7 +1120,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.slack.orchestratorNone": "Add the Slack Orchestrator, or Slack gets no answer.",
   "mobile.server.connectors.slack.addAgent": "Add Slack Orchestrator",
   "mobile.server.connectors.slack.note":
-    "BO&CO joins every public channel by itself, and each new one. For a private channel, invite it: /invite @BO&CO.",
+    "BO&CO joins every public channel by itself, and each new one. For a private channel, invite it: /invite @OpenBot.",
   "mobile.server.connectors.slack.disconnectTitle": "Disconnect {workspace}?",
   "mobile.server.connectors.slack.disconnectBody":
     "BO&CO stops answering in {workspace} and removes its Slack token from {host}.",
@@ -1131,11 +1129,11 @@ export const messages = defineMessages("mobile.server", {
     "The Slack Orchestrator and its conversations are deleted from BO&CO.",
   "mobile.server.connectors.slack.agentPromptTitle": "Add the Slack Orchestrator?",
   "mobile.server.connectors.slack.agentPromptBody":
-    "This new agent answers everything that people send to @BO&CO in {workspace}.",
+    "This new agent answers everything that people send to @OpenBot in {workspace}.",
   "mobile.server.connectors.slack.installFailed": "Slack did not finish the install. Try again.",
   "mobile.server.connectors.discord.title": "Discord",
   "mobile.server.connectors.discord.description":
-    "People mention @BO&CO in a channel of a Discord server. The Discord Orchestrator asks the right agent and answers.",
+    "People mention @OpenBot in a channel of a Discord server. The Discord Orchestrator asks the right agent and answers.",
   "mobile.server.connectors.discord.attention": {
     one: "{count} Discord server needs attention",
     other: "{count} Discord servers need attention",
@@ -1149,8 +1147,7 @@ export const messages = defineMessages("mobile.server", {
     other: "You can connect a maximum of {count} Discord servers.",
   },
   "mobile.server.connectors.discord.workspaceTitle": "Discord server",
-  "mobile.server.connectors.discord.workspaceDescription":
-    "Mention @BO&CO in a channel. Reply to BO&CO to continue.",
+  "mobile.server.connectors.discord.workspaceDescription": "Mention @OpenBot in a channel. Reply to BO&CO to continue.",
   "mobile.server.connectors.discord.missingScopes":
     "BO&CO does not have these permissions in Discord: {scopes}. Disconnect the Discord server, then connect it again.",
   "mobile.server.connectors.discord.retryAt": "Discord asked BO&CO to wait. It tries again at {time}.",
@@ -1176,7 +1173,7 @@ export const messages = defineMessages("mobile.server", {
     "The Discord Orchestrator and its conversations are deleted from BO&CO.",
   "mobile.server.connectors.discord.agentPromptTitle": "Add the Discord Orchestrator?",
   "mobile.server.connectors.discord.agentPromptBody":
-    "This new agent answers everything that people send to @BO&CO in {workspace}.",
+    "This new agent answers everything that people send to @OpenBot in {workspace}.",
   "mobile.server.connectors.discord.installFailed": "Discord did not finish the authorization. Try again.",
   "mobile.server.connectors.telegram.title": "Telegram",
   "mobile.server.connectors.telegram.description":
@@ -1213,10 +1210,8 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.telegram.orchestratorNone": "Add the Telegram Orchestrator, or Telegram gets no answer.",
   "mobile.server.connectors.telegram.addAgent": "Add Telegram Orchestrator",
   "mobile.server.connectors.telegram.disconnectTitle": "Disconnect {chat}?",
-  "mobile.server.connectors.telegram.disconnectBody":
-    "The BO&CO bot leaves {chat}, and BO&CO stops answering there.",
-  "mobile.server.connectors.telegram.disconnectKept":
-    "The conversations and the Telegram Orchestrator stay in BO&CO.",
+  "mobile.server.connectors.telegram.disconnectBody": "The BO&CO bot leaves {chat}, and BO&CO stops answering there.",
+  "mobile.server.connectors.telegram.disconnectKept": "The conversations and the Telegram Orchestrator stay in BO&CO.",
   "mobile.server.connectors.telegram.disconnectDeleted":
     "This is the last chat, so the Telegram Orchestrator and its conversations are deleted from BO&CO.",
   "mobile.server.connectors.whatsapp.title": "WhatsApp",
@@ -1283,8 +1278,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.whatsapp.failedTimeout": "The code expired before the phone used it.",
   "mobile.server.connectors.whatsapp.failedRefused": "WhatsApp refused the link. Wait a few minutes, then try again.",
   "mobile.server.connectors.whatsapp.failedBusy": "Another link is running. Wait for it to end, then try again.",
-  "mobile.server.connectors.whatsapp.failedUnavailable":
-    "BO&CO cannot reach WhatsApp. Check the internet connection.",
+  "mobile.server.connectors.whatsapp.failedUnavailable": "BO&CO cannot reach WhatsApp. Check the internet connection.",
   "mobile.server.connectors.whatsapp.tryAgain": "Try again",
   "mobile.server.connectors.whatsapp.agentStepDescription":
     "This new agent answers the messages for BO&CO on {number} and on each number that you link later.",
@@ -1525,7 +1519,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.providers.compactWindow": "Compact chats at",
   "mobile.server.providers.compactWindowHint":
     "Claude Code sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
-  "mobile.server.providers.compactWindowBO&COHint":
+  "mobile.server.providers.compactWindowOpenBotHint":
     "BO&CO sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
   "mobile.server.providers.compactWindowDefault": "Claude Code default",
   "mobile.server.providers.compactWindowModelLimit": "Model limit",
@@ -1639,8 +1633,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.customAgents.removeBody": "The server removes this agent and its saved variables.",
   "mobile.server.customAgents.removeFailed": "BO&CO could not remove this agent.",
   "mobile.server.customAgents.removeFailedTitle": "Could not remove the agent",
-  "mobile.server.acpRegistry.unsupported":
-    "Update BO&CO on this server to install agents from the ACP registry here.",
+  "mobile.server.acpRegistry.unsupported": "Update BO&CO on this server to install agents from the ACP registry here.",
   "mobile.server.acpRegistry.rowDescription": "Install agents on this server, such as Cursor or Goose.",
   "mobile.server.acpRegistry.description":
     "The server downloads and runs each agent that you install. Remove runtime keeps agent settings, credentials and conversations.",
@@ -2268,8 +2261,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.dashboard.tryAgain": "Try again.",
   "mobile.server.providers.updateAllFailedTitle": "Some updates did not start",
   "mobile.server.route.googleApps": "Google apps",
-  "mobile.server.googleApps.unsupported":
-    "This server cannot show the Google apps usage. Update BO&CO on the server.",
+  "mobile.server.googleApps.unsupported": "This server cannot show the Google apps usage. Update BO&CO on the server.",
   "mobile.server.googleApps.loadFailed": "Could not load the Google apps usage.",
   "mobile.server.googleApps.loading": "Loading the Google apps usage…",
   "mobile.server.googleApps.limitSaveFailed": "Could not save the monthly credit limit. Try again.",

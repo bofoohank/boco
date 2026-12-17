@@ -26,7 +26,7 @@ export function firstTranslated(tags: readonly string[]): TranslatedLocale {
     const subtag = tag.split("-")[0]?.toLowerCase() ?? "";
     if (isAppLanguage(subtag) && subtag !== "system") return subtag;
   }
-  return "en";
+  return "vi";
 }
 
 export function cookieValue(cookies: string, name: string): string | undefined {

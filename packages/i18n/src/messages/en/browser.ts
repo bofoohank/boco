@@ -112,8 +112,7 @@ export const messages = defineMessages("browser", {
     "BO&CO did not use your saved login because the agent selected the wrong field on the page.",
   "browser.secret.vaultSkip.loginChoice":
     "BO&CO did not use a saved login because the agent did not choose one of the saved logins for this site. Tell the agent which account to use.",
-  "browser.secret.vaultSkip.noPassword":
-    "BO&CO did not use your saved login because it has no password for this site.",
+  "browser.secret.vaultSkip.noPassword": "BO&CO did not use your saved login because it has no password for this site.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
     "BO&CO did not use your saved login because it has no authenticator key.",
   "browser.secret.vaultSkip.vaultUnreadable":

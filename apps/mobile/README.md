@@ -1,4 +1,316 @@
-# OpenBot Mobile
+# BO&CO Mobile
+
+Ứng dụng React Native dùng Expo SDK 58, Expo Router, TypeScript 7, Biome và Bun. Ứng dụng dùng Expo Continuous Native Generation nên thư mục native `ios/` và `android/` không được commit.
+
+## Yêu cầu
+
+- Node.js 24 trở lên (kho ghim phiên bản 24 trong `.nvmrc`)
+- Bun 1.4.2 (phiên bản trong `packageManager` ở root)
+- Expo Go để thử trên thiết bị, gồm kết nối WebRTC đến máy chủ
+
+## Phát triển
+
+Kho dùng hoisted linker của Bun để các module Expo native dùng một bản cài. React Native Skia 2.14 không cần bước cài riêng. CocoaPods sao chép thư viện tạo sẵn từ package `react-native-skia-apple-*`; Gradle đọc từ `react-native-skia-android`.
+
+EAS profile ghim Bun 1.4.2 cho khớp `packageManager` ở root. Hãy dùng cùng phiên bản Bun cục bộ: đường dẫn phần phụ thuộc và metadata bản vá package ảnh hưởng runtime fingerprint. Sau khi đổi isolated linker sang hoisted linker, chuyển thư mục `apps/mobile/node_modules` cũ ra khỏi ứng dụng và chạy `bun install --frozen-lockfile` từ root. Cài đặt bình thường có thể giữ workspace symlink cũ làm fingerprint cục bộ khác bản EAS sạch.
+
+Expo 58.1.2 được vá trong `patches/expo@58.1.2.patch` để DOM component bỏ qua props message gửi trước khi Android mount web view hoặc sau khi gỡ nó. Android từ chối các lệnh gọi đó và hiện console error. DOM component yêu cầu lại props khi sẵn sàng.
+
+expo-splash-screen 58.0.15 được vá trong `patches/expo-splash-screen@58.0.15.patch` để Android 12 và 13 không gắn listener cho splash exit animation. Khi có listener, hệ thống ẩn cửa sổ khởi động ở lần vẽ đầu và ứng dụng sập nếu cửa sổ đã mất. Gradle liên kết AAR tạo sẵn của module Expo và bỏ qua bản vá Kotlin source, nên `expo.autolinking.android.buildFromSource` trong `package.json` build `expo-splash-screen` từ source. Bản vá native code của module Expo khác cũng cần mục tương tự. iOS mặc định liên kết module Expo biên dịch sẵn nên vá Expo Swift code cần `expo.autolinking.ios.buildFromSource`.
+
+@react-native-masked-view/masked-view 0.3.2 được vá trong `patches/@react-native-masked-view%2Fmasked-view@0.3.2.patch` chỉ để đổi kiểu TypeScript. Các kiểu này kế thừa `NativeMethods` đã bị React Native 0.87 xóa, nên `MaskedView` không hợp lệ như JSX component. Gỡ bản vá khi bản phát hành mới sửa kiểu.
+
+react-native-screens 4.31.0 được vá trong `patches/react-native-screens@4.31.0.patch` để vuốt toàn màn hình quay lại chat chờ pan gesture handler ở màn hình trên thất bại. Có thể bắt đầu vuốt quay lại ở mọi chỗ trong chat, trong khi vuốt phải trên bong bóng tin nhắn vẫn trả lời. Không có bản vá, không có quy tắc quyết định recognizer nào nhận thao tác. Gỡ bản vá khi bản phát hành mới đặt yêu cầu thất bại này. Nếu người dùng nhấn hàng hoặc avatar ghim trong chuyển cảnh quay lại native, ứng dụng giữ lần nhấn đến khi danh sách có focus và `transitionEnd` phát ra, rồi gọi Link handler ban đầu một lần mà không dùng thời gian chờ cố định. Focus được đọc từ `isFocused()` đang sống của route; navigator lồng nhau không luôn phát sự kiện `focus` ban đầu nên lần nhấn đầu không được phụ thuộc sự kiện đó.
+
+Keyboard Controller 1.22.7 là bản Expo SDK 58 ghim cho Expo Go. Custom development client và ứng dụng độc lập phải build lại sau khi thêm phần phụ thuộc native này; JavaScript reload không thể đưa nó vào binary cũ. Mọi channel dùng fingerprint runtime policy, nên các cập nhật này không thể đưa đến binary app-version `1.0.0` cũ chưa có Keyboard Controller. Build và phân phối binary có fingerprint mới trước khi xuất bản OTA tương thích. Xem [over-the-air updates](#over-the-air-updates).
+
+Chạy lệnh từ root của kho:
+
+```bash
+bun run mobile
+bun run mobile:ios
+bun run mobile:android
+```
+
+Chọn lệnh iOS:
+
+| Root của kho | `apps/mobile` | Tích hợp |
+| --- | --- | --- |
+| `bun mobile:ios` | `bun ios` | Không cần cài RocketSim |
+| `bun mobile:ios:rocketsim` | `bun ios:rocketsim` | Khởi động RocketSim và bật Connect |
+
+Cả hai lệnh áp dụng iOS config plugin mà không xóa thư mục native, rồi build và mở ứng dụng bằng Expo. Đối số Expo như `--device` và `--port` được chuyển tiếp. Lệnh RocketSim cần ứng dụng ở `/Applications` hoặc `~/Applications`, hoặc `ROCKETSIM_APP_PATH` trỏ đến thư mục `.app`. Nếu thiếu, lệnh dừng và hiện chỉ dẫn thiết lập. Lệnh chuẩn không tìm RocketSim kể cả khi đặt `ROCKETSIM_APP_PATH` hoặc biến cũ `OPENBOT_ROCKETSIM`.
+
+iOS scheme nhúng ứng dụng Apple Watch, nên `xcodebuild` cũng cần watchOS simulator runtime cùng Xcode SDK. Thiếu runtime, build dừng sau pods với mã thoát 70 và "watchOS <version> must be installed". Trước khi build, kiểm tra `xcrun simctl runtime list` và cài runtime thiếu trong **Xcode > Settings > Components**.
+
+BO&CO chưa có `ios.appleTeamId` hoặc dự án EAS riêng. Trước khi build iPhone hoặc phát hành EAS, hãy cấu hình Apple Developer team và dự án Expo/EAS của BO&CO. Thay đổi `app.json` sẽ tạo runtime version mới. Hiện kho chỉ chuẩn bị mã nguồn; chưa có bản phát hành mobile của BO&CO.
+
+Lệnh iOS giữ Xcode build ở `ios/DerivedData`, không phải `~/Library/Developer/Xcode/DerivedData`; xóa worktree sẽ xóa build. Không xóa `ios/build`: CocoaPods ghi codegen ở đó. Khi thiếu đầu ra, `bun mobile:ios` cài lại pods. Metro giữ file map cache tại `.expo/metro-file-map` của worktree.
+
+`bun mobile:android` cũng áp dụng config plugin mà không xóa `android/`, rồi chạy `expo run:android`. Ba cài đặt cục bộ giúp build ở worktree mới nhanh hơn:
+
+- Release variant chỉ build native code cho ABI của thiết bị đã kết nối và emulator đang chạy, không build cả bốn. Dùng `--all-arch` để build mọi ABI.
+- `android/gradle.properties` cục bộ nhận `org.gradle.caching=true`. Worktree dùng chung Gradle task output trong `~/.gradle/caches/build-cache-1`. App config, fingerprint và EAS build không đổi.
+- `CCACHE_BASEDIR` và `CCACHE_NOHASHDIR` cho ccache chia sẻ kết quả C++ giữa worktree. Cài bằng `brew install ccache`. React Native dùng nó cho app CMake project khi có trên `PATH`; `CMAKE_C_COMPILER_LAUNCHER` và `CMAKE_CXX_COMPILER_LAUNCHER` đưa nó vào CMake project của thư viện như Reanimated, Worklets, Expo modules và Skia.
+
+Build đầu tiên trong worktree mới cũng dùng lại kết quả của worktree khác qua hai cache chung trong `openbot-mobile-cache.noindex` của git directory chung (`git rev-parse --git-common-dir`), trên đĩa của checkout chính. `OPENBOT_MOBILE_BUILD_CACHE=<directory>` chuyển chúng sang thư mục khác; đường dẫn tương đối tính từ root checkout. `OPENBOT_MOBILE_BUILD_CACHE=off` tắt chúng. Bạn có thể xóa thư mục bất cứ lúc nào.
+
+- `metro/`: bản biến đổi Metro của mọi lệnh mobile (`metro-cache.js`). Mỗi tập phần phụ thuộc mobile trong `bun.lock` và bản vá có namespace riêng vì Metro cache key không gồm phiên bản Babel plugin. Package chỉ workspace khác hoặc dev dependency của app dùng không nằm trong namespace. Khi `bun.lock` hoặc bản vá mới hơn lần `bun install` gần nhất (`node_modules/.openbot-install-stamp`), Metro cảnh báo và không dùng cache chung. Namespace không worktree nào dùng trong 14 ngày sẽ bị xóa. Bản biến đổi chứa đường dẫn checkout, như component `use dom`, ở lại trong `.expo/metro-cache` của worktree. Các mục dùng file store của `@expo/metro-config`, ghi mỗi mục vào tệp tạm rồi đổi tên để nhiều Metro process dùng chung namespace. Store không phải export công khai của Expo; khi Expo chuyển nó, Metro cảnh báo và không dùng cache chung. Uniwind thay Metro cache store bằng store trong thư mục tạm hệ thống nên `metro.config.js` đặt lại; EAS build vẫn dùng store của Uniwind. Build script React Native và early bundle của `expo run` xóa Metro cache trước mỗi release bundle; `bun mobile:ios` và `bun mobile:android` giữ nó. `bun mobile -- --clear` xóa namespace cho mọi worktree.
+- `xcode/`: Xcode compilation cache của `bun mobile:ios` (Swift, Objective-C, C++). Prefix mapping thay đường dẫn checkout và đường dẫn thực bằng `/^openbot` trong cache key, debug info và `__FILE__`. Chỉ lệnh `xcodebuild` có `-destination` nhận cài đặt này. Xcode xóa mục cũ khi vượt 20 GB.
+
+Local launcher bật RocketSim Connect trong native project cục bộ. Config plugin nạp nó trước khi React Native chạy, chỉ trong Debug build trên iOS Simulator. Nó không sao chép framework vào ứng dụng. Release build và thiết bị thật không nạp được. Prebuild bình thường không qua launcher xóa hook, cũng như `bun ios`. Chuyển về lệnh chuẩn xóa hook Connect trước khi build. Nó không đóng ứng dụng RocketSim trên Mac. Ứng dụng Debug simulator đã cài từ `ios:rocketsim` cũng có thể kết nối lại khi mở qua biểu tượng trong lúc RocketSim chạy.
+
+Trong RocketSim, chọn nguồn camera và cho quyền camera khi macOS hỏi. Cho quyền mạng cục bộ nếu được hỏi. Camera và Network Monitor cần Connect; điều khiển tốc độ mạng còn cần RocketSim Pro và chấp thuận Network Extension trong cửa sổ Networking của RocketSim. Các quyền hệ điều hành này cần người dùng thao tác. Network Monitor không chứng minh lưu lượng WebRTC DataChannel có thể quan sát được. Xem [RocketSim Connect setup](https://www.rocketsim.app/docs/getting-started/setting-up-rocketsim-connect/).
+
+Đã kiểm tra với RocketSim 16.4.6 (332), Expo SDK 57 và iOS 26.5 iPhone 17 Pro simulator: ứng dụng build, khởi động Metro và nạp Connect framework. Camera sau đó gặp exception chưa xử lý trong `AVCaptureSession rs_stopRunning` của RocketSim: `stopRunning may not be called between calls to beginConfiguration and commitConfiguration`. Vì vậy chưa xác minh hoạt động camera với tổ hợp này. Dùng `bun ios` nếu xảy ra. CLI cũng từ chối điều khiển tốc độ mạng với `pro_required` khi không có RocketSim Pro.
+
+Với thiết bị Expo Go ngoài mạng cục bộ đáng tin cậy của máy, khởi động Metro bằng tunnel bảo mật:
+
+```bash
+bun run mobile -- --tunnel
+```
+
+Kết nối native và Expo DOM component ẩn dùng cùng Team client. Nếu WebRTC channel vẫn đóng sau hai giây kể từ khi Signal sẵn sàng, client có thể thử [WebSocket relay mã hóa](../../remote/README.md#team-relay). Host và Signal phải hỗ trợ. Client bắt đầu xác thực trên đường sẵn có đầu tiên. Lần thử mới có thể lại dùng WebRTC. Expo Go trên Android không gồm `@expo/dom-webview`, nên component dùng `react-native-webview`. Native build liên kết package đó cho trang HTML (`html-page-view.native.tsx`); iOS cũng dùng nó cho PDF preview (`pdf-preview.ios.tsx`). Android build trước khi package được liên kết sẽ hiện trang HTML không có script.
+
+Phục hồi kết nối từ xa bắt đầu lần thử đầu ngay. [Team client](../../docs/architecture/team-api.md) đặt thời gian giữa các lần thử. Danh sách agent hiện `Reconnecting` cạnh nút danh sách máy chủ trong header, với bộ đếm lần thử và đếm ngược nhỏ hơn bên dưới. Trạng thái biến mất khi kết nối. Chat hiện `Reconnecting · x/5 · m:ss` gọn ở giữa trên ô soạn, cùng chữ số động và không có banner. Ô soạn và trạng thái nổi trên danh sách tin nhắn bằng lớp trong suốt; khoảng trống dưới giữ tin nhắn cuối không bị che. Chúng theo việc đóng bàn phím tương tác qua `KeyboardStickyView`; `KeyboardChatScrollView` dùng cùng native keyboard frame cho inset và cuộn tin nhắn. Chat không có `KeyboardAvoidingView` hoặc timer sự kiện bàn phím khác. Đếm ngược chỉ cập nhật UI cục bộ, không gửi yêu cầu. Đưa ứng dụng xuống nền tạm dừng thử lại. Khi trở lại, ứng dụng dùng peer hiện có và tải lại workspace âm thầm. Kết nối khỏe vẫn trực tuyến và dùng được trong lúc kiểm tra; trở lại không hiện `Reconnecting` hoặc khóa gửi. Các lệnh đọc dùng WebRTC connection hiện có, không tạo account session hoặc ticket. Lệnh đọc tương thích bắt buộc có hạn ba giây; peer im lặng bị đóng và bản thay thế đầu bắt đầu ngay. RTC disconnect giữ thời gian ân hạn năm giây. Lần kết nối lỗi trước giữ hạn thử lại qua lần chuyển ứng dụng. Kết nối thành công đặt lại bộ đếm. Peer WebRTC chết bị bỏ và xác thực lại. Phục hồi tải lại cuộc trò chuyện đã cache, danh sách agent và số chưa đọc, kể cả sau khi event buffer reset. Signal gián đoạn riêng có thể phục hồi sớm hơn khi WebRTC đã xác thực vẫn khỏe, không cần ticket mới.
+
+Liên kết trong chat dùng biểu tượng link cục bộ, nhỏ hơn trong văn bản quá trình suy nghĩ. Render link hoặc ảnh Markdown không liên hệ nơi đến; chúng chỉ mở khi nhấn.
+
+Overlay tải Bloub trước tiên render một tư thế đứng yên. Sau commit, animation provider chuẩn bị chuỗi 30 fps dùng chung theo đợt rảnh tối đa bốn frame. Loader bị ẩn và chế độ giảm chuyển động không bắt đầu việc đó. Hình dạng khi thoát được chuẩn bị cùng cách trong lúc giữ tư thế hiện tại, rồi ổn định về tư thế đứng yên trước khi thu nhỏ; công việc chưa xong bị hủy khi không cần nữa.
+
+Avatar đang làm việc cũng chuẩn bị chuỗi theo đợt rảnh tối đa bốn frame, chia sẻ việc đang chờ và hình dạng đã cache giữa các vị trí hiển thị. Chúng giữ tư thế đứng yên đến khi sẵn sàng; rời màn hình hoặc kết thúc hoạt động hủy đăng ký, hủy chuẩn bị nếu không còn nơi dùng. Trở về trạng thái đứng yên dùng cùng scheduler giới hạn và giữ tư thế đang hiện đến khi sẵn sàng; hoạt động lại hoặc unmount hủy lượt trở về đang chờ.
+
+Streaming Markdown chỉ hiện dần từng từ với tin nhắn không quá 2.000 ký tự. Phản hồi dài hơn hiện văn bản đến trực tiếp để tránh phân tích toàn bộ Markdown mỗi lần hiện thêm từ.
+
+Biểu mẫu câu hỏi có cấu trúc hiện trong chat mobile, kể cả khi mở lại lịch sử đã tải. Chúng hỗ trợ chọn mục, nhiều câu hỏi, bỏ qua và hủy. Câu trả lời tùy chỉnh nhập trong ô soạn chính và gửi đến câu hỏi hiện tại, không đăng như tin nhắn chat. Phản hồi dùng endpoint `/v1/prompts/respond` hiện có qua kết nối desktop đã xác thực; cập nhật cuộc trò chuyện đồng bộ trạng thái hoàn tất giữa thiết bị. Biểu mẫu offline bị khóa, lần gửi lỗi có thể thử lại, biểu mẫu hoàn tất hoặc hết hạn không gửi lại được. Câu trả lời riêng tư dùng ô nhập bảo mật và không có trong tóm tắt hoàn tất cục bộ; bản nháp chưa gửi chỉ ở bộ nhớ component.
+
+Khi chưa tải agent và máy chủ đã chọn đang kết nối hoặc offline, danh sách hiện `Waiting for connection`. Lời nhắc máy chủ trống chỉ hiện khi máy chủ trực tuyến; agent đã tải vẫn hiện trong lúc kết nối lại.
+
+Điện thoại giữ bản mã hóa của agent, agent ẩn, mục, trang chat mới nhất, kênh với 50 tin nhắn gần nhất của từng kênh đã mở, capability và giá trị drawer cuối (`drawer-snapshot.ts`) của từng máy chủ (`workspace-cache.ts`). Nó ghi khi tải máy chủ xong và khi ứng dụng xuống nền. Mỗi máy chủ có hai tệp: tệp nhỏ chứa agent, mục, danh sách kênh, capability và drawer; tệp kia chứa trang chat và kênh. Hai tệp của cùng lần ghi có cùng ID. Lúc mở, ứng dụng đọc tệp nhỏ của mỗi máy chủ trước để hiện danh sách agent, rồi đọc tệp trang. Nó không ghi máy chủ trong lúc tệp trang còn đang đọc. Bản cũ dạng một tệp được đọc một lần và thay ở lần ghi tiếp; bundle ứng dụng cũ sau đó không tìm thấy bản sao và tải từ host. Điện thoại cũng giữ danh sách máy chủ cuối của dịch vụ tài khoản. Sau khi mở, các máy chủ trong danh sách kết nối ngay trước phản hồi dịch vụ tài khoản; máy chủ có khóa khác khóa điện thoại tin cậy chờ dịch vụ. Danh sách mới thay bản sao: nó gỡ máy chủ đã rời tài khoản. Máy chủ hiện bản sao ngay và lần kết nối đầu yên lặng năm giây, như khi quay lại ứng dụng. Lệnh đọc workspace đầu đi cùng lệnh đọc tương thích nếu bản sao có capability. UI không đánh dấu bản sao; máy chủ chậm hiện trạng thái kết nối lại và avatar mờ như thường. Lệnh đọc của máy chủ thay bản sao. Đăng xuất, phiên hết hạn và gỡ máy chủ xóa nó.
+
+Lần kết nối đầu của từng máy chủ hỏi dịch vụ tài khoản về logical session trong lúc trang peer ẩn tải (`remote-team-transport.tsx`). Dịch vụ tài khoản trả lại phiên đang hoạt động, nên peer chỉ hỏi ticket. Khi quay lại ứng dụng, máy chủ khác chờ máy chủ đã chọn tối đa ba giây. Lần thử lỗi của máy chủ đã chọn hoặc host bị Signal báo offline kết thúc chờ.
+
+Khi máy chủ ngắt kết nối, avatar agent và bong bóng chat có màu mờ cục bộ với chuyển cảnh 280 ms. Điều khiển giọng nói và prompt gợi ý bị khóa đến khi máy chủ trực tuyến. Ô chat và tệp đính kèm vẫn dùng được: tin nhắn gửi vào outbox điện thoại và hiện nhạt hơn. Một dòng dưới tin cuối đang chờ ghi `Sends when the server is online`; giữ chạm tin đang chờ mở menu ngữ cảnh native có Edit và Don't send. Khi lịch sử chờ máy chủ, `Waiting for connection` hiện dưới trạng thái kết nối lại phía trên ô soạn; trong chat trạng thái chỉ hiện lần thử và đếm ngược. Outbox được lưu theo tài khoản trong documents của ứng dụng nên tồn tại qua khởi động lại. Mỗi chat gửi tin theo thứ tự, từng tin một, khi máy chủ trực tuyến. Tin nhắn agent có `clientMessageId` khi host quảng bá `message-client-id-v1`; tin kênh dùng cùng ID như `operationId`, nên gửi lại sau khi mất phản hồi chỉ lưu một lần. Tin nhắn bị host từ chối hiện `Not sent` và menu thêm Retry; nó giữ các tin sau của chat, hiện `Waits for the message that was not sent`. Tin bị từ chối ghi loại lỗi, số tệp và kích thước vào support log, không ghi error text vì có thể nêu tên tệp. Tin host có thể đã lưu không được gửi lại khi host không thể bỏ tin trùng hoặc sau 12 giờ từ lần thử đầu; nó hiện `Not confirmed` và bảo người dùng giữ chạm để mở menu Edit và Don't send. Trạng thái hình ảnh này chỉ do mobile UI tạo: nó không đổi avatar profile đồng bộ của agent hoặc gửi appearance update qua RTC.
+
+Lời mời ghim desktop public key trước khi chấp nhận. Pin lưu trong Keychain/Keystore của thiết bị theo dịch vụ tài khoản và người dùng, rồi được kiểm tra khi làm mới danh mục. Tham gia cài host đã xác minh ngay; lỗi làm mới danh mục sau đó không hủy lượt tham gia thành công hoặc đòi dùng lại lời mời một lần.
+
+Sau khi Mobile Connect đã bật công bố, khởi động lại desktop development khôi phục WebRTC host cùng HTTP API cục bộ. Trạng thái `online` chỉ cục bộ không đủ cho kết nối mobile. Test client development riêng không tự công bố.
+
+Xác minh tài khoản và danh mục máy chủ dùng cùng chính sách làm mới, với một controller cho mỗi endpoint và tài khoản. Chúng làm mới khi đã qua 15 phút từ phản hồi thành công cuối, kể cả khi trở lại foreground. Yêu cầu lỗi thử lại sau một phút khi ở foreground. Yêu cầu đang chờ được chia sẻ; invalidation giữa yêu cầu tạo một lượt theo sau khi thành công. Vào nền dừng timer; overlay hệ thống iOS không khởi động lại. RTC lỗi thông thường không tải lại danh mục. Thu hồi phiên và thao tác thành viên vẫn làm mới. Phiên đã lưu hiện trong lúc xác minh khởi động; credential sai xóa đăng nhập, lỗi mạng giữ lại.
+
+App lock (**Settings > App lock**) dùng PIN bốn chữ số, sinh trắc học của điện thoại với mật mã điện thoại dự phòng (`expo-local-authentication`, Android chỉ sinh trắc học mạnh), hoặc cả hai. Cài đặt nằm trong Keychain item sau lần mở khóa đầu, nên ứng dụng mở trong nền đọc chúng và bắt đầu ở trạng thái khóa. PIN lưu dạng hash PBKDF2-SHA256 có salt; số lần thất bại được lưu trước mỗi kiểm tra, cả hai trong item chỉ thiết bị này, chỉ khi mở khóa. PIN bốn chữ số không chống được người đọc Keychain; Keychain và giới hạn lần thử bảo vệ nó. Sau bốn lần lỗi, mỗi lần thử chờ lâu hơn; lần thứ mười đăng xuất. Mỗi đổi App lock yêu cầu chủ sở hữu mở khóa trước, trừ khi đã mở khóa trong năm phút. Module native `modules/app-lock` đo thời gian rời ứng dụng bằng đồng hồ chạy cả khi ngủ và bỏ qua đổi giờ điện thoại. Nó nhận biết khóa điện thoại: iOS gửi `protectedDataWillBecomeUnavailable` khoảng 10 giây sau khóa, và chỉ khi có mật mã, nên module xin một khoảng chạy nền ngắn trong lúc chờ. Android gửi `ACTION_SCREEN_OFF`. Android chỉ tính ứng dụng vắng khi không activity nào hiển thị, nên hộp thoại quyền và sinh trắc học không khóa nó. Trên Android 13 trở lên, danh sách recent apps hiện thẻ trống. Màn khóa vẽ trong `FullWindowOverlay` trên iOS và `Modal` trên Android, phía trên sheet. Điều hướng từ thông báo, Live Activity, quick action và share chờ người dùng mở khóa. Expo Go không có module này: nó đo bằng đồng hồ điện thoại và không biết điện thoại bị khóa.
+
+## Làm mới trong nền
+
+Khi người dùng đã đăng nhập, điện thoại xin hệ thống làm mới nền tối đa một lần mỗi 15 phút. Hệ thống quyết định thời điểm chạy. Trong lượt làm mới, workspace bật kết nối máy chủ tối đa 25 giây. Nó chờ từng máy chủ tải cùng kênh và chat đã mở hoặc dừng ở thời gian chờ thử lại, rồi lưu bản workspace mã hóa và tắt kết nối. Ứng dụng vẫn ở trạng thái "away" với host nên host tiếp tục gửi thông báo; chat trên màn hình không bị đánh dấu đã đọc. Lượt làm mới không gửi analytics kết nối.
+
+- iOS dùng `BGAppRefreshTask` với ID `run.boco.mobile.refresh` (`UIBackgroundModes` `fetch` trong `app.json`). Module cục bộ `modules/background-refresh` đăng ký task khi mở và chuyển mỗi lượt đến JavaScript. iOS liệt kê ứng dụng trong **Settings > General > Background App Refresh**.
+- Android dùng `expo-background-task` (WorkManager). `package.json` loại nó, `expo-task-manager` và `unimodules-app-loader` khỏi iOS autolinking vì package đó chỉ lập lịch idle processing task trên iOS.
+- Kết nối máy chủ chạy trong React component (và web view ở đường dự phòng), nên làm mới cần React tree. Khi hệ thống mở ứng dụng trong nền mà không có cửa sổ, React Native không khởi động trên iOS hoặc không component nào mount trên Android. Lượt chạy kết thúc không có mạng và làm mới dừng đến khi người dùng mở ứng dụng.
+- Support log hiển thị `Background refresh: available` (hoặc trạng thái iOS) và số máy chủ đã tải của mỗi lượt, hoặc lý do không làm gì (`Background refresh skipped: ...`). Trên iOS, device log (subsystem `run.boco.mobile`, category `BackgroundRefresh`) ghi lúc iOS khởi động và kết thúc task.
+- Kiểm tra trên thiết bị: Simulator iOS không có background task. Gắn Xcode với `BO&CO`, đưa ứng dụng xuống nền rồi pause. Chọn thread không phải main (`thread select <n>`); lệnh trên main không trả về. Chạy `e -l objc -- @import Foundation`, `e -l objc -- @import BackgroundTasks` và `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] performSelector:NSSelectorFromString(@"_simulateLaunchForTaskWithIdentifier:") withObject:@"run.boco.mobile.refresh"]`, rồi tiếp tục. Chờ trước khi mở ứng dụng: lượt chạy khi app ở foreground không làm gì. Trên Android, `adb shell cmd jobscheduler run -f run.boco.mobile <job id>` khởi động job.
+
+## iOS Shortcuts
+
+Ứng dụng Shortcuts của iOS 26 trở lên có bốn shortcut BO&CO: List Agents, Send Message, Open Agent và Talk to Agent. iOS cũ không có vì thẻ cần `SnippetIntent`.
+
+Shortcut chạy bằng mã native, không chạy JavaScript ứng dụng. iOS có thể chạy shortcut trong nền kể cả khi ứng dụng không ở bộ nhớ. Khi đó ứng dụng không có cửa sổ, React Native không chạy và iOS tạm dừng ứng dụng ngay sau khi intent trả về.
+
+- App Intent, thẻ và `AppShortcutsProvider` là Swift file trong `plugins/shortcuts`. `plugins/with-shortcuts.js` thêm chúng vào app target vì Xcode đọc shortcut từ target đó. iOS đọc tên và câu gọi shortcut lúc build nên chúng bằng tiếng Anh, không đến từ catalog `@openbot/i18n`. Văn bản thẻ đến từ catalog.
+- Ứng dụng ghi `shortcuts.json` vào App Group (`src/features/shortcuts/model/shortcut-directory.ts`): agent, agent trong **Settings > Shortcuts**, app lock và văn bản thẻ. Đăng xuất xóa tệp. Máy chủ với public key và ảnh agent là dữ liệu ứng dụng ghi cho share extension.
+- **Settings > Shortcuts** hiển thị agent đã chọn và liệt kê shortcut. Nhấn ảnh agent mở Agent page (`screens/shortcut-agent-picker-screen.tsx`) với tìm kiếm và agent theo máy chủ. Chọn sẽ lưu và quay lại. Nếu lưu lỗi, agent trước trở lại và trang hiện lỗi.
+- List Agents đọc tệp đó. Nhấn agent mở chat. Nút sóng âm chạy intent ẩn Talk with Agent để bắt đầu cuộc trò chuyện giọng nói như Talk to Agent. Nút tin nhắn chạy intent ẩn Message Agent: nó hỏi văn bản, gửi như Send Message và không mở ứng dụng.
+- Nút sóng âm của widget Home Screen "Ask your agent" (`OpenBotAgentActions`) chạy Talk with Agent cho agent trong **Settings > Shortcuts**, nên ứng dụng không mở. Nút widget chạy intent trong widget extension, nhưng iOS chạy `AudioRecordingIntent` hoặc `LiveActivityIntent` trong app khi app có intent cùng tên. Vì vậy `plugins/with-widget-intents.js` thêm bản Talk with Agent không làm gì (`plugins/widget-intents`) vào widget extension. Bản vá `expo-widgets` gán `target` của widget `Button` cho lớp `ExpoWidgetsIntentButtons` của extension để tạo nút intent. Trước iOS 26, nút là liên kết mở app và bắt đầu cuộc gọi tại đó. Nút khác của widget mở chat và focus ô soạn, mở camera/ảnh hoặc bắt đầu đọc chính tả.
+- Open Agent mở app vào chat của agent trong **Settings > Shortcuts**. Nếu chưa chọn agent, nó mở Settings > Shortcuts. Nó dùng cùng đường `ShortcutBridge` như nút trên thẻ.
+- Talk to Agent bắt đầu cuộc trò chuyện giọng nói với agent trong **Settings > Shortcuts**. Người dùng có thể gán vào Action Button. Ứng dụng không mở; chỉ Live Activity hiển thị cuộc trò chuyện. Các intent là `AudioRecordingIntent` chỉ chạy nền. Chúng hỏi JavaScript qua `ShortcutBridge.send` (`src/features/shortcuts/shortcut-voice-call.tsx`), bắt đầu cuộc gọi với giọng nhận dạng và trả lời đã chọn, rồi phản hồi khi microphone lắng nghe. GPT live voice không dùng ở đây vì phiên của nó bắt đầu trên kết nối web view mà iOS tạm dừng trong nền. Máy chủ cuộc gọi chuyển sang native transport như mọi cuộc gọi nền.
+- Khi iOS mở app cho intent, nó tạo window scene để React Native khởi động. Nhưng main thread chờ `perform` đầu trả về, nên React Native chưa thể chạy. Sau `perform`, `AudioRecordingIntent` cho app ba giây để mở Live Activity (SessionKit); nếu không, iOS tạm dừng app. Khi không JavaScript nào lắng nghe, intent tự mở Live Activity `VoiceCall` (`plugins/shortcuts/ShortcutVoiceActivity.swift`, cùng cấu trúc `LiveActivityAttributes` như `expo-widgets`). Nó hiển thị ảnh agent từ thư mục share extension. Intent cũng bật microphone (`ShortcutMicrophoneHold`) để iOS giữ app chạy như ứng dụng ghi âm, gửi yêu cầu cho app qua `ShortcutBridge.open` rồi trả về. Khi JavaScript chạy, nó bắt đầu cuộc gọi nền và nhận Live Activity đó: voice call activity cập nhật activity đang chạy, không mở cái thứ hai. Lần khởi động nền chỉ đọc cài đặt ở foreground vì điện thoại khóa không đọc được (`src/app/_layout.tsx`). Mỗi yêu cầu shortcut giọng nói trên đường open và send đọc chúng ngay khi điện thoại đã mở khóa (`protectedDataAvailable`). Khi điện thoại khóa, cuộc gọi không bắt đầu trước khi người dùng mở app. Máy chủ của cuộc gọi shortcut đang chờ cũng kết nối trong nền. Hold kết thúc khi module speech mở capture (notification `run.openbot.voice.captureWillOpen`), khi khởi động lỗi hoặc sau 45 giây; nó cũng kết thúc Live Activity. Activity còn sót kết thúc 30 giây sau khi bắt đầu nếu không có cuộc gọi. Mỗi bước JavaScript của quá trình khởi động ghi vào device log (category `VoiceIntent`) và **Settings > Support > Log**. Yêu cầu open cũng báo cho JavaScript Live Activity và microphone đã bắt đầu hay chưa để Support log có phần native của lần mở.
+- Trong nền, iOS từ chối bật audio session không mix được (`'!int'`). Module speech (`modules/speech`) giữ tính trộn của phiên `playAndRecord` đang dùng để không đổi phiên đang chạy. Nó chỉ thêm `.mixWithOthers` khi đặt category mới trong nền và gỡ khi app active. Khi iOS từ chối bật phiên trong nền, module tắt phiên, đặt nó thành mixable rồi bật lại. Mỗi đổi phiên và lỗi vào device log (subsystem `run.boco.mobile`, category `VoiceAudio` và `VoiceIntent`).
+- Nếu cuộc gọi không bắt đầu, intent hiện thông báo ngắn và app không mở: app lock bật, chưa chọn agent, chưa thiết lập giọng nói hoặc microphone không lắng nghe kịp.
+- Send Message gửi đến agent trong **Settings > Shortcuts** bằng sender của share extension (`plugins/share-extension/ShareSender.swift` và trang `share-sender.html`, cũng được plugin thêm vào app target). Web view ẩn với Team client kết nối máy chủ agent, gửi tin nhắn rồi đóng. Session token là Keychain item của share extension. Intent trả về khi máy chủ nhận tin hoặc sau 24 giây; iOS dừng intent sau khoảng 30 giây. Câu trả lời đến bằng thông báo máy chủ.
+- Tin nhắn chưa gửi sẽ mở trong ô soạn chat từ thẻ. Tin chưa có phản hồi máy chủ thì không, vì nó có thể đã ở trong chat.
+- Nút trên thẻ mở app qua `modules/shortcuts` (`ShortcutBridge`), đưa đích đến `src/features/shortcuts/shortcuts-native.ts`.
+
+Kiểm tra shortcut trên iPhone, kể cả khi đã gỡ app khỏi app switcher.
+
+## Cài đặt giọng nói
+
+**Settings > Voice** (`src/features/voice/screens/voice-settings-screen.tsx`) là một trang: ngôn ngữ ưu tiên, nhận dạng lời nói, giọng trả lời, rồi cài đặt của các mô hình đã chọn, cuộc trò chuyện và GPT live voice.
+
+- Trang mô hình (`voice-models-screen.tsx`, route `settings/voice-models?kind=listen|speak`) liệt kê mô hình từ `src/features/voice/model/voice-models.ts`. Menu header lọc tất cả, trên điện thoại hoặc đám mây; thanh tìm kiếm native tìm mô hình. Bảng đầu có mô hình đạt B trở lên cho từng ngôn ngữ ưu tiên; bảng sau có phần còn lại. Hàng hiển thị mô tả, điểm (mỗi ngôn ngữ một điểm, hoặc điểm yếu nhất nếu có ít nhất ba ngôn ngữ) và tốc độ. Nhấn hàng hiện kích thước và nơi mô hình chạy, với Use, Download, Stop, Remove (không dành cho mô hình đang dùng) hoặc Set up (mô hình đám mây chưa có khóa hay voice server chưa thiết lập).
+- Mô hình trên điện thoại đến từ `@openbot/contracts/speech-models` với revision và SHA-256 cố định: Parakeet v3, Parakeet Ultra (bản sherpa-onnx int8 `tpmaerk/parakeet-ultra-sherpa-onnx-int8` của `moondream/parakeet-ultra`, nạp như Parakeet v3), Parakeet Unified, Qwen3-ASR, Whisper large-v3 turbo, Zipformer Thai (tệp int8 icefall GigaSpeech2, `loadZipformerRecognizer`) và SenseVoice Small (`loadSenseVoiceRecognizer`, tự nhận ngôn ngữ, dùng chữ số cho số).
+- **Settings > Voice** không hiển thị cài đặt của từng mô hình. Supertonic 3 (voice và Listen) và bộ nhận dạng điện thoại (ngôn ngữ) có liên kết Set up trên trang mô hình khi sẵn sàng; liên kết mở `settings/voice-model-setup?model=supertonic|phone-recognizer`.
+- **Only my voice** (`settings/voice-profile`) tải mô hình người nói CAM++ (`voice-profile.ts`, revision và SHA-256 cố định), ghi khoảng 10 giây khi người dùng đọc văn bản (chế độ capture `stream` với âm thanh cuộc trò chuyện bật để xử lý giọng giống cuộc trò chuyện) và lưu trung bình embedding của cửa sổ 1,5 giây (`speakerEmbedding`) trong SecureStore. Trong cuộc trò chuyện, `setVoiceProfile` đưa nó cho capture: `SpeakerCheck` giữ một giây đầu của mỗi lượt nói, so embedding với hồ sơ (cosine 0,35), kiểm tra lại mỗi 1,5 giây và chỉ đưa tiếng nói khớp cho bộ nhận dạng, kết thúc lượt và theo dõi ngắt lời. Lượt quá ngắn để kiểm tra (dưới 0,3 giây) giữ quyết định giọng gần; lượt bị từ chối được kiểm tra lại mỗi 1,5 giây. Trên iOS, dòng `Capture heard` trong device log hiển thị điểm (`voiceScores`).
+- Âm bắt đầu và kết thúc (`assets/sounds/voice-start.wav`, `voice-end.wav`) phát bằng `playCue`, một `AVAudioPlayer` ngoài engine capture và trả lời trên iOS, và bằng `playPcm` trên Android. Âm bắt đầu phát bằng `playPcm` khi microphone vừa mở và lắng nghe lần đầu để bộ khử echo loại nó khỏi capture. Âm kết thúc phát bằng `playCue` để việc dừng capture engine không cắt âm.
+- Mô hình đám mây và server có liên kết Set up trên trang mô hình: ElevenLabs (`settings/elevenlabs`: khóa, giọng, Listen, xóa khóa), Groq (`settings/groq`: khóa, xóa khóa) và voice server (`settings/voice-server`). Groq Whisper large-v3 turbo ghi lượt nói và gửi thành một WAV đến `api.groq.com`, như đường voice server (`src/features/voice/model/groq.ts`).
+- Whisper large-v3 turbo dùng tệp desktop (`WHISPER_TURBO_MODEL_FILES` trong `@openbot/contracts/speech-models`) qua sherpa-onnx (`loadWhisperRecognizer` trong `modules/speech`). Ngôn ngữ tự động; mỗi lượt giải mã cho phép 15 token mỗi giây như desktop để tiếng ồn không làm lặp từ. Cần ít nhất 6 GB bộ nhớ.
+- Điểm và tốc độ trong `voice-models.ts` là ước lượng của BO&CO từ danh sách ngôn ngữ công bố của từng mô hình, không phải số đo. Sửa chúng tại đó.
+- Ngôn ngữ ưu tiên (`voice-languages-screen.tsx`) được lưu trong cài đặt giọng (`preferredLanguages`). Trước khi người dùng chọn, chúng là ngôn ngữ của điện thoại.
+
+## Âm thanh cuộc trò chuyện giọng nói
+
+Trong cuộc trò chuyện giọng nói trên điện thoại (`src/features/chat/components/use-live-conversation.ts`), JavaScript gọi `setConversation` của module speech (`modules/speech`). Đọc chính tả trong ô soạn không đổi.
+
+- **Tập trung vào người dùng.** Silero VAD (`silero_vad.onnx`, MIT, bản sherpa-onnx) phân biệt tiếng nói với âm khác. `pod install` và Android build tải nó và kiểm tra SHA-256 cố định; tệp không có trong kho. `VoiceFocus` (`ios/VoiceFocus.swift`, `android/.../VoiceFocus.kt`) học mức âm lượng lời nói thường thấy của người dùng trong từng cuộc trò chuyện; tiếng nói thấp hơn trên 10 dB được xem là người khác. `SpeechGate` chỉ gửi tiếng nói người dùng đến bộ nhận dạng, kèm 300 ms trước và 500 ms sau. Bộ nhận dạng điện thoại và streaming nhận khoảng lặng thay cho âm thanh khác để không dừng vì thiếu âm.
+- **Kết thúc lượt.** Với native capture, lượt kết thúc khi người dùng ngừng nói theo khoảng nghỉ trong **Settings > Voice** (`onCaptureLevel` `speaking` là giọng người dùng). Lời mới của người khác không giữ lượt mở. Mọi lượt kết thúc sau 60 giây. Bộ nhận dạng điện thoại Android vẫn kết thúc khi không có từ mới.
+- **Echo và tiếng ồn.** Trên iOS, capture engine bật xử lý giọng (khử echo và lọc ồn; tắt tăng âm tự động để mức vẫn phản ánh độ gần; ducking âm thanh khác ít nhất trên iOS 17 trở lên). Capture đặt session ở chế độ `voiceChat` ngay để tai nghe Bluetooth chỉ đổi route một lần. Nó giữ mở giữa các lượt và phát câu trả lời qua đó mà không đổi session, để bộ khử echo nghe được và route ổn định. Khi engine chạy nhưng tap không nhận âm trong 1,5 giây, ví dụ sau đổi route, nó mở lại. Mute giữ engine mở trong cuộc gọi có thể chạy nền vì iOS không cho app nền mở microphone lại; capture chỉ ngừng dùng âm. Khi câu trả lời đang phát, mute vẫn giữ engine để câu trả lời phát hết. Sau khi dừng, reply player rời engine; cuối cuộc trò chuyện capture bỏ nó, nên chỉ có một voice-processing engine. Trong lúc chạy, background audio hold (âm lặng trên output engine thứ hai) tạm dừng vì engine đó đổi cấu hình microphone engine và làm nó dừng. Mỗi lần engine bắt đầu/dừng, đổi cấu hình, gián đoạn và đổi route vào device log (`VoiceAudio`). Sau mỗi capture, device log (`VoiceAudio`) hiện số frame có lời nói và giọng người dùng cùng mức âm. Trên Android, khi **Interrupt by speaking** bật và điện thoại có bộ khử echo, cuộc trò chuyện dùng chế độ âm cuộc gọi, câu trả lời phát như voice communication, còn microphone chờ ngắt lời dùng `VOICE_COMMUNICATION` với `AcousticEchoCanceler` và `NoiseSuppressor`.
+- **Ngắt lời bằng tiếng nói** (Settings > Voice, mặc định bật). Trong lúc phát câu trả lời và chỉ khi `conversationDuplex` đúng (có khử echo hoặc tai nghe), capture `monitor` chạy. Sau 800 ms, nếu giọng người dùng kéo dài 400 ms trong 500 ms thì tạm dừng câu trả lời (`onInterruption`); capture sau bắt đầu với âm ngay trước lúc ngắt. JavaScript chờ tối đa 2,5 giây để tìm từ không thuộc câu trả lời. Có từ đó thì câu trả lời dừng và lượt tiếp tục; không thì câu trả lời tiếp tục. Mỗi lần ngắt vào **Settings > Support > Log**.
+
+## Cấu trúc mã nguồn
+
+Ứng dụng mobile tổ chức theo tính năng. Tệp Expo Router cố ý mỏng: `src/app` xác định URL, nhóm route, guard và navigator option, còn màn hình nằm cùng tính năng sở hữu.
+
+```text
+src/
+  app/                  Expo Router routes and layouts only
+    (app)/              routes available to an authenticated session
+  features/
+    auth/               QR and email sign-in, session storage, and session context
+    agents/             agent list, agent actions, and pin transitions
+    chat/               chat screen and its focused UI sections
+    search/             search model, controls, results, and screen
+    servers/            server drawer and joining a server
+    settings/           account settings screen
+    shortcuts/          iOS shortcuts: the data that the native intents read, and Settings > Shortcuts
+    workspace/          remote directory, WebRTC transport, live events, and workspace state
+  shared/
+    components/         UI used by more than one feature
+    lib/                platform and infrastructure helpers
+```
+
+Giữ mã trong tính năng đến khi tính năng thứ hai cần nó. Chỉ chuyển vào `shared` khi không còn hành vi riêng của một tính năng. Mã dùng chung không import từ features; việc dùng trực tiếp giữa tính năng phải rõ ràng để không thành phụ thuộc vòng. Tách màn hình thành phần tập trung khi nó gộp điều hướng, trạng thái cục bộ và nhiều vùng UI riêng, ví dụ chat có header, danh sách tin nhắn và ô soạn riêng.
+
+## Phát triển thiết kế
+
+Hệ thống thiết kế mobile được ghi trong [`DESIGN.md`](./DESIGN.md). Đọc trước khi triển khai hoặc xem xét UI. Dùng HeroUI Native cho nội dung ứng dụng và thành phần sản phẩm dùng lại. Dùng Expo Router native và `@expo/ui` cho điều hướng, header, tab, toolbar, tìm kiếm, menu và sheet của route để mỗi nền tảng giữ giao diện hệ thống của mình và iOS có Liquid Glass khi hệ điều hành hỗ trợ.
+
+## Xác minh
+
+Chat theo [mô hình tương tác chat v0](https://vercel.com/blog/how-we-built-the-v0-ios-app). `use-chat-motion.ts` giữ số đo, inset khoảng trống native, vị trí ban đầu và thứ tự animation gửi. Nhóm tin nhắn giữ khóa ổn định. Phản hồi lấp khoảng trống mà không tự cuộn; mũi tên xuống về nội dung mới nhất. Keyboard Controller hấp thụ bàn phím và ô soạn lớn lên vào khoảng trống trước khi đẩy nội dung ở cuối chat.
+
+Streaming Markdown dùng reveal pool giới hạn (bốn node active, mỗi đợt 32 ms). Nó render toàn bộ văn bản đã nhận mà không có hàng đợi gõ chữ thứ hai. Reduced motion bỏ chuyển động. Ô soạn nổi dùng Expo glass component hiện có với phương án nền đục cho trợ năng. Tệp đính kèm mobile hiện tắt bằng `CHAT_ATTACHMENTS_ENABLED` trong `use-chat-attachments.ts`; nút cộng hiện hộp thoại native Coming soon, còn văn bản dài dán vẫn ở input. Khi bật, menu native trên nút cộng mở Files. Nút cộng và input cùng một hàng, không có nút dán riêng. Input native nhiều dòng lớn đến năm dòng rồi cuộn trong; giới hạn chiều cao theo cỡ chữ hệ thống. Văn bản dài dán vào input thành tệp đính kèm văn bản. Ảnh, video và tệp khác dán vào input thành tệp đính kèm qua module native `modules/composer-paste`; Expo Go không có module nên chỉ dán văn bản. Trên iPhone, camera chat quét tài liệu giấy trong preview riêng: bản vá `expo-camera` tìm trang bằng Vision (`documentDetection`, `onDocumentDetected`) và chỉnh thẳng ảnh (`CameraView.correctDocumentAsync`). Android dùng `CameraView.scanDocumentAsync` (ML Kit document scanner của Google Play services). Bản vá cũng thêm `zoomFactor`, `exposureBias`, `onCameraRangeChanged` cho núm xoay. Trên iPhone, nó thêm Camera Control: `cameraControls` đưa slider zoom/phơi sáng và bộ chọn của hệ thống, `onCameraControlChanged` gửi thay đổi, `captureButton` với `onCaptureButton` chụp khi nhấn Camera Control hoặc nút âm lượng (`AVCaptureEventInteraction`). iOS build dùng Expo module biên dịch trước (`EXPO_USE_PRECOMPILED_MODULES`) bỏ qua bản vá, nên `expo.autolinking.ios.buildFromSource` và `expo.autolinking.android.buildFromSource` trong `package.json` liệt kê `expo-camera`. Thêm mỗi Expo module có bản vá native vào cả hai danh sách. Mobile upload dùng protocol truyền tệp đã phát hành, giới hạn 10 MB mỗi tệp. Gửi sẽ đóng bàn phím. Vùng gesture phủ chat và dùng chiều cao ô soạn đã đo để đóng bàn phím. Bản vá Keyboard Controller hit-test cho content inset cho phép cuộn trong khoảng trống.
+
+Kiểm tra thiết bị phải bao phủ: gửi đầu khi bàn phím mở/đóng, gửi tiếp, phản hồi ngắn/dài, vị trí lịch sử ban đầu, cuộn lên khi stream, mũi tên xuống, ô soạn nhiều dòng lớn lên ở cuối và trong lịch sử, đóng bàn phím tương tác, vuốt để focus, vào/ra nền, giảm chuyển động/độ trong, dán văn bản/ảnh/tệp, upload lỗi và thử lại. Khối mã hiện ngôn ngữ của fence và thao tác Copy. Chúng dùng cùng tokenizer cú pháp như desktop, render văn bản native và giữ văn bản thuần cho ngôn ngữ không biết. Highlight không đổi khoảng trắng nguồn. Copy chỉ ghi nguồn vào clipboard. Test mô hình cục bộ và protocol không chứng minh chất lượng animation native.
+
+```bash
+bun run mobile:lint
+bun run mobile:typecheck
+bun run mobile:doctor
+```
+
+### Thời gian mở màn hình
+
+`scripts/mobile-screen-open-e2e.ts` đo thời gian mở. Nó mở chat, thông tin agent, Settings, Server Settings và sheet Hidden chats N lần từ danh sách agent, ghi p50/p90 vào `.openbot-build/mobile-screen-open/<label>.json`. Nó điều khiển app qua Metro inspector nên không cần nhấn hoặc deep link prompt.
+
+Ứng dụng ghi thời gian bằng Expo Router performance mark (`unstable_enablePerformanceIntegration`) trong `src/features/screen-metrics/screen-open-probe.ts`. Probe chỉ chạy trong development bundle hoặc bundle Metro build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1`. Nó không gửi dữ liệu; script đọc thời gian qua inspector. `focusMs` là từ push đến `expo-router:page-focused` sau khi nội dung màn hình commit. `paintMs` cộng hai animation frame.
+
+1. Khởi động Metro và mở development build trên simulator. Để thời gian gần release build, chạy Metro với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `--no-dev --minify`.
+2. Đăng nhập và mở danh sách agent.
+3. Chạy `bun scripts/mobile-screen-open-e2e.ts --runs=20 --label=before`. Tùy chọn: `--metro-port`, `--screens=chat,settings`, `--device`, `--agent-id`, `--agent-server-id`, `--server-id`.
+4. Sau thay đổi, chạy lại với `--label=after --baseline=.openbot-build/mobile-screen-open/before.json`. Báo cáo có chênh lệch p50/p90.
+
+Lần mở đầu của mỗi màn hình thuộc `cold`; các lần khác thuộc `warm`. So trên cùng simulator, dữ liệu và bundle mode.
+
+### Tải với nhiều agent
+
+`scripts/mobile-agent-load-perf-e2e.ts` (`bun run perf:mobile-agent-load`) đo công việc JavaScript của app với nhiều agent. Nó đọc `src/features/screen-metrics/workload-probe.ts` qua Metro inspector. Probe dùng cùng switch như probe mở màn hình và không gửi dữ liệu.
+
+- Start: mở lại app `--startups=<n>` lần bằng lệnh `--relaunch=<command>`, ghi thời gian frame bị chặn, frame dài nhất và CPU profile của 20 giây đầu.
+- Idle: frame bị chặn và CPU time trong năm giây không sự kiện.
+- Event storm: gửi sự kiện agent (bắt đầu lượt, tiến độ, văn bản trả lời, kết thúc) cho 1, 10 và 100 agent qua cùng handler như sự kiện từ máy chủ, ghi CPU time mỗi sự kiện.
+
+Nó ghi `.openbot-build/mobile-agent-load-perf/<label>.json` và một `.cpuprofile` cho mỗi bước. Dùng `--metro=<url>`, `--device=<inspector device name>` và `--baseline=<earlier report>`.
+
+Release build không có inspector. Build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL=http://127.0.0.1:<port>`, rồi chạy script với `--control=<port>`. Trên Android, chạy `adb reverse tcp:<port> tcp:<port>` trước. Chế độ này ghi frame bị chặn và wall time, không có CPU profile. `--startups-only` bỏ event storm. Với host nhiều agent, seed development profile bằng `bun run dev:seed --scale=agents:96`.
+
+### Mở chat, media và streaming
+
+`scripts/mobile-chat-perf-e2e.ts` đo Release build qua `src/features/screen-metrics/chat-perf-probe.ts`. Nó dùng cùng switch và control channel như probe trên. Build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL=http://127.0.0.1:<port>`, rồi chạy `bun scripts/mobile-chat-perf-e2e.ts --control=<port> --relaunch=<command> --settle-ms=3000`.
+
+- Mở chat: thời gian đến khi hàng của 5 agent chat và 3 kênh hiện, rồi đến khi trang máy chủ đến, ở lần mở đầu và thứ hai.
+- Media: thời gian tải `perf-small.png`, `perf-medium.png`, `perf-large.mp4` trong chat `scale-001`. Thêm chúng vào profile seed bằng dữ liệu riêng.
+- Tệp mô hình: thời gian tải tệp speech model từ HuggingFace (`--platform=android` dùng lệnh tải Android).
+- Streaming: câu trả lời 300 từ ở 50 từ/giây qua event handler. Báo cáo có thời gian đến từ đầu và thời gian từ lúc từ cuối đến khi hiện.
+
+`--offline` mở chat khi host dừng; `--once` bỏ lần mở thứ hai. Dùng `--agents=`, `--channels=` để chọn chat và `--baseline=<earlier report>` để so. Kết quả ở `.openbot-build/mobile-chat-perf/<label>.json`.
+
+### Cache workspace: khởi động và nền
+
+`scripts/mobile-workspace-cache-perf-e2e.ts` đo cache workspace mã hóa (`src/features/workspace/model/workspace-cache.ts`) trong Release build qua `src/features/screen-metrics/workspace-cache-perf-probe.ts`. Build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1`, `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL=http://127.0.0.1:<port>` và `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL_AT_BOOT=1`, rồi chạy `bun scripts/mobile-workspace-cache-perf-e2e.ts --control=<port> --relaunch=<command>`. Trên Android, chạy `adb reverse tcp:<port> tcp:<port>` trước.
+
+Probe đăng nhập app vào dịch vụ tài khoản không trả lời (`http://127.0.0.1:9`) và ghi workspace cache có 60 agent, 30 chat, 12 kênh với 50 tin mỗi kênh. Dùng simulator/emulator đã đăng xuất; probe không thay phiên thật.
+
+- Cold start (`--cold-boots`): script mở app lại và đọc thời gian cache mark trong `src/features/screen-metrics/perf-marks.ts`. `cacheWaitMs` là thời gian đường khởi động chờ cache. `startToAgentsMs` và `startToPagesMs` tính từ render workspace đầu đến khi agent/chat đã lưu vào store.
+- Nền: thời gian ghi đầy đủ và ghi sau khi một chat đổi (`light`, `heavy`), cùng frame dài nhất khi ghi.
+- Đọc: thời gian đọc workspace đã lưu và mọi chat với cache object mới.
+
+Nó ghi `.openbot-build/mobile-workspace-cache-perf/<label>.json`. Dùng `--baseline=<earlier report>` để so. `scripts/mobile-workspace-cache-e2e.ts` kiểm tra nâng cấp và rollback tệp cache so với mã `main` và định dạng phát hành đầu.
+
+### Lịch routine
+
+`scripts/mobile-routines-perf-e2e.ts` đo thời gian trang Schedule của máy chủ tải qua `src/features/screen-metrics/routines-perf-probe.ts`. Nó dùng cùng switch/control channel như các probe trên. Build app với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL=http://127.0.0.1:<port>`, mở danh sách agent rồi chạy `bun scripts/mobile-routines-perf-e2e.ts --control=<port> --label=<name>`.
+
+- Với mỗi độ trễ trong `--latencies=` (mặc định `0,150,400` ms), nó mở màn hình `--runs=` lần (mặc định 3) với cache trống và một lần với cache. Độ trễ được cộng trước mỗi team request, nên mạng chậm tốn theo số round trip.
+- Báo cáo có thời gian đến khi routine hiện, thời gian đến khi mọi tuần tải xong, số team request, thời gian frame bị chặn và frame dài nhất trong lúc tải.
+
+Với host nhiều routine, seed bằng `bun run dev:seed --scale=agents:40,channels:10,routines:3`. Routine seed không active nên không bắt đầu lượt agent. Dùng `--baseline=<earlier report>` để so. Báo cáo ở `.openbot-build/mobile-routines-perf/<label>.json`.
+
+## EAS
+
+Dự án có build profile development, preview và production trong `eas.json`, nhưng BO&CO chưa liên kết dự án EAS riêng và chưa có Apple Developer team. Trước khi build trên đám mây hoặc phát hành, cấu hình `extra.eas.projectId`, `owner` và `ios.appleTeamId` cho BO&CO. Sau đó EAS cung cấp thông tin ký build, build number và giá trị môi trường công khai. URL OTA và metadata chữ ký của upstream vẫn giữ nguyên đến khi quyết định bản phát hành độc lập. BO&CO chưa có universal link; cần tên miền BO&CO và tệp AASA. Scheme `openbot://` còn dùng tạm để tương thích tài khoản cloud và có thể xung đột khi cài cả hai ứng dụng. Ứng dụng không dùng EAS Update; xem [over-the-air updates](#over-the-air-updates).
+
+```bash
+cd apps/mobile
+bunx eas-cli@latest build --profile development --platform ios
+bunx eas-cli@latest build --profile development --platform android
+```
+
+Cloud build cần giá trị cuối của `ios.bundleIdentifier` và `android.package` trong `app.json`. Gửi lên store còn cần tài khoản Apple Developer và Google Play Console.
+
+### Build TestFlight cục bộ
+
+Trên Mac có Xcode 27.1 trở lên (xem ghi chú iPhone Duo bên dưới), CocoaPods, Fastlane và phiên bản Node/Bun của dự án, đăng nhập Expo bằng `bunx eas-cli@latest login` từ `apps/mobile`. Cần gói Apple Developer còn hiệu lực để ký và phân phối TestFlight.
+
+Từ root kho, chạy:
+
+```bash
+bun run mobile:ios:build:local
+```
+
+Từ `apps/mobile`, lệnh tương đương là `bun run ios:build:local`. Nó chạy EAS Build cục bộ với profile `production` và ghi `/private/tmp/openbot-testflight.ipa`. Mỗi build thành công thay tệp đó. Profile dùng remote build number và tự tăng. EAS CLI hỏi thông tin ký khi cần.
+
+Build tải biến `Plain text` và `Sensitive` từ EAS `production`. Biến có mức hiển thị `Secret` phải được cung cấp trong môi trường cục bộ. Xem [OpenPanel configuration](#openpanel-product-analytics) để biết biến analytics bắt buộc.
+
+Để tải lên, mở Apple Transporter, đăng nhập, thêm `.ipa` và chọn **Deliver**. Sau khi Apple xử lý, chọn build trong App Store Connect ở **TestFlight** và gán nhóm người thử. Tải lên là thao tác thủ công; lệnh không chạy EAS Submit.
+
+### Bản TestFlight qua GitHub Actions
+
+Workflow `Release iOS to TestFlight` build commit `main` được chọn trên runner GitHub `xcode-27` (preview image) với Xcode 27.1. Expo SDK 58 biên dịch được với Xcode 26.4 trở lên, nhưng iOS quyết định bố cục iPhone Duo theo SDK của build: iOS 26 SDK build hiện trong cửa sổ nhỏ giữa iPhone Duo mở; iOS 27.1 SDK mới lấp màn hình và chuyển thanh vào rail dọc. Giữ Xcode 27.1 trở lên và kiểm tra `DTSDKName` trong `Info.plist` của IPA sau khi đổi runner. Runner `macos-14` của desktop release không phù hợp. EAS CLI 24.1.2 chạy `--local --non-interactive` nên quá trình biên dịch dùng máy GitHub Actions. Fastlane tải trực tiếp lên Apple, không qua EAS Submit.
+
+Thiết lập một lần:
+
+1. Trong cài đặt kho GitHub, tạo môi trường `release-ios`. Trong deployment branches và tags, chỉ chọn `main`.
+2. Thêm environment secret `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`. Expo token cần quyền truy cập dự án BO&CO sau khi dự án được tạo. Bí mật Apple là Key ID, Issuer ID và toàn bộ nội dung `.p8` của App Store Connect team API key có vai trò App Manager.
+3. Cấu hình iOS distribution certificate và provisioning profile trong EAS trước khi chạy CI. CI tải credential đó. Nếu hết hạn hoặc cần sửa, cập nhật tương tác qua EAS trước khi thử lại; upload API key không đưa vào bước build. Mỗi target có profile riêng: ứng dụng, `ExpoWidgetsTarget` (`run.boco.mobile.ExpoWidgetsTarget`), `OpenBotNotificationService` (`run.boco.mobile.NotificationService`, Notification Service Extension) và `expo-sharing-extension` (`run.boco.mobile.ShareExtension`, share extension). Mỗi extension cần App Group `group.run.boco.mobile`. Khi bản phát hành thêm target, thiết lập profile tương tác một lần (`bunx eas-cli credentials -p ios`) trước khi CI build. Giữ push key đã lưu; không để EAS tạo khóa mới.
+4. Giữ biến OpenPanel trong EAS `production` với mức `Plain text` hoặc `Sensitive`. Biến `Secret` không có trong local build này. Không sao chép giá trị vào source.
+5. Đảm bảo App Store Connect có ứng dụng `run.boco.mobile` và nhóm TestFlight dự kiến.
+
+Sau khi workflow được merge vào `main`, đăng nhập GitHub CLI bằng `gh auth login`, rồi chạy từ root:
+
+```bash
+bun run mobile:ios:release:testflight
+```
+
+Từ `apps/mobile`, chạy `bun run ios:release:testflight`. Lệnh dispatch bản phát hành của remote `main`, không gồm thay đổi cục bộ hoặc chưa commit. Lệnh trả về sau khi dispatch; theo dõi trong GitHub Actions ở **Release iOS to TestFlight**. Bạn cũng có thể chọn **Run workflow** trên `main`. Workflow không chạy cho push, pull request hoặc desktop release tag. Bản iOS đồng thời được xếp tuần tự; GitHub có thể thay lượt đang chờ cũ bằng yêu cầu mới, nên tránh dispatch lặp.
+
+Workflow kiểm tra source trước build. EAS tăng remote iOS build number; build lỗi vẫn có thể dùng mất một số. Marketing version ở `app.json` và dispatch không đổi nó. Để phát hành marketing version mới, chạy `bun run mobile:release:patch`, `mobile:release:minor` hoặc `mobile:release:major` trước. Lệnh chuyển ghi chú `apps/mobile/changelog.d` vào `apps/mobile/CHANGELOG.md`, được tab Mobile của `/changelog` công khai hiển thị, và đặt version trong `app.json`, `package.json`, `bun.lock`. Merge vào `main` rồi dispatch.
+
+Mục mới là `## [x.y.z] - In review` và `/changelog` không hiện. Apple và Google tự xem xét build, có thể mất nhiều ngày. Khi người thử cài được từ một store, chạy `bun run mobile:release` chọn 3 hoặc `bun run mobile:release:published ios` (hoặc `android`). Lệnh ghi ngày cho store đó, ví dụ `## [x.y.z] - 2026-10-14 (Android)`, rồi nâng cờ `cloudServers`, `browser` và phiên bản mới nhất của store trong `apps/auth-api/src/server/mobile-features-config.ts`. Merge thay đổi vào `main`. Sau Worker deploy, site hiển thị phiên bản với store đó và store kia là "In review". Sau đó chạy `gh workflow run mobile-release-announcement.yml --ref main` để đăng store đó lên Discord. Khi store kia phát hành, làm tương tự. Tiêu đề thành `## [x.y.z] - 2026-10-14 (Android), 2026-10-16 (iOS)` hoặc `## [x.y.z] - 2026-10-14` nếu cùng ngày. Dùng `both` khi hai store phát hành cùng ngày. Với phiên bản cũ, thêm `--version x.y.z`. Lệnh `mobile:release:*` mới dừng khi chưa store nào có phiên bản hiện tại.
+
+Store không bao giờ phát hành một phiên bản vì bản mới hơn thay thế sẽ được đánh dấu bỏ qua: `## [x.y.z] - 2026-11-01 (iOS), Skipped (Android)`. `/changelog` hiển thị đã bỏ qua và Discord không có bài. Khi đánh dấu phiên bản mới hơn đã phát hành, menu hỏi có đánh dấu phiên bản cũ còn đang review của store là bỏ qua không (`--skip-older`). Bước 4 của menu đánh dấu thủ công là bỏ qua hoặc đang review lại.
+
+---
+
+# BO&CO Mobile
 
 React Native app built with Expo SDK 58, Expo Router, TypeScript 7, Biome, and Bun. The app uses Expo Continuous Native Generation, so native `ios/` and `android/` directories are intentionally not committed.
 
@@ -85,9 +397,7 @@ of the same Xcode SDK. Without it, the build stops after the pods with exit code
 "watchOS <version> must be installed". Before a build, check `xcrun simctl runtime list`, and install
 a missing runtime in Xcode > Settings > Components.
 
-A build for an iPhone signs all targets with the Apple team of `ios.appleTeamId` in `app.json`, so
-Expo does not ask for a team. To build with a different team, change that value on your computer and
-do not commit it: the app config is in the runtime version.
+BO&CO has no configured `ios.appleTeamId` or independent EAS project yet. Before an iPhone build or EAS release, configure the BO&CO Apple Developer team and Expo/EAS project. A change to `app.json` creates a new runtime version. This repository currently prepares source only; BO&CO has no mobile release.
 
 The iOS commands keep the Xcode build in `ios/DerivedData`, not in
 `~/Library/Developer/Xcode/DerivedData`, so removing a worktree removes its build. Do not remove
@@ -308,7 +618,7 @@ stops at the retry cooldown, then saves the encrypted workspace copy and makes t
 inactive again. The app stays "away" for the hosts, so they continue to send notifications, and a
 chat on screen is not marked as read. A refresh sends no connection analytics.
 
-- iOS uses `BGAppRefreshTask` with the identifier `run.openbot.mobile.refresh` (`UIBackgroundModes`
+- iOS uses `BGAppRefreshTask` with the identifier `run.boco.mobile.refresh` (`UIBackgroundModes`
   `fetch` in `app.json`). The local `modules/background-refresh` module registers the task at launch
   and gives each run to JavaScript. iOS lists the app in Settings > General > Background App Refresh.
 - Android uses `expo-background-task` (WorkManager). `package.json` excludes it, `expo-task-manager`
@@ -321,19 +631,19 @@ chat on screen is not marked as read. A refresh sends no connection analytics.
   opens the app again.
 - The support log shows `Background refresh: available` (or the iOS status), and for each run the
   number of servers that loaded, or why the run did nothing (`Background refresh skipped: ...`). On
-  iOS, the device log (subsystem `run.openbot.mobile`, category `BackgroundRefresh`) shows when iOS
+  iOS, the device log (subsystem `run.boco.mobile`, category `BackgroundRefresh`) shows when iOS
   started the task and when it ended.
 - Test on a device. iOS has no background tasks in the Simulator. Attach Xcode to `OpenBot`, put
   the app in the background and pause it. Select a thread that is not the main thread
   (`thread select <n>`): on the main thread the command does not return. Then run
   `e -l objc -- @import Foundation`, `e -l objc -- @import BackgroundTasks` and
-  `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] performSelector:NSSelectorFromString(@"_simulateLaunchForTaskWithIdentifier:") withObject:@"run.openbot.mobile.refresh"]`,
+  `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] performSelector:NSSelectorFromString(@"_simulateLaunchForTaskWithIdentifier:") withObject:@"run.boco.mobile.refresh"]`,
   and continue. Wait before you open the app: a run with the app in the foreground does nothing.
-  On Android, `adb shell cmd jobscheduler run -f run.openbot.mobile <job id>` starts the job.
+  On Android, `adb shell cmd jobscheduler run -f run.boco.mobile <job id>` starts the job.
 
 ## iOS shortcuts
 
-The Shortcuts app of iOS 26 and later has four OpenBot shortcuts: List Agents, Send Message, Open
+The Shortcuts app of iOS 26 and later has four BO&CO shortcuts: List Agents, Send Message, Open
 Agent and Talk to Agent. An older iOS has none: their cards need `SnippetIntent`.
 
 The shortcuts run in native code, with no JavaScript of the app. iOS runs a shortcut in the
@@ -402,7 +712,7 @@ start, and iOS suspends the app soon after the intent returns.
   so it never changes a session that runs. It adds `.mixWithOthers` only when it sets a new category
   in the background, and removes it when the app is active. When iOS refuses the activation in the
   background, it deactivates the session, sets it as mixable and activates it again. Each session
-  change and failure goes to the device log (subsystem `run.openbot.mobile`, categories `VoiceAudio`
+  change and failure goes to the device log (subsystem `run.boco.mobile`, categories `VoiceAudio`
   and `VoiceIntent`).
 - When the call cannot start, the intent shows a short message and the app does not open: the app
   lock is on, no agent is chosen, no voice is set up, or the microphone does not listen in time.
@@ -465,7 +775,7 @@ conversation settings and GPT live voice.
   `@openbot/contracts/speech-models`) through sherpa-onnx (`loadWhisperRecognizer` in `modules/speech`).
   The language is automatic, and each decode allows 15 tokens per second, as on the desktop, so noise
   does not make it repeat words. It needs 6 GB of memory or more.
-- The grades and speeds in `voice-models.ts` are OpenBot's estimates from the published language
+- The grades and speeds in `voice-models.ts` are BO&CO's estimates from the published language
   lists of each model, not measurements. Change them there.
 - Preferred languages (`voice-languages-screen.tsx`) are saved in the voice settings
   (`preferredLanguages`). Until the user chooses, they are the phone's languages.
@@ -712,8 +1022,7 @@ to compare. It writes `.openbot-build/mobile-routines-perf/<label>.json`.
 
 ## EAS
 
-The project is linked to EAS and has development, preview, and production build profiles in `eas.json`. EAS gives the
-build credentials, the build numbers and the public values of each environment. The app does not use
+The project has development, preview, and production build profiles in `eas.json`, but BO&CO is not linked to its own EAS project and has no Apple Developer team yet. Configure `extra.eas.projectId`, `owner`, and `ios.appleTeamId` for BO&CO before cloud builds or store release. EAS then provides build credentials, build numbers, and public environment values. The upstream OTA URL and signing metadata remain unchanged until an independent release decision. BO&CO has no universal links yet: they require a BO&CO domain and AASA file. The `openbot://` scheme remains for temporary cloud-account compatibility and can collide when both apps are installed. The app does not use
 EAS Update: see [over-the-air updates](#over-the-air-updates).
 
 ```bash
@@ -767,20 +1076,20 @@ One-time setup:
 1. In GitHub repository settings, create the `release-ios` environment. Under deployment branches
    and tags, select only the `main` branch.
 2. Add environment secrets `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_PRIVATE_KEY`.
-   The Expo token needs access to the OpenBot project. The Apple secrets are the Key ID, Issuer ID,
+   The Expo token needs access to the BO&CO project. The Apple secrets are the Key ID, Issuer ID,
    and full `.p8` contents of an App Store Connect team API key with the App Manager role.
 3. Keep the iOS distribution certificate and provisioning profiles configured in EAS. CI downloads
    these existing credentials. If they expire or need repair, update them interactively through
    EAS before retrying; the upload API key is not passed to the build step. Each target has its own
-   profile: the app, `ExpoWidgetsTarget` (`run.openbot.mobile.ExpoWidgetsTarget`),
-   `OpenBotNotificationService` (`run.openbot.mobile.NotificationService`, the Notification Service
-   Extension) and `expo-sharing-extension` (`run.openbot.mobile.ShareExtension`, the share extension).
-   Each extension needs the App Group `group.run.openbot.mobile`. When a release adds a
+   profile: the app, `ExpoWidgetsTarget` (`run.boco.mobile.ExpoWidgetsTarget`),
+   `OpenBotNotificationService` (`run.boco.mobile.NotificationService`, the Notification Service
+   Extension) and `expo-sharing-extension` (`run.boco.mobile.ShareExtension`, the share extension).
+   Each extension needs the App Group `group.run.boco.mobile`. When a release adds a
    target, set up its profile interactively once (`bunx eas-cli credentials -p ios`) before CI builds
    it. Keep the saved push key; do not let EAS make a new one.
 4. Keep the OpenPanel variables in EAS `production` with `Plain text` or `Sensitive` visibility.
    `Secret` variables are unavailable to this local build. Do not copy these values into source.
-5. Ensure App Store Connect has the app `run.openbot.mobile` and the intended TestFlight group.
+5. Ensure App Store Connect has the app `run.boco.mobile` and the intended TestFlight group.
 
 After this workflow is merged into `main`, authenticate GitHub CLI with `gh auth login`, then run
 from the repository root:
@@ -869,7 +1178,7 @@ One-time setup:
    same as in `release-ios`. The Google secret is the full JSON key of a Google Cloud service account.
 3. In the Google Cloud project of that service account, enable the Google Play Android Developer API.
    In Play Console, under **Users and permissions**, invite the service account email and give it
-   access to `run.openbot.mobile` with the release permissions for testing tracks.
+   access to `run.boco.mobile` with the release permissions for testing tracks.
 4. Keep the Android upload keystore configured in EAS as the default build credentials. CI downloads
    it. Play App Signing keeps the app signing key; the EAS keystore is the upload key.
 5. Keep the OpenPanel variables in EAS `production`, as for iOS.
@@ -879,7 +1188,7 @@ One-time setup:
    published release, Play accepts only draft releases: dispatch with `release_status` set to `draft`
    and roll out the release in Play Console.
 7. Commit `apps/mobile/google-services.json`, the Firebase file of the Android app
-   `run.openbot.mobile`. `app.config.js` adds it when it exists. Without it the build has no Firebase,
+   `run.boco.mobile`. `app.config.js` adds it when it exists. Without it the build has no Firebase,
    and Android gets no notifications. The file has public identifiers only. The account service has
    the key that sends (`FCM_SERVICE_ACCOUNT` in [the account service](../auth-api/README.md)).
 
@@ -904,7 +1213,7 @@ A successful workflow means Google Play accepted the bundle on the selected trac
 upload store metadata, screenshots or release notes. Write the release notes in Play Console.
 
 Each Android form factor with its own bundle has its own versionCode range of 100000000 codes, so
-the codes of two bundles of `run.openbot.mobile` never collide:
+the codes of two bundles of `run.boco.mobile` never collide:
 
 | Form factor | versionCode |
 | --- | --- |
@@ -1005,7 +1314,7 @@ See [Fastlane universal APK download](https://docs.fastlane.tools/actions/downlo
 
 ### Discord announcement
 
-Each store gets its own post in the OpenBot Discord when users of that store can see the version.
+Each store gets its own post in the BO&CO Discord when users of that store can see the version.
 The source is `apps/mobile/CHANGELOG.md`; the gate is production. The `Announce mobile release on
 Discord` workflow (`mobile-release-announcement.yml`) runs only when you start it. After the
 production deploy of a store release, run `gh workflow run mobile-release-announcement.yml --ref main`,
@@ -1055,7 +1364,7 @@ One-time setup:
 1. In GitHub repository settings, create the `release-mobile` environment. Under deployment branches
    and tags, select only the `main` branch.
 2. In Discord, open the settings of the announcement channel, then Integrations > Webhooks. Make a
-   webhook named `OpenBot` with the OpenBot icon. Add its URL as the environment secret
+   webhook named `OpenBot` with the BO&CO icon. Add its URL as the environment secret
    `DISCORD_MOBILE_RELEASE_WEBHOOK_URL`. It can be the same channel as the desktop post.
 3. In Discord, turn on Developer Mode, open Server Settings > Roles, right-click `Mobile Release Pings`
    and select Copy Role ID. Add the ID as the environment variable `DISCORD_MOBILE_RELEASE_ROLE_ID`.
@@ -1064,7 +1373,7 @@ One-time setup:
 ## Over-the-air updates
 
 An over-the-air (OTA) update sends a new JavaScript bundle to the phones that have a store binary.
-It needs no store review. The phones get it from OpenBot's own update server,
+It needs no store review. The phones get it from BO&CO's own update server,
 [`apps/mobile-updates`](../mobile-updates/README.md) at `https://updates.openbot.run`, not from EAS
 Update. `expo-updates` is the client in the app.
 
@@ -1169,7 +1478,7 @@ that its store build accepts.
 The app asks the server at a cold start, and again when it comes back to the foreground, at most
 one time in 15 minutes (`src/features/app-update/model/app-update.ts`). The cold start counts as a
 check, so to see a new update or a rollback at once, close the app fully and open it. It downloads a new bundle in
-the background. The home header then shows **A new OpenBot is ready**, and **Update** restarts the
+the background. The home header then shows **A new BO&CO is ready**, and **Update** restarts the
 app with the new bundle. Without the tap, the next cold start uses it. The bundle is about 25 MB;
 the server sends it compressed, and the phone downloads only the assets that it does not have.
 
@@ -1257,7 +1566,7 @@ The endpoint is fixed to `https://analytics.openbot.run/api`. No analytics crede
 
 1. In the self-hosted OpenPanel dashboard, open the existing **Openbot** project used by desktop and the website.
    Do not create or select a separate **Openbot Mobile** project.
-   Create a separate client for OpenBot Mobile with **write** access only. Copy its Client ID and
+   Create a separate client for BO&CO Mobile with **write** access only. Copy its Client ID and
    Client Secret. Do not use an organization/root client or a client with read access.
 2. In the Expo dashboard, open the **openbot** project → **Environment variables**, select the
    **production** environment, and add:
@@ -1283,7 +1592,7 @@ The endpoint is fixed to `https://analytics.openbot.run/api`. No analytics crede
 React Native requires a Client Secret according to OpenPanel's native SDK guide. In this direct
 native integration it is an **embedded write credential**, not a confidential server secret.
 Expo's `EXPO_PUBLIC_` values are visible in the shipped bundle. Use only a dedicated write client;
-never embed a key for Export, Insights, Manage, or an OpenBot account/session. EAS visibility can hide
+never embed a key for Export, Insights, Manage, or an BO&CO account/session. EAS visibility can hide
 values in its UI but does not hide them in the app. See [OpenPanel client access levels](https://openpanel.dev/docs/api/authentication)
 and [Expo environment variables](https://docs.expo.dev/guides/environment-variables/).
 
@@ -1351,7 +1660,7 @@ If the app cannot identify the cause, it sends `unknown`. It sends no error text
 | `after_auth` | The app could not load the workspace after authentication, or lost a connection. |
 
 Use a mobile activation funnel from open → successful QR redemption → successful connection →
-conversation load or message send. Measure signed-in D1/D7 retention by OpenBot account ID. Eligible
+conversation load or message send. Measure signed-in D1/D7 retention by BO&CO account ID. Eligible
 pre-session events join that account after sign-in. Unclaimed and expired attempts are not sent, so
 this funnel does not measure all abandoned pairing attempts.
 A message receipt means the host accepted the message, not that the agent finished its work.

@@ -156,8 +156,8 @@ const WEB_EXTERNAL_DESTINATIONS: Partial<Record<ExternalDestination, string>> = 
   feedback: "https://x.com/intent/post?text=Feedback%20for%20OpenBot%20%40norbertbodziony%3A%20",
   "report-problem": bugReportFormUrl({ platform: "Web client" }),
   message: "https://x.com/norbertbodziony",
-  changelog: "https://openbot.run/changelog",
-  guides: "https://openbot.run/guides",
+  changelog: "https://github.com/bofoohank/boco/blob/dev/docs/boco-migration.md",
+  guides: "https://github.com/bofoohank/boco/tree/dev/docs",
   discord: "https://discord.openbot.run",
   x: "https://x.com/OpenBot_",
 };

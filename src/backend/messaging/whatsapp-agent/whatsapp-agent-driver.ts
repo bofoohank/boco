@@ -49,7 +49,7 @@ const DECLINE_TEXT = /^(2|deny|no)$/iu;
 const OWNER_UNKNOWN_NOTE =
   "The WhatsApp agent chat is listed after the user sends it a first message in WhatsApp. Tell the user to write to the agent in WhatsApp once.";
 const HISTORY_NOTE =
-  "WhatsApp gives OpenBot no history of the agent chat. OpenBot has only the messages of this chat that it saw since it started.";
+  "WhatsApp gives BO&CO no history of the agent chat. BO&CO has only the messages of this chat that it saw since it started.";
 
 const IMAGE_TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
 const VIDEO_TYPES: Record<string, string> = { ".mp4": "video/mp4", ".3gp": "video/3gpp" };
@@ -378,7 +378,7 @@ class WhatsAppAgentAdapter implements MessagingAdapter {
   }
 
   #rememberOwn(id: string, text: string): void {
-    this.#state.remember({ id, authorName: "OpenBot", text, sentAt: new Date().toISOString() });
+    this.#state.remember({ id, authorName: "BO&CO", text, sentAt: new Date().toISOString() });
   }
 
   #statusText(body: MessageBody): string {

@@ -3,8 +3,8 @@ import type { messages as source } from "../../en/error/import";
 
 export const messages = {
   "error.import.manifestNotJson": "{manifest} 不是合法的 JSON。",
-  "error.import.notAgentExport": "{manifest} 不是 OpenBot 智能体导出文件。",
-  "error.import.newerExportSkill": "该导出文件由更新版本的导出技能生成。请更新 OpenBot 后重试。",
+  "error.import.notAgentExport": "{manifest} 不是 BO&CO 智能体导出文件。",
+  "error.import.newerExportSkill": "该导出文件由更新版本的导出技能生成。请更新 BO&CO 后重试。",
   "error.import.noAgents": "该导出文件不包含任何助手。",
   "error.import.tooManyAgents": "该导出文件包含的助手超过 {limit} 个。",
   "error.import.tooManyChannels": "该导出文件包含的频道超过 {limit} 个。",
@@ -43,7 +43,7 @@ export const messages = {
   "error.import.uploadDiskSpace":
     "该导出需要服务器上有 {size} GB 可用磁盘空间，目前只有 {free} GB 可用。请先释放服务器空间，然后重新选择导出文件。",
   "error.import.remoteZipTooLargeOldHost":
-    "此服务器只接受不超过 100 MB 的导出文件。请更新服务器上的 OpenBot，以导入更大的导出文件。",
+    "此服务器只接受不超过 100 MB 的导出文件。请更新服务器上的 BO&CO，以导入更大的导出文件。",
   "error.import.skillKept": "{name}：服务器上已有技能“{skill}”，因此该助手使用那个技能。请让管理员更新它。",
   "error.import.skillRenamed": "{name}：技能“{skill}”的名称与另一个技能的名称过于相似，因此保存为“{renamed}”。",
   "error.import.hermesNoProfiles":
@@ -54,11 +54,11 @@ export const messages = {
     "{name}：SOUL.md 超过 {limit} 个字符，因此指令只保留它的开头部分。完整文件在 imported/hermes/SOUL.md。",
   "error.import.hermesSkillSkipped": "{name}：技能“{skill}”被跳过了。{reason}",
   "error.import.hermesSkillCodeAdded": "它包含读取配置文件时没有的代码。请重新读取以允许它。",
-  "error.import.hermesLinkNotSaved": "{name}：OpenBot 无法保存哪个助手来自该配置文件，因此下次导入会把它添加为新助手。",
+  "error.import.hermesLinkNotSaved": "{name}：BO&CO 无法保存哪个助手来自该配置文件，因此下次导入会把它添加为新助手。",
   "error.import.transferRemoteTooLarge":
     "用于已加入服务器的传输文件必须小于 100 MB。请关闭工作区文件，或导出更少的助手。",
-  "error.import.transferNotFile": "该文件不是 OpenBot 传输文件。",
-  "error.import.transferNewer": "该文件由更新版本的 OpenBot 生成。请更新 OpenBot 后重试。",
+  "error.import.transferNotFile": "该文件不是 BO&CO 传输文件。",
+  "error.import.transferNewer": "该文件由更新版本的 BO&CO 生成。请更新 BO&CO 后重试。",
   "error.import.transferEmpty": "该文件不包含任何助手和设置。",
   "error.import.transferTooLarge":
     "传输文件必须小于 2 GB，且不超过 50,000 个文件。请关闭工作区文件，或导出更少的助手。",
@@ -70,6 +70,9 @@ export const messages = {
   "error.import.transferSettingsInvalid": "文件中的应用设置无效，因此没有导入。",
   "error.import.transferModelMissing":
     "{name}：模型“{model}”在这里暂不可用，因此该助手使用默认模型。待其服务商就绪后，请重新选择该模型。",
+  "error.import.transferAgentSettingSkipped": "{name}: 智能体的设置未生效。{reason}",
+  "error.import.transferChannelInstructionsCut":
+    "{name}: 文件中仅包含渠道指令的前{limit}个字符，因为新渠道可能有{limit}。",
   "error.import.transferSettingSkipped": "{name} 没有导入。{reason}",
   "error.import.transferRunsSkipped": "{name}：自动化任务“{routine}”的运行历史未导入。",
   "error.import.transferSharedSkillsSkipped": "无法读取共享技能，因此文件中不包含它们。",
@@ -97,4 +100,31 @@ export const messages = {
   "error.import.transferValuesCleared": "{name}：它的参数或地址中可能含有机密的值已被移除。请在“设置”中重新输入。",
   "error.import.transferSharedKept": "共享文件夹中有 {number} 个文件在这里已经存在，因此保持原样。",
   "error.import.transferPartSkipped": "文件的部分内容无法导入。其他部分已在此服务器上，请不要再次导入该文件。",
+  "error.import.transferChannelInvalid": "文件中的{number}渠道无效，已跳过。",
+  "error.import.transferChannelLimit": "文件中仅包含前{limit}个渠道。",
+  "error.import.transferWorkflowInvalid": "文件中的工作流无效，已跳过。",
+  "error.import.transferRoutineWebhook":
+    "{name}: 例行程序“{routine}”已配置新的Webhook地址。请打开它，创建一个新的密钥，并将两者提供给发送方。",
+  "error.import.transferWorkflowWebhook":
+    "{name}: 工作流需要一个新的 webhook 地址。请打开它，重新设置地址，然后提供给发送方。",
+  "error.import.transferWorkflowConnection":
+    "{name}: 在此处连接后，您需要再次选择工作流的 Slack、Discord 或 Telegram 连接。",
+  "error.import.transferWorkflowNewer": "{name}: 部分步骤需要更新的 BO&CO 版本。它们被保留为锁定笔记。",
+  "error.import.transferWorkflowNewerSettings": "{name}: 需要更新的BO&CO版本才能设置此功能。请打开工作流并检查其步骤。",
+  "error.import.transferWorkflowPaused": "导入的工作流已暂停。请检查每个工作流，然后恢复它。",
+  "error.import.transferHistorySkipped": "{name}: 文件中的聊天记录无效，因此无法导入。",
+  "error.import.transferChatsSkipped": {
+    one: "{name}: {count} 未导入聊天记录",
+    other: "{name}: {count} 未导入聊天记录",
+  },
+  "error.import.transferLocalScripts": "{name}: 该智能体的‘本地脚本’已开启。若您信任该文件，请在设置中重新开启此功能。",
+  "error.import.transferAgentNewChats":
+    "{name}: 该智能体的‘新聊天启动’已开启。若您信任该文件，请在设置中重新开启此功能。",
+  "error.import.transferAlwaysAllow": "{name}: 您始终允许该智能体在另一台计算机上运行。此处需再次授权才能开始。",
+  "error.import.transferFolders":
+    "{name}: 该智能体在工作区外部使用了{number}文件夹。请在设置中的文件夹部分重新添加它们。",
+  "error.import.transferPartsClosed": "与服务器的传输已停止。请重试。",
+  "error.import.transferPartInvalid": "传输文件部分未正确到达。请重试。",
+  "error.import.transferStepFailed": "该服务器未保存它。",
+  "error.import.transferNoSpace": "服务器上没有足够的空闲磁盘空间用于此传输文件。",
 } as const satisfies PartialTranslation<typeof source>;

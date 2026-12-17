@@ -26,6 +26,7 @@ concurrency:
 jobs:
   announce:
     name: Post on Discord
+    if: github.repository == 'openbot-hub/openbot'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release-mobile

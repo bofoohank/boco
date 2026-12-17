@@ -1,4 +1,4 @@
-package run.openbot.mobile.notifications
+package run.boco.mobile.notifications
 
 import android.content.BroadcastReceiver
 import android.content.Context

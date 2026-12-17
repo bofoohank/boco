@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.art
+package run.boco.mobile.wear.art
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -16,9 +16,9 @@ import androidx.core.graphics.withSave
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Locale
-import run.openbot.mobile.wear.core.WatchAvatarFiles
-import run.openbot.mobile.wear.core.WatchColors
-import run.openbot.mobile.wear.data.ComplicationAgent
+import run.boco.mobile.wear.core.WatchAvatarFiles
+import run.boco.mobile.wear.core.WatchColors
+import run.boco.mobile.wear.data.ComplicationAgent
 
 object AgentArt {
   private const val PICTURE_SCALE = 1.25f

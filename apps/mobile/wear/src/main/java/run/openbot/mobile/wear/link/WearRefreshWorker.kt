@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import android.content.Context
 import androidx.work.Constraints
@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 class WearRefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
   companion object {
-    const val NAME = "run.openbot.mobile.watch.refresh"
+    const val NAME = "run.boco.mobile.watch.refresh"
     const val INTERVAL_MINUTES = 15L
 
     fun schedule(context: Context) {

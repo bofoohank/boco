@@ -224,7 +224,7 @@ export class AgentStore {
     homePath: string,
     database: OpenBotDatabase,
     agentDefaults: () => AgentDefaults = () => DEFAULT_AGENT_DEFAULTS,
-    openbotRoot = join(homePath, "OpenBot"),
+    openbotRoot = join(homePath, "BoCo"),
     agentLimit: () => number = () => HOST_AGENT_LIMIT_DEFAULT,
   ) {
     this.#statePath = join(userDataPath, LEGACY_AGENTS_STATE_FILE);

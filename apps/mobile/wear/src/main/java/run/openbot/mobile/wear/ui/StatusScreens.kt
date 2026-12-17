@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -29,8 +29,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
 
 @Composable
 fun StartingScreen() {
@@ -48,7 +48,7 @@ fun FirstRunScreen() {
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       WatchIcon(R.drawable.ui_smartphone, tint = MaterialTheme.colorScheme.primary, size = 36.dp)
-      Text("OpenBot", style = MaterialTheme.typography.titleMedium)
+      Text("BO&CO", style = MaterialTheme.typography.titleMedium)
     }
   }
 }

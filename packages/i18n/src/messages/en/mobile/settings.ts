@@ -148,9 +148,6 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.credits.move.failed": "Could not move the credits.",
   "mobile.settings.credits.move.ownerOnly": "You can move credits only on a server that you own.",
   "mobile.settings.support.help": "Get help",
-  "mobile.settings.support.discord": "Open a ticket on Discord",
-  "mobile.settings.support.discordHint": "The fastest way to get help",
-  "mobile.settings.support.message": "Message us on X",
   "mobile.settings.support.issues": "Report a problem on GitHub",
   "mobile.settings.support.helpFooter":
     "Tell us what happened and when. Attach the support log file to your Discord ticket or GitHub issue.",

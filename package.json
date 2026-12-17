@@ -1,13 +1,10 @@
 {
   "name": "openbot",
   "productName": "BO&CO",
-  "desktopName": "openbot.desktop",
+  "desktopName": "boco.desktop",
   "version": "0.90.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
-  "author": {
-    "name": "Norbert Bodziony",
-    "url": "https://x.com/norbertbodziony"
-  },
+  "author": "BO&CO contributors",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",

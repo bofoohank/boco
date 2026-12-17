@@ -1,4 +1,4 @@
-package run.openbot.mobile.notifications
+package run.boco.mobile.notifications
 
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -30,8 +30,8 @@ internal class VoiceCallLabels(val mute: String, val unmute: String, val end: St
 internal object LiveUpdates {
   const val CHANNEL_ID = "openbot.live-updates"
   const val AVATAR_FOLDER = "live-update-avatars"
-  const val ACTION_STALE = "run.openbot.mobile.notifications.LIVE_UPDATE_STALE"
-  const val ACTION_VOICE_CALL = "run.openbot.mobile.notifications.VOICE_CALL_COMMAND"
+  const val ACTION_STALE = "run.boco.mobile.notifications.LIVE_UPDATE_STALE"
+  const val ACTION_VOICE_CALL = "run.boco.mobile.notifications.VOICE_CALL_COMMAND"
   const val EXTRA_KIND = "kind"
   const val EXTRA_COMMAND = "command"
   const val EXTRA_CALL_ID = "callId"

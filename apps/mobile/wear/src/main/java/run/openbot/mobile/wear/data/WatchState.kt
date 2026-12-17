@@ -1,12 +1,12 @@
-package run.openbot.mobile.wear.data
+package run.boco.mobile.wear.data
 
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchChannel
-import run.openbot.mobile.wear.core.WatchLockedSnapshot
-import run.openbot.mobile.wear.core.WatchReadySnapshot
-import run.openbot.mobile.wear.core.WatchSnapshot
-import run.openbot.mobile.wear.core.WatchText
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.core.WatchLockedSnapshot
+import run.boco.mobile.wear.core.WatchReadySnapshot
+import run.boco.mobile.wear.core.WatchSnapshot
+import run.boco.mobile.wear.core.WatchText
 
 sealed interface WatchPhase {
   data object Starting : WatchPhase

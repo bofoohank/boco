@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import android.content.Context
 import android.net.Uri
@@ -19,8 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import run.openbot.mobile.wear.core.WatchCommand
-import run.openbot.mobile.wear.core.WatchResult
+import run.boco.mobile.wear.core.WatchCommand
+import run.boco.mobile.wear.core.WatchResult
 
 data class PhoneLinkState(val activated: Boolean = false, val reachable: Boolean = false)
 

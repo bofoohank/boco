@@ -1,13 +1,13 @@
-package run.openbot.mobile.wear.tile
+package run.boco.mobile.wear.tile
 
-import run.openbot.mobile.wear.art.BuddyBadge
-import run.openbot.mobile.wear.art.BuddyMood
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.data.ComplicationAgent
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.data.ComplicationServer
-import run.openbot.mobile.wear.data.ComplicationWait
+import run.boco.mobile.wear.art.BuddyBadge
+import run.boco.mobile.wear.art.BuddyMood
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.data.ComplicationAgent
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.data.ComplicationServer
+import run.boco.mobile.wear.data.ComplicationWait
 
 data class TileServerChip(val name: String, val next: ComplicationServer)
 
@@ -29,7 +29,7 @@ data class TileContent(
   val asksQuestion: Boolean get() = agent?.wait?.isQuestion == true
 
   companion object {
-    const val BRAND = "OpenBot"
+    const val BRAND = "BO&CO"
 
     fun of(
       data: ComplicationData,

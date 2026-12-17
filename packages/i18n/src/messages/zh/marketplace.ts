@@ -21,7 +21,6 @@ export const messages = {
   "marketplace.kinds": "市场内容类别",
   "marketplace.tab.agents": "智能体",
   "marketplace.tab.skills": "技能",
-
   "marketplace.description.apps": "连接你的助手使用的工具和服务。",
   "marketplace.description.agents": "带有自身指令和技能的现成助手。",
   "marketplace.description.skills": "教智能体完成某项任务或使用某个工具的指令。",
@@ -30,7 +29,6 @@ export const messages = {
   "marketplace.agents.skills": "技能",
   "marketplace.agents.routines": "例行任务",
   "marketplace.agents.routineInactive": "停用中",
-
   "marketplace.agents.by": "作者：{name}",
   "marketplace.agents.routineCount": { other: "{count} 个自动化任务" },
   "marketplace.agents.yours": "我的助手",
@@ -53,21 +51,13 @@ export const messages = {
   "marketplace.crumbs.label": "当前位置",
   "marketplace.search.label": "在市场中搜索",
   "marketplace.search.placeholder": "搜索",
-  "marketplace.installs": {
-    other: "已安装 {installs} 次",
-  },
+  "marketplace.installs": { other: "已安装 {installs} 次" },
   "marketplace.filter.clear": "清空筛选",
   "marketplace.noMatch.apps": "没有与此搜索匹配的应用。",
   "marketplace.noMatch.filters": "没有内容符合筛选条件。",
-  "marketplace.noMatch.showAgents": {
-    other: "显示 {count} 个智能体",
-  },
-  "marketplace.noMatch.showApps": {
-    other: "查看 {count} 个应用",
-  },
-  "marketplace.noMatch.showSkills": {
-    other: "查看 {count} 个技能",
-  },
+  "marketplace.noMatch.showAgents": { other: "显示 {count} 个智能体" },
+  "marketplace.noMatch.showApps": { other: "查看 {count} 个应用" },
+  "marketplace.noMatch.showSkills": { other: "查看 {count} 个技能" },
   "marketplace.empty.agents": "市场中还没有智能体。",
   "marketplace.empty.apps": "市场中还没有应用。",
   "marketplace.empty.skills": "市场中还没有技能。",
@@ -83,13 +73,25 @@ export const messages = {
   "marketplace.agent.updateAvailable": "可以更新",
   "marketplace.agent.update": "更新",
   "marketplace.agent.openChat": "打开聊天",
+  "marketplace.agentUpdate.title": "更新 {name}？",
+  "marketplace.agentUpdate.body": {
+    one: "{count} 有本地变更，除非您选择替换，否则将保持不变。",
+    other: "{count} 技能有本地变更，除非您选择替换，否则将保持不变。",
+  },
+  "marketplace.agentUpdate.listLabel": "有本地变更的技能",
+  "marketplace.agentUpdate.keep": "您的更改将保持不变",
+  "marketplace.agentUpdate.lost": "您的更改将丢失",
+  "marketplace.agentUpdate.choiceLabel": "保留或替换 {name}",
+  "marketplace.agentUpdate.keepOption": "保留",
+  "marketplace.agentUpdate.replace": "替换",
+  "marketplace.agentUpdate.others": { one: "{count} 其他技能也会更新", other: "{count} 其他技能也会更新" },
+  "marketplace.agentUpdate.confirm": "更新智能体",
   "marketplace.app.connect": "接入",
   "marketplace.app.reconnect": "重新接入",
   "marketplace.app.connectNamed": "接入 {name}",
   "marketplace.app.reconnectNamed": "重新接入 {name}",
   "marketplace.app.connected": "已接入",
   "marketplace.app.attention": "需要处理",
-
   "marketplace.app.partialTitle": "{name} 未完成安装",
   "marketplace.app.partialDescription": "部分应用或技能尚未安装。重新连接即可安装。",
   "marketplace.app.pausedTitle": "{name} 已关闭",
@@ -264,7 +266,6 @@ export const messages = {
   "marketplace.plugin.cobrain.prompt.startSession": "开始之前，先加载我在此项目的 Cobrain 上下文。",
   "marketplace.plugin.cobrain.prompt.searchDecision": "在我的 Cobrain 笔记里查一下，我们对定价是怎么决定的。",
   "marketplace.plugin.cobrain.prompt.saveNote": "在 Cobrain 中保存一条笔记，记录我们今天做了什么、还剩什么。",
-
   "marketplace.plugin.honcho.tagline": "跨 AI 工具的个人记忆",
   "marketplace.plugin.honcho.description":
     "Plastic Labs 的 Honcho 为智能体提供关于你的长期记忆，你连接的其他 AI 工具也可以共享。智能体保存所学内容，Honcho 据此推理，构建你的偏好、目标和工作方式的模型。智能体在开始前会向它提问。BO&CO 智能体也有自己的记忆；Honcho 是跟随你到其他工具的记忆。智能体保存的消息会发送到你的 Honcho 账户。",
@@ -461,7 +462,6 @@ export const messages = {
   "marketplace.plugin.composio.prompt.inbox": "总结我的未读邮件，并为紧急的邮件起草回复。",
   "marketplace.plugin.composio.prompt.handoff": "把这个拉取请求的摘要发布到我们的团队频道。",
   "marketplace.plugin.composio.prompt.apps": "你可以通过 Composio 使用哪些应用和操作？",
-
   "marketplace.plugin.composio.hint.apiKey":
     "请使用以 ck_ 开头的 Composio Connect 密钥。可在你的 Composio 账号的 Settings > Sessions & API Key 中找到。以 ak_ 开头的项目密钥需要自己的会话地址，因此无法在这里使用。",
   "marketplace.plugin.neon.tagline": "Postgres 项目、分支与迁移",
@@ -683,20 +683,14 @@ export const messages = {
   "marketplace.skills.library.toDelete": "要删除的技能",
   "marketplace.skills.library.confirmManyTitle": { one: "删除 {count} 个技能？", other: "删除 {count} 个技能？" },
   "marketplace.skills.library.confirmManyDescription": "没有助手拥有这些技能。此操作会从技能库删除它们，且无法撤销。",
-  "marketplace.skills.library.confirmMany": {
-    other: "删除 {count} 项技能",
-  },
+  "marketplace.skills.library.confirmMany": { other: "删除 {count} 项技能" },
   "marketplace.notice.agentAdded": "{name} 已添加。",
   "marketplace.notice.agentUpdated": "{name} 已更新。",
   "marketplace.notice.appConnected": "已连接 {name}。",
   "marketplace.notice.appDisconnected": "已断开 {name}。",
   "marketplace.notice.serverRemoved": "已移除 {name}。",
-  "marketplace.notice.skillInstalled": {
-    other: "已将 {name} 安装到 {count} 个智能体。",
-  },
-  "marketplace.notice.skillRemoved": {
-    other: "已将 {name} 从 {count} 个智能体中移除。",
-  },
+  "marketplace.notice.skillInstalled": { other: "已将 {name} 安装到 {count} 个智能体。" },
+  "marketplace.notice.skillRemoved": { other: "已将 {name} 从 {count} 个智能体中移除。" },
   "marketplace.error.skillPartial": "{name} 在这些智能体上没有更改：{agents}。{reason}",
   "marketplace.error.openLink": "链接打不开。",
   "marketplace.error.copyLink": "链接复制失败。",
@@ -706,7 +700,6 @@ export const messages = {
   "marketplace.error.installLocalOnHost": "请在运行这些智能体的电脑上安装 {name}：它的应用在那台电脑上运行其服务器。",
   "marketplace.error.installOnHost": "请在运行这些智能体的电脑上安装 {name}：它的应用需要通过浏览器登录。",
   "marketplace.error.appInvalid": "{name} 添加不了：{reason}",
-
   "marketplace.error.appNotConnected": "无法连接 {name}：{reason}",
   "marketplace.error.uninstallNoServer": "请选择一个本地服务器来卸载插件。",
   "marketplace.error.uninstallPartial": "{name} 中有一部分没能移除。{failures}",

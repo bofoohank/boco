@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,16 +26,16 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.AgentStateStyle
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchAgentState
-import run.openbot.mobile.wear.core.WatchChannel
-import run.openbot.mobile.wear.core.WatchReadySnapshot
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.core.isEmpty
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.AgentStateStyle
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchAgentState
+import run.boco.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.core.WatchReadySnapshot
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.core.isEmpty
 
 private const val PINNED_COLUMNS = 2
 

@@ -157,7 +157,7 @@ export class DefaultServer {
     if (await fileIdentity(join(userData, "avatars"))) {
       for (const name of ["agents", "channels"]) files.set(`avatars/${name}`, join(userData, "avatars", name));
     }
-    const root = join(home, "OpenBot");
+    const root = join(home, "BoCo");
     if (await fileIdentity(root)) {
       for (const folder of ["Agents", "Bots"]) {
         if (!(await fileIdentity(join(root, folder)))) continue;

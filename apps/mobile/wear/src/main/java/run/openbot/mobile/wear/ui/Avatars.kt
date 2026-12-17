@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,12 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.Text
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.AgentStateStyle
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchAgentState
-import run.openbot.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.AgentStateStyle
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchAgentState
+import run.boco.mobile.wear.core.WatchChannel
 
 private const val PICTURE_SCALE = 1.25f
 private const val CLUSTER_FACE = 0.63f

@@ -6,7 +6,7 @@ const AGENT_CHECK_IN_INSTRUCTION = [
   "Check in on your own: find what needs the user now.",
   "Read your memories, search your past chats, and use the apps and tools that you can already reach, such as mail, calendar, tasks and files.",
   "Look for a date or a deadline that comes soon, a reply or a promise that waits, a question that is still open, and a change in something that the user cares about.",
-  "Only read and check. Do not send, post, pay, buy, delete or change anything outside OpenBot.",
+  "Only read and check. Do not send, post, pay, buy, delete or change anything outside BO&CO.",
   "When something needs the user, write two or three short sentences: what you found, why it matters now, and what you can do next.",
   "Do not tell the user again about a finding that you already told them, unless it changed.",
   "When a check repeats and a fixed routine can do it better, offer that routine in one sentence.",

@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 object TextKey {
   const val STATE_APPROVAL = "mobile.watch.state.approval"

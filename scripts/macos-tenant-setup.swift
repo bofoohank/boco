@@ -113,7 +113,7 @@ final class MacTenantAccountSetup: TenantAccountSetup {
     private let secrets: Int32
     private let lock: Int32
     private let quiet: Bool
-    let credentialFilename = "openbot-tenant-credentials-\(UUID().uuidString).json"
+    let credentialFilename = "boco-tenant-credentials-\(UUID().uuidString).json"
 
     init(quiet: Bool = false) throws {
         self.quiet = quiet

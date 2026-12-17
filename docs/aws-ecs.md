@@ -1,3 +1,15 @@
+# Chạy máy chủ trên AWS ECS
+
+Tài liệu bên dưới dùng Docker image `ghcr.io/openbot-hub/openbot` và lệnh `openbot` của **OpenBot**. BO&CO chưa phát hành Docker image riêng. Nếu làm theo các lệnh này, bạn sẽ chạy OpenBot, không phải bản máy chủ BO&CO.
+
+Để chạy image hiện có trên Amazon ECS, dùng một EC2 riêng với Amazon ECS-optimized Amazon Linux 2023 AMI. Gắn ổ EBS thứ hai tại `/data` và giữ ổ đó khi thay máy. Đặt IMDSv2 ở chế độ bắt buộc, hop limit bằng 1. ECS task definition không đặt được seccomp profile cần cho Electron, nên Docker daemon của EC2 phải dùng profile của đúng phiên bản image. Không chạy task khác trên EC2 này.
+
+Task dùng chế độ mạng `bridge`, ít nhất 4 GiB RAM, `/dev/shm` 1 GiB, và gắn ổ dữ liệu vào `/data`. ECS service chỉ chạy một task tại một thời điểm; hai task không được cùng ghi vào `/data`. Dùng version tag cố định khi nâng cấp. Đăng nhập qua ECS Exec bằng `openbot login` trong container. Máy chủ chỉ cần kết nối đi, không cần mở cổng vào từ Internet.
+
+Để sao lưu, dừng ECS service, chụp snapshot của ổ dữ liệu, rồi khởi động lại service. AWS Fargate không được hỗ trợ vì giới hạn sandbox và SQLite WAL trên EFS. Quy trình AWS này chưa được thử nghiệm trên môi trường thật; xem các điểm chưa xác nhận ở cuối phần tiếng Anh.
+
+---
+
 # AWS ECS
 
 You can run the [OpenBot image](docker.md) as an Amazon ECS service on an EC2 instance. AWS Fargate

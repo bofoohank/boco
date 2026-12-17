@@ -22,7 +22,7 @@ export function t3CodePlugin(url: string | undefined): MarketplacePluginDetail {
     name: T3_CODE_NAME,
     tagline: "Start and follow T3 Code threads",
     description:
-      "Let agents start T3 Code threads in your projects, wait for them and read their results. T3 Code decides what OpenBot may do: Read only, Supervised or Full access.",
+      "Let agents start T3 Code threads in your projects, wait for them and read their results. T3 Code decides what BO&CO may do: Read only, Supervised or Full access.",
     category: "coding",
     creatorName: "pingdotgg",
     creatorAvatarUrl: null,

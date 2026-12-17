@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.tile
+package run.boco.mobile.wear.tile
 
 import android.content.Context
 import android.net.Uri
@@ -12,18 +12,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONException
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchErrorCode
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.core.WatchWait
-import run.openbot.mobile.wear.core.WearHaptic
-import run.openbot.mobile.wear.core.WearHaptics
-import run.openbot.mobile.wear.data.ComplicationAgent
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.data.ComplicationWait
-import run.openbot.mobile.wear.data.WatchStore
-import run.openbot.mobile.wear.data.WearPreferences
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchErrorCode
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.core.WatchWait
+import run.boco.mobile.wear.core.WearHaptic
+import run.boco.mobile.wear.core.WearHaptics
+import run.boco.mobile.wear.data.ComplicationAgent
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.data.ComplicationWait
+import run.boco.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.data.WearPreferences
 
 sealed interface TileClick {
   val id: String

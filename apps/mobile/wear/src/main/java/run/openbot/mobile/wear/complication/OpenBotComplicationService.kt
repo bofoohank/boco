@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.complication
+package run.boco.mobile.wear.complication
 
 import android.app.PendingIntent
 import android.content.Context
@@ -20,15 +20,15 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import run.openbot.mobile.wear.MainActivity
-import run.openbot.mobile.wear.art.AgentArt
-import run.openbot.mobile.wear.art.BuddyArt
-import run.openbot.mobile.wear.art.BuddyBadge
-import run.openbot.mobile.wear.art.BuddyMood
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.surface.SurfaceServers
-import run.openbot.mobile.wear.surface.WearSurfaces
+import run.boco.mobile.wear.MainActivity
+import run.boco.mobile.wear.art.AgentArt
+import run.boco.mobile.wear.art.BuddyArt
+import run.boco.mobile.wear.art.BuddyBadge
+import run.boco.mobile.wear.art.BuddyMood
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.surface.SurfaceServers
+import run.boco.mobile.wear.surface.WearSurfaces
 import androidx.wear.watchface.complications.data.ComplicationData as WearComplication
 
 class OpenBotComplicationService : SuspendingComplicationDataSourceService() {
@@ -121,11 +121,11 @@ private class ComplicationContent(private val context: Context, private val data
     Uri.Builder().scheme(SCHEME).authority(HOST).appendQueryParameter("server", agent.serverId).appendQueryParameter("agent", agent.id).build()
 
   private companion object {
-    const val BRAND = "OpenBot"
+    const val BRAND = "BO&CO"
     const val SEPARATOR = " · "
     const val PICTURE_PX = 96
     const val ICON_PX = 72
-    const val SCHEME = "openbot-watch"
+    const val SCHEME = "boco-watch"
     const val HOST = "agent"
     const val MORE_LIMIT = 99
   }

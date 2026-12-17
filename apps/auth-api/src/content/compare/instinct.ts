@@ -4,7 +4,7 @@ import { type Comparison, OPENBOT_TEXT } from "./comparison";
 export const INSTINCT_COMPARISON: Comparison = {
   rival: { name: "Instinct", mark: "instinct" },
   answer:
-    "Choose OpenBot if you want a team of AI agents on your own computer, with conversations and working files stored on your own computer, the AI plans you already pay for, and agents that show you a draft before they send a message for you. The app is free for noncommercial use. Choose Instinct if you have an invite, and you want one assistant that you text or call, with no app to set up.",
+    "Choose BO&CO if you want a team of AI agents on your own computer, with conversations and working files stored on your own computer, the AI plans you already pay for, and agents that show you a draft before they send a message for you. The app is free for noncommercial use. Choose Instinct if you have an invite, and you want one assistant that you text or call, with no app to set up.",
   chooseOpenBot: [
     "Your mail, files and chats must stay on your own computer, not on a service's servers in the US.",
     "You want to approve a message or a payment before an agent makes it.",
@@ -30,7 +30,7 @@ export const INSTINCT_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs OpenBot.",
+      openbot: "On the computer that runs BO&CO.",
       rival:
         "On Instinct's service, which its terms say it operates in the United States. Instinct says that it can use a phone and a computer as people do.",
       better: "openbot",
@@ -118,7 +118,7 @@ export const INSTINCT_COMPARISON: Comparison = {
     },
   ],
   intro:
-    "Instinct is a personal assistant that you text or call. It connects to your email, messaging apps and calendar, and to the screen, audio and location of your devices, and it acts for you: it books tables, cleans up an inbox and shops. It is in private access, by invite. OpenBot also gives you agents that do work for you. The difference is where they run, who holds your data, and who approves what they do. Instinct runs on its own service in the US, can train its models on your data, and its terms make the transactions it enters bind you. OpenBot runs a team of agents on your own computer, keeps your data there, and can show a draft for review or ask you to confirm a payment.",
+    "Instinct is a personal assistant that you text or call. It connects to your email, messaging apps and calendar, and to the screen, audio and location of your devices, and it acts for you: it books tables, cleans up an inbox and shops. It is in private access, by invite. BO&CO also gives you agents that do work for you. The difference is where they run, who holds your data, and who approves what they do. Instinct runs on its own service in the US, can train its models on your data, and its terms make the transactions it enters bind you. BO&CO runs a team of agents on your own computer, keeps your data there, and can show a draft for review or ask you to confirm a payment.",
   sections: [
     {
       title: "Models and the plans you pay for",
@@ -137,7 +137,7 @@ export const INSTINCT_COMPARISON: Comparison = {
     {
       title: "Who approves what the agent does",
       openbot:
-        "OpenBot agents show a draft before they send a message for you. They send it after you approve it, or when you or a routine that you set up tells them to send. Before a payment, an agent reads back the item, price and total and asks you to confirm. In agent settings, choose Workspace only, Ask first or Full access. The level and provider determine which actions require approval.",
+        "BO&CO agents show a draft before they send a message for you. They send it after you approve it, or when you or a routine that you set up tells them to send. Before a payment, an agent reads back the item, price and total and asks you to confirm. In agent settings, choose Workspace only, Ask first or Full access. The level and provider determine which actions require approval.",
       rival:
         "Instinct's terms authorize it to take the actions that it decides answer your request, and appoint it as your agent to enter into agreements, commitments or transactions for you. Those bind you as if you had entered into them yourself. Testers told TechCrunch that Instinct sent an email for one of them without checking first, and found a sign-up code in another's inbox to complete a booking.",
       better: "openbot",
@@ -165,39 +165,39 @@ export const INSTINCT_COMPARISON: Comparison = {
   ],
   faq: [
     {
-      question: "Is OpenBot an alternative to Instinct?",
+      question: "Is BO&CO an alternative to Instinct?",
       answer:
-        "Yes, if you want your agents and your data on your own computer. Both give you AI agents that do work for you. OpenBot runs a team of agents on your computer, with the AI plans you choose, and can show a draft for review or ask you to confirm a payment. Instinct is one assistant that you text or call, on its own service in the US.",
+        "Yes, if you want your agents and your data on your own computer. Both give you AI agents that do work for you. BO&CO runs a team of agents on your computer, with the AI plans you choose, and can show a draft for review or ask you to confirm a payment. Instinct is one assistant that you text or call, on its own service in the US.",
     },
     {
       question: "Is Instinct private?",
       answer:
-        "Instinct connects to your email, messages and calendar, and to the screen, audio and location of your devices. Its privacy policy says that it can train its AI models on your information unless you opt out, that it shares data with third-party AI model providers, and that disconnecting an app does not delete the data it collected. OpenBot stores conversations and workspace files on the computer or server running it.",
+        "Instinct connects to your email, messages and calendar, and to the screen, audio and location of your devices. Its privacy policy says that it can train its AI models on your information unless you opt out, that it shares data with third-party AI model providers, and that disconnecting an app does not delete the data it collected. BO&CO stores conversations and workspace files on the computer or server running it.",
     },
     {
       question: "Can Instinct act for me without asking?",
       answer:
-        "Its terms authorize it to take actions for you and to enter into agreements and transactions that bind you as if you had made them. A tester said that it sent an email for her without checking first. OpenBot agents show a draft and wait for your approval before they send a message, unless you tell them to send, and confirm before a payment.",
+        "Its terms authorize it to take actions for you and to enter into agreements and transactions that bind you as if you had made them. A tester said that it sent an email for her without checking first. BO&CO agents show a draft and wait for your approval before they send a message, unless you tell them to send, and confirm before a payment.",
     },
     {
       question: "How much does Instinct cost?",
       answer:
-        "Instinct is currently free by invitation. Its terms say Instinct will notify users before any new fees become payable. OpenBot is free for noncommercial use, and it uses the AI plans you already pay for.",
+        "Instinct is currently free by invitation. Its terms say Instinct will notify users before any new fees become payable. BO&CO is free for noncommercial use, and it uses the AI plans you already pay for.",
     },
     {
       question: "Does Instinct run on my computer?",
       answer:
-        "No. Instinct runs on its own service, which it operates in the United States, and you reach it by text message, WhatsApp or a phone call. OpenBot agents work on your computer, or on a hosted OpenBot server.",
+        "No. Instinct runs on its own service, which it operates in the United States, and you reach it by text message, WhatsApp or a phone call. BO&CO agents work on your computer, or on a OpenBot hosted server.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. Instinct works on its own service, so no computer of yours must stay on. OpenBot agents work on the computer or server that runs OpenBot: keep that computer on, or use a hosted OpenBot server, and connect from your laptop or phone.",
+        "Yes, with both. Instinct works on its own service, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is Instinct open source?",
       answer:
-        "No. Instinct is a closed service. OpenBot's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
+        "No. Instinct is a closed service. BO&CO's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
     },
   ],
   sources: [
@@ -210,8 +210,8 @@ export const INSTINCT_COMPARISON: Comparison = {
       label: "TechCrunch: Instinct's AI assistant raises privacy and security concerns",
       url: "https://techcrunch.com/2026/08/24/instincts-powerful-ai-assistant-is-raising-privacy-and-security-concerns/",
     },
-    { label: "OpenBot privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "OpenBot source code", url: OPENBOT_LINKS.repository },
+    { label: "BO&CO privacy notes", url: OPENBOT_LINKS.privacy },
+    { label: "BO&CO source code", url: OPENBOT_LINKS.repository },
   ],
   checkedAt: "2026-11-29",
 };

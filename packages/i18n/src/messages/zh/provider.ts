@@ -8,15 +8,9 @@ export const messages = {
   "provider.custom.description": "你自己搭建的模型端点",
   "provider.custom.addLabel": "新增自建服务商",
   "provider.custom.installLabel": "安装自建服务商",
-  "provider.endpointCount": {
-    other: "共 {count} 个端点",
-  },
-  "provider.customAgentCount": {
-    other: "共 {count} 个自定义助手",
-  },
-  "provider.manageEndpoints": {
-    other: "管理这 {count} 个端点",
-  },
+  "provider.endpointCount": { other: "共 {count} 个端点" },
+  "provider.customAgentCount": { other: "共 {count} 个自定义助手" },
+  "provider.manageEndpoints": { other: "管理这 {count} 个端点" },
   "provider.refresh": "刷新",
   "provider.refreshLabel": "刷新服务商列表",
   "provider.refreshingLabel": "服务商检查中",
@@ -48,7 +42,6 @@ export const messages = {
   "provider.action.copyDiagnostics": "拷贝诊断信息",
   "provider.action.cancelRestart": "取消此次重启",
   "provider.restartPending": "当前任务停止后重启",
-
   "provider.endpointWait.title": "端点更改正在等待",
   "provider.endpointWait.agents":
     "{agents} 的后台工作停止后，{name} 会读取你的端点更改，最多在该工作安静下来后 30 分钟。",
@@ -80,9 +73,7 @@ export const messages = {
   "provider.aria.moreActions": "{name} 的其他操作",
   "provider.aria.use": "让 BO&CO 使用 {name}",
   "provider.use.inUseOne": "{agent} 正在使用 {name}。请先更改此助手的模型，再关闭 {name}。",
-  "provider.use.inUse": {
-    other: "有 {count} 个助手在使用 {name}。请先更改这些助手的模型，再关闭 {name}。",
-  },
+  "provider.use.inUse": { other: "有 {count} 个助手在使用 {name}。请先更改这些助手的模型，再关闭 {name}。" },
   "provider.codeLogin.title": "用代码登录 {name}",
   "provider.codeLogin.description": "在手机或其他浏览器上完成。BO&CO 会在这里等待。",
   "provider.codeLogin.starting": "正在从 {name} 获取代码…",
@@ -102,7 +93,6 @@ export const messages = {
   "provider.codeLogin.pasteExpiresIn": "正在等你操作。此次登录将在 {time} 后停止。",
   "provider.codeLogin.linkTitle": "改在其他设备上登录 {name}",
   "provider.codeLogin.pageTitle": "登录到 {name}",
-
   "provider.codeLogin.addressDescription": "请在浏览器中完成登录。登录完成后，此窗口会自动关闭。",
   "provider.codeLogin.pageDescription": "此页面已在 {host} 的浏览器中打开。请在这里登录。",
   "provider.codeLogin.relayStarting": "正在 {host} 上开始 {name} 登录…",
@@ -134,7 +124,6 @@ export const messages = {
   "provider.picker.download": "下载 {name}",
   "provider.picker.search": "查找模型",
   "provider.picker.noMatches": "没有与你的搜索匹配的模型。",
-
   "provider.picker.openrouterNoMatches":
     "没有匹配的模型。你在 openrouter.ai 上的隐私、提供商和防护设置可能会在此列表中隐藏部分模型。",
   "provider.picker.workspaceOnlyUnavailable":
@@ -193,12 +182,19 @@ export const messages = {
   "provider.geminiKey.title": "Gemini API 密钥",
   "provider.geminiKey.description":
     "在这台电脑上保存 Gemini API 密钥。已保存的密钥会优先于你的 Google 账户使用。要用 Google 登录，请移除该密钥，并在 Gemini 行选择“连接”。",
-
   "provider.geminiKey.descriptionHost":
     "在主机上保存 Gemini API 密钥。保存后会替代 Google 账号登录。若要用 Google 登录，请先移除密钥，再在 Gemini 行上选择“连接”。",
   "provider.geminiKey.label": "Gemini API 密钥",
   "provider.claudeKey.title": "Anthropic API 密钥",
+  "provider.claudeKey.description":
+    "在主机上保存Anthropic API密钥。Anthropic将每次请求的费用计入该密钥的API信用额度，而非您的Claude计划。要为智能体使用该密钥，请在智能体的模型菜单中选择对应的API密钥账户。当Claude未登录时，所有智能体将使用该密钥。",
   "provider.claudeKey.label": "Anthropic API 密钥",
+  "provider.codexKey.title": "使用OpenAI API密钥登录",
+  "provider.codexKey.description":
+    "Codex将密钥保存在当前计算机上。OpenAI将每次请求的费用计入该密钥，而非您的ChatGPT计划。要再次使用该计划，请断开账户并重新连接ChatGPT。",
+  "provider.codexKey.descriptionHost":
+    "Codex将密钥保存在主机上。OpenAI将每次请求的费用计入该密钥，而非您的ChatGPT计划。要再次使用该计划，请断开账户并重新连接ChatGPT。",
+  "provider.codexKey.label": "OpenAI API密钥",
   "provider.codexAccountKey.description":
     "Codex 将密钥保存在这台电脑上，仅供此账号使用。OpenAI 按密钥对每个请求计费，而不是按 ChatGPT 套餐。其他账号不受影响。",
   "provider.codexAccountKey.descriptionHost":
@@ -249,12 +245,9 @@ export const messages = {
   "provider.openCodeKey.reconnectFailed": "重新连接失败。",
   "provider.account.add": "添加账户",
   "provider.account.addLabel": "添加另一个 {name} 账户",
-
   "provider.account.addWithCode": "用验证码添加账号",
   "provider.account.addWithKey": "用 API 密钥添加账号",
-  "provider.account.count": {
-    other: "{count} 个账户",
-  },
+  "provider.account.count": { other: "{count} 个账户" },
   "provider.account.numbered": "账户 {number}",
   "provider.account.apiKeyNumbered": "API 密钥 {number}",
   "provider.account.apiKey": "API 密钥",
@@ -303,21 +296,16 @@ export const messages = {
   "provider.settings.noMatch": "没有服务商匹配“{query}”。",
   "provider.settings.noConnectedMatch": "没有已连接的服务商匹配“{query}”。",
   "provider.settings.defaultHint": "新助手会从此服务商开始。",
-  "provider.settings.accountsWaiting": {
-    other: "{accounts} · 其中 {count} 个需登录",
-  },
+  "provider.settings.accountsWaiting": { other: "{accounts} · 其中 {count} 个需登录" },
   "provider.settings.badge.signIn": "去登录",
   "provider.settings.badge.error": "错误",
   "provider.settings.status.needsSignIn": "须先登录",
   "provider.settings.status.error": "错误",
   "provider.settings.unused": "没有任何助手在用",
-  "provider.settings.usedByCount": {
-    other: "有 {count} 个助手在用",
-  },
+  "provider.settings.usedByCount": { other: "有 {count} 个助手在用" },
   "provider.settings.defaultSubtitle": "新助手的默认值 · {use}",
   "provider.settings.accounts": "账户",
   "provider.settings.accountsDescription": "{count} / {max}。每个助手使用一个账户。",
-
   "provider.settings.accountsPooledDescription": "{count} / {max}。助手共享这些账号。",
   "provider.settings.accountBlocked": "在你重新登录之前，{agents} 无法运行。",
   "provider.settings.removeTitle": "要移除 {name} 吗？",
@@ -339,6 +327,11 @@ export const messages = {
   "provider.settings.geminiKeyInUse": "Gemini 使用此密钥，而不是你的 Google AI 套餐。不会显示该套餐的用量。",
   "provider.settings.geminiKeyReplacesAccount":
     "已保存的 Gemini API 密钥代替 Google 登录使用。要使用 Google 套餐及其模型，请删除该密钥。",
+  "provider.settings.claudeKeyInUse":
+    "Anthropic将该密钥的API信用额度计入费用，而非您的Claude计划。请在智能体的模型菜单中选择对应的API密钥账户。当Claude未登录时，所有智能体将使用该密钥。",
+  "provider.settings.codexKeyInUse":
+    "ChatGPT使用该密钥，而非您的ChatGPT计划。OpenAI将每次请求的费用计入该密钥。该计划的使用情况不会显示。",
+  "provider.settings.codexKeyAlternative": "或使用OpenAI API密钥登录。OpenAI将每次请求的费用计入该密钥。",
   "provider.settings.museKeyInUse": "Muse 使用此密钥，而不是你的登录。要使用你的登录，请移除该密钥。",
   "provider.settings.addKey": "新增密钥",
   "provider.settings.changeKey": "更改密钥",
@@ -386,7 +379,7 @@ export const messages = {
   "provider.settings.compactWindow": "压缩聊天的大小",
   "provider.settings.compactWindowDescription":
     "当聊天达到此大小时，Claude Code 会总结较早的轮次。较低可使轮次更快、更便宜。较高会保留更多细节。窗口较小的模型会在其自身上限处压缩。",
-  "provider.settings.compactWindowBO&CODescription":
+  "provider.settings.compactWindowOpenBotDescription":
     "当聊天达到此大小时，BO&CO 会总结较早的轮次。较低可使轮次更快、更便宜。较高会保留更多细节。窗口较小的模型会在其自身上限处压缩。",
   "provider.settings.compactWindowDefault": "Claude Code 默认",
   "provider.settings.compactWindowModelLimit": "模型上限",
@@ -439,9 +432,7 @@ export const messages = {
   "provider.settings.removeDownloadFailed": "无法移除下载。",
   "provider.settings.endpoints": "端点",
   "provider.settings.noEndpoints": "暂无端点。",
-  "provider.settings.endpointModels": {
-    other: "{url} · 共 {count} 个模型",
-  },
+  "provider.settings.endpointModels": { other: "{url} · 共 {count} 个模型" },
   "provider.settings.disconnectLocalOnly":
     "BO&CO 会在这台电脑上退出 {provider}。终端中的 {provider} CLI 保持自己的登录。",
   "provider.settings.updateAll": "全部更新",

@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.surface
+package run.boco.mobile.wear.surface
 
 import android.content.ComponentName
 import android.content.Context
@@ -11,14 +11,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.MainActivity
-import run.openbot.mobile.wear.complication.OpenBotComplicationService
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.tile.OpenBotTileService
+import run.boco.mobile.wear.MainActivity
+import run.boco.mobile.wear.complication.OpenBotComplicationService
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.tile.OpenBotTileService
 
 object WearSurfaces {
-  const val EXTRA_SERVER = "run.openbot.mobile.wear.extra.SERVER"
-  const val EXTRA_AGENT = "run.openbot.mobile.wear.extra.AGENT"
+  const val EXTRA_SERVER = "run.boco.mobile.wear.extra.SERVER"
+  const val EXTRA_AGENT = "run.boco.mobile.wear.extra.AGENT"
   private const val DELAY_MS = 1_000L
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,9 +14,9 @@ import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchChannel
 
 val WatchChannel.activityLine: String?
   get() = listOfNotNull(author, updated).filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.joinToString(" · ")

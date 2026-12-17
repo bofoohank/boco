@@ -1,27 +1,8 @@
-export const APP_LANGUAGES = [
-  "system",
-  "en",
-  "ar",
-  "de",
-  "es",
-  "fr",
-  "he",
-  "it",
-  "ja",
-  "ko",
-  "nl",
-  "pl",
-  "pt",
-  "ru",
-  "th",
-  "tr",
-  "zh",
-  "zh-Hant",
-] as const;
+export const APP_LANGUAGES = ["system", "vi", "en", "zh"] as const;
 
 export type AppLanguage = (typeof APP_LANGUAGES)[number];
 
-export const DEFAULT_APP_LANGUAGE: AppLanguage = "system";
+export const DEFAULT_APP_LANGUAGE: AppLanguage = "vi";
 
 export interface AppLanguagePreference {
   language: AppLanguage;

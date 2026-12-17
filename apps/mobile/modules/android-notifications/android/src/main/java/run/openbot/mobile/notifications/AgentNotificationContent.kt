@@ -1,4 +1,4 @@
-package run.openbot.mobile.notifications
+package run.boco.mobile.notifications
 
 import android.content.Context
 import android.graphics.Bitmap

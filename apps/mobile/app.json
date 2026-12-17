@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "BO&CO",
-    "slug": "openbot",
+    "slug": "boco",
     "platforms": ["ios", "android"],
     "version": "1.4.17",
     "orientation": "portrait",
@@ -9,10 +9,8 @@
     "scheme": "openbot",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "run.openbot.mobile",
-      "appleTeamId": "8A47NKRZSJ",
+      "bundleIdentifier": "run.boco.mobile",
       "supportsTablet": true,
-      "associatedDomains": ["applinks:openbot.run"],
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "Allow BO&CO to connect to your desktop during local development.",
         "NSAppTransportSecurity": {
@@ -20,7 +18,7 @@
         },
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": ["fetch", "audio"],
-        "BGTaskSchedulerPermittedIdentifiers": ["run.openbot.mobile.refresh"],
+        "BGTaskSchedulerPermittedIdentifiers": ["run.boco.mobile.refresh"],
         "NSHealthShareUsageDescription": "Allow BO&CO to read the Apple Health data that an agent asks for when you allow it. Your phone adds up the data and sends the result to that agent.",
         "NSHealthUpdateUsageDescription": "Allow BO&CO to save the entries that an agent asks to log in Apple Health, such as a weight, a meal or a workout, when you allow it."
       },
@@ -30,7 +28,7 @@
       "icon": "./assets/icons/app-icon.icon"
     },
     "android": {
-      "package": "run.openbot.mobile",
+      "package": "run.boco.mobile",
       "icon": "./assets/icons/app-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icons/android-adaptive-eyes.png",
@@ -80,8 +78,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow BO&CO to use your camera to scan QR codes.",
-          "microphonePermission": "Allow BO&CO to use the microphone to dictate messages.",
+          "cameraPermission": "Cho phép BO&CO dùng camera để quét mã QR.",
+          "microphonePermission": "Cho phép BO&CO dùng micrô để nhập tin nhắn bằng giọng nói.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -89,16 +87,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow BO&CO to access the photos you choose to share.",
-          "cameraPermission": "Allow BO&CO to use your camera to add photos.",
-          "microphonePermission": "Allow BO&CO to use the microphone to dictate messages."
+          "photosPermission": "Cho phép BO&CO truy cập những ảnh bạn chọn để chia sẻ.",
+          "cameraPermission": "Cho phép BO&CO dùng camera để thêm ảnh.",
+          "microphonePermission": "Cho phép BO&CO dùng micrô để nhập tin nhắn bằng giọng nói."
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow BO&CO to access the photos you choose to share.",
-          "savePhotosPermission": "Allow BO&CO to save images and videos you download from a chat to your photo library.",
+          "photosPermission": "Cho phép BO&CO truy cập những ảnh bạn chọn để chia sẻ.",
+          "savePhotosPermission": "Cho phép BO&CO lưu ảnh và video tải từ cuộc trò chuyện vào thư viện ảnh.",
           "granularPermissions": ["photo"]
         }
       ],
@@ -157,8 +155,8 @@
         {
           "ios": {
             "enabled": true,
-            "appGroupId": "group.run.openbot.mobile",
-            "extensionBundleIdentifier": "run.openbot.mobile.ShareExtension",
+            "appGroupId": "group.run.boco.mobile",
+            "extensionBundleIdentifier": "run.boco.mobile.ShareExtension",
             "activationRule": {
               "supportsText": true,
               "supportsWebUrlWithMaxCount": 1,
@@ -241,24 +239,24 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "cameraPermission": "Allow BO&CO to use your camera to scan QR codes.",
-          "microphonePermission": "Allow BO&CO to use the microphone to dictate messages."
+          "cameraPermission": "Cho phép BO&CO dùng camera để quét mã QR.",
+          "microphonePermission": "Cho phép BO&CO dùng micrô để nhập tin nhắn bằng giọng nói."
         }
       ],
       "./plugins/with-widget-intents",
       [
         "expo-widgets",
         {
-          "bundleIdentifier": "run.openbot.mobile.ExpoWidgetsTarget",
-          "groupIdentifier": "group.run.openbot.mobile",
+          "bundleIdentifier": "run.boco.mobile.ExpoWidgetsTarget",
+          "groupIdentifier": "group.run.boco.mobile",
           "enablePushNotifications": true,
           "frequentUpdates": true,
           "enableAndroid": true,
           "widgets": [
             {
               "name": "OpenBotNeedsYou",
-              "displayName": "Needs you",
-              "description": "See the agents that wait for your approval or answer.",
+              "displayName": "Cần bạn phản hồi",
+              "description": "Xem các tác nhân đang chờ bạn phê duyệt hoặc trả lời.",
               "ios": {
                 "contentMarginsDisabled": true,
                 "supportedFamilies": [
@@ -281,20 +279,20 @@
             },
             {
               "name": "OpenBotFavoriteAgents",
-              "displayName": "Agents",
-              "description": "Open the chat of a pinned agent and see its state.",
+              "displayName": "Tác nhân",
+              "description": "Mở cuộc trò chuyện của tác nhân đã ghim và xem trạng thái.",
               "ios": {
                 "contentMarginsDisabled": true,
                 "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "accessoryCircular"],
                 "configuration": {
-                  "title": "Agent",
-                  "description": "Choose the agent that the small widget shows.",
+                  "title": "Tác nhân",
+                  "description": "Chọn tác nhân hiển thị trên tiện ích nhỏ.",
                   "parameters": {
                     "agent": {
-                      "title": "Agent",
+                      "title": "Tác nhân",
                       "type": "enum",
                       "dynamic": true,
-                      "values": [{ "name": "First pinned agent", "value": "first" }],
+                      "values": [{ "name": "Tác nhân ghim đầu tiên", "value": "first" }],
                       "default": "first"
                     }
                   }
@@ -311,8 +309,8 @@
             },
             {
               "name": "OpenBotRecentChats",
-              "displayName": "Recent chats",
-              "description": "Read the newest replies of your agents.",
+              "displayName": "Trò chuyện gần đây",
+              "description": "Đọc các câu trả lời mới nhất của tác nhân.",
               "ios": {
                 "contentMarginsDisabled": true,
                 "supportedFamilies": ["systemMedium", "systemLarge"]
@@ -328,8 +326,8 @@
             },
             {
               "name": "OpenBotRoutines",
-              "displayName": "Routines",
-              "description": "See the next routine runs and the last run that failed.",
+              "displayName": "Lịch trình",
+              "description": "Xem lần chạy tiếp theo và lần chạy lỗi gần nhất.",
               "ios": {
                 "contentMarginsDisabled": true,
                 "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "accessoryRectangular"]
@@ -345,8 +343,8 @@
             },
             {
               "name": "OpenBotAgentActions",
-              "displayName": "Ask your agent",
-              "description": "Ask the agent that you chose in Settings > Shortcuts, add a photo, dictate or start a voice conversation.",
+              "displayName": "Hỏi tác nhân",
+              "description": "Hỏi tác nhân đã chọn trong Cài đặt > Phím tắt, thêm ảnh, đọc tin nhắn hoặc bắt đầu trò chuyện bằng giọng nói.",
               "ios": {
                 "contentMarginsDisabled": true,
                 "supportedFamilies": ["systemSmall", "systemMedium"]
@@ -360,8 +358,8 @@
         "./plugins/with-notification-service",
         {
           "targetName": "OpenBotNotificationService",
-          "bundleIdentifier": "run.openbot.mobile.NotificationService",
-          "groupIdentifier": "group.run.openbot.mobile"
+          "bundleIdentifier": "run.boco.mobile.NotificationService",
+          "groupIdentifier": "group.run.boco.mobile"
         }
       ],
       "./plugins/with-shortcuts",
@@ -374,12 +372,8 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "eeec730f-c8f4-42c0-a750-64df8af14940"
-      }
+      "router": {}
     },
-    "owner": "openbot",
     "runtimeVersion": {
       "policy": "fingerprint"
     },

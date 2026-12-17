@@ -11,10 +11,10 @@ import { causeHelpers } from "../backend/effect-boundary";
 
 const logger = createOpenBotLogger("linux-desktop-entry");
 
-const DESKTOP_FILE_NAME = "openbot.desktop";
-const ICON_NAME = "openbot";
+const DESKTOP_FILE_NAME = "boco.desktop";
+const ICON_NAME = "boco";
 const THEME_ICON_PIXELS = 256;
-const WM_CLASS = "openbot";
+const WM_CLASS = "boco";
 const LAUNCHER_READ_CONCURRENCY = 16;
 const GSETTINGS_TIMEOUT_MS = 2_000;
 const DESKTOP_TOOL_TIMEOUT_MS = 5_000;
@@ -26,7 +26,7 @@ function linuxDesktopEntry(executablePath: string, icon: string, ownsWindow: boo
   return `${[
     "[Desktop Entry]",
     "Type=Application",
-    "Name=OpenBot",
+    "Name=BO&CO",
     "Comment=A local-first multi-agent desktop workspace.",
     `Exec=${execTarget(executablePath)} %U`,
     `Icon=${icon}`,
@@ -147,7 +147,7 @@ const registerSchemeHandler = Effect.fn("LinuxDesktopEntry.registerSchemeHandler
   const result = yield* Effect.result(runDesktopTool("xdg-mime", ["default", DESKTOP_FILE_NAME, SCHEME_MIME_TYPE]));
   if (result._tag === "Success") return;
   logger.warn(
-    "Unable to register the openbot:// scheme. Invitation links will not open OpenBot.",
+    "Unable to register the openbot:// scheme. Invitation links will not open BO&CO.",
     toLogValue(result.failure.cause),
   );
 });
@@ -164,7 +164,7 @@ export const installLinuxDesktopEntry = Effect.fn("LinuxDesktopEntry.install")(f
   const directory = join(dataDirectory, "applications");
   const path = join(directory, DESKTOP_FILE_NAME);
   if (!appImagePath && (yield* anotherInstallOwnsEntry(path, executablePath))) {
-    logger.info(`Kept the desktop entry at ${path}, because it starts another installed OpenBot.`);
+    logger.info(`Kept the desktop entry at ${path}, because it starts another installed BO&CO.`);
     return null;
   }
   const icon = yield* installThemeIcon(dataDirectory, options.iconPath);

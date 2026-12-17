@@ -123,8 +123,7 @@ export const messages = defineMessages("server", {
   "server.local.createFailedRetry": "Something went wrong. Try again. If it fails again, restart BO&CO.",
   "server.local.limitReached": "You can have at most {limit} servers on this computer. Delete one to create another.",
   "server.local.deleteConfirmTitle": "Delete {name}?",
-  "server.local.deleteConfirmDescription":
-    "BO&CO stops the server and moves its agents, chats and files to the trash.",
+  "server.local.deleteConfirmDescription": "BO&CO stops the server and moves its agents, chats and files to the trash.",
   "server.local.deleteDefaultDescription":
     "BO&CO restarts. It keeps the database, chats and agent folders for 30 days, then moves them to the system Trash. Shared files, downloads and other servers stay in place.",
   "server.local.pairingHost": "Mobile Connect uses {name}.",
@@ -789,8 +788,7 @@ export const messages = defineMessages("server", {
     "On the Docker host, pull the new BO&CO image and create the container again with the same data volumes. Wait for active work to finish first. Keep the existing volumes to preserve your data.",
   "server.update.path.manual":
     "This installation cannot replace itself. Ask the host administrator to install the compatible release from github.com/openbot-hub/openbot/releases. Keep the existing BO&CO data.",
-  "server.update.path.unavailable":
-    "This is a development build. Use an installed BO&CO release to check for updates.",
+  "server.update.path.unavailable": "This is a development build. Use an installed BO&CO release to check for updates.",
   "server.update.check": "Check for updates",
   "server.update.start": "Update when idle",
   "server.update.restartNow": "Restart now",
@@ -820,8 +818,7 @@ export const messages = defineMessages("server", {
   "server.update.loadFailed": "The update status of {name} did not load.",
   "server.update.hostAction": "Update host",
   "server.update.dialog.offerTitle": "Update {name} to BO&CO {version}",
-  "server.update.dialog.offerDescription":
-    "{name} uses BO&CO {current}. It downloads the update first, then restarts.",
+  "server.update.dialog.offerDescription": "{name} uses BO&CO {current}. It downloads the update first, then restarts.",
   "server.update.dialog.offerReadyDescription":
     "{name} uses BO&CO {current}. The update is downloaded. {name} restarts to install it.",
   "server.update.dialog.progressTitle": "Updating {name}",

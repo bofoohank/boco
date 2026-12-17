@@ -108,7 +108,7 @@ function compile(): string {
 }
 
 function kotlin<T>(classpath: string, mode: string, values: string[], decode: (value: unknown) => T): T {
-  const result = spawnSync("java", ["-cp", classpath, "run.openbot.mobile.wear.interop.MainKt", mode, ...values], {
+  const result = spawnSync("java", ["-cp", classpath, "run.boco.mobile.wear.interop.MainKt", mode, ...values], {
     encoding: "utf8",
   });
   if (result.status !== 0) throw new Error(`Kotlin ${mode} failed: ${result.stderr}`);

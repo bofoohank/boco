@@ -1,3 +1,9 @@
+# Webhook trạng thái OpenBot
+
+Phần tiếng Anh bên dưới quản lý trang trạng thái và secret của **OpenBot**. BO&CO chưa có trang trạng thái hoặc webhook riêng. Không đặt `STATUS_WEBHOOKS` hay chạy workflow trạng thái để gửi sự kiện BO&CO tới các kênh OpenBot.
+
+---
+
 # Status webhooks
 
 The status page at `status.openbot.run` can send its incidents and service changes to the tools of

@@ -17,8 +17,9 @@ export const messages = defineMessages("webClient", {
   "webClient.login.wait": "Wait before requesting another code.",
   "webClient.login.accountInvalid": "The account response is invalid.",
   "webClient.login.responseInvalid": "The sign-in response is invalid.",
-  "webClient.phoneApp.title": "Use the BO&CO app",
-  "webClient.phoneApp.description": "On a phone, BO&CO works best in the app. Sign in with the same email.",
+  "webClient.phoneApp.title": "Use the mobile app",
+  "webClient.phoneApp.description":
+    "For now, install the BO&CO mobile app and sign in with the same email. BO&CO mobile has not been released yet.",
   "webClient.phoneApp.ios": "Download for iPhone",
   "webClient.phoneApp.android": "Download for Android",
   "webClient.phoneApp.continue": "Continue in browser",

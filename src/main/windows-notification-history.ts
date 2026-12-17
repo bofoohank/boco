@@ -11,6 +11,6 @@ export function clearWindowsNotifications(appUserModelId: string): void {
     const { Notifier }: typeof WindowsNotifications = requireModule("@indutny/simple-windows-notifications");
     new Notifier(appUserModelId).clearAll();
   } catch (error) {
-    logger.warn("Unable to clear the Windows notifications of OpenBot:", toLogValue(error));
+    logger.warn("Unable to clear the Windows notifications of BO&CO:", toLogValue(error));
   }
 }

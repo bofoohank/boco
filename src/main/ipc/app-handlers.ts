@@ -72,7 +72,7 @@ function draftPost(translate: AppTranslate): string {
 }
 
 const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: AppTranslate) => string)> = {
-  "agent-setup": "https://github.com/openbot-hub/openbot/blob/main/docs/TROUBLESHOOTING.md",
+  "agent-setup": "https://github.com/bofoohank/boco/blob/dev/docs/TROUBLESHOOTING.md",
   "opencode-install": "https://opencode.ai/docs/",
   "opencode-auth": "https://opencode.ai/auth",
   "claude-install": "https://code.claude.com/docs",
@@ -80,10 +80,10 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   feedback: "https://x.com/intent/post?text=Feedback%20for%20OpenBot%20%40norbertbodziony%3A%20",
   "report-problem": () => bugReportFormUrl(feedbackFacts()),
   message: "https://x.com/norbertbodziony",
-  changelog: "https://openbot.run/changelog",
-  guides: "https://openbot.run/guides",
+  changelog: "https://github.com/bofoohank/boco/blob/dev/docs/boco-migration.md",
+  guides: "https://github.com/bofoohank/boco/tree/dev/docs",
   discord: "https://discord.openbot.run",
-  github: "https://github.com/openbot-hub/openbot",
+  github: "https://github.com/bofoohank/boco",
   x: "https://x.com/OpenBot_",
   threads: "https://www.threads.com/@openbot.run",
   instagram: "https://www.instagram.com/openbot.run/",

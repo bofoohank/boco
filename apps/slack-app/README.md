@@ -1,3 +1,43 @@
+# Ứng dụng OpenBot cho Slack
+
+Các dự án Slack CLI cho một ứng dụng OpenBot trên Slack. Workspace cài ứng dụng qua `POST /v2/slack/authorize` và được liên kết với máy chủ OpenBot đã kết nối nó. Mọi người nhắc @OpenBot hoặc gửi tin nhắn trực tiếp. Agent Slack Orchestrator trên máy chủ đó hỏi agent phù hợp rồi trả lời. Không có mã chạy ở đây; mỗi thư mục chỉ chứa manifest.
+
+| Thư mục | Ứng dụng | App ID | Home team | Redirect URL |
+| --- | --- | --- | --- | --- |
+| `production` | `OpenBot` | `A0C5H5C95NH` | `openbotdev` (`T0C5B1XG542`) | `https://api.openbot.run/v2/slack/callback` |
+| `development` | `OpenBot (dev)` | `A0C5G5XGS83` | `openbotdev` (`T0C5B1XG542`) | Test Worker (`bun run deploy:test`) |
+
+`.slack/apps.json` liên kết từng thư mục với ứng dụng. Chạy Slack CLI từ trong thư mục đó.
+
+Ứng dụng production gửi sự kiện và lần nhấn nút đến `https://hooks.openbot.run/v1/slack/events`, nơi chuyển tiếp đến mọi Signal home. Ứng dụng development gửi đến `https://signal.openbot.run/v1/slack/events`. Khi làm việc cục bộ, `bun run dev:slack` in địa chỉ tunnel; đặt địa chỉ đó làm request URL của ứng dụng development trong lúc kiểm tra.
+
+## Áp dụng manifest
+
+Manifest chỉ dùng các bot scope thông thường nên Slack không cần duyệt. Signal phải phục vụ `/v1/slack/events` trước vì Slack kiểm tra request URL.
+
+```sh
+cd apps/slack-app/production
+slack manifest validate --app A0C5H5C95NH
+slack manifest sync --app A0C5H5C95NH
+```
+
+Làm tương tự trong `development` với `--app A0C5G5XGS83`. Giữ bot scope giống `SLACK_BOT_SCOPES` trong `packages/contracts/src/slack-app.ts`.
+
+## Cài đặt thủ công
+
+Manifest không đặt được các giá trị sau. Dùng `slack app settings --app <id>`:
+
+- **Basic Information**: sao chép client ID, client secret và signing secret.
+  - Worker dùng `SLACK_CLIENT_ID` và `SLACK_CLIENT_SECRET`.
+  - Signal dùng `SLACK_SIGNING_SECRET` ở dạng `<app ID>:<signing secret>`, mỗi ứng dụng một mục.
+  - Chỉ dùng giá trị của ứng dụng development cho test Worker và `bun run dev:slack`.
+- **Basic Information**: đặt biểu tượng ứng dụng.
+- **Manage Distribution**: bật phân phối để mọi workspace có thể cài ứng dụng. Xem `LAUNCH.md` để biết khi nào thực hiện.
+
+Không cài ứng dụng vào home team từ trang cài đặt. Workspace cài qua OpenBot.
+
+---
+
 # OpenBot Slack app
 
 Slack CLI projects for the one OpenBot Slack app. A workspace installs it through

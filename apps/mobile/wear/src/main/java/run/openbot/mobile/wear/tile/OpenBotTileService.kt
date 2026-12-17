@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.tile
+package run.boco.mobile.wear.tile
 
 import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.wear.protolayout.LayoutElementBuilders
@@ -14,11 +14,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.data.WidgetSource
-import run.openbot.mobile.wear.link.WearRefresh
-import run.openbot.mobile.wear.surface.SurfaceServers
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.data.WidgetSource
+import run.boco.mobile.wear.link.WearRefresh
+import run.boco.mobile.wear.surface.SurfaceServers
 
 class OpenBotTileService : TileService() {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

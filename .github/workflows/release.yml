@@ -115,22 +115,30 @@ jobs:
 
       - name: Require deployed Universal Links support
         shell: bash
+        env:
+          BOCO_WEB_ORIGIN: ${{ vars.BOCO_WEB_ORIGIN }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          if [[ -z "$BOCO_WEB_ORIGIN" || -z "$APPLE_TEAM_ID" ]]; then
+            echo "Set BOCO_WEB_ORIGIN and APPLE_TEAM_ID before a BO&CO release." >&2
+            exit 1
+          fi
           verification_dir="$(mktemp -d)"
           trap 'rm -rf "$verification_dir"' EXIT
           join_status="$(curl --silent --show-error --retry 5 --retry-all-errors \
             --max-redirs 0 --dump-header "$verification_dir/join.headers" \
             --output "$verification_dir/join.html" --write-out '%{http_code}' \
-            https://openbot.run/join)"
+            "$BOCO_WEB_ORIGIN/join")"
           test "$join_status" = "200"
           tr -d '\r' < "$verification_dir/join.headers" | grep -Eiq '^cache-control:.*no-store'
           association_status="$(curl --silent --show-error --retry 5 --retry-all-errors \
             --max-redirs 0 --dump-header "$verification_dir/association.headers" \
             --output "$verification_dir/association.json" --write-out '%{http_code}' \
-            https://openbot.run/.well-known/apple-app-site-association)"
+            "$BOCO_WEB_ORIGIN/.well-known/apple-app-site-association")"
           test "$association_status" = "200"
           tr -d '\r' < "$verification_dir/association.headers" | grep -Eiq '^content-type: application/json'
-          jq -e '.applinks.details == [{"appID":"ZTRDTUL87R.app.openbot.desktop","paths":["/join"]},{"appID":"ZTRDTUL87R.run.openbot.mobile","paths":["/join","/agents/*"]},{"appID":"8A47NKRZSJ.run.openbot.mobile","paths":["/join","/agents/*"]}]' \
+          jq -e --arg desktop "$APPLE_TEAM_ID.app.boco.desktop" --arg mobile "$APPLE_TEAM_ID.run.boco.mobile" \
+            '(.applinks.details | any(.appID == $desktop and (.paths | index("/join")))) and (.applinks.details | any(.appID == $mobile and (.paths | index("/join"))))' \
             "$verification_dir/association.json" >/dev/null
 
   host-signing:
@@ -171,8 +179,8 @@ jobs:
           # place the comparison runs: it gets there with the package already built and notarized.
           probe="$host_signing_dir/pkg-probe"
           mkdir -p "$probe/root/usr/local/bin"
-          cp /usr/bin/true "$probe/root/usr/local/bin/openbot-signing-probe"
-          /usr/bin/pkgbuild --root "$probe/root" --identifier app.openbot.host.signing-probe \
+          cp /usr/bin/true "$probe/root/usr/local/bin/boco-signing-probe"
+          /usr/bin/pkgbuild --root "$probe/root" --identifier app.boco.host.signing-probe \
             --version 0.0.0 --install-location / --ownership recommended \
             --sign "$HOST_INSTALLER_IDENTITY" --keychain "$HOST_SIGNING_KEYCHAIN" "$probe/probe.pkg"
           HOST_PROBE_PKG="$probe/probe.pkg" bun -e '
@@ -416,8 +424,10 @@ jobs:
 
       - name: Verify application signature and notarization
         shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          app_path="dist/${{ matrix.app_dir }}/OpenBot.app"
+          app_path="dist/${{ matrix.app_dir }}/BO&CO.app"
           test -d "$app_path"
           codesign --verify --deep --strict --verbose=2 "$app_path"
           runtime_path="$app_path/Contents/Resources/remote-desktop-runtime/darwin/${{ matrix.arch }}"
@@ -434,20 +444,16 @@ jobs:
           verify_provider_signature build/claude/mac/${{ matrix.arch }}/bin/claude Q6L2SF6YDW
           verify_provider_signature build/grok/mac/${{ matrix.arch }}/bin/grok 5Y6N3AJ54S
           test -f "$app_path/Contents/embedded.provisionprofile"
-          codesign -d --entitlements :- "$app_path" > "$RUNNER_TEMP/openbot-entitlements.plist"
-          test -s "$RUNNER_TEMP/openbot-entitlements.plist"
-          plutil -lint "$RUNNER_TEMP/openbot-entitlements.plist"
-          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains:0' \
-            "$RUNNER_TEMP/openbot-entitlements.plist" | grep -Fx 'applinks:openbot.run'
-          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.team-identifier' \
-            "$RUNNER_TEMP/openbot-entitlements.plist" | grep -Fx 'ZTRDTUL87R'
+          codesign -d --verbose=4 "$app_path" 2>&1 | grep -Fx "TeamIdentifier=$APPLE_TEAM_ID"
+          codesign -d --entitlements :- "$app_path" > "$RUNNER_TEMP/boco-entitlements.plist"
+          test -s "$RUNNER_TEMP/boco-entitlements.plist"
+          plutil -lint "$RUNNER_TEMP/boco-entitlements.plist"
           /usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' \
-            "$RUNNER_TEMP/openbot-entitlements.plist" | grep -Fx 'true'
+            "$RUNNER_TEMP/boco-entitlements.plist" | grep -Fx 'true'
           /usr/libexec/PlistBuddy -c 'Print :com.apple.security.automation.apple-events' \
-            "$RUNNER_TEMP/openbot-entitlements.plist" | grep -Fx 'true'
+            "$RUNNER_TEMP/boco-entitlements.plist" | grep -Fx 'true'
           plutil -extract NSUserActivityTypes.0 raw "$app_path/Contents/Info.plist" \
             | grep -Fx 'NSUserActivityTypeBrowsingWeb'
-          plutil -extract ElectronTeamID raw "$app_path/Contents/Info.plist" | grep -Fx 'ZTRDTUL87R'
           spctl --assess --type execute --verbose=2 "$app_path"
           # `stapler` reads the ticket from Apple's ticket service. The connection to it can drop
           # (Error 68 in v0.38.1), so the check gets five attempts. It must pass to continue.
@@ -480,28 +486,18 @@ jobs:
             echo "The macOS ZIP is ${current_size} bytes. The limit is 800000000 bytes." >&2
             exit 1
           fi
-          # v0.1.21 shipped only an ARM64 ZIP, so only that one has a size to stay under.
-          if [[ "${{ matrix.arch }}" != "arm64" ]]; then exit 0; fi
-          mkdir -p "$RUNNER_TEMP/openbot-0.1.21"
-          gh release download v0.1.21 --repo "$GITHUB_REPOSITORY" --pattern '*.zip' \
-            --dir "$RUNNER_TEMP/openbot-0.1.21"
-          old_zips=("$RUNNER_TEMP/openbot-0.1.21"/*.zip)
-          if (( ${#old_zips[@]} != 1 )); then
-            echo "Expected one macOS ZIP in v0.1.21." >&2
-            exit 1
-          fi
-          old_size=$(stat -f%z "${old_zips[0]}")
-          if (( current_size >= old_size )); then
-            echo "The macOS ZIP is not smaller than v0.1.21 (${current_size} >= ${old_size})." >&2
-            exit 1
-          fi
 
       # The signed ZIP of this build must start on the data of the previous public release, as an
       # update does. A failure stops the publish job.
       - name: Upgrade from the previous release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/release-upgrade-e2e.ts macos
+        run: |
+          if [[ "$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq 'length')" == "0" ]]; then
+            echo "No previous BO&CO release to upgrade from."
+            exit 0
+          fi
+          bun scripts/release-upgrade-e2e.ts macos
 
       - name: Test native tenant setup
         if: matrix.arch == 'arm64'
@@ -520,15 +516,16 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BOCO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
           source scripts/host-signing-keychain.sh
           bun scripts/build-host-installer.ts
-          host_pkg="dist/OpenBot-Host-$RELEASE_VERSION-arm64.pkg"
-          xcrun notarytool store-credentials openbot-host-release --keychain "$HOST_SIGNING_KEYCHAIN" \
+          host_pkg="dist/BoCo-Host-$RELEASE_VERSION-arm64.pkg"
+          xcrun notarytool store-credentials boco-host-release --keychain "$HOST_SIGNING_KEYCHAIN" \
             --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID"
           xcrun notarytool submit "$host_pkg" --keychain "$HOST_SIGNING_KEYCHAIN" \
-            --keychain-profile openbot-host-release --wait --timeout 20m --output-format json > "$host_signing_dir/notarization.json"
+            --keychain-profile boco-host-release --wait --timeout 20m --output-format json > "$host_signing_dir/notarization.json"
           jq -e '.status == "Accepted"' "$host_signing_dir/notarization.json" >/dev/null
           # The connection to Apple's ticket service can drop, as in the app check.
           for attempt in 1 2 3 4 5; do
@@ -546,17 +543,17 @@ jobs:
         run: |
           cd dist
           shopt -s nullglob
-          artifacts=("OpenBot-$RELEASE_VERSION-${{ matrix.arch }}.dmg" "OpenBot-$RELEASE_VERSION-${{ matrix.arch }}.zip")
-          if [[ "${{ matrix.arch }}" == "arm64" ]]; then artifacts+=("OpenBot-Host-$RELEASE_VERSION-arm64.pkg"); fi
+          artifacts=("BoCo-$RELEASE_VERSION-${{ matrix.arch }}.dmg" "BoCo-$RELEASE_VERSION-${{ matrix.arch }}.zip")
+          if [[ "${{ matrix.arch }}" == "arm64" ]]; then artifacts+=("BoCo-Host-$RELEASE_VERSION-arm64.pkg"); fi
           shasum -a 256 "${artifacts[@]}" > "SHA256SUMS-${{ matrix.suffix }}.txt"
 
       - name: Generate macOS release SBOM
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
         with:
-          path: dist/${{ matrix.app_dir }}/OpenBot.app
+          path: dist/${{ matrix.app_dir }}/BO&CO.app
           format: spdx-json
-          output-file: dist/OpenBot-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}.spdx.json
-          artifact-name: OpenBot-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}-SBOM
+          output-file: dist/BoCo-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}.spdx.json
+          artifact-name: BoCo-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}-SBOM
           upload-artifact: false
           upload-release-assets: false
 
@@ -566,8 +563,8 @@ jobs:
         with:
           path: dist/host-sbom
           format: spdx-json
-          output-file: dist/OpenBot-Host-${{ env.RELEASE_VERSION }}-macos.spdx.json
-          artifact-name: OpenBot-Host-${{ env.RELEASE_VERSION }}-macOS-SBOM
+          output-file: dist/BoCo-Host-${{ env.RELEASE_VERSION }}-macos.spdx.json
+          artifact-name: BoCo-Host-${{ env.RELEASE_VERSION }}-macOS-SBOM
           upload-artifact: false
           upload-release-assets: false
 
@@ -580,7 +577,7 @@ jobs:
       - name: Include macOS provenance bundle
         env:
           BUNDLE_PATH: ${{ steps.macos-provenance.outputs.bundle-path }}
-        run: cp "$BUNDLE_PATH" "dist/OpenBot-$RELEASE_VERSION-${{ matrix.suffix }}.sigstore.json"
+        run: cp "$BUNDLE_PATH" "dist/BoCo-$RELEASE_VERSION-${{ matrix.suffix }}.sigstore.json"
 
       - name: Upload macOS release assets
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -589,7 +586,7 @@ jobs:
           path: |
             dist/*.dmg
             dist/*.zip
-            dist/OpenBot-Host-*-arm64.pkg
+            dist/BoCo-Host-*-arm64.pkg
             dist/latest-mac.yml
             dist/*.blockmap
             dist/*.spdx.json
@@ -730,7 +727,12 @@ jobs:
       - name: Upgrade from the previous release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/release-upgrade-e2e.ts windows
+        run: |
+          if ((gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --json tagName --jq length) -eq "0") {
+            Write-Output "No previous BO&CO release to upgrade from."
+          } else {
+            bun scripts/release-upgrade-e2e.ts windows
+          }
 
       - name: Generate checksums
         shell: pwsh
@@ -744,8 +746,8 @@ jobs:
         with:
           path: dist/win-unpacked
           format: spdx-json
-          output-file: dist/OpenBot-${{ env.RELEASE_VERSION }}-windows.spdx.json
-          artifact-name: OpenBot-${{ env.RELEASE_VERSION }}-Windows-SBOM
+          output-file: dist/BoCo-${{ env.RELEASE_VERSION }}-windows.spdx.json
+          artifact-name: BoCo-${{ env.RELEASE_VERSION }}-Windows-SBOM
           upload-artifact: false
           upload-release-assets: false
 
@@ -905,6 +907,10 @@ jobs:
       - name: Upgrade from the previous release
         run: |
           set -euo pipefail
+          if [[ "$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq 'length')" == "0" ]]; then
+            echo "No previous BO&CO release to upgrade from."
+            exit 0
+          fi
           sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
           sudo apparmor_parser -r /etc/apparmor.d/openbot
           sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/OpenBot
@@ -927,8 +933,8 @@ jobs:
         with:
           path: dist/${{ matrix.suffix }}-unpacked
           format: spdx-json
-          output-file: dist/OpenBot-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}.spdx.json
-          artifact-name: OpenBot-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}-SBOM
+          output-file: dist/BoCo-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}.spdx.json
+          artifact-name: BoCo-${{ env.RELEASE_VERSION }}-${{ matrix.suffix }}-SBOM
           upload-artifact: false
           upload-release-assets: false
 

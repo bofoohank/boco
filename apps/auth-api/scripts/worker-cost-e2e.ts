@@ -695,7 +695,7 @@ async function pageChecks(worker: Worker, session: Session) {
     const secondCounts = await takeCounts(worker);
     const anonymous = await viewPage(worker, path, english);
     const withCookie = await viewPage(worker, path, signedIn);
-    const chosen = await viewPage(worker, path, { ...english, Cookie: "openbot_lang=fr" });
+    const chosen = await viewPage(worker, path, { ...english, Cookie: "boco_lang=vi" });
     cacheUse[path] = { firstGermanVisit: firstCounts, secondGermanVisit: secondCounts };
     check(
       `${path}: the first visit in a new locale stores the page and the second reads it`,
@@ -731,7 +731,7 @@ async function pageChecks(worker: Worker, session: Session) {
         english: anonymous.locale,
       },
     );
-    check(`${path}: the language cookie selects the page locale`, chosen.locale === "fr", { locale: chosen.locale });
+    check(`${path}: the language cookie selects the page locale`, chosen.locale === "vi", { locale: chosen.locale });
   }
   checks.push({ name: "page cache use per visit", passed: true, detail: cacheUse });
   await takeCounts(worker);

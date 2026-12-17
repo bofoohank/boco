@@ -1,3 +1,9 @@
+# Chẩn đoán máy chủ lưu trữ OpenBot
+
+Phần tiếng Anh bên dưới chỉ áp dụng cho hạ tầng **OpenBot**. BO&CO chưa có máy chủ lưu trữ riêng. Các bước khởi động lại, sửa D1 hoặc thao tác với VPS có thể ảnh hưởng đến dữ liệu người dùng OpenBot; không dùng chúng cho BO&CO.
+
+---
+
 # Hosted server diagnosis
 
 Steps for a support question about a hosted server (a boat sandbox or a pool VPS) or a custom

@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.art
+package run.boco.mobile.wear.art
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -11,8 +11,8 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
-import run.openbot.mobile.wear.core.WatchColors
-import run.openbot.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.core.WatchColors
+import run.boco.mobile.wear.data.ComplicationData
 
 enum class BuddyMood {
   Calm,

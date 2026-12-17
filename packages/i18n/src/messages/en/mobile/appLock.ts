@@ -17,8 +17,7 @@ export const messages = defineMessages("mobile.appLock", {
   "mobile.appLock.lockAfter.minutes": { one: "After {count} minute", other: "After {count} minutes" },
   "mobile.appLock.lockAfter.hours": { one: "After {count} hour", other: "After {count} hours" },
   "mobile.appLock.lockWithPhone": "When the phone locks",
-  "mobile.appLock.lockAfter.footer":
-    "The time starts when you leave BO&CO. BO&CO always locks when it starts again.",
+  "mobile.appLock.lockAfter.footer": "The time starts when you leave BO&CO. BO&CO always locks when it starts again.",
   "mobile.appLock.device.turnOnPrompt": "Turn on {method} for BO&CO",
   "mobile.appLock.device.failed": "{method} did not confirm. Try again.",
   "mobile.appLock.device.unavailable": "Set a passcode on your phone first.",

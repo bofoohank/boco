@@ -6,7 +6,7 @@ const OPENAI_HELP = "https://help.openai.com/en/articles";
 export const CHATGPT_DOTS_COMPARISON: Comparison = {
   rival: { name: "ChatGPT dots", mark: "chatgpt-dots" },
   answer:
-    "Choose OpenBot if you want a team of agents on your own computer that use the providers you choose. Choose ChatGPT dots if your ChatGPT account or workspace is eligible and you want an agent that keeps working in OpenAI's cloud.",
+    "Choose BO&CO if you want a team of agents on your own computer that use the providers you choose. Choose ChatGPT dots if your ChatGPT account or workspace is eligible and you want an agent that keeps working in OpenAI's cloud.",
   chooseOpenBot: [
     "You live in the European Economic Area, Switzerland or the UK, where ChatGPT Pro does not include dots.",
     "You want ChatGPT, Claude, Gemini, Grok, Cursor, Cline, Muse Code and Pi agents in one team, or your own model.",
@@ -31,7 +31,7 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs OpenBot.",
+      openbot: "On the computer that runs BO&CO.",
       rival:
         "On a cloud computer that OpenAI runs for each dot, with Linux and Chrome. If you allow it in the ChatGPT desktop app, a dot can also use your computer.",
       better: "openbot",
@@ -129,7 +129,7 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     },
   ],
   intro:
-    "OpenAI launched dots in ChatGPT on 29 September 2026. A dot has a cloud computer and learns from your feedback. It can use different OpenAI models for different parts of the work. OpenBot runs multiple agents on the computer or server you choose, with models from the providers you connect.",
+    "OpenAI launched dots in ChatGPT on 29 September 2026. A dot has a cloud computer and learns from your feedback. It can use different OpenAI models for different parts of the work. BO&CO runs multiple agents on the computer or server you choose, with models from the providers you connect.",
   sections: [
     {
       title: "Models and the plans you pay for",
@@ -147,7 +147,7 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     },
     {
       title: "Where you can use it",
-      openbot: `OpenBot has no region lock: download it and run it in any country. The interface is in ${OPENBOT_LANGUAGE_COUNT} languages. ${OPENBOT_TEXT.hostingRegions} Each AI provider decides where its own plan works, so check that your provider is available in your country.`,
+      openbot: `BO&CO has no region lock: download it and run it in any country. The interface is in ${OPENBOT_LANGUAGE_COUNT} languages. ${OPENBOT_TEXT.hostingRegions} Each AI provider decides where its own plan works, so check that your provider is available in your country.`,
       rival:
         "OpenAI excludes the EEA, Switzerland and the UK for Pro and selected Plus accounts. Business Standard and Premium are available in supported regions if the workspace is eligible. Enterprise, Edu and Healthcare have separate eligibility rules, including workspace controls and residency restrictions.",
       better: "openbot",
@@ -175,9 +175,9 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
   ],
   faq: [
     {
-      question: "Is OpenBot an alternative to ChatGPT dots?",
+      question: "Is BO&CO an alternative to ChatGPT dots?",
       answer:
-        "Yes, if you want your agents on your own computer. Both give you agents that keep working on your goals, and both work with your ChatGPT plan. OpenBot runs a team of agents on your computer, with Codex and the other providers you choose. A dot is one OpenAI agent on a cloud computer at OpenAI.",
+        "Yes, if you want your agents on your own computer. Both give you agents that keep working on your goals, and both work with your ChatGPT plan. BO&CO runs a team of agents on your computer, with Codex and the other providers you choose. A dot is one OpenAI agent on a cloud computer at OpenAI.",
     },
     {
       question: "Can I use ChatGPT dots in the EU or the UK?",
@@ -185,9 +185,9 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
         "Dots are unavailable in the EU and UK on Pro and selected Plus accounts. Business Standard and Premium follow supported ChatGPT regions and workspace eligibility. Check the rules for your specific plan.",
     },
     {
-      question: "Can I use my ChatGPT plan with OpenBot?",
+      question: "Can I use my ChatGPT plan with BO&CO?",
       answer:
-        "Yes. OpenBot runs Codex with your own ChatGPT plan, so the ChatGPT plan that you pay for works in OpenBot too. Next to it, Claude Code uses your Claude plan, Gemini a Google AI Pro or Ultra plan, Grok CLI your Grok account or an xAI API key, Cursor CLI your Cursor plan, Cline your Cline account, and Muse Code your Meta account. When a plan reaches its limit, an agent can move to a backup model on another provider. Provider usage, optional OpenBot services and commercial licensing have separate costs.",
+        "Yes. BO&CO runs Codex with your own ChatGPT plan, so the ChatGPT plan that you pay for works in BO&CO too. Next to it, Claude Code uses your Claude plan, Gemini a Google AI Pro or Ultra plan, Grok CLI your Grok account or an xAI API key, Cursor CLI your Cursor plan, Cline your Cline account, and Muse Code your Meta account. When a plan reaches its limit, an agent can move to a backup model on another provider. Provider usage, optional BO&CO services and commercial licensing have separate costs.",
     },
     {
       question: "How much does ChatGPT dots cost?",
@@ -197,17 +197,17 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     {
       question: "Does a dot run on my computer?",
       answer:
-        "No. Each dot works on its own cloud computer at OpenAI. Access to your computer is off at the start; you can allow it in the ChatGPT desktop app, and revoke it there. OpenBot agents work on your computer, or on a hosted OpenBot server that you choose.",
+        "No. Each dot works on its own cloud computer at OpenAI. Access to your computer is off at the start; you can allow it in the ChatGPT desktop app, and revoke it there. BO&CO agents work on your computer, or on a OpenBot hosted server that you choose.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. A dot works on OpenAI's cloud computer, so no computer of yours must stay on. OpenBot agents work on the computer or server that runs OpenBot: keep that computer on, or use a hosted OpenBot server, and connect from your laptop or phone.",
+        "Yes, with both. A dot works on OpenAI's cloud computer, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is ChatGPT dots open source?",
       answer:
-        "No. Dots are a closed service that runs only in OpenAI's cloud. The auto-review rules that check a dot's actions are in the open-source Codex repository. OpenBot's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
+        "No. Dots are a closed service that runs only in OpenAI's cloud. The auto-review rules that check a dot's actions are in the open-source Codex repository. BO&CO's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
     },
   ],
   sources: [
@@ -229,8 +229,8 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     { label: "ChatGPT supported countries", url: `${OPENAI_HELP}/7947663-chatgpt-supported-countries` },
     { label: "DevDay 2026 recap", url: "https://openai.com/index/devday-2026-recap/" },
     { label: "Codex auto-review", url: "https://learn.chatgpt.com/docs/sandboxing/auto-review" },
-    { label: "OpenBot privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "OpenBot source code", url: OPENBOT_LINKS.repository },
+    { label: "BO&CO privacy notes", url: OPENBOT_LINKS.privacy },
+    { label: "BO&CO source code", url: OPENBOT_LINKS.repository },
   ],
   checkedAt: "2026-11-29",
 };

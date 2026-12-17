@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -7,11 +7,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import kotlinx.coroutines.CoroutineScope
-import run.openbot.mobile.wear.core.ServerPalette
-import run.openbot.mobile.wear.core.WatchColors
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.data.WatchState
-import run.openbot.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.core.ServerPalette
+import run.boco.mobile.wear.core.WatchColors
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.data.WatchState
+import run.boco.mobile.wear.data.WatchStore
 
 object WatchTones {
   val Blue = Color(WatchColors.BLUE)

@@ -1,11 +1,11 @@
-package run.openbot.mobile.wear.data
+package run.boco.mobile.wear.data
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
 object WearPreferences {
-  private const val NAME = "run.openbot.mobile.watch"
+  private const val NAME = "run.boco.mobile.watch"
 
   @Volatile private var shared: SharedPreferences? = null
 

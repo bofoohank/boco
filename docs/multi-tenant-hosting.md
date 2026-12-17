@@ -1,3 +1,9 @@
+# Nhiều người dùng trên một máy Mac: tài liệu OpenBot
+
+Phần tiếng Anh bên dưới mô tả bản cài đặt và Host Manager của **OpenBot**. BO&CO có app ID và đường dẫn riêng nhưng chưa phát hành trình cài Host Manager. Không dùng các lệnh cài đặt OpenBot ở đây để quản lý BO&CO. Xem [trạng thái phát triển](boco-migration.md).
+
+---
+
 # Multi-tenant hosting on one Mac
 
 Use one native macOS **Standard user** and one OpenBot instance per tenant. The shared

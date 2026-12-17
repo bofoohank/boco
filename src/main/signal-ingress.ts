@@ -966,7 +966,7 @@ export class SignalIngress implements MessagingIngress {
           this.#telegramBackoffMs = BACKOFF_START_MS;
           this.#setLinkedRoutes({ ...this.#linkedRoutes, telegram: linkedRouteIds(request.telegram) });
         }
-      } else logger.warn("Signal refused the missing route tickets. OpenBot tries again later.");
+      } else logger.warn("Signal refused the missing route tickets. BO&CO tries again later.");
       if (this.#routesMissing()) this.#retryRoutes();
       return;
     }
@@ -1184,7 +1184,7 @@ export class SignalIngress implements MessagingIngress {
           return Effect.succeed({ bootstrap: issued, routes: decoded });
         }
         this.#combinedTickets = false;
-        logger.info("The account service has no combined ingress ticket route. OpenBot asks for each ticket.");
+        logger.info("The account service has no combined ingress ticket route. BO&CO asks for each ticket.");
         return separate;
       }),
     );
@@ -1239,10 +1239,10 @@ export class SignalIngress implements MessagingIngress {
 
   #logTelegramFailure(failure: RouteFailure): void {
     if (failure.error === TELEGRAM_NOT_CONFIGURED)
-      logger.warn("Telegram routing is not configured on the account service. OpenBot does not ask again now.");
+      logger.warn("Telegram routing is not configured on the account service. BO&CO does not ask again now.");
     else
       logger.warn(
-        "The Telegram route ticket is not available. OpenBot asks for it again later.",
+        "The Telegram route ticket is not available. BO&CO asks for it again later.",
         toLogValue(failure.cause),
       );
   }

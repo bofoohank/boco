@@ -1,11 +1,11 @@
-package run.openbot.mobile.wear.tile
+package run.boco.mobile.wear.tile
 
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import kotlin.math.ceil
-import run.openbot.mobile.wear.data.ComplicationWait
+import run.boco.mobile.wear.data.ComplicationWait
 
 data class TileScreen(val widthDp: Float, val heightDp: Float, val fontScale: Float)
 

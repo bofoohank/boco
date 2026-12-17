@@ -86,7 +86,7 @@ function shellEnvironment(source: NodeJS.ProcessEnv): Record<string, string> {
   }
   environment.TERM = "xterm-256color";
   environment.COLORTERM = "truecolor";
-  environment.TERM_PROGRAM = "OpenBot";
+  environment.TERM_PROGRAM = "BoCo";
   return environment;
 }
 

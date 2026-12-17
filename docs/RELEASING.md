@@ -1,3 +1,9 @@
+# Phát hành BO&CO: trạng thái hiện tại
+
+Phần tiếng Anh bên dưới mô tả quy trình phát hành **OpenBot**. BO&CO chưa có domain, chứng chỉ ký, tài khoản cửa hàng ứng dụng, URL cập nhật mobile hoặc hạ tầng Cloudflare riêng. Không dùng lệnh hay workflow bên dưới để phát hành BO&CO hoặc triển khai lên dịch vụ OpenBot. Xem [trạng thái BO&CO](boco-migration.md) để biết các điều kiện còn thiếu.
+
+---
+
 # Releasing OpenBot
 
 For iOS builds uploaded to TestFlight through GitHub Actions, see

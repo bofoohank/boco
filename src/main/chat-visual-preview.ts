@@ -118,7 +118,7 @@ export class ChatVisualPreviewer implements ChatVisualPreviewHost {
             });
             return { token, window };
           },
-          catch: () => previewFailure("OpenBot could not open a window to draw the page."),
+          catch: () => previewFailure("BO&CO could not open a window to draw the page."),
         }),
         ({ token, window }) => this.#draw(window, token, request),
         ({ token, window }) =>
@@ -180,7 +180,7 @@ export class ChatVisualPreviewer implements ChatVisualPreviewHost {
       }
       const image = yield* Effect.tryPromise({
         try: () => contents.capturePage(),
-        catch: () => previewFailure("OpenBot could not capture the page."),
+        catch: () => previewFailure("BO&CO could not capture the page."),
       });
       const imageUrl = yield* Effect.try({
         try: () => boundedPng(image),

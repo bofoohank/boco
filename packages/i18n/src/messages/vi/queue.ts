@@ -1,0 +1,36 @@
+import type { PartialTranslation } from "../../message";
+import type { messages as source } from "../en/queue";
+
+export const messages = {
+  "queue.label": "Message queue",
+  "queue.moved": "Đã di chuyển thông điệp trong hàng đợi sang vị trí {position} của {total}.",
+  "queue.attachment": "Tệp đính kèm",
+  "queue.hold.named": "Đang chờ - {name} đang hoạt động trong {channel}",
+  "queue.hold.unnamed": "Đang chờ - tác nhân này đang hoạt động trong {channel}",
+  "queue.hold.providerRestart": "Đang chờ - {provider} sẽ khởi động lại khi các tác vụ đang chạy kết thúc",
+  "queue.hold.signIn": "Đang chờ - {provider} cần đăng nhập",
+  "queue.item.label": "Tác nhân {position} đã được xếp hàng: {preview}",
+  "queue.item.labelEditing": "Tác nhân {position} đang được chỉnh sửa: {preview}",
+  "queue.item.editing": "Đang chỉnh sửa",
+  "queue.item.steerLabel": "Chuyển hướng tác nhân {position} trong hàng đợi",
+  "queue.item.steerTooltip": "Chuyển hướng tác nhân",
+  "queue.item.steering": "Đang chuyển hướng",
+  "queue.item.steer": "Chuyển hướng",
+  "queue.item.sendNowLabel": "Dừng tác nhân và gửi tin nhắn hàng đợi {position} ngay",
+  "queue.item.sendNowTooltip": "Dừng tác nhân và gửi tin nhắn này ngay",
+  "queue.item.sendNow": "Gửi ngay",
+  "queue.item.notSteered": "Không chuyển hướng",
+  "queue.item.steerFallback.steerFailed": "Chuyển hướng không thành công, do đó tin nhắn đang chờ trong hàng đợi.",
+  "queue.item.steerFallback.routineRun": "Một quy trình đang chạy, do đó tin nhắn sẽ chờ trong hàng đợi.",
+  "queue.item.steerFallback.agentRequest":
+    "Yêu cầu của một tác nhân khác đang chạy, do đó tin nhắn sẽ chờ trong hàng đợi.",
+  "queue.item.runAsTask": "Chạy trong thread mới",
+  "queue.item.runAsTaskLabel": "Chạy tin nhắn hàng đợi {position} trong thread mới",
+  "queue.item.deleteLabel": "Xóa tin nhắn hàng đợi {position}",
+  "queue.item.deleteTooltip": "Xóa tin nhắn",
+  "queue.item.editLabel": "Sửa tin nhắn đã chờ {position}",
+  "queue.item.editTooltip": "Sửa tin nhắn",
+  "queue.deleteHeld.title": "Xóa tin nhắn đã chờ?",
+  "queue.deleteHeld.body": "Một thiết bị khác đang sửa tin nhắn này. Tác nhân sẽ không nhận được nó.",
+  "queue.deleteHeld.keep": "Giữ lại",
+} as const satisfies PartialTranslation<typeof source>;

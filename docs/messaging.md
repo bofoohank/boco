@@ -1,3 +1,50 @@
+# Kết nối nền tảng nhắn tin
+
+BO&CO giữ các kết nối Slack, Discord, Telegram và WhatsApp của OpenBot trong giai đoạn đầu. Slack, Discord và Telegram hiện vẫn dùng tài khoản và dịch vụ Signal của OpenBot. Tên bot, quyền truy cập và liên kết cài đặt trên các nền tảng này vẫn có thể hiện là **OpenBot**. Kết nối WhatsApp bằng số điện thoại dưới dạng thiết bị hoạt động trực tiếp trên máy chủ, không dùng tài khoản OpenBot. Xem [quyền riêng tư](../PRIVACY.md#whatsapp-connections) trước khi dùng WhatsApp Agent Platform.
+
+## Kết nối Slack
+
+1. Vào **Marketplace → Apps → Slack**, chọn **Connect Slack** rồi **Connect in Slack**.
+2. Chọn workspace Slack và cấp quyền.
+3. Chọn mô hình cho Slack Orchestrator rồi thêm tác nhân.
+4. Trong Slack, nhắc `@OpenBot` ở kênh công khai hoặc gửi tin nhắn trực tiếp.
+
+Mỗi workspace do một máy chủ trả lời. Mời bot vào kênh riêng bằng `/invite @OpenBot`. Lệnh **Disconnect** hủy kết nối và token; nếu đây là workspace cuối cùng, tác nhân điều phối và các cuộc trò chuyện của nó cũng bị xóa. Hãy dừng lượt chạy của tác nhân trước khi ngắt kết nối.
+
+## Kết nối Discord
+
+1. Vào **Marketplace → Apps → Discord**, chọn **Connect Discord** rồi **Connect in Discord**.
+2. Chọn máy chủ Discord và cấp quyền **Manage Server**.
+3. Chọn mô hình cho Discord Orchestrator rồi thêm tác nhân.
+4. Nhắc `@OpenBot` trong một kênh mà bot có quyền xem.
+
+Bạn có thể giới hạn vai trò được dùng bot tại **Who can use OpenBot**. Tin nhắn trực tiếp tới bot không khởi tạo tác vụ. Khi trả lời tin nhắn của bot, hãy giữ tùy chọn **@ ON** để Discord chuyển nội dung cho bot. Ngắt kết nối trong ứng dụng không tự xóa bot khỏi máy chủ Discord; quản trị viên có thể xóa nó trong Discord.
+
+## Kết nối Telegram
+
+1. Vào **Marketplace → Apps → Telegram**, chọn **Add to a group** hoặc **Open a direct chat**.
+2. Dùng liên kết một lần trong vòng 15 phút để thêm bot vào nhóm hoặc mở cuộc trò chuyện.
+3. Chọn mô hình cho Telegram Orchestrator rồi thêm tác nhân.
+4. Nhắc `@<bot>` trong nhóm, hoặc trả lời một tin nhắn của bot.
+
+Nhóm được thêm bot trực tiếp trong Telegram mà không qua liên kết trên sẽ chưa được liên kết với máy chủ. **Disconnect** làm bot rời nhóm hoặc cuộc trò chuyện. Nếu đây là kết nối cuối cùng, tác nhân điều phối và các cuộc trò chuyện của nó cũng bị xóa.
+
+## Kết nối WhatsApp
+
+Với **WhatsApp Agent Platform**, mở **Settings → Agents → Add an agent** trong WhatsApp để lấy khóa API. Vào **Marketplace → Apps → WhatsApp** trong BO&CO, dán khóa và chọn tác nhân trả lời. Mỗi khóa gắn với một tác nhân; WhatsApp cho phép tối đa năm tác nhân. Chế độ này chỉ trả lời tài khoản WhatsApp của chính bạn, không hoạt động trong nhóm. Tin nhắn qua Agent Platform không được mã hóa đầu cuối.
+
+Để dùng một số điện thoại như thiết bị, bật **Link a number as a device**, chọn **Link WhatsApp**, rồi quét mã QR trong **WhatsApp → Linked devices → Link a device** hoặc dùng mã ghép nối. Chọn mô hình cho WhatsApp Orchestrator và thêm những liên hệ hoặc nhóm được phép nhắn tin. Chế độ này kết nối trực tiếp giữa máy chạy BO&CO và WhatsApp. Nó dùng thư viện không chính thức; WhatsApp có thể hạn chế số điện thoại tự động. **Disconnect** đăng xuất thiết bị và xóa khóa trên máy, nhưng giữ lịch sử trò chuyện và danh sách người được phép.
+
+## Tin nhắn, phê duyệt và giới hạn
+
+- Mỗi chuỗi trả lời hoặc cuộc trò chuyện riêng có ngữ cảnh riêng; tác nhân có thể nhận tệp đính kèm và đọc các tin nhắn trước đó trong giới hạn của nền tảng.
+- Dấu 👀 cho biết yêu cầu đã đến. Bài đăng tiến độ được thay bằng câu trả lời khi nền tảng hỗ trợ. Dấu kết thúc cho biết thành công, lỗi hoặc đã dừng.
+- Chỉ người gửi yêu cầu mới có thể phê duyệt hoặc từ chối yêu cầu trong nền tảng nhắn tin. Chủ máy BO&CO cũng có thể xử lý yêu cầu.
+- Gửi `stop` hoặc `cancel` trong đúng chuỗi, hoặc dùng nút **Stop** khi có, để dừng tác vụ.
+- Mỗi nền tảng có giới hạn khác nhau về tệp, độ dài tin nhắn, quyền bot và thời gian lưu. Xem phần tiếng Anh bên dưới để biết giới hạn chính xác và các bước kiểm thử.
+
+---
+
 # Messaging connections
 
 The agents of this computer can answer in an external chat platform. Slack, Discord, Telegram and

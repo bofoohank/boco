@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.data
+package run.boco.mobile.wear.data
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -30,33 +30,33 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchAvatarFiles
-import run.openbot.mobile.wear.core.WatchChannel
-import run.openbot.mobile.wear.core.WatchColors
-import run.openbot.mobile.wear.core.WatchCommand
-import run.openbot.mobile.wear.core.WatchDirect
-import run.openbot.mobile.wear.core.WatchDirectCredentials
-import run.openbot.mobile.wear.core.WatchDirectFailure
-import run.openbot.mobile.wear.core.WatchDirectServer
-import run.openbot.mobile.wear.core.WatchErrorCode
-import run.openbot.mobile.wear.core.WatchKeychain
-import run.openbot.mobile.wear.core.WatchMerge
-import run.openbot.mobile.wear.core.WatchReadySnapshot
-import run.openbot.mobile.wear.core.WatchResult
-import run.openbot.mobile.wear.core.WatchServer
-import run.openbot.mobile.wear.core.WatchSnapshot
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.core.WearHaptic
-import run.openbot.mobile.wear.core.WearHaptics
-import run.openbot.mobile.wear.link.PhoneLink
-import run.openbot.mobile.wear.link.PhoneLinkState
-import run.openbot.mobile.wear.link.PhoneSnapshotItem
-import run.openbot.mobile.wear.link.WearPushRegistry
-import run.openbot.mobile.wear.link.WearRefreshWorker
-import run.openbot.mobile.wear.surface.WearSurfaces
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchAvatarFiles
+import run.boco.mobile.wear.core.WatchChannel
+import run.boco.mobile.wear.core.WatchColors
+import run.boco.mobile.wear.core.WatchCommand
+import run.boco.mobile.wear.core.WatchDirect
+import run.boco.mobile.wear.core.WatchDirectCredentials
+import run.boco.mobile.wear.core.WatchDirectFailure
+import run.boco.mobile.wear.core.WatchDirectServer
+import run.boco.mobile.wear.core.WatchErrorCode
+import run.boco.mobile.wear.core.WatchKeychain
+import run.boco.mobile.wear.core.WatchMerge
+import run.boco.mobile.wear.core.WatchReadySnapshot
+import run.boco.mobile.wear.core.WatchResult
+import run.boco.mobile.wear.core.WatchServer
+import run.boco.mobile.wear.core.WatchSnapshot
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.core.WearHaptic
+import run.boco.mobile.wear.core.WearHaptics
+import run.boco.mobile.wear.link.PhoneLink
+import run.boco.mobile.wear.link.PhoneLinkState
+import run.boco.mobile.wear.link.PhoneSnapshotItem
+import run.boco.mobile.wear.link.WearPushRegistry
+import run.boco.mobile.wear.link.WearRefreshWorker
+import run.boco.mobile.wear.surface.WearSurfaces
 
 class WatchStore private constructor(context: Context) {
   companion object {

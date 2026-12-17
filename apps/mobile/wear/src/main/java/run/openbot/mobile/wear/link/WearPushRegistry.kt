@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.link
+package run.boco.mobile.wear.link
 
 import android.content.Context
 import com.google.firebase.FirebaseApp
@@ -6,12 +6,12 @@ import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await
 import org.json.JSONException
 import org.json.JSONObject
-import run.openbot.mobile.wear.core.WatchCommand
-import run.openbot.mobile.wear.core.WatchDirect
-import run.openbot.mobile.wear.core.WatchDirectCredentials
-import run.openbot.mobile.wear.core.WatchDirectFailure
-import run.openbot.mobile.wear.core.WatchDirectServer
-import run.openbot.mobile.wear.data.WearPreferences
+import run.boco.mobile.wear.core.WatchCommand
+import run.boco.mobile.wear.core.WatchDirect
+import run.boco.mobile.wear.core.WatchDirectCredentials
+import run.boco.mobile.wear.core.WatchDirectFailure
+import run.boco.mobile.wear.core.WatchDirectServer
+import run.boco.mobile.wear.data.WearPreferences
 
 object WearPushRegistry {
   const val RENEWAL_MS = 15 * 60 * 1000L

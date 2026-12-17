@@ -93,7 +93,7 @@ jobs:
   publish:
     name: Publish to the Chrome Web Store
     needs: package
-    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish)
+    if: github.repository == 'openbot-hub/openbot' && github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: chrome-web-store

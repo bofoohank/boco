@@ -180,7 +180,7 @@ export class WhatsAppSession {
   #socket: WhatsAppSocket | null = null;
   #state: WhatsAppSessionState = "stopped";
   #started = false;
-  #browserName = "OpenBot";
+  #browserName = "BO&CO";
   #attempt = 0;
   #restartedOnce = false;
   #codeShown = false;
@@ -247,7 +247,7 @@ export class WhatsAppSession {
     if (this.#started) return;
     this.#started = true;
     this.#historySent = this.#store.linked;
-    this.#browserName = options.codeLink ? "Chrome" : "OpenBot";
+    this.#browserName = options.codeLink ? "Chrome" : "BO&CO";
     this.#attempt = 0;
     this.#stalls = [];
     this.#setState("connecting");

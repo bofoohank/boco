@@ -90,7 +90,7 @@ export function configureWindowsGpu(options: ConfigureWindowsGpuOptions): Window
     const stopped = `The GPU process stopped (${details.reason}, exit code ${details.exitCode}).`;
     if (onCpu && restartLoop) {
       quitting = true;
-      logger.error(`${stopped} It stopped ${RESTART_LOOP_LIMIT} times in 60 s on the CPU too, so OpenBot quits.`);
+      logger.error(`${stopped} It stopped ${RESTART_LOOP_LIMIT} times in 60 s on the CPU too, so BO&CO quits.`);
       app.quit();
       return;
     }
@@ -113,7 +113,7 @@ export function configureWindowsGpu(options: ConfigureWindowsGpuOptions): Window
     }
     softwareRestartWanted = true;
     recentExits = exitWindow(RESTART_LOOP_WINDOW_MS);
-    logger.warn(`${stopped} It stops too often, so OpenBot restarts on the CPU when the agents are idle.`);
+    logger.warn(`${stopped} It stops too often, so BO&CO restarts on the CPU when the agents are idle.`);
     restart?.whenIdle();
   });
   return recovery;

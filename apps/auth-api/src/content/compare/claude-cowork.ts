@@ -6,7 +6,7 @@ const CLAUDE_HELP = "https://support.claude.com/en/articles";
 export const CLAUDE_COWORK_COMPARISON: Comparison = {
   rival: { name: "Claude Cowork", mark: "claude-cowork" },
   answer:
-    "Choose OpenBot if you want your agents on your own computer, with Claude and the other AI plans you already pay for, such as ChatGPT, Gemini or Grok. The app is free for noncommercial use. Choose Claude Cowork if you use only Claude, and you want an agent in Anthropic's cloud that keeps working with no computer of yours on.",
+    "Choose BO&CO if you want your agents on your own computer, with Claude and the other AI plans you already pay for, such as ChatGPT, Gemini or Grok. The app is free for noncommercial use. Choose Claude Cowork if you use only Claude, and you want an agent in Anthropic's cloud that keeps working with no computer of yours on.",
   chooseOpenBot: [
     "You want Claude, ChatGPT, Gemini, Grok, Cursor, Cline, Muse Code and Pi agents in one team, or your own model.",
     "Your files and chats must stay on your own computer, not in Anthropic's cloud.",
@@ -31,7 +31,7 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs OpenBot.",
+      openbot: "On the computer that runs BO&CO.",
       rival:
         "New tasks in the unified Claude experience run in Anthropic's cloud. Some Team or Enterprise organizations with a separate Cowork experience can run desktop sessions in a local virtual machine.",
       better: "openbot",
@@ -128,7 +128,7 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     },
   ],
   intro:
-    "Claude Cowork is Anthropic's agent for knowledge work. The unified Claude experience combines chat and Cowork and is available to eligible Team and Enterprise workspaces. It is also rolling out to paid personal plans. OpenBot runs teams of agents on a computer or server you choose and lets you connect Claude Code and other providers.",
+    "Claude Cowork is Anthropic's agent for knowledge work. The unified Claude experience combines chat and Cowork and is available to eligible Team and Enterprise workspaces. It is also rolling out to paid personal plans. BO&CO runs teams of agents on a computer or server you choose and lets you connect Claude Code and other providers.",
   sections: [
     {
       title: "Models and the plans you pay for",
@@ -166,19 +166,19 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
   ],
   faq: [
     {
-      question: "Is OpenBot an alternative to Claude Cowork?",
+      question: "Is BO&CO an alternative to Claude Cowork?",
       answer:
-        "Yes, if you want your agents on your own computer. Both give you agents that do the work, and both work with your Claude plan. OpenBot runs a team of agents on your computer, with Claude Code and the other providers you choose. Claude Cowork is Anthropic's agent in its cloud, with Claude only.",
+        "Yes, if you want your agents on your own computer. Both give you agents that do the work, and both work with your Claude plan. BO&CO runs a team of agents on your computer, with Claude Code and the other providers you choose. Claude Cowork is Anthropic's agent in its cloud, with Claude only.",
     },
     {
-      question: "Why choose OpenBot over Claude Cowork?",
+      question: "Why choose BO&CO over Claude Cowork?",
       answer:
-        "Your agents can use Claude, ChatGPT, Gemini or Grok, or your own model, and they work together as a team. OpenBot keeps your workspaces, chats and files on your own computer. The app is free for noncommercial use, and its source code is on GitHub. Claude Cowork is the better fit when you use only Claude and want an agent with no computer of yours to keep on.",
+        "Your agents can use Claude, ChatGPT, Gemini or Grok, or your own model, and they work together as a team. BO&CO keeps your workspaces, chats and files on your own computer. The app is free for noncommercial use, and its source code is on GitHub. Claude Cowork is the better fit when you use only Claude and want an agent with no computer of yours to keep on.",
     },
     {
-      question: "Can I use my Claude plan with OpenBot?",
+      question: "Can I use my Claude plan with BO&CO?",
       answer:
-        "Yes. OpenBot runs Claude Code with your own Claude plan, so the Claude plan that you pay for works in OpenBot too. Next to it, Codex uses your ChatGPT plan, Gemini a Google AI Pro or Ultra plan, Grok CLI your Grok account or an xAI API key, Cursor CLI your Cursor plan, Cline your Cline account, and Muse Code your Meta account. When a plan reaches its limit, an agent can move to a backup model on another provider. Provider usage, optional OpenBot services and commercial licensing have separate costs.",
+        "Yes. BO&CO runs Claude Code with your own Claude plan, so the Claude plan that you pay for works in BO&CO too. Next to it, Codex uses your ChatGPT plan, Gemini a Google AI Pro or Ultra plan, Grok CLI your Grok account or an xAI API key, Cursor CLI your Cursor plan, Cline your Cline account, and Muse Code your Meta account. When a plan reaches its limit, an agent can move to a backup model on another provider. Provider usage, optional BO&CO services and commercial licensing have separate costs.",
     },
     {
       question: "Is Claude Cowork still a separate product?",
@@ -193,17 +193,17 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     {
       question: "Is Claude Cowork free?",
       answer:
-        "Cowork needs a paid Claude plan. Pro costs $20 a month, or about $17 a month with annual billing. Max costs $100 a month and Ultra costs $200 a month. Cowork is also available on Team and Enterprise. OpenBot is free for noncommercial use.",
+        "Cowork needs a paid Claude plan. Pro costs $20 a month, or about $17 a month with annual billing. Max costs $100 a month and Ultra costs $200 a month. Cowork is also available on Team and Enterprise. BO&CO is free for noncommercial use.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. Claude Cowork works in Anthropic's cloud, so no computer of yours must stay on. OpenBot agents work on the computer or server that runs OpenBot: keep that computer on, or use a hosted OpenBot server, and connect from your laptop or phone.",
+        "Yes, with both. Claude Cowork works in Anthropic's cloud, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is Claude Cowork open source?",
       answer:
-        "No. Claude Cowork is closed source, and Anthropic's terms prohibit reverse engineering. Its plugins are on GitHub under the Apache License 2.0. OpenBot's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
+        "No. Claude Cowork is closed source, and Anthropic's terms prohibit reverse engineering. Its plugins are on GitHub under the Apache License 2.0. BO&CO's source code is on GitHub under the PolyForm Noncommercial License 1.0.0.",
     },
   ],
   sources: [
@@ -272,8 +272,8 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
       label: "Microsoft 365 connector for Claude",
       url: "https://support.claude.com/en/articles/12542951-set-up-the-microsoft-365-connector",
     },
-    { label: "OpenBot privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "OpenBot source code", url: OPENBOT_LINKS.repository },
+    { label: "BO&CO privacy notes", url: OPENBOT_LINKS.privacy },
+    { label: "BO&CO source code", url: OPENBOT_LINKS.repository },
   ],
   checkedAt: "2026-11-29",
 };

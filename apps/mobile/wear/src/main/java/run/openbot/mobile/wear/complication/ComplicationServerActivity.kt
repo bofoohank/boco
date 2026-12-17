@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.complication
+package run.boco.mobile.wear.complication
 
 import android.app.Activity
 import android.content.ComponentName
@@ -18,18 +18,18 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.data.ComplicationData
-import run.openbot.mobile.wear.data.WidgetSource
-import run.openbot.mobile.wear.surface.SurfaceServers
-import run.openbot.mobile.wear.ui.OpenBotTheme
-import run.openbot.mobile.wear.ui.SectionHeader
-import run.openbot.mobile.wear.ui.WatchIcon
-import run.openbot.mobile.wear.ui.WatchScreen
-import run.openbot.mobile.wear.ui.WatchTones
-import run.openbot.mobile.wear.ui.tonalColors
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.data.ComplicationData
+import run.boco.mobile.wear.data.WidgetSource
+import run.boco.mobile.wear.surface.SurfaceServers
+import run.boco.mobile.wear.ui.OpenBotTheme
+import run.boco.mobile.wear.ui.SectionHeader
+import run.boco.mobile.wear.ui.WatchIcon
+import run.boco.mobile.wear.ui.WatchScreen
+import run.boco.mobile.wear.ui.WatchTones
+import run.boco.mobile.wear.ui.tonalColors
 
 class ComplicationServerActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,7 +72,7 @@ class ComplicationServerActivity : ComponentActivity() {
   private companion object {
     const val NO_INSTANCE = -1
     const val FOLLOW_KEY = "follow"
-    const val BRAND = "OpenBot"
+    const val BRAND = "BO&CO"
   }
 }
 

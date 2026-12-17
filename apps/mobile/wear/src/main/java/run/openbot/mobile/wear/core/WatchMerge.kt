@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 object WatchMerge {
   const val AGENT_LIMIT = 40

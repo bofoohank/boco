@@ -1,12 +1,12 @@
-appId: app.openbot.desktop
+appId: app.boco.desktop
 productName: BO&CO
-copyright: Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością
+copyright: Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością and BO&CO contributors
 protocols:
   - name: BO&CO invitations
     schemes:
       - openbot
 asar: true
-artifactName: ${productName}-${version}-${arch}.${ext}
+artifactName: BoCo-${version}-${arch}.${ext}
 electronUpdaterCompatibility: ">=2.16"
 electronFuses:
   resetAdHocDarwinSignature: true
@@ -115,7 +115,6 @@ mac:
   darkModeSupport: true
   extendInfo:
     CFBundleIconName: Icon
-    ElectronTeamID: ZTRDTUL87R
     NSMicrophoneUsageDescription: BO&CO uses the microphone to transcribe voice prompts locally on this Mac.
     NSLocationUsageDescription: BO&CO shares the location of this Mac with a page in the BO&CO browser only when you allow it.
     NSLocationWhenInUseUsageDescription: BO&CO shares the location of this Mac with a page in the BO&CO browser only when you allow it.
@@ -152,8 +151,8 @@ linux:
   icon: build/icon-production.png
   synopsis: A local-first multi-agent desktop workspace.
   extraResources:
-    - from: build/linux/openbot.apparmor
-      to: linux/openbot.apparmor
+    - from: build/linux/boco.apparmor
+      to: linux/boco.apparmor
     - from: scripts/hosting
       to: hosting
       filter:

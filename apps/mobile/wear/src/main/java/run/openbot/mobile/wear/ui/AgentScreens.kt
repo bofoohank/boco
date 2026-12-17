@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,14 +36,14 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchAgent
-import run.openbot.mobile.wear.core.WatchAgentState
-import run.openbot.mobile.wear.core.WatchApprovalWait
-import run.openbot.mobile.wear.core.WatchPhoneReason
-import run.openbot.mobile.wear.core.WatchText
-import run.openbot.mobile.wear.core.WatchWait
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchAgent
+import run.boco.mobile.wear.core.WatchAgentState
+import run.boco.mobile.wear.core.WatchApprovalWait
+import run.boco.mobile.wear.core.WatchPhoneReason
+import run.boco.mobile.wear.core.WatchText
+import run.boco.mobile.wear.core.WatchWait
 
 fun Modifier.colorBackground(hex: String): Modifier =
   background(Brush.verticalGradient(listOf(WatchTones.hex(hex).copy(alpha = 0.55f), Color.Black)))

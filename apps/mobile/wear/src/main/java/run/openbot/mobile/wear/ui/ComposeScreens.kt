@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.ui
+package run.boco.mobile.wear.ui
 
 import android.app.RemoteInput
 import android.content.ActivityNotFoundException
@@ -29,9 +29,9 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
 import kotlinx.coroutines.launch
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.data.WatchStore
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.data.WatchStore
 
 private const val DICTATION_KEY = "openbot.watch.dictation"
 

@@ -14,12 +14,10 @@ export { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 const logger = createOpenBotLogger("reset-dev-state");
 
 const developmentProfiles = ["app", "test-client"] as const satisfies readonly DevelopmentProfile[];
-const legacyDevelopmentStateNames = ["OpenBot Dev Host"] as const;
-
 const USAGE = [
   "Usage: bun run dev:reset",
   "",
-  "Deletes the app, test-client, and legacy host development profiles. It refuses while a",
+  "Deletes the BO&CO app and test-client development profiles. It refuses while a",
   "dev app has one of them open. It takes no options.",
 ].join("\n");
 
@@ -29,13 +27,10 @@ export function developmentStatePaths(appDataRoot: string): string[] {
     throw new Error("The application data root cannot be a filesystem root.");
   }
 
-  return [
-    ...developmentProfiles.map((profile) => developmentUserDataName(profile)),
-    ...legacyDevelopmentStateNames,
-  ].map((name) => {
-    const target = resolve(safeRoot, name);
+  return developmentProfiles.map((profile) => {
+    const target = resolve(safeRoot, developmentUserDataName(profile));
     if (dirname(target) !== safeRoot) {
-      throw new Error(`Unsafe OpenBot dev state path: ${target}`);
+      throw new Error(`Unsafe BO&CO dev state path: ${target}`);
     }
     return target;
   });
@@ -61,7 +56,7 @@ export async function resetDevelopmentState(
 
   for (const statePath of existingPaths) {
     if (await isDevelopmentProfileActive(statePath)) {
-      throw new Error(`Quit the OpenBot dev app before you reset its state. ${statePath} is open.`);
+      throw new Error(`Quit the BO&CO dev app before you reset its state. ${statePath} is open.`);
     }
   }
 
@@ -82,9 +77,9 @@ async function main(): Promise<void> {
   });
 
   if (deletedPaths.length === 0) {
-    logger.info("No OpenBot development state was found.");
+    logger.info("No BO&CO development state was found.");
   } else {
-    logger.info("OpenBot development state reset.");
+    logger.info("BO&CO development state reset.");
   }
 
   logger.info("Seed-owned transfer files were removed. Other shared files were not changed.");

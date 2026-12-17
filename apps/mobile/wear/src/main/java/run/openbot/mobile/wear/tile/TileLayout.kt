@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.tile
+package run.boco.mobile.wear.tile
 
 import android.content.ComponentName
 import android.content.Context
@@ -30,17 +30,17 @@ import androidx.wear.protolayout.modifiers.contentDescription
 import androidx.wear.protolayout.modifiers.padding
 import androidx.wear.protolayout.types.LayoutColor
 import androidx.wear.protolayout.types.LayoutString
-import run.openbot.mobile.wear.MainActivity
-import run.openbot.mobile.wear.R
-import run.openbot.mobile.wear.art.AgentArt
-import run.openbot.mobile.wear.art.BuddyArt
-import run.openbot.mobile.wear.art.BuddyBadge
-import run.openbot.mobile.wear.art.BuddyMood
-import run.openbot.mobile.wear.core.AgentKey
-import run.openbot.mobile.wear.core.TextKey
-import run.openbot.mobile.wear.core.WatchColors
-import run.openbot.mobile.wear.data.ComplicationAgent
-import run.openbot.mobile.wear.surface.WearSurfaces
+import run.boco.mobile.wear.MainActivity
+import run.boco.mobile.wear.R
+import run.boco.mobile.wear.art.AgentArt
+import run.boco.mobile.wear.art.BuddyArt
+import run.boco.mobile.wear.art.BuddyBadge
+import run.boco.mobile.wear.art.BuddyMood
+import run.boco.mobile.wear.core.AgentKey
+import run.boco.mobile.wear.core.TextKey
+import run.boco.mobile.wear.core.WatchColors
+import run.boco.mobile.wear.data.ComplicationAgent
+import run.boco.mobile.wear.surface.WearSurfaces
 
 class TileLayout(private val context: Context, private val scope: MaterialScope, private val content: TileContent) {
   private val screen = content.screen

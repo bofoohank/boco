@@ -2,7 +2,18 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.mcpSignInPage": "{name} 要求您在 `{address}` 上登录。[登录]({url})，然后选择继续。",
+  "status.agent.mcpSignInPageDoneDetail": "代理尝试重新请求。",
+  "status.agent.mcpSignInPageDecline": "不要登录",
+  "status.agent.mcpSignInPageDeclineDetail": "请求已停止。",
   "status.agent.mcpToolApproval": "使用 {app} 应用：{tool}",
+  "status.agent.elicitationMoreOptions": "更多选项：{options}。请选择一项，输入它作为您的回答。",
+  "status.agent.planApprovalHeader": "计划审批",
+  "status.agent.planApprovalEmpty": "代理未编写计划。",
+  "status.agent.planApprovalDetail": "批准计划以让代理构建它。如需更改，请输入更改内容。",
+  "status.agent.planApproveDetail": "代理开始构建计划。",
+  "status.agent.planStop": "停止规划",
+  "status.agent.planStopDetail": "计划模式关闭，代理等待您的下一条消息。",
   "status.agent.claudeWriteOutside": "写入 {path}，它位于助手的工作区、共享文件夹和临时文件夹之外。",
   "status.agent.contextCleared": "上下文已清除。新的聊天从这里开始。",
   "status.agent.instructionsChanged": "更新了它的指令",
@@ -33,9 +44,13 @@ export const messages = {
   "status.agent.creditImageApproval": "使用 {model} 生成一张图片。将花费 {credits} 积分。",
   "status.agent.creditVideoApproval": "使用 {model} 生成一段视频。将花费 {credits} 积分。",
   "status.agent.creditMediaChannel": "结果会显示在频道 {channel} 中，此服务器上阅读该频道的每位成员都能看到。",
+  "status.agent.creditVideoLateShown": "您开始的视频已准备就绪，并在聊天中显示。",
+  "status.agent.creditImageLateShown": "您启动的图像已准备就绪，可在聊天中查看。",
+  "status.agent.creditMediaLateFile": "该文件为 {file}",
+  "status.agent.creditMediaLateFailed": "您启动的视频或图像未生成。{reason}",
   "status.agent.creditsHoldBalance": "这将使用 {credits} 积分，当前余额为 {balance} 积分。",
   "status.agent.creditsHoldAgentsOff": "此服务器上的助手无法使用积分。",
-  "status.agent.screenCapturePermissionNext": "之后 macOS 可能会请你允许 OpenBot 进行屏幕录制。",
+  "status.agent.screenCapturePermissionNext": "之后 macOS 可能会请你允许 BO&CO 进行屏幕录制。",
   "status.agent.screenCaptureDisplay": "截取显示器 {name}，并把图片发送给该助手的模型。",
   "status.agent.screenCaptureWindow": "截取窗口 {name}，并把图片发送给该助手的模型。",
   "status.agent.screenCaptureRegion":
@@ -48,19 +63,31 @@ export const messages = {
   "status.agent.sendIdea": "这会成为一个公开的 GitHub issue。不会显示你的名字。",
   "status.agent.feedbackRecentErrors": "聊天中的最近错误：",
   "status.agent.feedbackSameAs": "添加到 issue #{issue}",
-  "status.agent.feedbackSent": "已发送给 OpenBot 团队：{title}",
+  "status.agent.feedbackError":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。您遇到了什么错误？请在此处回复以提供详细信息。",
+  "status.agent.feedbackFrequency":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。此问题发生频率如何？请在此处回复以提供详细信息。",
+  "status.agent.feedbackRecovery":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。您尝试继续时发生了什么？请在此处回复以提供详细信息。",
+  "status.agent.feedbackRegression":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。此问题上一次正常工作是在哪个版本中？请在此处回复以提供详细信息。",
+  "status.agent.feedbackSteps":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。问题发生前您做了什么操作？请在此处回复以提供详细信息。",
+  "status.agent.feedbackSurface":
+    "BO&CO 支持团队正在询问关于问题 #{issue}。此问题是在桌面应用、网页端还是手机上发生的？请在此处回复以提供详细信息。",
+  "status.agent.feedbackSent": "已发送给 BO&CO 团队：{title}",
   "status.agent.feedbackWithdrawn": "已从 GitHub 删除：{title}",
   "status.agent.feedbackWithdrawCommand": "从 GitHub 删除报告 #{issue}",
   "status.agent.feedbackWithdrawReason":
     "任何人都无法再在 GitHub 上看到此报告。此操作无法撤销。如需修改，助手可以发送一份修正后的报告。",
   "status.agent.feedbackWithdrawing": "正在从 GitHub 删除你的报告…",
   "status.agent.serverInstallCommand":
-    "创建一个一次性命令，在另一台计算机上把 OpenBot 安装为服务器 {name}，并登录到你的账户。代理会在那里运行它。",
+    "创建一个一次性命令，在另一台计算机上把 BO&CO 安装为服务器 {name}，并登录到你的账户。代理会在那里运行它。",
   "status.agent.serverInstallCard": "服务器 {name} 的安装命令",
   "status.agent.browserProfileNamed":
     "将 {agents} 移到浏览器配置文件 {profile}。它们会使用其中的登录信息和 Cookie。它们打开的标签页会关闭。",
-  "status.agent.commitCoAuthorOff": "不再将 OpenBot 作为共同作者添加到所有智能体的提交中。",
-  "status.agent.commitCoAuthorOn": "重新将 OpenBot 作为共同作者添加到所有智能体的提交中。",
+  "status.agent.commitCoAuthorOff": "不再将 BO&CO 作为共同作者添加到所有智能体的提交中。",
+  "status.agent.commitCoAuthorOn": "重新将 BO&CO 作为共同作者添加到所有智能体的提交中。",
   "status.agent.browserProfileNew":
     "新建浏览器配置文件 {profile} 并将 {agents} 移到其中。它没有登录信息。它们打开的标签页会关闭。",
   "status.agent.browserProfileShared":
@@ -68,22 +95,24 @@ export const messages = {
   "status.agent.browserProfileOwn": "为 {agents} 各自提供专用的浏览器配置文件。它们打开的标签页会关闭。",
   "status.agent.addFolders": "允许 {agent} 更改 {folders} 中的文件。",
   "status.agent.newAgentFolders": "创建代理 {agent}，并允许它更改 {folders} 中的文件。",
-  "status.agent.feedbackSending": "正在将你的反馈发送给 OpenBot 团队…",
+  "status.agent.feedbackPreparing": "正在准备您的反馈……",
+  "status.agent.feedbackSending": "正在将你的反馈发送给 BO&CO 团队…",
   "status.agent.workflowDelete": "删除工作流 {title} 及其运行记录和版本。其未完成的步骤会停止。",
   "status.agent.deleteAgents": "删除 {agents} 及其聊天和文件。此操作无法撤销。",
   "status.agent.vaultCardFillFrames": "卡片字段位于来自 {origins} 的框架中。",
-  "status.agent.nearSignatureReceived": "OpenBot 已收到签名。你可以关闭此标签页。",
-  "status.agent.nearSignatureUnknown": "OpenBot 没有在等待此签名。请在 OpenBot 中重新开始。",
+  "status.agent.linkCardFill": "请填写 {card} 的一次性链接卡片（{site}）。您已在 Link 中批准了 {merchant} 的支付。",
+  "status.agent.nearSignatureReceived": "BO&CO 已收到签名。你可以关闭此标签页。",
+  "status.agent.nearSignatureUnknown": "BO&CO 没有在等待此签名。请在 BO&CO 中重新开始。",
   "status.agent.nearPayment": "为 {domain} 从加密钱包向 {recipient} 支付 {amount} {symbol}：{reason}",
   "status.agent.nearPaymentSending": "正在为 {domain} 支付 {amount}：{reason}",
   "status.agent.nearPaymentPaid": "已为 {domain} 支付 {amount}：{reason}",
   "status.agent.nearPaymentNotPaid": "未支付：为 {domain} 支付 {amount}：{reason}",
   "status.agent.nearPaymentUncertain": "未确认：为 {domain} 支付 {amount}：{reason}",
-  "status.agent.nearSummaryCreate": "所有助手每天最多可支付 {amount} USD。你之后可以在 OpenBot 中更改。",
-  "status.agent.nearSummaryGrant": "允许此 OpenBot 应用在 {days} 天内按你的规则从钱包付款。",
+  "status.agent.nearSummaryCreate": "所有助手每天最多可支付 {amount} USD。你之后可以在 BO&CO 中更改。",
+  "status.agent.nearSummaryGrant": "允许此 BO&CO 应用在 {days} 天内按你的规则从钱包付款。",
   "status.agent.nearSummaryBudget": "将钱包的每日预算改为 {amount} USD。",
-  "status.agent.nearSummaryAutoPay": "当付款规则允许时，让 OpenBot 无需你的签名即可付款。其他付款仍会在聊天中询问你。",
-  "status.agent.nearSummaryManualPay": "已没有付款规则。OpenBot 将再次为每笔付款请求你的签名。",
+  "status.agent.nearSummaryAutoPay": "当付款规则允许时，让 BO&CO 无需你的签名即可付款。其他付款仍会在聊天中询问你。",
+  "status.agent.nearSummaryManualPay": "已没有付款规则。BO&CO 将再次为每笔付款请求你的签名。",
   "status.agent.nearSummaryPayment": "批准向 {recipient} 支付 {amount}。",
   "status.agent.nearSummaryFreeze": "在你恢复付款之前，助手无法从此钱包付款。",
   "status.agent.nearSummaryUnfreeze": "助手可以再次按你的规则从此钱包付款。",
@@ -98,9 +127,7 @@ export const messages = {
   "status.agent.browserReviewing": "正在查看网页…",
   "status.agent.memoriesSearching": "正在搜索它的记忆…",
   "status.agent.chatsSearching": "正在搜索以往的对话…",
-  "status.agent.memoriesSearched": {
-    other: "已搜索它的记忆：找到 {count} 条",
-  },
+  "status.agent.memoriesSearched": { other: "已搜索它的记忆：找到 {count} 条" },
   "status.agent.memoriesUpdating": "正在更新它的记忆…",
   "status.agent.skillUsing": "正在调用技能 {name}…",
   "status.agent.backdropSetting": "正在更改背景…",
@@ -137,9 +164,9 @@ export const messages = {
   "status.agent.memoryChangesWithConflicts":
     "记忆：已保存 {saved} 条，已更新 {updated} 条，已忘记 {forgotten} 条，{notChanged} 条因另一个话题先更改而未更改。",
   "status.agent.mcpServerAdd":
-    "添加 MCP 服务器 {name}：{target}。此服务器上的每个助手都会获得它的工具。OpenBot 会连接它进行测试。",
+    "添加 MCP 服务器 {name}：{target}。此服务器上的每个助手都会获得它的工具。BO&CO 会连接它进行测试。",
   "status.agent.mcpServerChange":
-    "把 MCP 服务器 {name} 更改为 {target}。此服务器上的每个助手都会获得它的工具。OpenBot 会连接它进行测试。",
+    "把 MCP 服务器 {name} 更改为 {target}。此服务器上的每个助手都会获得它的工具。BO&CO 会连接它进行测试。",
   "status.agent.mcpServerHeaders": "同时更改这些标头：{names}。",
   "status.agent.mcpServerEnable": "为此服务器上的每个助手开启 MCP 服务器 {name}。",
   "status.agent.mcpServerDisable": "为此服务器上的每个助手关闭 MCP 服务器 {name}。",
@@ -186,8 +213,8 @@ export const messages = {
   "status.agent.planContinues": "计划还有未完成的步骤。助手继续工作（{current}/{limit}）。",
   "status.agent.planStopped": "助手已停止，但计划还有未完成的步骤。发送消息即可继续。",
   "status.agent.turnStopped": "助手已停止。",
-  "status.agent.restartStopped": "助手完成前 OpenBot 已重新启动。发送消息即可继续。",
-  "status.agent.restartContinues": "助手完成前 OpenBot 已重新启动。助手将继续工作。",
+  "status.agent.restartStopped": "助手完成前 BO&CO 已重新启动。发送消息即可继续。",
+  "status.agent.restartContinues": "助手完成前 BO&CO 已重新启动。助手将继续工作。",
   "status.agent.continuationLimitReached": "请求完成前助手已停止，且无法再自动继续。发送消息即可继续。",
   "status.agent.compactionContinues": "助手压缩上下文时连接中断。助手将继续工作。",
   "status.agent.providerExitContinues": "助手在完成回答前停止了。助手将继续工作。",
@@ -204,4 +231,7 @@ export const messages = {
   "status.agent.gmailSend.textVersion": "只显示纯文本的邮件应用会显示这个版本：",
   "status.agent.gmailSend.send": "发送邮件",
   "status.agent.gmailSend.cancel": "不发送",
+  "status.agent.importedChatTitle": "导入聊天",
+  "status.agent.takeoverLateCompleted": "我已完成{tabId}标签页的浏览器接管。请重新快照并继续。",
+  "status.agent.takeoverLateCancelled": "我已取消{tabId}标签页的浏览器接管。请勿再次尝试，直到我要求。",
 } as const satisfies PartialTranslation<typeof source>;

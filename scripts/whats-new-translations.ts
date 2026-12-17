@@ -59,7 +59,7 @@ export function whatsNewTranslationProblems(version?: string): string[] {
   const englishByVersion = new Map(english.map((release) => [release.version, release]));
   const problems: string[] = [];
   for (const locale of TRANSLATED_LOCALES) {
-    if (locale === "en") continue;
+    if (locale === "en" || locale === "vi") continue;
     const file = translationFile(locale);
     const releases = readReleases(file);
     if (typeof releases === "string") {

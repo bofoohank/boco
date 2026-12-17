@@ -19,7 +19,7 @@ interface WheelEntry {
   option: AppLanguageOption;
 }
 
-const PRODUCT_NAME = "OpenBot";
+const PRODUCT_NAME = "BO&CO";
 const TITLE_ID = "language-wheel-title";
 
 const WHEEL: readonly WheelEntry[] = APP_LANGUAGE_OPTIONS.flatMap((option) => {
@@ -28,23 +28,9 @@ const WHEEL: readonly WheelEntry[] = APP_LANGUAGE_OPTIONS.flatMap((option) => {
 });
 
 const FLAG_REGION: Record<TranslatedLocale, string> = {
+  vi: "VN",
   en: "US",
-  ar: "SA",
-  de: "DE",
-  es: "ES",
-  fr: "FR",
-  he: "IL",
-  it: "IT",
-  ja: "JP",
-  ko: "KR",
-  nl: "NL",
-  pl: "PL",
-  pt: "BR",
-  ru: "RU",
-  th: "TH",
-  tr: "TR",
   zh: "CN",
-  "zh-Hant": "HK",
 };
 
 function speaksSystemLanguage(id: TranslatedLocale, locale: Intl.Locale, systemLocale: string): boolean {
@@ -56,7 +42,7 @@ function flagFor(id: TranslatedLocale, systemLocale: string): string {
   let region = FLAG_REGION[id];
   try {
     const locale = new Intl.Locale(systemLocale);
-    if (id !== "pt" && speaksSystemLanguage(id, locale, systemLocale) && locale.region) region = locale.region;
+    if (speaksSystemLanguage(id, locale, systemLocale) && locale.region) region = locale.region;
   } catch {}
   return String.fromCodePoint(...[...region.toUpperCase()].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
 }

@@ -4,7 +4,7 @@ import { type Comparison, OPENBOT_TEXT } from "./comparison";
 export const MUSE_COMPARISON: Comparison = {
   rival: { name: "Muse", mark: "muse" },
   answer:
-    "For most people who want agents for their work, OpenBot is the better choice: your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. They run on your own computer, and the app is free for noncommercial use. Choose Muse if you want one personal assistant from Meta that runs on Meta's cloud and helps with email and purchases.",
+    "For most people who want agents for their work, BO&CO is the better choice: your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. They run on your own computer, and the app is free for noncommercial use. Choose Muse if you want one personal assistant from Meta that runs on Meta's cloud and helps with email and purchases.",
   chooseOpenBot: [
     "You already pay for ChatGPT, Claude, Gemini, Grok, Cursor, GitHub Copilot, Cline or Muse Code, or you run your own model.",
     "Your files and chats must stay on your own computer, not on Meta's cloud.",
@@ -31,7 +31,7 @@ export const MUSE_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs OpenBot.",
+      openbot: "On the computer that runs BO&CO.",
       rival:
         "On a dedicated cloud computer that Meta hosts, the Muse Secure VM. With your permission, Muse for Mac can also use the apps on your Mac.",
       better: "openbot",
@@ -125,7 +125,7 @@ export const MUSE_COMPARISON: Comparison = {
     },
   ],
   intro:
-    "Both products give you an AI agent that does the work, not only answers: it keeps a memory, works on long tasks and comes back to you. The difference is who the agent works for, where it runs, and which model does the thinking. Muse is one personal assistant on Meta's cloud. OpenBot is a team of agents on your own computer, with the AI plans you choose.",
+    "Both products give you an AI agent that does the work, not only answers: it keeps a memory, works on long tasks and comes back to you. The difference is who the agent works for, where it runs, and which model does the thinking. Muse is one personal assistant on Meta's cloud. BO&CO is a team of agents on your own computer, with the AI plans you choose.",
   sections: [
     {
       title: "Models and the plans you pay for",
@@ -151,7 +151,7 @@ export const MUSE_COMPARISON: Comparison = {
     {
       title: "One assistant or a team",
       openbot:
-        "In OpenBot, each agent has a name, a job and its own workspace. A lead agent can give parts of a task to other agents in a shared channel. You follow their work and step in when a decision needs you. For a team of people, one computer runs the host and the others join it; the chats and files stay on the host. Roles set which agents each member can view, chat with or manage.",
+        "In BO&CO, each agent has a name, a job and its own workspace. A lead agent can give parts of a task to other agents in a shared channel. You follow their work and step in when a decision needs you. For a team of people, one computer runs the host and the others join it; the chats and files stay on the host. Roles set which agents each member can view, chat with or manage.",
       rival:
         "Muse is one personal agent for each person. Side chats keep separate topics apart. Meta describes no way to run several agents, to let agents work together, or to share an agent with coworkers.",
       better: "openbot",
@@ -166,23 +166,23 @@ export const MUSE_COMPARISON: Comparison = {
   ],
   faq: [
     {
-      question: "Is OpenBot an alternative to Meta's Muse?",
+      question: "Is BO&CO an alternative to Meta's Muse?",
       answer:
-        "Yes, if you want your agents on your own computer. Both give you AI agents that do the work and remember it. OpenBot runs a team of agents on your computer with the AI plans you choose. Muse is one personal agent on a cloud computer that Meta hosts, with Meta's own model.",
+        "Yes, if you want your agents on your own computer. Both give you AI agents that do the work and remember it. BO&CO runs a team of agents on your computer with the AI plans you choose. Muse is one personal agent on a cloud computer that Meta hosts, with Meta's own model.",
     },
     {
-      question: "Why choose OpenBot over Muse?",
+      question: "Why choose BO&CO over Muse?",
       answer:
-        "Your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. OpenBot keeps your workspaces, chats and files on your own computer, it runs a team of agents instead of one, and it has desktop apps for macOS, Windows and Linux with no country limit. The app is free for noncommercial use, and its source code is on GitHub. Muse is the better fit when you want a personal assistant with no computer to keep on.",
+        "Your agents use the AI plans you already pay for, such as ChatGPT, Claude, Gemini or Grok, or your own model. BO&CO keeps your workspaces, chats and files on your own computer, it runs a team of agents instead of one, and it has desktop apps for macOS, Windows and Linux with no country limit. The app is free for noncommercial use, and its source code is on GitHub. Muse is the better fit when you want a personal assistant with no computer to keep on.",
     },
     {
-      question: "Can I use my ChatGPT, Claude or Gemini subscription with OpenBot?",
+      question: "Can I use my ChatGPT, Claude or Gemini subscription with BO&CO?",
       answer: OPENBOT_TEXT.plansFaq,
     },
     {
-      question: "Can OpenBot run Muse?",
+      question: "Ca BO&CO run Muse?",
       answer:
-        "OpenBot runs Muse Code, Meta's coding agent, as the provider of an agent. Sign in with your Meta account or save a Meta API key, and the agent uses Meta's Muse Spark models next to your other agents. The Muse app, Meta's personal agent on this page, is a separate product, and OpenBot does not run it.",
+        "BO&CO runs Muse Code, Meta's coding agent, as the provider of an agent. Sign in with your Meta account or save a Meta API key, and the agent uses Meta's Muse Spark models next to your other agents. The Muse app, Meta's personal agent on this page, is a separate product, and BO&CO does not run it.",
     },
     {
       question: "Which model does Muse use?",
@@ -197,26 +197,26 @@ export const MUSE_COMPARISON: Comparison = {
     {
       question: "Does Meta train its models on my Muse chats?",
       answer:
-        "By default, Meta can use your Muse conversations to train and improve its AI models. You can turn this off in the Muse settings. Meta says it does not give Muse conversations or VM data to its ad systems. OpenBot keeps your chats on your computer, and only the provider you choose gets the requests your agents send.",
+        "By default, Meta can use your Muse conversations to train and improve its AI models. You can turn this off in the Muse settings. Meta says it does not give Muse conversations or VM data to its ad systems. BO&CO keeps your chats on your computer, and only the provider you choose gets the requests your agents send.",
     },
     {
-      question: "Do my chats leave my computer with OpenBot?",
+      question: "Do my chats leave my computer with BO&CO?",
       answer: OPENBOT_TEXT.privacySection,
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. With OpenBot, run it on a desktop or a server that stays on, or on a hosted OpenBot server, and connect from your laptop or phone. Only that computer must stay on. Muse keeps working on its cloud computer after you close the app.",
+        "Yes, with both. With BO&CO, run it on a desktop or a server that stays on, or on a OpenBot hosted server, and connect from your laptop or phone. Only that computer must stay on. Muse keeps working on its cloud computer after you close the app.",
     },
     {
       question: "Can I use Muse in Europe?",
       answer:
-        "Yes in the UK, where Meta launched Muse in November 2026. Availability varies by country. OpenBot has no country limit: it runs on your computer in any country. Each AI provider sets its own regional availability.",
+        "Yes in the UK, where Meta launched Muse in November 2026. Availability varies by country. BO&CO has no country limit: it runs on your computer in any country. Each AI provider sets its own regional availability.",
     },
     {
-      question: "How much do OpenBot and Muse cost?",
+      question: "How much do BO&CO and Muse cost?",
       answer:
-        "OpenBot is free for noncommercial use, and commercial use needs a separate license. Each provider tool uses its own plan or API key. Muse is free with a weekly usage limit. The Power plan costs $20 a month for 500 million Muse tokens a week, and the Maximum plan costs $100 a month for 3 billion.",
+        "BO&CO is free for noncommercial use, and commercial use needs a separate license. Each provider tool uses its own plan or API key. Muse is free with a weekly usage limit. The Power plan costs $20 a month for 500 million Muse tokens a week, and the Maximum plan costs $100 a month for 3 billion.",
     },
   ],
   sources: [
@@ -255,8 +255,8 @@ export const MUSE_COMPARISON: Comparison = {
       label: "Meta: Muse in the UK",
       url: "https://about.fb.com/news/2026/11/muse-now-available-in-the-uk-muse-does-the-work-you-stay-in-control/",
     },
-    { label: "OpenBot privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "OpenBot source code", url: OPENBOT_LINKS.repository },
+    { label: "BO&CO privacy notes", url: OPENBOT_LINKS.privacy },
+    { label: "BO&CO source code", url: OPENBOT_LINKS.repository },
   ],
   checkedAt: "2026-11-29",
 };

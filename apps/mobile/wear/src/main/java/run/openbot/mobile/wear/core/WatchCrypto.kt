@@ -1,4 +1,4 @@
-package run.openbot.mobile.wear.core
+package run.boco.mobile.wear.core
 
 import java.math.BigInteger
 import java.security.AlgorithmParameters

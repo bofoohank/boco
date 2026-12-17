@@ -1,0 +1,48 @@
+import type { PartialTranslation } from "../../../message";
+import type { messages as source } from "../../en/mobile/workspace";
+
+export const messages = {
+  "mobile.workspace.status.notConnected": "Không được kết nối",
+  "mobile.workspace.status.online": "Trực tuyến",
+  "mobile.workspace.status.offline": "Ngoại tuyến",
+  "mobile.workspace.status.error": "Lỗi kết nối",
+  "mobile.workspace.status.reconnecting": "Đang kết nối lại",
+  "mobile.workspace.status.unreachable": "Máy chủ không thể truy cập được",
+  "mobile.workspace.status.unreachableHint": "Kiểm tra xem máy chủ đã bật và được kết nối chưa.",
+  "mobile.workspace.status.attempt": "Hãy thử {attempt}/{limit}",
+  "mobile.workspace.status.attemptPrefix": "Cố gắng",
+  "mobile.workspace.status.retryIn": "Thử lại sau {seconds} giây",
+  "mobile.workspace.status.savedCopy": "Bản sao đã lưu",
+  "mobile.workspace.status.tryNow": "Thử ngay bây giờ",
+  "mobile.workspace.section.agents": "Tác nhân",
+  "mobile.workspace.error.directoryUnavailable": "Thư mục máy chủ không có sẵn.",
+  "mobile.workspace.error.sectionsLoadFailed": "Không thể tải thư mục. Hãy thử lại.",
+  "mobile.workspace.error.transportNotReady": "Phương tiện di chuyển chưa sẵn sàng.",
+  "mobile.workspace.error.sectionsUnsupported": "Máy chủ này không hỗ trợ thay đổi thư mục.",
+  "mobile.workspace.error.sidebarOffline": "Kết nối với máy chủ này để thay đổi các thư mục của nó.",
+  "mobile.workspace.error.leaveOwnServer": "Chỉ có thể để lại các máy chủ từ xa đã tham gia.",
+  "mobile.workspace.error.removeOwnedServerOnly": "Chỉ chủ sở hữu mới có thể xóa máy chủ này.",
+  "mobile.workspace.error.agentNotOnHost": "tác nhân không có trên máy chủ này.",
+  "mobile.workspace.error.filesUnsupported": "Máy chủ này không hỗ trợ quản lý tập tin. Cập nhật BO&CO trên máy chủ.",
+  "mobile.workspace.error.agentUnavailableOnHost": "tác nhân không có sẵn trên máy chủ này.",
+  "mobile.workspace.error.agentUnavailable": "tác nhân không có sẵn.",
+  "mobile.workspace.error.formUnavailable": "Hình thức này không còn có sẵn.",
+  "mobile.workspace.error.approvalInactive":
+    "Yêu cầu này hiện không chờ đợi. Một thiết bị khác đã trả lời hoặc tác vụ đã dừng.",
+  "mobile.workspace.error.approvalOffline": "Kết nối với máy chủ để trả lời yêu cầu này.",
+  "mobile.workspace.alert.preferencesTitle": "Không thể lưu tùy chọn trò chuyện",
+  "mobile.workspace.alert.preferencesBody": "Các tùy chọn trước đây của bạn đã được giữ lại. Vui lòng thử lại.",
+  "mobile.workspace.alert.updateRequiredTitle": "Cần cập nhật",
+  "mobile.workspace.alert.updateRequiredUnread":
+    "Cập nhật máy chủ để bàn này để đánh dấu các cuộc hội thoại là chưa đọc.",
+  "mobile.workspace.alert.markUnreadTitle": "Không thể đánh dấu là chưa đọc",
+  "mobile.workspace.alert.markUnreadBody": "Kết nối lại với máy chủ và thử lại.",
+  "mobile.workspace.alert.markAllReadTitle": "Không thể đánh dấu tất cả là đã đọc",
+  "mobile.workspace.alert.markAllReadBody":
+    "Một số cuộc trò chuyện vẫn chưa được đọc. Kết nối lại với máy chủ và thử lại.",
+  "mobile.workspace.alert.serverOrderTitle": "Không thể lưu thứ tự máy chủ",
+  "mobile.workspace.alert.serverOrderBody": "Đơn đặt hàng trước đó của bạn đã được giữ. Vui lòng thử lại.",
+  "mobile.workspace.error.connectFailed": "Kết nối máy chủ không thành công.",
+  "mobile.workspace.error.disconnectFailed": "Máy chủ không ngắt kết nối rõ ràng.",
+  "mobile.workspace.error.queueEditRejected": "Chủ nhà không chấp nhận chỉnh sửa này.",
+} as const satisfies PartialTranslation<typeof source>;

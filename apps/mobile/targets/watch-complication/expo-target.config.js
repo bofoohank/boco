@@ -1,12 +1,12 @@
 module.exports = () => ({
   type: "watch-widget",
   name: "OpenBotWatchComplication",
-  displayName: "OpenBot",
+  displayName: "BO&CO",
   bundleIdentifier: ".watchkitapp.widgets",
   deploymentTarget: "10.0",
   entitlements: {
-    "com.apple.security.application-groups": ["group.run.openbot.mobile"],
-    "keychain-access-groups": ["$(AppIdentifierPrefix)run.openbot.mobile.watch"],
+    "com.apple.security.application-groups": ["group.run.boco.mobile"],
+    "keychain-access-groups": ["$(AppIdentifierPrefix)run.boco.mobile.watch"],
     "aps-environment": "development",
   },
   colors: {

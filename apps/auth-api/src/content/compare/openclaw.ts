@@ -6,12 +6,12 @@ const OPENCLAW_DOCS = "https://docs.openclaw.ai";
 export const OPENCLAW_COMPARISON: Comparison = {
   rival: { name: "OpenClaw", mark: "openclaw" },
   answer:
-    "OpenBot and OpenClaw are close: both run AI agents on your own computer, use the AI plans you already pay for, and have apps for desktop, iPhone and Android. Choose OpenBot if you want Codex, Claude Code, Gemini and Grok CLI to work as a team of separate agents, and to reach them from your phone anywhere with no VPN. Both answer in WhatsApp, Telegram, Slack and Discord. Choose OpenClaw if you want to talk to your agents in Signal, iMessage or one of more than 20 other messaging apps, with an MIT-licensed Gateway.",
+    "BO&CO and OpenClaw are close: both run AI agents on your own computer, use the AI plans you already pay for, and have apps for desktop, iPhone and Android. Choose BO&CO if you want Codex, Claude Code, Gemini and Grok CLI to work as a team of separate agents, and to reach them from your phone anywhere with no VPN. Both answer in WhatsApp, Telegram, Slack and Discord. Choose OpenClaw if you want to talk to your agents in Signal, iMessage or one of more than 20 other messaging apps, with an MIT-licensed Gateway.",
   chooseOpenBot: [
     "You want Codex, Claude Code, Gemini, Grok CLI, Cursor CLI, GitHub Copilot CLI, Cline, Pi and Muse Code as separate agents in one team, each with its own job.",
     "You want your phone to reach your agents from anywhere, with no VPN, tunnel or public address to set up.",
     "You pay for Google AI Pro or Ultra and want your agents to use that plan.",
-    "You want your agents to work 24/7 with no VPS to set up: use a hosted OpenBot server.",
+    "You want your agents to work 24/7 with no VPS to set up: use a OpenBot hosted server.",
   ],
   rivalPlans:
     "OpenClaw signs in with ChatGPT or Codex, a Claude Code login, SuperGrok or X Premium, and GitHub Copilot, or uses API keys and local models. For new Gemini connections, OpenClaw documents a Google API key or Vertex AI.",
@@ -32,7 +32,7 @@ export const OPENCLAW_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: "On the computer that runs OpenBot.",
+      openbot: "On the computer that runs BO&CO.",
       rival:
         "The OpenClaw Gateway runs on your computer, a home server or a VPS. You can also opt in to Cloud Workers to run work remotely.",
     },
@@ -123,7 +123,7 @@ export const OPENCLAW_COMPARISON: Comparison = {
     },
   ],
   intro:
-    "OpenClaw started as Warelay, a WhatsApp gateway, then was called Clawdbot and Moltbot, and took its current name in January 2026. Like OpenBot, it runs AI agents on a computer that you choose, keeps your data there, works with the AI plans you pay for, and has apps for desktop and phone. The difference is how the agents are organised and how you reach them. In OpenBot, each provider's coding tool is its own agent in a team, and your phone connects from anywhere. OpenClaw starts with one assistant in a Gateway and can route messages to several isolated agents. It can run turns through Codex, Claude Code or Gemini CLI and talks to you through messaging apps.",
+    "OpenClaw started as Warelay, a WhatsApp gateway, then was called Clawdbot and Moltbot, and took its current name in January 2026. Like BO&CO, it runs AI agents on a computer that you choose, keeps your data there, works with the AI plans you pay for, and has apps for desktop and phone. The difference is how the agents are organised and how you reach them. In BO&CO, each provider's coding tool is its own agent in a team, and your phone connects from anywhere. OpenClaw starts with one assistant in a Gateway and can route messages to several isolated agents. It can run turns through Codex, Claude Code or Gemini CLI and talks to you through messaging apps.",
   sections: [
     {
       title: "Models and the plans you pay for",
@@ -159,9 +159,9 @@ export const OPENCLAW_COMPARISON: Comparison = {
   ],
   faq: [
     {
-      question: "Is OpenBot an alternative to OpenClaw?",
+      question: "Is BO&CO an alternative to OpenClaw?",
       answer:
-        "Yes. Both run AI agents on your own computer and keep your data there. OpenBot runs the coding tools of the providers you pay for, such as Codex and Claude Code, as a team, and your phone reaches them from anywhere. The OpenClaw Gateway starts with one assistant and can route messages to several agents in your messaging apps.",
+        "Yes. Both run AI agents on your own computer and keep your data there. BO&CO runs the coding tools of the providers you pay for, such as Codex and Claude Code, as a team, and your phone reaches them from anywhere. The OpenClaw Gateway starts with one assistant and can route messages to several agents in your messaging apps.",
     },
     {
       question: "Is OpenClaw the same as Clawdbot or ClawBot?",
@@ -169,12 +169,12 @@ export const OPENCLAW_COMPARISON: Comparison = {
         "OpenClaw started as Warelay and was then called Clawdbot. It became Moltbot in January 2026 and OpenClaw a few days later. ClawBot by Ipsion AI is a different, hosted product, and it says it is not part of the OpenClaw project.",
     },
     {
-      question: "What is the main difference between OpenBot and OpenClaw?",
+      question: "What is the main difference between BO&CO and OpenClaw?",
       answer:
-        "How the agents are organised and how you reach them. In OpenBot, each provider's coding tool, such as Codex with your ChatGPT plan or Claude Code with your Claude plan, is its own agent, and the agents work as a team. The OpenClaw Gateway starts with one assistant and can route messages to several isolated agents. You reach them through messaging apps or OpenClaw's own apps on your network.",
+        "How the agents are organised and how you reach them. In BO&CO, each provider's coding tool, such as Codex with your ChatGPT plan or Claude Code with your Claude plan, is its own agent, and the agents work as a team. The OpenClaw Gateway starts with one assistant and can route messages to several isolated agents. You reach them through messaging apps or OpenClaw's own apps on your network.",
     },
     {
-      question: "Can I use my ChatGPT, Claude or Gemini subscription with OpenBot?",
+      question: "Can I use my ChatGPT, Claude or Gemini subscription with BO&CO?",
       answer: OPENBOT_TEXT.plansFaq,
     },
     {
@@ -185,12 +185,12 @@ export const OPENCLAW_COMPARISON: Comparison = {
     {
       question: "Can I reach my agents from my phone?",
       answer:
-        "Yes, with both. The OpenBot apps connect from anywhere over an encrypted connection between your devices, with no VPN. The OpenClaw apps connect over your local network, a tailnet, an SSH tunnel or a public HTTPS address that you set up, and you can also talk to OpenClaw in messaging apps such as WhatsApp or Telegram.",
+        "Yes, with both. The BO&CO apps connect from anywhere over an encrypted connection between your devices, with no VPN. The OpenClaw apps connect over your local network, a tailnet, an SSH tunnel or a public HTTPS address that you set up, and you can also talk to OpenClaw in messaging apps such as WhatsApp or Telegram.",
     },
     {
       question: "Is OpenClaw open source?",
       answer:
-        "Yes. OpenClaw is on GitHub under the MIT License, which also allows commercial use. OpenBot's source code is on GitHub under the PolyForm Noncommercial License 1.0.0, and commercial use needs a separate license.",
+        "Yes. OpenClaw is on GitHub under the MIT License, which also allows commercial use. BO&CO's source code is on GitHub under the PolyForm Noncommercial License 1.0.0, and commercial use needs a separate license.",
     },
     {
       question: "Do my chats leave my computer?",
@@ -200,12 +200,12 @@ export const OPENCLAW_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both, when they run on a computer that stays on. With OpenBot, run it on a desktop, a server or a hosted OpenBot server, and connect from your laptop or phone. OpenClaw recommends a VPS or a home server for its Gateway.",
+        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a OpenBot hosted server, and connect from your laptop or phone. OpenClaw recommends a VPS or a home server for its Gateway.",
     },
     {
-      question: "How much do OpenBot and OpenClaw cost?",
+      question: "How much do BO&CO and OpenClaw cost?",
       answer:
-        "Both apps are free. OpenBot is free for noncommercial use, and commercial use needs a separate license. OpenClaw is free under the MIT License, with no subscription and no hosted tier. With both, you pay your model provider.",
+        "Both apps are free. BO&CO is free for noncommercial use, and commercial use needs a separate license. OpenClaw is free under the MIT License, with no subscription and no hosted tier. With both, you pay your model provider.",
     },
   ],
   sources: [
@@ -238,8 +238,8 @@ export const OPENCLAW_COMPARISON: Comparison = {
     { label: "OpenClaw 1Password", url: "https://docs.openclaw.ai/gateway/1password" },
     { label: "OpenClaw Talk mode", url: "https://docs.openclaw.ai/nodes/talk" },
     { label: "OpenClaw Cloud Workers", url: "https://docs.openclaw.ai/gateway/cloud-workers" },
-    { label: "OpenBot privacy notes", url: OPENBOT_LINKS.privacy },
-    { label: "OpenBot source code", url: OPENBOT_LINKS.repository },
+    { label: "BO&CO privacy notes", url: OPENBOT_LINKS.privacy },
+    { label: "BO&CO source code", url: OPENBOT_LINKS.repository },
   ],
   checkedAt: "2026-11-29",
 };

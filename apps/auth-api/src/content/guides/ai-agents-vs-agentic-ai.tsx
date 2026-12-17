@@ -66,10 +66,10 @@ export function AIAgentsVsAgenticAI() {
         </tbody>
       </table>
 
-      <h2>One OpenBot task, two terms</h2>
+      <h2>One BO&CO task, two terms</h2>
 
       <p>
-        Suppose you want to compare three project-management tools for your team. You ask an OpenBot research agent to
+        Suppose you want to compare three project-management tools for your team. You ask a BO&CO research agent to
         check their official pages and save a short comparison with links.
       </p>
 
@@ -102,8 +102,8 @@ export function AIAgentsVsAgenticAI() {
       </p>
 
       <p>
-        In OpenBot, the agent's workspace and conversation stay on the computer running OpenBot. A connected AI provider
-        may still receive the prompts needed to carry out the task, and the browser and other tools may use the network.
+        In BO&CO, the agent's workspace and conversation stay on the computer running BO&CO. A connected AI provider may
+        still receive the prompts needed to carry out the task, and the browser and other tools may use the network.
         Those details matter more than whether a product calls itself “agentic.”
       </p>
 
@@ -122,9 +122,9 @@ export function AIAgentsVsAgenticAI() {
       <h2>Do you need several agents?</h2>
 
       <p>
-        No. One OpenBot agent can research and save the comparison. If the work grows, you can ask a second agent to
-        review the evidence or turn the approved notes into a report. OpenBot supports messages, shared files and
-        handoffs between agents, but adding more agents does not automatically improve the answer.
+        No. One BO&CO agent can research and save the comparison. If the work grows, you can ask a second agent to
+        review the evidence or turn the approved notes into a report. BO&CO supports messages, shared files and handoffs
+        between agents, but adding more agents does not automatically improve the answer.
       </p>
 
       <p>
@@ -139,9 +139,9 @@ export function AIAgentsVsAgenticAI() {
       <h2>A small task to try</h2>
 
       <p>
-        Give one OpenBot agent a narrow request: “Compare these three approved product pages. Save a table with the
-        price, team limit and a link for each fact. If a detail is missing, mark it as unknown. Do not send or publish
-        the result.”
+        Give one BO&CO agent a narrow request: “Compare these three approved product pages. Save a table with the price,
+        team limit and a link for each fact. If a detail is missing, mark it as unknown. Do not send or publish the
+        result.”
       </p>
 
       <p>

@@ -1,3 +1,53 @@
+# Ứng dụng OpenBot cho Discord
+
+Đây là ứng dụng OpenBot trên Discord. Một Discord server cài ứng dụng qua `POST /v2/discord/authorize` và được liên kết với máy chủ OpenBot đã kết nối nó. Mọi người nhắc @OpenBot trong kênh. Agent Discord Orchestrator trên máy chủ OpenBot đó hỏi agent phù hợp rồi trả lời. Không có mã chạy ở đây; tệp này ghi các cài đặt trong Discord Developer Portal.
+
+Chỉ Signal (`remote/api`) giữ bot token. Signal giữ kết nối Gateway của bot và thực hiện các lệnh gọi Discord cho máy chủ. Account Worker (`apps/auth-api`) giữ client secret để cài ứng dụng. Máy chủ không giữ bí mật Discord.
+
+## Cài đặt trong Developer Portal
+
+Tạo một ứng dụng production và một ứng dụng development tại <https://discord.com/developers/applications>.
+
+- **General Information**: đặt tên `OpenBot` hoặc `OpenBot (dev)`, biểu tượng và mô tả. Không đặt **Interactions Endpoint URL** vì Signal nhận lần nhấn nút qua Gateway.
+- **Installation**: chỉ chọn **Guild Install**. Đặt **Install Link** là **None**; server cài ứng dụng qua OpenBot.
+- **OAuth2 → Redirects**: thêm `https://api.openbot.run/v2/discord/callback`, hoặc `/v2/discord/callback` của test Worker cho ứng dụng development.
+- **Bot**:
+  - Tắt **Public Bot** cho đến khi phát hành. Khi tắt, chỉ chủ ứng dụng mới thêm bot vào server được.
+  - Tắt **Requires OAuth2 Code Grant**.
+  - Bật **Message Content Intent**, để các privileged intent khác ở trạng thái tắt. Khi bật, OpenBot đọc tin nhắn mà người dùng trả lời và các tin nhắn trước đó trong cuộc trò chuyện. Signal yêu cầu intent này theo mặc định. Bot đã được xác minh hoặc có mặt trong ít nhất 100 server cần Discord chấp thuận intent này trước.
+  - Chọn **Reset Token** và sao chép bot token một lần.
+
+Quy trình cài đặt yêu cầu các quyền trong `DISCORD_BOT_PERMISSIONS` (`packages/contracts/src/discord-app.ts`): xem kênh, gửi tin nhắn và tin nhắn trong thread, nhúng liên kết, đính kèm tệp, đọc lịch sử tin nhắn và thêm phản ứng. Signal yêu cầu các intent trong `DISCORD_GATEWAY_INTENTS`: guilds, guild messages và direct messages. Nó thêm `DISCORD_MESSAGE_CONTENT_INTENT` trừ khi `DISCORD_MESSAGE_CONTENT` là `false`.
+
+## Bí mật
+
+| Nơi lưu | Tên | Giá trị |
+| --- | --- | --- |
+| Worker | `DISCORD_CLIENT_ID` | Application ID. |
+| Worker | `DISCORD_CLIENT_SECRET` | **OAuth2 → Client Secret**. |
+| Worker | `DISCORD_STATE_SECRET` | Giá trị ngẫu nhiên ít nhất 32 byte. Dùng để ký `state` khi cài. |
+| Worker | `DISCORD_ROUTE_PRIVATE_JWK`, `DISCORD_ROUTE_KEY_ID` | Khóa ES256 ký route ticket. Đặt khóa công khai trong `REMOTE_TICKET_PUBLIC_JWKS`. |
+| Signal | `DISCORD_BOT_TOKEN` | Bot token. |
+| Signal | `DISCORD_APPLICATION_ID` | Application ID. |
+| Signal | `DISCORD_MESSAGE_CONTENT` | Tùy chọn. `false` ngăn Signal yêu cầu Message Content intent. Đây không phải bí mật. |
+
+`scripts/deploy-auth-api.ts` (`bun run --cwd apps/auth-api deploy`) đặt bí mật Worker khi chúng có trong môi trường. Nếu thiếu, các route Discord trả về 503 `discord_not_configured`. Nếu thiếu các giá trị Signal, Signal không giữ kết nối Gateway và các lệnh gọi Discord trả về 503 `unavailable`; Slack và truy cập từ xa vẫn hoạt động.
+
+Một Signal giữ một bot token, nên một Signal chỉ phục vụ một ứng dụng Discord. Dùng Signal riêng cho ứng dụng development.
+
+## Giới hạn của Discord
+
+- Discord không có thread của các câu trả lời. Cuộc trò chuyện là chuỗi câu trả lời; OpenBot trả lời tin nhắn đầu tiên để mỗi câu trả lời cho bài đăng OpenBot xác định được cuộc trò chuyện.
+- Chỉ tin nhắn nhắc OpenBot mới đến bot. Câu trả lời giữ lời nhắc khi **@ ON** vẫn bật, như mặc định.
+- Nếu không có Message Content intent, Discord chỉ đưa cho OpenBot văn bản của tin nhắn nhắc bot. OpenBot không thấy tin nhắn mà người dùng trả lời hoặc các tin nhắn khác trong kênh. Nếu Discord từ chối intent, Signal ghi một dòng nhật ký và kết nối mà không dùng intent đó.
+- Nếu server có danh sách role, OpenBot bỏ qua lời nhắc từ thành viên không có role nào trong danh sách.
+- Tin nhắn trực tiếp đến OpenBot nhận một câu trả lời cố định. Tin nhắn trực tiếp không có server, nên Signal không tìm được máy chủ OpenBot để trả lời.
+- Bài đăng của agent (`messaging_post`) có tối đa 10 embed và tổng văn bản embed tối đa 6.000 ký tự. Chỉ bài đăng mới có embed; bản sửa và câu trả lời trong cuộc trò chuyện chỉ có văn bản.
+- Discord giới hạn tệp của bot ở 10 MB trừ khi server có boost level cao hơn. OpenBot gửi tối đa 10 MB cho mỗi tệp.
+- Discord yêu cầu xác minh trước khi bot có mặt trong hơn 100 server.
+
+---
+
 # OpenBot Discord app
 
 The one OpenBot Discord app. A Discord server installs it through `POST /v2/discord/authorize`, and

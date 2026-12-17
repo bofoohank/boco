@@ -69,7 +69,7 @@ export const messages = defineMessages("connector", {
 
   "connector.slack.title": "Slack",
   "connector.slack.description":
-    "People mention @BO&CO in Slack or send it a direct message. The Slack Orchestrator asks the right agent and answers.",
+    "People mention @OpenBot in Slack or send it a direct message. The Slack Orchestrator asks the right agent and answers.",
   "connector.slack.statusConnected": "Connected",
   "connector.slack.statusAttention": "Needs attention",
   "connector.slack.summaryConnected": "{workspace} · Slack Orchestrator answers",
@@ -83,11 +83,11 @@ export const messages = defineMessages("connector", {
   "connector.slack.addAgent": "Add agent",
   "connector.slack.actionFailed": "Slack did not accept the change",
   "connector.slack.workspaceTitle": "Workspaces",
-  "connector.slack.workspaceDescription": "People mention @BO&CO or send it a direct message.",
+  "connector.slack.workspaceDescription": "People mention @OpenBot or send it a direct message.",
   "connector.slack.disconnectWorkspace": "Disconnect",
   "connector.slack.disconnectAllTitle": "Disconnect Slack",
   "connector.slack.disconnectAllSummary":
-    "Every workspace disconnects. People can no longer reach your agents through @BO&CO.",
+    "Every workspace disconnects. People can no longer reach your agents through @OpenBot.",
   "connector.slack.disconnectAllSummaryOrchestrator":
     "Every workspace disconnects. The Slack Orchestrator and its conversations are deleted from BO&CO.",
   "connector.slack.missingScopes":
@@ -103,7 +103,7 @@ export const messages = defineMessages("connector", {
   "connector.slack.orchestratorNone": "No agent answers yet",
   "connector.slack.orchestratorNoneDescription": "Add the Slack Orchestrator, or Slack gets no answer.",
   "connector.slack.inviteNote":
-    "BO&CO joins every public channel by itself, and each new one. For a private channel, invite it: /invite @BO&CO.",
+    "BO&CO joins every public channel by itself, and each new one. For a private channel, invite it: /invite @OpenBot.",
   "connector.slack.stepWorkspace": "Workspace",
   "connector.slack.stepAgent": "Agent",
   "connector.slack.connectTitle": "Connect a Slack workspace",
@@ -116,7 +116,7 @@ export const messages = defineMessages("connector", {
   "connector.slack.connectWaiting": "Waiting for Slack. Finish the install in your browser.",
   "connector.slack.agentStepTitle": "Add the Slack Orchestrator",
   "connector.slack.agentStepDescription":
-    "This new agent answers everything that people send to @BO&CO in {workspace}.",
+    "This new agent answers everything that people send to @OpenBot in {workspace}.",
   "connector.slack.orchestratorName": "Slack Orchestrator",
   "connector.slack.orchestratorRole": "Answers in Slack and asks the team",
   "connector.slack.orchestratorDoesReceive": "Receives every Slack request first",
@@ -124,14 +124,14 @@ export const messages = defineMessages("connector", {
   "connector.slack.orchestratorDoesAnswer": "Posts the answer in the Slack thread",
   "connector.slack.orchestratorModel": "Model",
   "connector.slack.doneTitle": "BO&CO is in {workspace}",
-  "connector.slack.doneDescription": "Mention @BO&CO in any public channel, or send it a direct message.",
+  "connector.slack.doneDescription": "Mention @OpenBot in any public channel, or send it a direct message.",
   "connector.slack.done": "Done",
   "connector.slack.disconnectTitle": "Disconnect {workspace}?",
   "connector.slack.disconnectDescription":
     "BO&CO stops answering in {workspace} and removes its Slack token from this computer.",
   "connector.slack.disconnectDescriptionHost":
     "BO&CO stops answering in {workspace} and removes its Slack token from {host}.",
-  "connector.slack.disconnectEffect": "People in {workspace} can no longer reach your agents through @BO&CO.",
+  "connector.slack.disconnectEffect": "People in {workspace} can no longer reach your agents through @OpenBot.",
   "connector.slack.removeEffectKept": "The conversations and the Slack Orchestrator stay in BO&CO.",
   "connector.slack.removeEffectDeleted": "The Slack Orchestrator and its conversations are deleted from BO&CO.",
   "connector.slack.keep": "Keep connected",
@@ -148,7 +148,7 @@ export const messages = defineMessages("connector", {
 
   "connector.discord.title": "Discord",
   "connector.discord.description":
-    "People mention @BO&CO in a channel of a Discord server. The Discord Orchestrator asks the right agent and answers.",
+    "People mention @OpenBot in a channel of a Discord server. The Discord Orchestrator asks the right agent and answers.",
   "connector.discord.statusConnected": "Connected",
   "connector.discord.statusAttention": "Needs attention",
   "connector.discord.summaryConnected": "{workspace} · Discord Orchestrator answers",
@@ -162,11 +162,11 @@ export const messages = defineMessages("connector", {
   "connector.discord.addAgent": "Add agent",
   "connector.discord.actionFailed": "Discord did not accept the change",
   "connector.discord.workspaceTitle": "Discord servers",
-  "connector.discord.workspaceDescription": "Mention @BO&CO in a channel. Reply to BO&CO to continue.",
+  "connector.discord.workspaceDescription": "Mention @OpenBot in a channel. Reply to BO&CO to continue.",
   "connector.discord.disconnectWorkspace": "Disconnect",
   "connector.discord.disconnectAllTitle": "Disconnect Discord",
   "connector.discord.disconnectAllSummary":
-    "Every server disconnects. People can no longer reach your agents through @BO&CO.",
+    "Every server disconnects. People can no longer reach your agents through @OpenBot.",
   "connector.discord.disconnectAllSummaryOrchestrator":
     "Every server disconnects. The Discord Orchestrator and its conversations are deleted from BO&CO.",
   "connector.discord.missingScopes":
@@ -193,7 +193,7 @@ export const messages = defineMessages("connector", {
   "connector.discord.connectWaiting": "Waiting for Discord. Finish the authorization in your browser.",
   "connector.discord.agentStepTitle": "Add the Discord Orchestrator",
   "connector.discord.agentStepDescription":
-    "This new agent answers everything that people send to @BO&CO in {workspace}.",
+    "This new agent answers everything that people send to @OpenBot in {workspace}.",
   "connector.discord.orchestratorName": "Discord Orchestrator",
   "connector.discord.orchestratorRole": "Answers in Discord and asks the team",
   "connector.discord.orchestratorDoesReceive": "Receives every Discord request first",
@@ -201,14 +201,14 @@ export const messages = defineMessages("connector", {
   "connector.discord.orchestratorDoesAnswer": "Replies with the answer in the Discord channel",
   "connector.discord.orchestratorModel": "Model",
   "connector.discord.doneTitle": "BO&CO is in {workspace}",
-  "connector.discord.doneDescription": "Mention @BO&CO in a channel. Reply to BO&CO to continue.",
+  "connector.discord.doneDescription": "Mention @OpenBot in a channel. Reply to BO&CO to continue.",
   "connector.discord.done": "Done",
   "connector.discord.disconnectTitle": "Disconnect {workspace}?",
   "connector.discord.disconnectDescription":
     "BO&CO stops answering in {workspace} and removes the Discord connection from this computer.",
   "connector.discord.disconnectDescriptionHost":
     "BO&CO stops answering in {workspace} and removes the Discord connection from {host}.",
-  "connector.discord.disconnectEffect": "People in {workspace} can no longer reach your agents through @BO&CO.",
+  "connector.discord.disconnectEffect": "People in {workspace} can no longer reach your agents through @OpenBot.",
   "connector.discord.removeEffectKept": "The conversations and the Discord Orchestrator stay in BO&CO.",
   "connector.discord.removeEffectDeleted": "The Discord Orchestrator and its conversations are deleted from BO&CO.",
   "connector.discord.keep": "Keep connected",
@@ -515,7 +515,7 @@ export const messages = defineMessages("connector", {
   "connector.onePassword.description":
     "Share a dedicated 1Password vault with BO&CO through a service account, so agents can sign in to sites in the BO&CO browser.",
   "connector.onePassword.howItWorks":
-    "Connecting sets up a “Shared with BO&CO” vault in your 1Password account and a service account that can read only that vault. BO&CO fills saved logins in its browser on this computer, so only the items you move into that vault are ever shared. Agents never see a password.",
+    "Connecting sets up a “Shared with OpenBot” vault in your 1Password account and a service account that can read only that vault. BO&CO fills saved logins in its browser on this computer, so only the items you move into that vault are ever shared. Agents never see a password.",
   "connector.onePassword.connect": "Connect 1Password",
   "connector.onePassword.setupTitle": "Set up",
   "connector.onePassword.stepCliTitle": "Install the 1Password CLI",
@@ -536,7 +536,7 @@ export const messages = defineMessages("connector", {
   "connector.onePassword.checkAgain": "Check again",
   "connector.onePassword.stepVaultTitle": "Create the shared vault",
   "connector.onePassword.stepVaultDescription":
-    "BO&CO creates the vault “Shared with BO&CO” and a service account that can only read it. 1Password asks you to approve.",
+    "BO&CO creates the vault “Shared with OpenBot” and a service account that can only read it. 1Password asks you to approve.",
   "connector.onePassword.useTokenDescription":
     "Instead of these steps, paste a service account token from 1Password.com.",
   "connector.onePassword.useTokenAction": "Use token",
@@ -569,9 +569,9 @@ export const messages = defineMessages("connector", {
   "connector.bitwarden.title": "Bitwarden",
   "connector.bitwarden.description": "Fill browser logins from Bitwarden.",
   "connector.bitwarden.setup":
-    "Install the Bitwarden CLI and sign in with bw login. Create a folder named Shared with BO&CO and put only the logins that agents may use in it. Run bw unlock --raw and paste the session key below. Do not paste your master password.",
+    "Install the Bitwarden CLI and sign in with bw login. Create a folder named Shared with OpenBot and put only the logins that agents may use in it. Run bw unlock --raw and paste the session key below. Do not paste your master password.",
   "connector.bitwarden.scope":
-    "All agents on this computer can use matching logins in Shared with BO&CO. BO&CO uses exact HTTPS origins. It does not use items that require a master password prompt or a custom URI match rule.",
+    "All agents on this computer can use matching logins in Shared with OpenBot. BO&CO uses exact HTTPS origins. It does not use items that require a master password prompt or a custom URI match rule.",
   "connector.bitwarden.session":
     "The session key stays in memory. Connect again after 8 hours without vault use or after BO&CO exits. Disconnect stops BO&CO access; it does not lock other Bitwarden clients.",
   "connector.bitwarden.sessionKey": "Bitwarden session key",
@@ -586,16 +586,16 @@ export const messages = defineMessages("connector", {
   "connector.bitwarden.actionFailed": "BO&CO could not change the Bitwarden connection.",
   "connector.bitwarden.descriptionHost": "Fill browser logins on {host} from Bitwarden or Vaultwarden.",
   "connector.bitwarden.setupHost":
-    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with BO&CO and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key. Enter the server address, client_id, client_secret and your master password below.",
+    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with OpenBot and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key. Enter the server address, client_id, client_secret and your master password below.",
   "connector.bitwarden.scopeHost":
-    "All agents on {host} can use matching logins in Shared with BO&CO. BO&CO uses exact HTTPS origins. It does not use items that require a master password prompt or a custom URI match rule.",
+    "All agents on {host} can use matching logins in Shared with OpenBot. BO&CO uses exact HTTPS origins. It does not use items that require a master password prompt or a custom URI match rule.",
   "connector.bitwarden.sessionHost":
     "{host} keeps the API key and the master password encrypted, so it can unlock again after a restart. This computer does not keep them. Disconnect removes them from {host}. {host} must reach the server address over HTTPS.",
   "connector.bitwarden.serverUrl": "Server address",
   "connector.bitwarden.folderTitle": "Shared folder",
   "connector.bitwarden.folderDescription":
     "Move a login into this folder in Bitwarden to let agents sign in with it. Remove it to stop.",
-  "connector.bitwarden.folderName": "Shared with BO&CO",
+  "connector.bitwarden.folderName": "Shared with OpenBot",
   "connector.bitwarden.folderKind": "Folder in Bitwarden",
   "connector.bitwarden.clientId": "API key client_id",
   "connector.bitwarden.clientSecret": "API key client_secret",
@@ -615,7 +615,7 @@ export const messages = defineMessages("connector", {
     "Connect opens the Proton sign-in in your browser. Then BO&CO makes the shared vault and keeps only a read-only key for it.",
   "connector.protonPass.setupDescriptionHost":
     "Connect opens the Proton sign-in in your browser. Then {host} makes the shared vault and keeps only a read-only key for it.",
-  "connector.protonPass.vaultName": "Shared with BO&CO",
+  "connector.protonPass.vaultName": "Shared with OpenBot",
   "connector.protonPass.vaultSetup": "BO&CO makes this vault when you connect. Move logins into it to share them.",
   "connector.protonPass.showSteps": "Show steps",
   "connector.protonPass.stepsLabel": "Connect steps",

@@ -35,20 +35,7 @@ import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './route
 import { Route as DotwellKnownJwksDotjsonRouteImport } from './routes/[.]well-known/jwks[.]json'
 import { Route as ContactContactRouteImport } from './routes/_contact/contact'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
-import { Route as HomeArRouteImport } from './routes/_home/ar'
-import { Route as HomeDeRouteImport } from './routes/_home/de'
-import { Route as HomeEsRouteImport } from './routes/_home/es'
-import { Route as HomeFrRouteImport } from './routes/_home/fr'
-import { Route as HomeHeRouteImport } from './routes/_home/he'
-import { Route as HomeItRouteImport } from './routes/_home/it'
-import { Route as HomeJaRouteImport } from './routes/_home/ja'
-import { Route as HomeKoRouteImport } from './routes/_home/ko'
-import { Route as HomeNlRouteImport } from './routes/_home/nl'
-import { Route as HomePlRouteImport } from './routes/_home/pl'
-import { Route as HomePtRouteImport } from './routes/_home/pt'
-import { Route as HomeRuRouteImport } from './routes/_home/ru'
-import { Route as HomeThRouteImport } from './routes/_home/th'
-import { Route as HomeTrRouteImport } from './routes/_home/tr'
+import { Route as HomeViRouteImport } from './routes/_home/vi'
 import { Route as HomeZhRouteImport } from './routes/_home/zh'
 import { Route as PricingPricingRouteImport } from './routes/_pricing/pricing'
 import { Route as TeamsTeamsRouteImport } from './routes/_teams/teams'
@@ -88,50 +75,11 @@ import { Route as SlackConnectRouteImport } from './routes/slack/connect'
 import { Route as V1ContactRouteImport } from './routes/v1/contact'
 import { Route as V1FeedbackRouteImport } from './routes/v1/feedback'
 import { Route as V1MeRouteImport } from './routes/v1/me'
-import { Route as ContactArContactRouteImport } from './routes/_contact/ar/contact'
-import { Route as ContactDeContactRouteImport } from './routes/_contact/de/contact'
-import { Route as ContactEsContactRouteImport } from './routes/_contact/es/contact'
-import { Route as ContactFrContactRouteImport } from './routes/_contact/fr/contact'
-import { Route as ContactHeContactRouteImport } from './routes/_contact/he/contact'
-import { Route as ContactItContactRouteImport } from './routes/_contact/it/contact'
-import { Route as ContactJaContactRouteImport } from './routes/_contact/ja/contact'
-import { Route as ContactKoContactRouteImport } from './routes/_contact/ko/contact'
-import { Route as ContactNlContactRouteImport } from './routes/_contact/nl/contact'
-import { Route as ContactPlContactRouteImport } from './routes/_contact/pl/contact'
-import { Route as ContactPtContactRouteImport } from './routes/_contact/pt/contact'
-import { Route as ContactRuContactRouteImport } from './routes/_contact/ru/contact'
-import { Route as ContactThContactRouteImport } from './routes/_contact/th/contact'
-import { Route as ContactTrContactRouteImport } from './routes/_contact/tr/contact'
+import { Route as ContactViContactRouteImport } from './routes/_contact/vi/contact'
 import { Route as ContactZhContactRouteImport } from './routes/_contact/zh/contact'
-import { Route as PricingArPricingRouteImport } from './routes/_pricing/ar/pricing'
-import { Route as PricingDePricingRouteImport } from './routes/_pricing/de/pricing'
-import { Route as PricingEsPricingRouteImport } from './routes/_pricing/es/pricing'
-import { Route as PricingFrPricingRouteImport } from './routes/_pricing/fr/pricing'
-import { Route as PricingHePricingRouteImport } from './routes/_pricing/he/pricing'
-import { Route as PricingItPricingRouteImport } from './routes/_pricing/it/pricing'
-import { Route as PricingJaPricingRouteImport } from './routes/_pricing/ja/pricing'
-import { Route as PricingKoPricingRouteImport } from './routes/_pricing/ko/pricing'
-import { Route as PricingNlPricingRouteImport } from './routes/_pricing/nl/pricing'
-import { Route as PricingPlPricingRouteImport } from './routes/_pricing/pl/pricing'
-import { Route as PricingPtPricingRouteImport } from './routes/_pricing/pt/pricing'
-import { Route as PricingRuPricingRouteImport } from './routes/_pricing/ru/pricing'
-import { Route as PricingThPricingRouteImport } from './routes/_pricing/th/pricing'
-import { Route as PricingTrPricingRouteImport } from './routes/_pricing/tr/pricing'
+import { Route as PricingViPricingRouteImport } from './routes/_pricing/vi/pricing'
 import { Route as PricingZhPricingRouteImport } from './routes/_pricing/zh/pricing'
-import { Route as TeamsArTeamsRouteImport } from './routes/_teams/ar/teams'
-import { Route as TeamsDeTeamsRouteImport } from './routes/_teams/de/teams'
-import { Route as TeamsEsTeamsRouteImport } from './routes/_teams/es/teams'
-import { Route as TeamsFrTeamsRouteImport } from './routes/_teams/fr/teams'
-import { Route as TeamsHeTeamsRouteImport } from './routes/_teams/he/teams'
-import { Route as TeamsItTeamsRouteImport } from './routes/_teams/it/teams'
-import { Route as TeamsJaTeamsRouteImport } from './routes/_teams/ja/teams'
-import { Route as TeamsKoTeamsRouteImport } from './routes/_teams/ko/teams'
-import { Route as TeamsNlTeamsRouteImport } from './routes/_teams/nl/teams'
-import { Route as TeamsPlTeamsRouteImport } from './routes/_teams/pl/teams'
-import { Route as TeamsPtTeamsRouteImport } from './routes/_teams/pt/teams'
-import { Route as TeamsRuTeamsRouteImport } from './routes/_teams/ru/teams'
-import { Route as TeamsThTeamsRouteImport } from './routes/_teams/th/teams'
-import { Route as TeamsTrTeamsRouteImport } from './routes/_teams/tr/teams'
+import { Route as TeamsViTeamsRouteImport } from './routes/_teams/vi/teams'
 import { Route as TeamsZhTeamsRouteImport } from './routes/_teams/zh/teams'
 import { Route as ApiBrowserSplatRouteImport } from './routes/api/browser/$'
 import { Route as DownloadPlatformLatestRouteImport } from './routes/download/$platform_/latest'
@@ -463,74 +411,9 @@ const HomeIndexRoute = HomeIndexRouteImport.update({
   path: '/',
   getParentRoute: () => HomeRoute,
 } as any)
-const HomeArRoute = HomeArRouteImport.update({
-  id: '/ar',
-  path: '/ar',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeDeRoute = HomeDeRouteImport.update({
-  id: '/de',
-  path: '/de',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeEsRoute = HomeEsRouteImport.update({
-  id: '/es',
-  path: '/es',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeFrRoute = HomeFrRouteImport.update({
-  id: '/fr',
-  path: '/fr',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeHeRoute = HomeHeRouteImport.update({
-  id: '/he',
-  path: '/he',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeItRoute = HomeItRouteImport.update({
-  id: '/it',
-  path: '/it',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeJaRoute = HomeJaRouteImport.update({
-  id: '/ja',
-  path: '/ja',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeKoRoute = HomeKoRouteImport.update({
-  id: '/ko',
-  path: '/ko',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeNlRoute = HomeNlRouteImport.update({
-  id: '/nl',
-  path: '/nl',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomePlRoute = HomePlRouteImport.update({
-  id: '/pl',
-  path: '/pl',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomePtRoute = HomePtRouteImport.update({
-  id: '/pt',
-  path: '/pt',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeRuRoute = HomeRuRouteImport.update({
-  id: '/ru',
-  path: '/ru',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeThRoute = HomeThRouteImport.update({
-  id: '/th',
-  path: '/th',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeTrRoute = HomeTrRouteImport.update({
-  id: '/tr',
-  path: '/tr',
+const HomeViRoute = HomeViRouteImport.update({
+  id: '/vi',
+  path: '/vi',
   getParentRoute: () => HomeRoute,
 } as any)
 const HomeZhRoute = HomeZhRouteImport.update({
@@ -728,74 +611,9 @@ const V1MeRoute = V1MeRouteImport.update({
   path: '/v1/me',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContactArContactRoute = ContactArContactRouteImport.update({
-  id: '/ar/contact',
-  path: '/ar/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactDeContactRoute = ContactDeContactRouteImport.update({
-  id: '/de/contact',
-  path: '/de/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactEsContactRoute = ContactEsContactRouteImport.update({
-  id: '/es/contact',
-  path: '/es/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactFrContactRoute = ContactFrContactRouteImport.update({
-  id: '/fr/contact',
-  path: '/fr/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactHeContactRoute = ContactHeContactRouteImport.update({
-  id: '/he/contact',
-  path: '/he/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactItContactRoute = ContactItContactRouteImport.update({
-  id: '/it/contact',
-  path: '/it/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactJaContactRoute = ContactJaContactRouteImport.update({
-  id: '/ja/contact',
-  path: '/ja/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactKoContactRoute = ContactKoContactRouteImport.update({
-  id: '/ko/contact',
-  path: '/ko/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactNlContactRoute = ContactNlContactRouteImport.update({
-  id: '/nl/contact',
-  path: '/nl/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactPlContactRoute = ContactPlContactRouteImport.update({
-  id: '/pl/contact',
-  path: '/pl/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactPtContactRoute = ContactPtContactRouteImport.update({
-  id: '/pt/contact',
-  path: '/pt/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactRuContactRoute = ContactRuContactRouteImport.update({
-  id: '/ru/contact',
-  path: '/ru/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactThContactRoute = ContactThContactRouteImport.update({
-  id: '/th/contact',
-  path: '/th/contact',
-  getParentRoute: () => ContactRoute,
-} as any)
-const ContactTrContactRoute = ContactTrContactRouteImport.update({
-  id: '/tr/contact',
-  path: '/tr/contact',
+const ContactViContactRoute = ContactViContactRouteImport.update({
+  id: '/vi/contact',
+  path: '/vi/contact',
   getParentRoute: () => ContactRoute,
 } as any)
 const ContactZhContactRoute = ContactZhContactRouteImport.update({
@@ -803,74 +621,9 @@ const ContactZhContactRoute = ContactZhContactRouteImport.update({
   path: '/zh/contact',
   getParentRoute: () => ContactRoute,
 } as any)
-const PricingArPricingRoute = PricingArPricingRouteImport.update({
-  id: '/ar/pricing',
-  path: '/ar/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingDePricingRoute = PricingDePricingRouteImport.update({
-  id: '/de/pricing',
-  path: '/de/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingEsPricingRoute = PricingEsPricingRouteImport.update({
-  id: '/es/pricing',
-  path: '/es/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingFrPricingRoute = PricingFrPricingRouteImport.update({
-  id: '/fr/pricing',
-  path: '/fr/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingHePricingRoute = PricingHePricingRouteImport.update({
-  id: '/he/pricing',
-  path: '/he/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingItPricingRoute = PricingItPricingRouteImport.update({
-  id: '/it/pricing',
-  path: '/it/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingJaPricingRoute = PricingJaPricingRouteImport.update({
-  id: '/ja/pricing',
-  path: '/ja/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingKoPricingRoute = PricingKoPricingRouteImport.update({
-  id: '/ko/pricing',
-  path: '/ko/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingNlPricingRoute = PricingNlPricingRouteImport.update({
-  id: '/nl/pricing',
-  path: '/nl/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingPlPricingRoute = PricingPlPricingRouteImport.update({
-  id: '/pl/pricing',
-  path: '/pl/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingPtPricingRoute = PricingPtPricingRouteImport.update({
-  id: '/pt/pricing',
-  path: '/pt/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingRuPricingRoute = PricingRuPricingRouteImport.update({
-  id: '/ru/pricing',
-  path: '/ru/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingThPricingRoute = PricingThPricingRouteImport.update({
-  id: '/th/pricing',
-  path: '/th/pricing',
-  getParentRoute: () => PricingRoute,
-} as any)
-const PricingTrPricingRoute = PricingTrPricingRouteImport.update({
-  id: '/tr/pricing',
-  path: '/tr/pricing',
+const PricingViPricingRoute = PricingViPricingRouteImport.update({
+  id: '/vi/pricing',
+  path: '/vi/pricing',
   getParentRoute: () => PricingRoute,
 } as any)
 const PricingZhPricingRoute = PricingZhPricingRouteImport.update({
@@ -878,74 +631,9 @@ const PricingZhPricingRoute = PricingZhPricingRouteImport.update({
   path: '/zh/pricing',
   getParentRoute: () => PricingRoute,
 } as any)
-const TeamsArTeamsRoute = TeamsArTeamsRouteImport.update({
-  id: '/ar/teams',
-  path: '/ar/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsDeTeamsRoute = TeamsDeTeamsRouteImport.update({
-  id: '/de/teams',
-  path: '/de/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsEsTeamsRoute = TeamsEsTeamsRouteImport.update({
-  id: '/es/teams',
-  path: '/es/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsFrTeamsRoute = TeamsFrTeamsRouteImport.update({
-  id: '/fr/teams',
-  path: '/fr/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsHeTeamsRoute = TeamsHeTeamsRouteImport.update({
-  id: '/he/teams',
-  path: '/he/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsItTeamsRoute = TeamsItTeamsRouteImport.update({
-  id: '/it/teams',
-  path: '/it/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsJaTeamsRoute = TeamsJaTeamsRouteImport.update({
-  id: '/ja/teams',
-  path: '/ja/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsKoTeamsRoute = TeamsKoTeamsRouteImport.update({
-  id: '/ko/teams',
-  path: '/ko/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsNlTeamsRoute = TeamsNlTeamsRouteImport.update({
-  id: '/nl/teams',
-  path: '/nl/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsPlTeamsRoute = TeamsPlTeamsRouteImport.update({
-  id: '/pl/teams',
-  path: '/pl/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsPtTeamsRoute = TeamsPtTeamsRouteImport.update({
-  id: '/pt/teams',
-  path: '/pt/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsRuTeamsRoute = TeamsRuTeamsRouteImport.update({
-  id: '/ru/teams',
-  path: '/ru/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsThTeamsRoute = TeamsThTeamsRouteImport.update({
-  id: '/th/teams',
-  path: '/th/teams',
-  getParentRoute: () => TeamsRoute,
-} as any)
-const TeamsTrTeamsRoute = TeamsTrTeamsRouteImport.update({
-  id: '/tr/teams',
-  path: '/tr/teams',
+const TeamsViTeamsRoute = TeamsViTeamsRouteImport.update({
+  id: '/vi/teams',
+  path: '/vi/teams',
   getParentRoute: () => TeamsRoute,
 } as any)
 const TeamsZhTeamsRoute = TeamsZhTeamsRouteImport.update({
@@ -2078,20 +1766,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/jwks.json': typeof DotwellKnownJwksDotjsonRoute
   '/contact': typeof ContactContactRoute
-  '/ar': typeof HomeArRoute
-  '/de': typeof HomeDeRoute
-  '/es': typeof HomeEsRoute
-  '/fr': typeof HomeFrRoute
-  '/he': typeof HomeHeRoute
-  '/it': typeof HomeItRoute
-  '/ja': typeof HomeJaRoute
-  '/ko': typeof HomeKoRoute
-  '/nl': typeof HomeNlRoute
-  '/pl': typeof HomePlRoute
-  '/pt': typeof HomePtRoute
-  '/ru': typeof HomeRuRoute
-  '/th': typeof HomeThRoute
-  '/tr': typeof HomeTrRoute
+  '/vi': typeof HomeViRoute
   '/zh': typeof HomeZhRoute
   '/pricing': typeof PricingPricingRoute
   '/teams': typeof TeamsTeamsRoute
@@ -2131,50 +1806,11 @@ export interface FileRoutesByFullPath {
   '/news/': typeof NewsIndexRoute
   '/plugins/': typeof PluginsIndexRoute
   '/providers/': typeof ProvidersIndexRoute
-  '/ar/contact': typeof ContactArContactRoute
-  '/de/contact': typeof ContactDeContactRoute
-  '/es/contact': typeof ContactEsContactRoute
-  '/fr/contact': typeof ContactFrContactRoute
-  '/he/contact': typeof ContactHeContactRoute
-  '/it/contact': typeof ContactItContactRoute
-  '/ja/contact': typeof ContactJaContactRoute
-  '/ko/contact': typeof ContactKoContactRoute
-  '/nl/contact': typeof ContactNlContactRoute
-  '/pl/contact': typeof ContactPlContactRoute
-  '/pt/contact': typeof ContactPtContactRoute
-  '/ru/contact': typeof ContactRuContactRoute
-  '/th/contact': typeof ContactThContactRoute
-  '/tr/contact': typeof ContactTrContactRoute
+  '/vi/contact': typeof ContactViContactRoute
   '/zh/contact': typeof ContactZhContactRoute
-  '/ar/pricing': typeof PricingArPricingRoute
-  '/de/pricing': typeof PricingDePricingRoute
-  '/es/pricing': typeof PricingEsPricingRoute
-  '/fr/pricing': typeof PricingFrPricingRoute
-  '/he/pricing': typeof PricingHePricingRoute
-  '/it/pricing': typeof PricingItPricingRoute
-  '/ja/pricing': typeof PricingJaPricingRoute
-  '/ko/pricing': typeof PricingKoPricingRoute
-  '/nl/pricing': typeof PricingNlPricingRoute
-  '/pl/pricing': typeof PricingPlPricingRoute
-  '/pt/pricing': typeof PricingPtPricingRoute
-  '/ru/pricing': typeof PricingRuPricingRoute
-  '/th/pricing': typeof PricingThPricingRoute
-  '/tr/pricing': typeof PricingTrPricingRoute
+  '/vi/pricing': typeof PricingViPricingRoute
   '/zh/pricing': typeof PricingZhPricingRoute
-  '/ar/teams': typeof TeamsArTeamsRoute
-  '/de/teams': typeof TeamsDeTeamsRoute
-  '/es/teams': typeof TeamsEsTeamsRoute
-  '/fr/teams': typeof TeamsFrTeamsRoute
-  '/he/teams': typeof TeamsHeTeamsRoute
-  '/it/teams': typeof TeamsItTeamsRoute
-  '/ja/teams': typeof TeamsJaTeamsRoute
-  '/ko/teams': typeof TeamsKoTeamsRoute
-  '/nl/teams': typeof TeamsNlTeamsRoute
-  '/pl/teams': typeof TeamsPlTeamsRoute
-  '/pt/teams': typeof TeamsPtTeamsRoute
-  '/ru/teams': typeof TeamsRuTeamsRoute
-  '/th/teams': typeof TeamsThTeamsRoute
-  '/tr/teams': typeof TeamsTrTeamsRoute
+  '/vi/teams': typeof TeamsViTeamsRoute
   '/zh/teams': typeof TeamsZhTeamsRoute
   '/api/browser/$': typeof ApiBrowserSplatRoute
   '/download/$platform/latest': typeof DownloadPlatformLatestRoute
@@ -2402,20 +2038,7 @@ export interface FileRoutesByTo {
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/jwks.json': typeof DotwellKnownJwksDotjsonRoute
   '/contact': typeof ContactContactRoute
-  '/ar': typeof HomeArRoute
-  '/de': typeof HomeDeRoute
-  '/es': typeof HomeEsRoute
-  '/fr': typeof HomeFrRoute
-  '/he': typeof HomeHeRoute
-  '/it': typeof HomeItRoute
-  '/ja': typeof HomeJaRoute
-  '/ko': typeof HomeKoRoute
-  '/nl': typeof HomeNlRoute
-  '/pl': typeof HomePlRoute
-  '/pt': typeof HomePtRoute
-  '/ru': typeof HomeRuRoute
-  '/th': typeof HomeThRoute
-  '/tr': typeof HomeTrRoute
+  '/vi': typeof HomeViRoute
   '/zh': typeof HomeZhRoute
   '/pricing': typeof PricingPricingRoute
   '/teams': typeof TeamsTeamsRoute
@@ -2455,50 +2078,11 @@ export interface FileRoutesByTo {
   '/news': typeof NewsIndexRoute
   '/plugins': typeof PluginsIndexRoute
   '/providers': typeof ProvidersIndexRoute
-  '/ar/contact': typeof ContactArContactRoute
-  '/de/contact': typeof ContactDeContactRoute
-  '/es/contact': typeof ContactEsContactRoute
-  '/fr/contact': typeof ContactFrContactRoute
-  '/he/contact': typeof ContactHeContactRoute
-  '/it/contact': typeof ContactItContactRoute
-  '/ja/contact': typeof ContactJaContactRoute
-  '/ko/contact': typeof ContactKoContactRoute
-  '/nl/contact': typeof ContactNlContactRoute
-  '/pl/contact': typeof ContactPlContactRoute
-  '/pt/contact': typeof ContactPtContactRoute
-  '/ru/contact': typeof ContactRuContactRoute
-  '/th/contact': typeof ContactThContactRoute
-  '/tr/contact': typeof ContactTrContactRoute
+  '/vi/contact': typeof ContactViContactRoute
   '/zh/contact': typeof ContactZhContactRoute
-  '/ar/pricing': typeof PricingArPricingRoute
-  '/de/pricing': typeof PricingDePricingRoute
-  '/es/pricing': typeof PricingEsPricingRoute
-  '/fr/pricing': typeof PricingFrPricingRoute
-  '/he/pricing': typeof PricingHePricingRoute
-  '/it/pricing': typeof PricingItPricingRoute
-  '/ja/pricing': typeof PricingJaPricingRoute
-  '/ko/pricing': typeof PricingKoPricingRoute
-  '/nl/pricing': typeof PricingNlPricingRoute
-  '/pl/pricing': typeof PricingPlPricingRoute
-  '/pt/pricing': typeof PricingPtPricingRoute
-  '/ru/pricing': typeof PricingRuPricingRoute
-  '/th/pricing': typeof PricingThPricingRoute
-  '/tr/pricing': typeof PricingTrPricingRoute
+  '/vi/pricing': typeof PricingViPricingRoute
   '/zh/pricing': typeof PricingZhPricingRoute
-  '/ar/teams': typeof TeamsArTeamsRoute
-  '/de/teams': typeof TeamsDeTeamsRoute
-  '/es/teams': typeof TeamsEsTeamsRoute
-  '/fr/teams': typeof TeamsFrTeamsRoute
-  '/he/teams': typeof TeamsHeTeamsRoute
-  '/it/teams': typeof TeamsItTeamsRoute
-  '/ja/teams': typeof TeamsJaTeamsRoute
-  '/ko/teams': typeof TeamsKoTeamsRoute
-  '/nl/teams': typeof TeamsNlTeamsRoute
-  '/pl/teams': typeof TeamsPlTeamsRoute
-  '/pt/teams': typeof TeamsPtTeamsRoute
-  '/ru/teams': typeof TeamsRuTeamsRoute
-  '/th/teams': typeof TeamsThTeamsRoute
-  '/tr/teams': typeof TeamsTrTeamsRoute
+  '/vi/teams': typeof TeamsViTeamsRoute
   '/zh/teams': typeof TeamsZhTeamsRoute
   '/api/browser/$': typeof ApiBrowserSplatRoute
   '/download/$platform/latest': typeof DownloadPlatformLatestRoute
@@ -2730,20 +2314,7 @@ export interface FileRoutesById {
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/jwks.json': typeof DotwellKnownJwksDotjsonRoute
   '/_contact/contact': typeof ContactContactRoute
-  '/_home/ar': typeof HomeArRoute
-  '/_home/de': typeof HomeDeRoute
-  '/_home/es': typeof HomeEsRoute
-  '/_home/fr': typeof HomeFrRoute
-  '/_home/he': typeof HomeHeRoute
-  '/_home/it': typeof HomeItRoute
-  '/_home/ja': typeof HomeJaRoute
-  '/_home/ko': typeof HomeKoRoute
-  '/_home/nl': typeof HomeNlRoute
-  '/_home/pl': typeof HomePlRoute
-  '/_home/pt': typeof HomePtRoute
-  '/_home/ru': typeof HomeRuRoute
-  '/_home/th': typeof HomeThRoute
-  '/_home/tr': typeof HomeTrRoute
+  '/_home/vi': typeof HomeViRoute
   '/_home/zh': typeof HomeZhRoute
   '/_pricing/pricing': typeof PricingPricingRoute
   '/_teams/teams': typeof TeamsTeamsRoute
@@ -2784,50 +2355,11 @@ export interface FileRoutesById {
   '/news/': typeof NewsIndexRoute
   '/plugins/': typeof PluginsIndexRoute
   '/providers/': typeof ProvidersIndexRoute
-  '/_contact/ar/contact': typeof ContactArContactRoute
-  '/_contact/de/contact': typeof ContactDeContactRoute
-  '/_contact/es/contact': typeof ContactEsContactRoute
-  '/_contact/fr/contact': typeof ContactFrContactRoute
-  '/_contact/he/contact': typeof ContactHeContactRoute
-  '/_contact/it/contact': typeof ContactItContactRoute
-  '/_contact/ja/contact': typeof ContactJaContactRoute
-  '/_contact/ko/contact': typeof ContactKoContactRoute
-  '/_contact/nl/contact': typeof ContactNlContactRoute
-  '/_contact/pl/contact': typeof ContactPlContactRoute
-  '/_contact/pt/contact': typeof ContactPtContactRoute
-  '/_contact/ru/contact': typeof ContactRuContactRoute
-  '/_contact/th/contact': typeof ContactThContactRoute
-  '/_contact/tr/contact': typeof ContactTrContactRoute
+  '/_contact/vi/contact': typeof ContactViContactRoute
   '/_contact/zh/contact': typeof ContactZhContactRoute
-  '/_pricing/ar/pricing': typeof PricingArPricingRoute
-  '/_pricing/de/pricing': typeof PricingDePricingRoute
-  '/_pricing/es/pricing': typeof PricingEsPricingRoute
-  '/_pricing/fr/pricing': typeof PricingFrPricingRoute
-  '/_pricing/he/pricing': typeof PricingHePricingRoute
-  '/_pricing/it/pricing': typeof PricingItPricingRoute
-  '/_pricing/ja/pricing': typeof PricingJaPricingRoute
-  '/_pricing/ko/pricing': typeof PricingKoPricingRoute
-  '/_pricing/nl/pricing': typeof PricingNlPricingRoute
-  '/_pricing/pl/pricing': typeof PricingPlPricingRoute
-  '/_pricing/pt/pricing': typeof PricingPtPricingRoute
-  '/_pricing/ru/pricing': typeof PricingRuPricingRoute
-  '/_pricing/th/pricing': typeof PricingThPricingRoute
-  '/_pricing/tr/pricing': typeof PricingTrPricingRoute
+  '/_pricing/vi/pricing': typeof PricingViPricingRoute
   '/_pricing/zh/pricing': typeof PricingZhPricingRoute
-  '/_teams/ar/teams': typeof TeamsArTeamsRoute
-  '/_teams/de/teams': typeof TeamsDeTeamsRoute
-  '/_teams/es/teams': typeof TeamsEsTeamsRoute
-  '/_teams/fr/teams': typeof TeamsFrTeamsRoute
-  '/_teams/he/teams': typeof TeamsHeTeamsRoute
-  '/_teams/it/teams': typeof TeamsItTeamsRoute
-  '/_teams/ja/teams': typeof TeamsJaTeamsRoute
-  '/_teams/ko/teams': typeof TeamsKoTeamsRoute
-  '/_teams/nl/teams': typeof TeamsNlTeamsRoute
-  '/_teams/pl/teams': typeof TeamsPlTeamsRoute
-  '/_teams/pt/teams': typeof TeamsPtTeamsRoute
-  '/_teams/ru/teams': typeof TeamsRuTeamsRoute
-  '/_teams/th/teams': typeof TeamsThTeamsRoute
-  '/_teams/tr/teams': typeof TeamsTrTeamsRoute
+  '/_teams/vi/teams': typeof TeamsViTeamsRoute
   '/_teams/zh/teams': typeof TeamsZhTeamsRoute
   '/api/browser/$': typeof ApiBrowserSplatRoute
   '/download/$platform_/latest': typeof DownloadPlatformLatestRoute
@@ -3057,20 +2589,7 @@ export interface FileRouteTypes {
     | '/.well-known/apple-app-site-association'
     | '/.well-known/jwks.json'
     | '/contact'
-    | '/ar'
-    | '/de'
-    | '/es'
-    | '/fr'
-    | '/he'
-    | '/it'
-    | '/ja'
-    | '/ko'
-    | '/nl'
-    | '/pl'
-    | '/pt'
-    | '/ru'
-    | '/th'
-    | '/tr'
+    | '/vi'
     | '/zh'
     | '/pricing'
     | '/teams'
@@ -3110,50 +2629,11 @@ export interface FileRouteTypes {
     | '/news/'
     | '/plugins/'
     | '/providers/'
-    | '/ar/contact'
-    | '/de/contact'
-    | '/es/contact'
-    | '/fr/contact'
-    | '/he/contact'
-    | '/it/contact'
-    | '/ja/contact'
-    | '/ko/contact'
-    | '/nl/contact'
-    | '/pl/contact'
-    | '/pt/contact'
-    | '/ru/contact'
-    | '/th/contact'
-    | '/tr/contact'
+    | '/vi/contact'
     | '/zh/contact'
-    | '/ar/pricing'
-    | '/de/pricing'
-    | '/es/pricing'
-    | '/fr/pricing'
-    | '/he/pricing'
-    | '/it/pricing'
-    | '/ja/pricing'
-    | '/ko/pricing'
-    | '/nl/pricing'
-    | '/pl/pricing'
-    | '/pt/pricing'
-    | '/ru/pricing'
-    | '/th/pricing'
-    | '/tr/pricing'
+    | '/vi/pricing'
     | '/zh/pricing'
-    | '/ar/teams'
-    | '/de/teams'
-    | '/es/teams'
-    | '/fr/teams'
-    | '/he/teams'
-    | '/it/teams'
-    | '/ja/teams'
-    | '/ko/teams'
-    | '/nl/teams'
-    | '/pl/teams'
-    | '/pt/teams'
-    | '/ru/teams'
-    | '/th/teams'
-    | '/tr/teams'
+    | '/vi/teams'
     | '/zh/teams'
     | '/api/browser/$'
     | '/download/$platform/latest'
@@ -3381,20 +2861,7 @@ export interface FileRouteTypes {
     | '/.well-known/apple-app-site-association'
     | '/.well-known/jwks.json'
     | '/contact'
-    | '/ar'
-    | '/de'
-    | '/es'
-    | '/fr'
-    | '/he'
-    | '/it'
-    | '/ja'
-    | '/ko'
-    | '/nl'
-    | '/pl'
-    | '/pt'
-    | '/ru'
-    | '/th'
-    | '/tr'
+    | '/vi'
     | '/zh'
     | '/pricing'
     | '/teams'
@@ -3434,50 +2901,11 @@ export interface FileRouteTypes {
     | '/news'
     | '/plugins'
     | '/providers'
-    | '/ar/contact'
-    | '/de/contact'
-    | '/es/contact'
-    | '/fr/contact'
-    | '/he/contact'
-    | '/it/contact'
-    | '/ja/contact'
-    | '/ko/contact'
-    | '/nl/contact'
-    | '/pl/contact'
-    | '/pt/contact'
-    | '/ru/contact'
-    | '/th/contact'
-    | '/tr/contact'
+    | '/vi/contact'
     | '/zh/contact'
-    | '/ar/pricing'
-    | '/de/pricing'
-    | '/es/pricing'
-    | '/fr/pricing'
-    | '/he/pricing'
-    | '/it/pricing'
-    | '/ja/pricing'
-    | '/ko/pricing'
-    | '/nl/pricing'
-    | '/pl/pricing'
-    | '/pt/pricing'
-    | '/ru/pricing'
-    | '/th/pricing'
-    | '/tr/pricing'
+    | '/vi/pricing'
     | '/zh/pricing'
-    | '/ar/teams'
-    | '/de/teams'
-    | '/es/teams'
-    | '/fr/teams'
-    | '/he/teams'
-    | '/it/teams'
-    | '/ja/teams'
-    | '/ko/teams'
-    | '/nl/teams'
-    | '/pl/teams'
-    | '/pt/teams'
-    | '/ru/teams'
-    | '/th/teams'
-    | '/tr/teams'
+    | '/vi/teams'
     | '/zh/teams'
     | '/api/browser/$'
     | '/download/$platform/latest'
@@ -3708,20 +3136,7 @@ export interface FileRouteTypes {
     | '/.well-known/apple-app-site-association'
     | '/.well-known/jwks.json'
     | '/_contact/contact'
-    | '/_home/ar'
-    | '/_home/de'
-    | '/_home/es'
-    | '/_home/fr'
-    | '/_home/he'
-    | '/_home/it'
-    | '/_home/ja'
-    | '/_home/ko'
-    | '/_home/nl'
-    | '/_home/pl'
-    | '/_home/pt'
-    | '/_home/ru'
-    | '/_home/th'
-    | '/_home/tr'
+    | '/_home/vi'
     | '/_home/zh'
     | '/_pricing/pricing'
     | '/_teams/teams'
@@ -3762,50 +3177,11 @@ export interface FileRouteTypes {
     | '/news/'
     | '/plugins/'
     | '/providers/'
-    | '/_contact/ar/contact'
-    | '/_contact/de/contact'
-    | '/_contact/es/contact'
-    | '/_contact/fr/contact'
-    | '/_contact/he/contact'
-    | '/_contact/it/contact'
-    | '/_contact/ja/contact'
-    | '/_contact/ko/contact'
-    | '/_contact/nl/contact'
-    | '/_contact/pl/contact'
-    | '/_contact/pt/contact'
-    | '/_contact/ru/contact'
-    | '/_contact/th/contact'
-    | '/_contact/tr/contact'
+    | '/_contact/vi/contact'
     | '/_contact/zh/contact'
-    | '/_pricing/ar/pricing'
-    | '/_pricing/de/pricing'
-    | '/_pricing/es/pricing'
-    | '/_pricing/fr/pricing'
-    | '/_pricing/he/pricing'
-    | '/_pricing/it/pricing'
-    | '/_pricing/ja/pricing'
-    | '/_pricing/ko/pricing'
-    | '/_pricing/nl/pricing'
-    | '/_pricing/pl/pricing'
-    | '/_pricing/pt/pricing'
-    | '/_pricing/ru/pricing'
-    | '/_pricing/th/pricing'
-    | '/_pricing/tr/pricing'
+    | '/_pricing/vi/pricing'
     | '/_pricing/zh/pricing'
-    | '/_teams/ar/teams'
-    | '/_teams/de/teams'
-    | '/_teams/es/teams'
-    | '/_teams/fr/teams'
-    | '/_teams/he/teams'
-    | '/_teams/it/teams'
-    | '/_teams/ja/teams'
-    | '/_teams/ko/teams'
-    | '/_teams/nl/teams'
-    | '/_teams/pl/teams'
-    | '/_teams/pt/teams'
-    | '/_teams/ru/teams'
-    | '/_teams/th/teams'
-    | '/_teams/tr/teams'
+    | '/_teams/vi/teams'
     | '/_teams/zh/teams'
     | '/api/browser/$'
     | '/download/$platform_/latest'
@@ -4417,102 +3793,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof HomeIndexRouteImport
       parentRoute: typeof HomeRoute
     }
-    '/_home/ar': {
-      id: '/_home/ar'
-      path: '/ar'
-      fullPath: '/ar'
-      preLoaderRoute: typeof HomeArRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/de': {
-      id: '/_home/de'
-      path: '/de'
-      fullPath: '/de'
-      preLoaderRoute: typeof HomeDeRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/es': {
-      id: '/_home/es'
-      path: '/es'
-      fullPath: '/es'
-      preLoaderRoute: typeof HomeEsRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/fr': {
-      id: '/_home/fr'
-      path: '/fr'
-      fullPath: '/fr'
-      preLoaderRoute: typeof HomeFrRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/he': {
-      id: '/_home/he'
-      path: '/he'
-      fullPath: '/he'
-      preLoaderRoute: typeof HomeHeRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/it': {
-      id: '/_home/it'
-      path: '/it'
-      fullPath: '/it'
-      preLoaderRoute: typeof HomeItRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/ja': {
-      id: '/_home/ja'
-      path: '/ja'
-      fullPath: '/ja'
-      preLoaderRoute: typeof HomeJaRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/ko': {
-      id: '/_home/ko'
-      path: '/ko'
-      fullPath: '/ko'
-      preLoaderRoute: typeof HomeKoRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/nl': {
-      id: '/_home/nl'
-      path: '/nl'
-      fullPath: '/nl'
-      preLoaderRoute: typeof HomeNlRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/pl': {
-      id: '/_home/pl'
-      path: '/pl'
-      fullPath: '/pl'
-      preLoaderRoute: typeof HomePlRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/pt': {
-      id: '/_home/pt'
-      path: '/pt'
-      fullPath: '/pt'
-      preLoaderRoute: typeof HomePtRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/ru': {
-      id: '/_home/ru'
-      path: '/ru'
-      fullPath: '/ru'
-      preLoaderRoute: typeof HomeRuRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/th': {
-      id: '/_home/th'
-      path: '/th'
-      fullPath: '/th'
-      preLoaderRoute: typeof HomeThRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/tr': {
-      id: '/_home/tr'
-      path: '/tr'
-      fullPath: '/tr'
-      preLoaderRoute: typeof HomeTrRouteImport
+    '/_home/vi': {
+      id: '/_home/vi'
+      path: '/vi'
+      fullPath: '/vi'
+      preLoaderRoute: typeof HomeViRouteImport
       parentRoute: typeof HomeRoute
     }
     '/_home/zh': {
@@ -4788,102 +4073,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1MeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_contact/ar/contact': {
-      id: '/_contact/ar/contact'
-      path: '/ar/contact'
-      fullPath: '/ar/contact'
-      preLoaderRoute: typeof ContactArContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/de/contact': {
-      id: '/_contact/de/contact'
-      path: '/de/contact'
-      fullPath: '/de/contact'
-      preLoaderRoute: typeof ContactDeContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/es/contact': {
-      id: '/_contact/es/contact'
-      path: '/es/contact'
-      fullPath: '/es/contact'
-      preLoaderRoute: typeof ContactEsContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/fr/contact': {
-      id: '/_contact/fr/contact'
-      path: '/fr/contact'
-      fullPath: '/fr/contact'
-      preLoaderRoute: typeof ContactFrContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/he/contact': {
-      id: '/_contact/he/contact'
-      path: '/he/contact'
-      fullPath: '/he/contact'
-      preLoaderRoute: typeof ContactHeContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/it/contact': {
-      id: '/_contact/it/contact'
-      path: '/it/contact'
-      fullPath: '/it/contact'
-      preLoaderRoute: typeof ContactItContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/ja/contact': {
-      id: '/_contact/ja/contact'
-      path: '/ja/contact'
-      fullPath: '/ja/contact'
-      preLoaderRoute: typeof ContactJaContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/ko/contact': {
-      id: '/_contact/ko/contact'
-      path: '/ko/contact'
-      fullPath: '/ko/contact'
-      preLoaderRoute: typeof ContactKoContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/nl/contact': {
-      id: '/_contact/nl/contact'
-      path: '/nl/contact'
-      fullPath: '/nl/contact'
-      preLoaderRoute: typeof ContactNlContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/pl/contact': {
-      id: '/_contact/pl/contact'
-      path: '/pl/contact'
-      fullPath: '/pl/contact'
-      preLoaderRoute: typeof ContactPlContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/pt/contact': {
-      id: '/_contact/pt/contact'
-      path: '/pt/contact'
-      fullPath: '/pt/contact'
-      preLoaderRoute: typeof ContactPtContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/ru/contact': {
-      id: '/_contact/ru/contact'
-      path: '/ru/contact'
-      fullPath: '/ru/contact'
-      preLoaderRoute: typeof ContactRuContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/th/contact': {
-      id: '/_contact/th/contact'
-      path: '/th/contact'
-      fullPath: '/th/contact'
-      preLoaderRoute: typeof ContactThContactRouteImport
-      parentRoute: typeof ContactRoute
-    }
-    '/_contact/tr/contact': {
-      id: '/_contact/tr/contact'
-      path: '/tr/contact'
-      fullPath: '/tr/contact'
-      preLoaderRoute: typeof ContactTrContactRouteImport
+    '/_contact/vi/contact': {
+      id: '/_contact/vi/contact'
+      path: '/vi/contact'
+      fullPath: '/vi/contact'
+      preLoaderRoute: typeof ContactViContactRouteImport
       parentRoute: typeof ContactRoute
     }
     '/_contact/zh/contact': {
@@ -4893,102 +4087,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof ContactZhContactRouteImport
       parentRoute: typeof ContactRoute
     }
-    '/_pricing/ar/pricing': {
-      id: '/_pricing/ar/pricing'
-      path: '/ar/pricing'
-      fullPath: '/ar/pricing'
-      preLoaderRoute: typeof PricingArPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/de/pricing': {
-      id: '/_pricing/de/pricing'
-      path: '/de/pricing'
-      fullPath: '/de/pricing'
-      preLoaderRoute: typeof PricingDePricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/es/pricing': {
-      id: '/_pricing/es/pricing'
-      path: '/es/pricing'
-      fullPath: '/es/pricing'
-      preLoaderRoute: typeof PricingEsPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/fr/pricing': {
-      id: '/_pricing/fr/pricing'
-      path: '/fr/pricing'
-      fullPath: '/fr/pricing'
-      preLoaderRoute: typeof PricingFrPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/he/pricing': {
-      id: '/_pricing/he/pricing'
-      path: '/he/pricing'
-      fullPath: '/he/pricing'
-      preLoaderRoute: typeof PricingHePricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/it/pricing': {
-      id: '/_pricing/it/pricing'
-      path: '/it/pricing'
-      fullPath: '/it/pricing'
-      preLoaderRoute: typeof PricingItPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/ja/pricing': {
-      id: '/_pricing/ja/pricing'
-      path: '/ja/pricing'
-      fullPath: '/ja/pricing'
-      preLoaderRoute: typeof PricingJaPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/ko/pricing': {
-      id: '/_pricing/ko/pricing'
-      path: '/ko/pricing'
-      fullPath: '/ko/pricing'
-      preLoaderRoute: typeof PricingKoPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/nl/pricing': {
-      id: '/_pricing/nl/pricing'
-      path: '/nl/pricing'
-      fullPath: '/nl/pricing'
-      preLoaderRoute: typeof PricingNlPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/pl/pricing': {
-      id: '/_pricing/pl/pricing'
-      path: '/pl/pricing'
-      fullPath: '/pl/pricing'
-      preLoaderRoute: typeof PricingPlPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/pt/pricing': {
-      id: '/_pricing/pt/pricing'
-      path: '/pt/pricing'
-      fullPath: '/pt/pricing'
-      preLoaderRoute: typeof PricingPtPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/ru/pricing': {
-      id: '/_pricing/ru/pricing'
-      path: '/ru/pricing'
-      fullPath: '/ru/pricing'
-      preLoaderRoute: typeof PricingRuPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/th/pricing': {
-      id: '/_pricing/th/pricing'
-      path: '/th/pricing'
-      fullPath: '/th/pricing'
-      preLoaderRoute: typeof PricingThPricingRouteImport
-      parentRoute: typeof PricingRoute
-    }
-    '/_pricing/tr/pricing': {
-      id: '/_pricing/tr/pricing'
-      path: '/tr/pricing'
-      fullPath: '/tr/pricing'
-      preLoaderRoute: typeof PricingTrPricingRouteImport
+    '/_pricing/vi/pricing': {
+      id: '/_pricing/vi/pricing'
+      path: '/vi/pricing'
+      fullPath: '/vi/pricing'
+      preLoaderRoute: typeof PricingViPricingRouteImport
       parentRoute: typeof PricingRoute
     }
     '/_pricing/zh/pricing': {
@@ -4998,102 +4101,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof PricingZhPricingRouteImport
       parentRoute: typeof PricingRoute
     }
-    '/_teams/ar/teams': {
-      id: '/_teams/ar/teams'
-      path: '/ar/teams'
-      fullPath: '/ar/teams'
-      preLoaderRoute: typeof TeamsArTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/de/teams': {
-      id: '/_teams/de/teams'
-      path: '/de/teams'
-      fullPath: '/de/teams'
-      preLoaderRoute: typeof TeamsDeTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/es/teams': {
-      id: '/_teams/es/teams'
-      path: '/es/teams'
-      fullPath: '/es/teams'
-      preLoaderRoute: typeof TeamsEsTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/fr/teams': {
-      id: '/_teams/fr/teams'
-      path: '/fr/teams'
-      fullPath: '/fr/teams'
-      preLoaderRoute: typeof TeamsFrTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/he/teams': {
-      id: '/_teams/he/teams'
-      path: '/he/teams'
-      fullPath: '/he/teams'
-      preLoaderRoute: typeof TeamsHeTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/it/teams': {
-      id: '/_teams/it/teams'
-      path: '/it/teams'
-      fullPath: '/it/teams'
-      preLoaderRoute: typeof TeamsItTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/ja/teams': {
-      id: '/_teams/ja/teams'
-      path: '/ja/teams'
-      fullPath: '/ja/teams'
-      preLoaderRoute: typeof TeamsJaTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/ko/teams': {
-      id: '/_teams/ko/teams'
-      path: '/ko/teams'
-      fullPath: '/ko/teams'
-      preLoaderRoute: typeof TeamsKoTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/nl/teams': {
-      id: '/_teams/nl/teams'
-      path: '/nl/teams'
-      fullPath: '/nl/teams'
-      preLoaderRoute: typeof TeamsNlTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/pl/teams': {
-      id: '/_teams/pl/teams'
-      path: '/pl/teams'
-      fullPath: '/pl/teams'
-      preLoaderRoute: typeof TeamsPlTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/pt/teams': {
-      id: '/_teams/pt/teams'
-      path: '/pt/teams'
-      fullPath: '/pt/teams'
-      preLoaderRoute: typeof TeamsPtTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/ru/teams': {
-      id: '/_teams/ru/teams'
-      path: '/ru/teams'
-      fullPath: '/ru/teams'
-      preLoaderRoute: typeof TeamsRuTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/th/teams': {
-      id: '/_teams/th/teams'
-      path: '/th/teams'
-      fullPath: '/th/teams'
-      preLoaderRoute: typeof TeamsThTeamsRouteImport
-      parentRoute: typeof TeamsRoute
-    }
-    '/_teams/tr/teams': {
-      id: '/_teams/tr/teams'
-      path: '/tr/teams'
-      fullPath: '/tr/teams'
-      preLoaderRoute: typeof TeamsTrTeamsRouteImport
+    '/_teams/vi/teams': {
+      id: '/_teams/vi/teams'
+      path: '/vi/teams'
+      fullPath: '/vi/teams'
+      preLoaderRoute: typeof TeamsViTeamsRouteImport
       parentRoute: typeof TeamsRoute
     }
     '/_teams/zh/teams': {
@@ -6522,39 +5534,13 @@ declare module '@tanstack/solid-router' {
 
 interface ContactRouteChildren {
   ContactContactRoute: typeof ContactContactRoute
-  ContactArContactRoute: typeof ContactArContactRoute
-  ContactDeContactRoute: typeof ContactDeContactRoute
-  ContactEsContactRoute: typeof ContactEsContactRoute
-  ContactFrContactRoute: typeof ContactFrContactRoute
-  ContactHeContactRoute: typeof ContactHeContactRoute
-  ContactItContactRoute: typeof ContactItContactRoute
-  ContactJaContactRoute: typeof ContactJaContactRoute
-  ContactKoContactRoute: typeof ContactKoContactRoute
-  ContactNlContactRoute: typeof ContactNlContactRoute
-  ContactPlContactRoute: typeof ContactPlContactRoute
-  ContactPtContactRoute: typeof ContactPtContactRoute
-  ContactRuContactRoute: typeof ContactRuContactRoute
-  ContactThContactRoute: typeof ContactThContactRoute
-  ContactTrContactRoute: typeof ContactTrContactRoute
+  ContactViContactRoute: typeof ContactViContactRoute
   ContactZhContactRoute: typeof ContactZhContactRoute
 }
 
 const ContactRouteChildren: ContactRouteChildren = {
   ContactContactRoute: ContactContactRoute,
-  ContactArContactRoute: ContactArContactRoute,
-  ContactDeContactRoute: ContactDeContactRoute,
-  ContactEsContactRoute: ContactEsContactRoute,
-  ContactFrContactRoute: ContactFrContactRoute,
-  ContactHeContactRoute: ContactHeContactRoute,
-  ContactItContactRoute: ContactItContactRoute,
-  ContactJaContactRoute: ContactJaContactRoute,
-  ContactKoContactRoute: ContactKoContactRoute,
-  ContactNlContactRoute: ContactNlContactRoute,
-  ContactPlContactRoute: ContactPlContactRoute,
-  ContactPtContactRoute: ContactPtContactRoute,
-  ContactRuContactRoute: ContactRuContactRoute,
-  ContactThContactRoute: ContactThContactRoute,
-  ContactTrContactRoute: ContactTrContactRoute,
+  ContactViContactRoute: ContactViContactRoute,
   ContactZhContactRoute: ContactZhContactRoute,
 }
 
@@ -6562,39 +5548,13 @@ const ContactRouteWithChildren =
   ContactRoute._addFileChildren(ContactRouteChildren)
 
 interface HomeRouteChildren {
-  HomeArRoute: typeof HomeArRoute
-  HomeDeRoute: typeof HomeDeRoute
-  HomeEsRoute: typeof HomeEsRoute
-  HomeFrRoute: typeof HomeFrRoute
-  HomeHeRoute: typeof HomeHeRoute
-  HomeItRoute: typeof HomeItRoute
-  HomeJaRoute: typeof HomeJaRoute
-  HomeKoRoute: typeof HomeKoRoute
-  HomeNlRoute: typeof HomeNlRoute
-  HomePlRoute: typeof HomePlRoute
-  HomePtRoute: typeof HomePtRoute
-  HomeRuRoute: typeof HomeRuRoute
-  HomeThRoute: typeof HomeThRoute
-  HomeTrRoute: typeof HomeTrRoute
+  HomeViRoute: typeof HomeViRoute
   HomeZhRoute: typeof HomeZhRoute
   HomeIndexRoute: typeof HomeIndexRoute
 }
 
 const HomeRouteChildren: HomeRouteChildren = {
-  HomeArRoute: HomeArRoute,
-  HomeDeRoute: HomeDeRoute,
-  HomeEsRoute: HomeEsRoute,
-  HomeFrRoute: HomeFrRoute,
-  HomeHeRoute: HomeHeRoute,
-  HomeItRoute: HomeItRoute,
-  HomeJaRoute: HomeJaRoute,
-  HomeKoRoute: HomeKoRoute,
-  HomeNlRoute: HomeNlRoute,
-  HomePlRoute: HomePlRoute,
-  HomePtRoute: HomePtRoute,
-  HomeRuRoute: HomeRuRoute,
-  HomeThRoute: HomeThRoute,
-  HomeTrRoute: HomeTrRoute,
+  HomeViRoute: HomeViRoute,
   HomeZhRoute: HomeZhRoute,
   HomeIndexRoute: HomeIndexRoute,
 }
@@ -6603,39 +5563,13 @@ const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
 
 interface PricingRouteChildren {
   PricingPricingRoute: typeof PricingPricingRoute
-  PricingArPricingRoute: typeof PricingArPricingRoute
-  PricingDePricingRoute: typeof PricingDePricingRoute
-  PricingEsPricingRoute: typeof PricingEsPricingRoute
-  PricingFrPricingRoute: typeof PricingFrPricingRoute
-  PricingHePricingRoute: typeof PricingHePricingRoute
-  PricingItPricingRoute: typeof PricingItPricingRoute
-  PricingJaPricingRoute: typeof PricingJaPricingRoute
-  PricingKoPricingRoute: typeof PricingKoPricingRoute
-  PricingNlPricingRoute: typeof PricingNlPricingRoute
-  PricingPlPricingRoute: typeof PricingPlPricingRoute
-  PricingPtPricingRoute: typeof PricingPtPricingRoute
-  PricingRuPricingRoute: typeof PricingRuPricingRoute
-  PricingThPricingRoute: typeof PricingThPricingRoute
-  PricingTrPricingRoute: typeof PricingTrPricingRoute
+  PricingViPricingRoute: typeof PricingViPricingRoute
   PricingZhPricingRoute: typeof PricingZhPricingRoute
 }
 
 const PricingRouteChildren: PricingRouteChildren = {
   PricingPricingRoute: PricingPricingRoute,
-  PricingArPricingRoute: PricingArPricingRoute,
-  PricingDePricingRoute: PricingDePricingRoute,
-  PricingEsPricingRoute: PricingEsPricingRoute,
-  PricingFrPricingRoute: PricingFrPricingRoute,
-  PricingHePricingRoute: PricingHePricingRoute,
-  PricingItPricingRoute: PricingItPricingRoute,
-  PricingJaPricingRoute: PricingJaPricingRoute,
-  PricingKoPricingRoute: PricingKoPricingRoute,
-  PricingNlPricingRoute: PricingNlPricingRoute,
-  PricingPlPricingRoute: PricingPlPricingRoute,
-  PricingPtPricingRoute: PricingPtPricingRoute,
-  PricingRuPricingRoute: PricingRuPricingRoute,
-  PricingThPricingRoute: PricingThPricingRoute,
-  PricingTrPricingRoute: PricingTrPricingRoute,
+  PricingViPricingRoute: PricingViPricingRoute,
   PricingZhPricingRoute: PricingZhPricingRoute,
 }
 
@@ -6644,39 +5578,13 @@ const PricingRouteWithChildren =
 
 interface TeamsRouteChildren {
   TeamsTeamsRoute: typeof TeamsTeamsRoute
-  TeamsArTeamsRoute: typeof TeamsArTeamsRoute
-  TeamsDeTeamsRoute: typeof TeamsDeTeamsRoute
-  TeamsEsTeamsRoute: typeof TeamsEsTeamsRoute
-  TeamsFrTeamsRoute: typeof TeamsFrTeamsRoute
-  TeamsHeTeamsRoute: typeof TeamsHeTeamsRoute
-  TeamsItTeamsRoute: typeof TeamsItTeamsRoute
-  TeamsJaTeamsRoute: typeof TeamsJaTeamsRoute
-  TeamsKoTeamsRoute: typeof TeamsKoTeamsRoute
-  TeamsNlTeamsRoute: typeof TeamsNlTeamsRoute
-  TeamsPlTeamsRoute: typeof TeamsPlTeamsRoute
-  TeamsPtTeamsRoute: typeof TeamsPtTeamsRoute
-  TeamsRuTeamsRoute: typeof TeamsRuTeamsRoute
-  TeamsThTeamsRoute: typeof TeamsThTeamsRoute
-  TeamsTrTeamsRoute: typeof TeamsTrTeamsRoute
+  TeamsViTeamsRoute: typeof TeamsViTeamsRoute
   TeamsZhTeamsRoute: typeof TeamsZhTeamsRoute
 }
 
 const TeamsRouteChildren: TeamsRouteChildren = {
   TeamsTeamsRoute: TeamsTeamsRoute,
-  TeamsArTeamsRoute: TeamsArTeamsRoute,
-  TeamsDeTeamsRoute: TeamsDeTeamsRoute,
-  TeamsEsTeamsRoute: TeamsEsTeamsRoute,
-  TeamsFrTeamsRoute: TeamsFrTeamsRoute,
-  TeamsHeTeamsRoute: TeamsHeTeamsRoute,
-  TeamsItTeamsRoute: TeamsItTeamsRoute,
-  TeamsJaTeamsRoute: TeamsJaTeamsRoute,
-  TeamsKoTeamsRoute: TeamsKoTeamsRoute,
-  TeamsNlTeamsRoute: TeamsNlTeamsRoute,
-  TeamsPlTeamsRoute: TeamsPlTeamsRoute,
-  TeamsPtTeamsRoute: TeamsPtTeamsRoute,
-  TeamsRuTeamsRoute: TeamsRuTeamsRoute,
-  TeamsThTeamsRoute: TeamsThTeamsRoute,
-  TeamsTrTeamsRoute: TeamsTrTeamsRoute,
+  TeamsViTeamsRoute: TeamsViTeamsRoute,
   TeamsZhTeamsRoute: TeamsZhTeamsRoute,
 }
 

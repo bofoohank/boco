@@ -1,3 +1,49 @@
+# Điều khoản của nhà cung cấp
+
+OpenBot không bán, bán lại hoặc trả phí sử dụng mô hình. CLI của mỗi nhà cung cấp đăng nhập bằng tài khoản hoặc khóa của bạn. Thỏa thuận giữa bạn và nhà cung cấp áp dụng cho mọi lần dùng. OpenBot không kiểm tra xem cách dùng của bạn có tuân theo điều khoản của nhà cung cấp hay không. Nhà cung cấp có thể giới hạn hoặc đóng tài khoản vi phạm.
+
+Trang này không phải tư vấn pháp lý. Nó cho biết OpenBot khởi động nhà cung cấp như thế nào và nhà cung cấp công bố điều gì.
+
+## Claude
+
+### Cách OpenBot chạy Claude
+
+- OpenBot dùng [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview). SDK khởi động Claude Code CLI (`claude`), rồi CLI gửi mọi yêu cầu đến Anthropic.
+- OpenBot tải `claude` từ gói npm của Anthropic cho nền tảng của bạn (`@anthropic-ai/claude-agent-sdk-<platform>`), kiểm tra hash npm `dist.integrity` và không sửa tệp thực thi. Nó chỉ tắt trình cập nhật của CLI cho bản sao đó. Nếu đặt `OPENBOT_CLAUDE_PATH`, OpenBot chạy tệp ở đường dẫn đó. Nếu chưa tải bản sao, nó chạy `claude` do bạn cài.
+- **Connect** ở hàng Claude chạy `claude auth login --claudeai`, mở trang đăng nhập của Anthropic trong trình duyệt. Bạn cũng có thể chạy `claude auth login` trong terminal. CLI giữ thông tin đăng nhập; OpenBot không đọc, sao chép hoặc lưu thông tin đó. OpenBot chạy `claude auth status` để cho biết Claude đã sẵn sàng hay chưa.
+- Trên máy chủ Linux không có trình duyệt, quản trị viên có thể đăng nhập Claude từ máy khác: máy chủ chạy `claude auth login --claudeai`, rồi OpenBot gửi mã trên trang Anthropic đến CLI trên máy chủ. Xem [máy chủ lưu trữ](hosted-servers.md).
+- Thành viên nhóm có thể gửi tin nhắn đến agent Claude trên máy hoặc máy chủ của bạn. Các lượt đó dùng phiên đăng nhập Claude của bạn.
+- OpenBot đặt `CLAUDE_CODE_ENTRYPOINT` thành `openbot`, hoặc `sdk-ts` khi có `ANTHROPIC_API_KEY`.
+
+### Anthropic công bố gì
+
+[Trang pháp lý và tuân thủ của Anthropic](https://code.claude.com/docs/en/legal-and-compliance), được đọc ngày 2026-10-06, có các trích dẫn nguyên văn dưới đây. Hãy đọc bản tiếng Anh để biết điều khoản chính xác:
+
+- "OAuth authentication is intended exclusively for purchasers of Claude Free, Pro, Max, Team, and Enterprise subscription plans and is designed to support ordinary use of Claude Code and other native Anthropic applications."
+- "Developers building products or services that interact with Claude's capabilities, including those using the Agent SDK, should use API key authentication through Claude Console or a supported cloud provider. Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, or Max plan credentials on behalf of their users."
+- "developers may not collect, store, or intermediate Claude.ai credentials or session tokens — sign-in to a Claude account must complete through Anthropic's own flow."
+- This does not "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription, including where a platform hosts Claude Code".
+- "Advertised usage limits for Pro and Max plans assume ordinary, individual usage of Claude Code and the Agent SDK."
+- "Anthropic reserves the right to take measures to enforce these restrictions and may do so without prior notice."
+
+Anthropic chưa xác nhận với dự án OpenBot rằng việc đăng nhập bằng gói thuê bao qua OpenBot được phép. Với trường hợp của bạn, Anthropic khuyên [liên hệ bộ phận bán hàng](https://www.anthropic.com/contact-sales).
+
+### Rủi ro theo cách dùng
+
+| Cách dùng | Rủi ro với gói thuê bao Claude |
+| --- | --- |
+| Tự làm việc trên máy của mình | Chưa rõ. Bạn đăng nhập vào CLI nguyên bản trên trang Anthropic, điều mà Anthropic cho phép. Tuy nhiên, OpenBot là sản phẩm Agent SDK và **Connect** bắt đầu đăng nhập Claude.ai từ OpenBot. Agent tự chạy có thể vượt quá mức dùng thông thường của một cá nhân. |
+| Đăng nhập bằng mã cho máy chủ từ máy khác | Cao hơn. OpenBot chuyển mã đăng nhập từ trình duyệt của bạn đến máy chủ. |
+| Thành viên nhóm dùng agent Claude trên máy chủ của bạn | Cao. Yêu cầu của người khác dùng gói của một người. |
+
+Anthropic cho biết sản phẩm Agent SDK nên dùng khóa Anthropic API, Amazon Bedrock, Google Cloud Agent Platform hoặc Microsoft Foundry. CLI ưu tiên các cách này hơn đăng nhập thuê bao (xem [thứ tự ưu tiên](https://code.claude.com/docs/en/authentication#authentication-precedence)); OpenBot chuyển môi trường của nó cho CLI. Đặt `ANTHROPIC_API_KEY` trong môi trường khởi động OpenBot hoặc trong khối `env` của `~/.claude/settings.json`. Với nhà cung cấp đám mây, xem [third-party integrations](https://code.claude.com/docs/en/third-party-integrations) của Anthropic.
+
+## Nhà cung cấp khác
+
+OpenBot chạy CLI của từng nhà cung cấp bằng tài khoản hoặc khóa của bạn, và điều khoản của nhà cung cấp đó áp dụng. Trước khi dùng gói thuê bao, hãy đọc quy định của họ về công cụ bên thứ ba.
+
+---
+
 # Provider terms
 
 OpenBot does not sell, resell or pay for model usage. Each provider CLI signs in with your own
