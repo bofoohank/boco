@@ -62,6 +62,6 @@ function dateLocale(language: AppLanguage, systemLocale: string): string {
 
 export type LayoutDirection = "ltr" | "rtl";
 
-export function localeDirection(_locale: TranslatedLocale): LayoutDirection {
+export function localeDirection(_locale: TranslatedLocale): "ltr" {
   return "ltr";
 }

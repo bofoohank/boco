@@ -1,11 +1,10 @@
-import { localeDirection } from "@openbot/i18n/mobile";
 import { DevSettings, I18nManager } from "react-native";
 import { reloadAppOnce } from "@/shared/lib/app-reload";
 import { showConfirmSheet } from "@/shared/lib/state-feedback";
-import { currentLocale, currentText } from "@/shared/lib/text";
+import { currentText } from "@/shared/lib/text";
 
 function syncLayoutDirection(): boolean {
-  const rightToLeft = localeDirection(currentLocale()) === "rtl";
+  const rightToLeft = false;
   I18nManager.allowRTL(rightToLeft);
   I18nManager.forceRTL(rightToLeft);
   return rightToLeft !== I18nManager.isRTL;
