@@ -739,16 +739,16 @@ try {
   };
 
   const firstSnapshot = await step(
-    "Refresh returns this host's snapshot in German",
+    "Refresh returns this host's snapshot in Vietnamese",
     async () => {
-      const { result, snapshot } = await send({ type: "refresh", language: "de-CH" });
+      const { result, snapshot } = await send({ type: "refresh", language: "vi-VN" });
       assert.equal(result.ok, true);
       const shown = ready(snapshot);
       assert.deepEqual(shown.servers, [
         { id: hostId, name: "Watch E2E Host", online: true, color: "#12b886", shape: "hexagone", watchKey },
       ]);
-      assert.equal(shown.language, "de");
-      assert.equal(shown.text["mobile.chat.approval.allow"], "Erlauben", "The text is not localized.");
+      assert.equal(shown.language, "vi");
+      assert.equal(shown.text["mobile.chat.approval.allow"], "Cho phép", "The text is not localized.");
       const byId = new Map(shown.agents.map((agent) => [agent.id, agent]));
       const approver = byId.get(agents.approver);
       assert.equal(approver?.state, "waiting");

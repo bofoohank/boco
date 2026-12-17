@@ -210,22 +210,23 @@ async function main(): Promise<void> {
         source: funnel.body.source,
         title: funnel.title,
         height: CHART_HEIGHT,
-        locale: "de",
-        formatLocale: "de-DE",
+        locale: "vi",
+        formatLocale: "vi-VN",
         scheme: "dark",
       });
       await waitForMessage(page, "shown");
       await page
         .waitForFunction(
-          () => globalThis.document.querySelector(".chart-view")?.textContent?.includes("Von erster Phase") === true,
+          () =>
+            globalThis.document.querySelector(".chart-view")?.textContent?.includes("So với giai đoạn đầu") === true,
           null,
           { timeout: WAIT_MS },
         )
         .catch(() => undefined);
       const text = await page.locator(".chart-view").innerText();
-      await page.screenshot({ path: join(OUT, "funnel-de.png") });
+      await page.screenshot({ path: join(OUT, "funnel-vi.png") });
       await page.close();
-      assert.match(text, /Von erster Phase/u);
+      assert.match(text, /So với giai đoạn đầu/u);
     });
 
     for (const id of TAP_CHARTS) {
