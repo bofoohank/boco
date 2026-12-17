@@ -2,7 +2,7 @@ import { join } from "node:path";
 import type { CentralAuthUser } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { app } from "electron";
-import { CentralAuthManager, readCentralAuthApiUrl, readMobileConnectApiUrl } from "./central-auth-manager";
+import { CentralAuthManager } from "./central-auth-manager";
 import type { CompanySignInBrowser } from "./company-sign-in-browser";
 import {
   createSecretStorage,
@@ -38,11 +38,7 @@ export function safeStorageCipher(
 }
 
 export function centralAuthApiUrl(): string {
-  if (BOCO_LOCAL_ONLY) return "http://127.0.0.1:9";
-  return readCentralAuthApiUrl(
-    process.env.OPENBOT_AUTH_API_URL,
-    app.isPackaged ? "https://api.openbot.run" : "http://127.0.0.1:3100",
-  );
+  return "http://127.0.0.1:9";
 }
 
 export function createCentralAuthManager(options: {
@@ -52,8 +48,8 @@ export function createCentralAuthManager(options: {
   const apiUrl = centralAuthApiUrl();
   return new CentralAuthManager({
     apiUrl,
-    localUser: BOCO_LOCAL_ONLY ? LOCAL_OWNER : null,
-    mobileConnectApiUrl: readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiUrl),
+    localUser: LOCAL_OWNER,
+    mobileConnectApiUrl: apiUrl,
     storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
     fetch: sessionFetch,
     ...safeStorageCipher("error.app.macSecureStorageUnavailable"),
