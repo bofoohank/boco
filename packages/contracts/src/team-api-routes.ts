@@ -11,6 +11,7 @@ export const TEAM_API_ROUTES = {
   compatibility: "/v1/compatibility",
   identity: "/v1/identity",
   events: "/v1/events",
+  localMobilePairing: "/v1/mobile-connect/pairing",
   me: "/v1/me",
   attachments: "/v1/attachments",
   attachment: (attachmentId: string) => `/v1/attachments/${segment(attachmentId)}`,

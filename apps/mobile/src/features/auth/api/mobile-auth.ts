@@ -4,23 +4,26 @@ import { AVATAR_IMAGE_LIMITS } from "@openbot/contracts/input-limits";
 import { OPENBOT_CONTROL_PLANE_ORIGIN } from "@openbot/contracts/invite-links";
 import { type AvatarColor, type CentralAuthUser, isAvatarColor } from "@openbot/contracts/ipc";
 import {
-  isMobileConnectDevelopmentHost,
   isMobileConnectHostBinding,
   type MobileConnectHostBinding,
+  parseLocalMobileConnectUrl,
   parseMobileConnectUrl,
   validateMobileConnectHostBinding,
 } from "@openbot/contracts/mobile-connect";
 import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { normalizeEmailAddress, normalizeOneTimeCode, validateProfileName } from "@openbot/contracts/validation";
 import type { MobileTextKey } from "@openbot/i18n/mobile";
 import { sourceText as englishSourceText } from "@openbot/i18n/source-english";
 import { accountBookmarkHeaders, rememberAccountBookmark } from "@openbot/team-client/account-bookmark";
 import { bytesToBase64Url } from "@openbot/team-client/base64";
+import { LocalMobileClient, type LocalMobileReply } from "@openbot/team-client/local-mobile-client";
 import * as Crypto from "expo-crypto";
 import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { z } from "zod";
+import { StrictUtf8Decoder } from "@/features/workspace/model/strict-utf8-decoder";
 import { isAndroid, isIOS } from "@/shared/lib/platform";
 import { currentText } from "@/shared/lib/text";
 import * as LockedKeychain from "../../../shared/lib/locked-keychain";
@@ -60,13 +63,85 @@ export interface MobileSession {
   user: CentralAuthUser;
   host?: MobileConnectHostBinding;
   signIn?: AccountSignIn;
+  local?: true;
+  localSessionId?: string;
+  localHostName?: string;
+  localHostPublicKey?: string;
 }
 
 type AccountSignIn = "email" | "company";
-type MobileCredential = Pick<MobileSession, "apiUrl" | "sessionToken">;
+type MobileCredential = Pick<MobileSession, "apiUrl" | "sessionToken" | "local" | "localSessionId">;
+
+export function installLocalMobileRuntime(): void {
+  const runtime: { crypto?: object; TextDecoder?: unknown } = globalThis;
+  const nativeCrypto: { getRandomValues?: unknown } = runtime.crypto ?? {};
+  if (typeof nativeCrypto.getRandomValues !== "function")
+    Object.defineProperty(globalThis, "crypto", {
+      configurable: true,
+      value: { ...nativeCrypto, getRandomValues: Crypto.getRandomValues },
+    });
+  if (typeof runtime.TextDecoder !== "function")
+    Object.defineProperty(globalThis, "TextDecoder", { configurable: true, writable: true, value: StrictUtf8Decoder });
+}
 
 export function redeemMobileConnectUrl(value: string): Promise<MobileSession> {
-  return exclusiveSignIn(() => redeemMobileConnectSession(value));
+  if (!parseLocalMobileConnectUrl(value))
+    return Promise.reject(new Error(currentText().t("mobile.auth.error.invalidCode")));
+  return exclusiveSignIn(() => redeemLocalMobileConnectSession(value));
+}
+
+async function redeemLocalMobileConnectSession(value: string): Promise<MobileSession> {
+  const payload = parseLocalMobileConnectUrl(value);
+  if (!payload) throw new Error(currentText().t("mobile.auth.error.invalidCode"));
+  const current = await serializeMobileSessionStorage(() => readStoredSessionAndRevokeInvalid(true));
+  if (current) throw new Error(currentText().t("mobile.auth.error.alreadySignedIn"));
+  installLocalMobileRuntime();
+  const client = new LocalMobileClient({
+    apiUrl: payload.apiUrl,
+    kind: "pair",
+    id: payload.pairingId,
+    token: payload.token,
+  });
+  let result: LocalMobileReply;
+  try {
+    result = await client.pair();
+  } finally {
+    client.close();
+  }
+  const body = result.body;
+  if (result.status >= 400)
+    throw new Error(
+      apiErrorMessage(isDynamicRecord(body) ? body : null) ?? currentText().t("mobile.auth.error.codeExpired"),
+    );
+  if (
+    !isDynamicRecord(body) ||
+    !isString(body.sessionToken) ||
+    !isString(body.sessionId) ||
+    !isString(body.name) ||
+    !isString(body.publicKey) ||
+    !isDynamicRecord(body.member) ||
+    !isString(body.member.id)
+  )
+    throw new Error(currentText().t("mobile.auth.error.invalidCode"));
+  const host = validateMobileConnectHostBinding(payload.host, body.host);
+  const session: MobileSession = {
+    apiUrl: payload.apiUrl,
+    sessionToken: body.sessionToken,
+    user: {
+      id: body.member.id,
+      email: "",
+      name: isString(body.member.name) ? body.member.name : "BO&CO",
+      avatarUrl: null,
+      analyticsEnabled: false,
+    },
+    host,
+    local: true,
+    localSessionId: body.sessionId,
+    localHostName: body.name,
+    localHostPublicKey: body.publicKey,
+  };
+  await saveMobileSession(session);
+  return session;
 }
 
 async function exclusiveSignIn<T>(operation: () => Promise<T>): Promise<T> {
@@ -77,54 +152,6 @@ async function exclusiveSignIn<T>(operation: () => Promise<T>): Promise<T> {
   } finally {
     mobileConnectInFlight = false;
   }
-}
-
-async function redeemMobileConnectSession(value: string): Promise<MobileSession> {
-  void retryMobileSessionRevocations();
-  const payload = parseMobileConnectUrl(value);
-  if (!payload) {
-    throw new Error(currentText().t("mobile.auth.error.invalidCode"));
-  }
-  if (!payload.host) throw new Error(currentText().t("mobile.auth.error.codeOutdated"));
-
-  const current = await serializeMobileSessionStorage(() => readStoredSessionAndRevokeInvalid(true));
-  if (current) throw new Error(currentText().t("mobile.auth.error.alreadySignedIn"));
-
-  let response: Response;
-  let body: unknown;
-  try {
-    const device = await mobileDeviceIdentity();
-    ({ response, body } = await withMobileAuthRequestTimeout(async (signal) => {
-      const request = await fetch(new URL("/v1/mobile-auth/redeem", payload.apiUrl).toString(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ticket: payload.ticket,
-          deviceId: device.id,
-          deviceName: device.name,
-          platform: device.platform,
-        }),
-        signal,
-      });
-      return { response: request, body: await readResponseBody(request, signal) };
-    }));
-  } catch {
-    const apiUrl = new URL(payload.apiUrl);
-    throw new Error(
-      apiUrl.protocol === "http:" && isMobileConnectDevelopmentHost(apiUrl.hostname)
-        ? currentText().t("mobile.auth.error.desktopUnreachable")
-        : currentText().t("mobile.auth.error.accountServiceUnreachable"),
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(apiErrorMessage(body) ?? currentText().t("mobile.auth.error.codeExpired"));
-  }
-
-  const session = decodeMobileSession(body, payload.apiUrl, null);
-  session.host = validateMobileConnectHostBinding(payload.host, session.host);
-  await saveMobileSession(session);
-  return session;
 }
 
 function mobileAccountApiUrl(): string {
@@ -409,6 +436,30 @@ export function validateMobileSession(
 }
 
 async function refreshMobileProfile(session: MobileSession): Promise<MobileSession | null> {
+  if (session.local) {
+    if (!session.localSessionId) throw new Error("The local mobile session is invalid.");
+    installLocalMobileRuntime();
+    const client = new LocalMobileClient({
+      apiUrl: session.apiUrl,
+      kind: "session",
+      id: session.localSessionId,
+      token: session.sessionToken,
+    });
+    let response: LocalMobileReply;
+    try {
+      response = await client.request("GET", TEAM_API_ROUTES.me);
+    } catch {
+      throw new Error(currentText().t("mobile.auth.error.verifyFailed"));
+    } finally {
+      client.close();
+    }
+    if (response.status === 401) {
+      await deleteMobileSessionIfCurrent(session.sessionToken);
+      return null;
+    }
+    if (response.status >= 400) throw new Error(currentText().t("mobile.auth.error.verifyFailed"));
+    return session;
+  }
   const { response, body } = await withMobileAuthRequestTimeout(async (signal) => {
     const url = new URL("/v1/mobile-auth/session", session.apiUrl).toString();
     const request = await fetch(url, {
@@ -595,7 +646,12 @@ export async function logoutMobileSession(session: MobileSession): Promise<void>
   await serializeMobileSessionStorage(async () => {
     const pending = await readPendingRevocations();
     if (!pending.some((item) => sameCredential(item, session))) {
-      pending.push({ apiUrl: session.apiUrl, sessionToken: session.sessionToken });
+      pending.push({
+        apiUrl: session.apiUrl,
+        sessionToken: session.sessionToken,
+        ...(session.local ? { local: true } : {}),
+        ...(session.localSessionId ? { localSessionId: session.localSessionId } : {}),
+      });
       await LockedKeychain.setItemAsync(MOBILE_REVOCATIONS_KEY, JSON.stringify(pending));
       revocationRetryRequested = true;
     }
@@ -667,6 +723,25 @@ export function retryMobileSessionRevocations(): Promise<void> {
 }
 
 async function revokeMobileCredential(session: MobileCredential): Promise<void> {
+  if (session.local) {
+    if (!session.localSessionId) return;
+    installLocalMobileRuntime();
+    const client = new LocalMobileClient({
+      apiUrl: session.apiUrl,
+      kind: "session",
+      id: session.localSessionId,
+      token: session.sessionToken,
+    });
+    let response: LocalMobileReply;
+    try {
+      response = await client.request("POST", TEAM_API_ROUTES.auth.logout);
+    } finally {
+      client.close();
+    }
+    if (response.status >= 400 && response.status !== 401)
+      throw new Error(currentText().t("mobile.auth.error.signOutUnconfirmed"));
+    return;
+  }
   try {
     await withMobileAuthRequestTimeout(async (signal) => {
       const response = await fetch(new URL("/v1/mobile-auth/session", session.apiUrl).toString(), {
@@ -835,6 +910,18 @@ function decodeMobileSession(value: unknown, apiUrl: string, signIn: AccountSign
 
 function decodeStoredMobileSession(value: unknown): MobileSession {
   const credential = decodeStoredMobileCredential(value);
+  if (isDynamicRecord(value) && value.local === true) {
+    if (!isMobileConnectHostBinding(value.host)) throw new Error("Invalid local mobile host.");
+    if (!isString(value.localSessionId) || !isString(value.localHostName) || !isString(value.localHostPublicKey))
+      throw new Error("Invalid local mobile server.");
+    return {
+      ...decodeMobileSession(value, credential.apiUrl, null),
+      local: true,
+      localSessionId: value.localSessionId,
+      localHostName: value.localHostName,
+      localHostPublicKey: value.localHostPublicKey,
+    };
+  }
   const signIn =
     isDynamicRecord(value) && (value.signIn === "email" || value.signIn === "company") ? value.signIn : null;
   return decodeMobileSession(value, credential.apiUrl, signIn);
@@ -849,9 +936,22 @@ function decodeStoredMobileCredential(value: unknown): MobileCredential {
     value.sessionToken.length > 512
   )
     throw new Error("Invalid stored mobile credential.");
-  const apiUrl = normalizeAccountApiUrl(value.apiUrl);
+  const apiUrl = value.local === true ? normalizeLocalApiUrl(value.apiUrl) : normalizeAccountApiUrl(value.apiUrl);
   if (!apiUrl) throw new Error("Invalid stored account API.");
-  return { apiUrl, sessionToken: value.sessionToken };
+  return {
+    apiUrl,
+    sessionToken: value.sessionToken,
+    ...(value.local === true
+      ? { local: true, localSessionId: isString(value.localSessionId) ? value.localSessionId : undefined }
+      : {}),
+  };
+}
+
+function normalizeLocalApiUrl(value: string): string | null {
+  const test = parseLocalMobileConnectUrl(
+    `boco://mobile-connect?api=${encodeURIComponent(value)}&pairing=00000000-0000-0000-0000-000000000000&token=${"x".repeat(43)}&host=local&fingerprint=${"x".repeat(43)}`,
+  );
+  return test?.apiUrl ?? null;
 }
 
 function normalizeAccountApiUrl(value: string): string | null {

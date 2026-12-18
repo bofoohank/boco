@@ -35,6 +35,22 @@ interface RelayOptions {
   data: (channel: Channel, data: string | ArrayBuffer) => void;
   progress?: (received: number) => void;
   lost: (selected: boolean) => void;
+  preSharedKey?: Uint8Array;
+  acceptedSocket?: unknown;
+}
+
+function relaySocket(value: unknown): value is WebSocket {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "send" in value &&
+    typeof value.send === "function" &&
+    "close" in value &&
+    typeof value.close === "function" &&
+    "readyState" in value &&
+    "binaryType" in value &&
+    "onmessage" in value
+  );
 }
 
 class Direction {
@@ -49,7 +65,13 @@ class Direction {
   }
 }
 
-function sessionKeys(role: RelayOptions["role"], connectionId: string, secret: Uint8Array, remote: Uint8Array) {
+function sessionKeys(
+  role: RelayOptions["role"],
+  connectionId: string,
+  secret: Uint8Array,
+  remote: Uint8Array,
+  preSharedKey?: Uint8Array,
+) {
   const local = x25519.getPublicKey(secret);
   const localFingerprint = `team-relay-v1:${bytesToBase64Url(local)}`;
   const remoteFingerprint = `team-relay-v1:${bytesToBase64Url(remote)}`;
@@ -63,7 +85,7 @@ function sessionKeys(role: RelayOptions["role"], connectionId: string, secret: U
     ]),
   );
   const shared = x25519.getSharedSecret(secret, remote);
-  const keys = hkdf(sha256, shared, undefined, context, 64);
+  const keys = hkdf(sha256, shared, preSharedKey, context, 64);
   shared.fill(0);
   const toHost = new Direction(keys.subarray(0, 32));
   const toClient = new Direction(keys.subarray(32));
@@ -94,7 +116,9 @@ export class TeamRelay {
   constructor(options: RelayOptions) {
     this.#options = options;
     const url = new URL(SIGNAL_TEAM_RELAY_PATH, options.signalUrl);
-    const socket = new WebSocket(url.href);
+    if (options.acceptedSocket !== undefined && !relaySocket(options.acceptedSocket))
+      throw new Error("Invalid accepted relay socket.");
+    const socket = options.acceptedSocket ?? new WebSocket(url.href);
     this.#socket = socket;
     this.#deadline = clientRuntime.setTimeout(() => this.#fail(), 20_000);
     socket.binaryType = "arraybuffer";
@@ -115,6 +139,11 @@ export class TeamRelay {
       }
     };
     socket.onerror = socket.onclose = () => this.#fail();
+    if (options.acceptedSocket) {
+      this.#secret = crypto.getRandomValues(new Uint8Array(32));
+      socket.send(SIGNAL_TEAM_RELAY_READY);
+      socket.send(Uint8Array.from(x25519.getPublicKey(this.#secret)).buffer);
+    }
   }
 
   get open(): boolean {
@@ -163,6 +192,8 @@ export class TeamRelay {
   }
 
   #receive(data: unknown) {
+    if (ArrayBuffer.isView(data))
+      data = Uint8Array.from(new Uint8Array(data.buffer, data.byteOffset, data.byteLength)).buffer;
     if (!this.#session && !this.#secret && data === SIGNAL_TEAM_RELAY_READY) {
       this.#secret = crypto.getRandomValues(new Uint8Array(32));
       this.#socket.send(Uint8Array.from(x25519.getPublicKey(this.#secret)).buffer);
@@ -171,7 +202,13 @@ export class TeamRelay {
     if (!(data instanceof ArrayBuffer) || data.byteLength > SIGNAL_TEAM_RELAY_FRAME_LIMIT) return this.#fail();
     if (!this.#session) {
       if (data.byteLength !== 32 || !this.#secret) return this.#fail();
-      this.#session = sessionKeys(this.#options.role, this.#options.connectionId, this.#secret, new Uint8Array(data));
+      this.#session = sessionKeys(
+        this.#options.role,
+        this.#options.connectionId,
+        this.#secret,
+        new Uint8Array(data),
+        this.#options.preSharedKey,
+      );
       this.#secret.fill(0);
       this.#secret = null;
       if (this.#options.role === "client") this.#select();

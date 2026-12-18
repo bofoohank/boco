@@ -510,6 +510,7 @@ import type { TeamChatStore } from "../backend/team-chat-store";
 import { agentAccessLevel } from "./agent-access-store";
 import { LifecycleGate } from "./lifecycle-gate";
 import { listenLoopback } from "./listen-loopback";
+import { LocalMobileGateway } from "./local-mobile-gateway";
 import { mcpAccessLevel } from "./mcp-access-store";
 import { RemoteScreenError } from "./remote-screen-gateway";
 import { RemoteWorkflowError, remoteCall, toRemoteWorkflowError } from "./remote-service-effects";
@@ -819,6 +820,7 @@ interface TeamProtocolIssue {
 }
 
 export class TeamApiServer {
+  readonly #localMobileGateway: LocalMobileGateway;
   readonly #options: Omit<TeamApiOptions, "sidebarLayout"> & { sidebarLayout: TeamApiSidebarLayout };
   readonly #rateLimits = new Map<string, RateEntry>();
   readonly #eventClients = new Map<Ws.WebSocket, EventClientState>();
@@ -932,6 +934,7 @@ export class TeamApiServer {
   readonly #attachmentThumbhashes: AttachmentThumbhashLookup;
 
   constructor(options: TeamApiOptions) {
+    this.#localMobileGateway = new LocalMobileGateway(options.store, () => this.#port);
     this.#options = { ...options, sidebarLayout: options.sidebarLayout ?? unavailableSidebarLayout() };
     this.#attachmentSizes = createAttachmentSizeCache({
       known: (attachmentIds) => options.mailbox.knownAttachmentSizes?.(attachmentIds) ?? new Map(),
@@ -1101,10 +1104,16 @@ export class TeamApiServer {
     }, 15_000);
     this.#heartbeat.unref?.();
     this.#publishPresence();
+    yield* remoteCall(() => this.#localMobileGateway.restoreSessions()).pipe(
+      Effect.catch((error) =>
+        Effect.sync(() => logger.warn("Unable to restore Mobile Connect sessions:", toLogValue(error.cause))),
+      ),
+    );
     return port;
   }).bind(this);
 
   readonly #stop = Effect.fn("TeamApiServer.stop")(function* (this: TeamApiServer) {
+    yield* remoteCall(() => this.#localMobileGateway.stop());
     if (this.#heartbeat) clearInterval(this.#heartbeat);
     this.#heartbeat = null;
     if (this.#agentListener) this.#options.agents.off("event", this.#agentListener);
@@ -1294,6 +1303,23 @@ export class TeamApiServer {
   announceHostRestart(state: HostRestartState, version: string | null): void {
     this.#hostRestart = { type: HOST_RESTART_EVENT, state, version };
     for (const [client, connection] of this.#eventClients) this.#sendHostRestart(client, connection);
+  }
+
+  createLocalMobilePairing() {
+    return this.#localMobileGateway.createPairing();
+  }
+
+  cancelLocalMobilePairing(): void {
+    this.#localMobileGateway.cancelPairing();
+  }
+
+  listLocalMobileSessions() {
+    return this.#options.store.listLocalMobileSessions();
+  }
+
+  async revokeLocalMobileSession(sessionId: string): Promise<void> {
+    await runCauseEffect(this.#options.store.revokeSession(sessionId));
+    this.#localMobileGateway.disconnectSession(sessionId);
   }
 
   refreshRemoteChatContent(): void {
@@ -1667,11 +1693,24 @@ export class TeamApiServer {
         this.#clearRateLimit(request, user.email);
         return this.#json(response, 200, result);
       }
-
       const token = bearerToken(request.headers.authorization);
       const authenticated = token ? this.#options.store.authenticateSession(token) : null;
       if (!authenticated || !token) {
         return this.#json(response, 401, { error: sourceText("error.team.authenticationRequired") });
+      }
+      if (url.pathname === TEAM_API_ROUTES.localMobilePairing) {
+        if (authenticated.member.role !== "owner")
+          return this.#json(response, 403, { error: sourceText("error.team.ownerRequired") });
+        if (method === "POST") return this.#json(response, 200, await this.#localMobileGateway.createPairing());
+        if (method === "GET") return this.#json(response, 200, this.#options.store.listLocalMobileSessions());
+        if (method === "DELETE") {
+          const sessionId = url.searchParams.get("sessionId");
+          if (sessionId) {
+            await runCauseEffect(this.#options.store.revokeSession(sessionId));
+            this.#localMobileGateway.disconnectSession(sessionId);
+          } else this.#localMobileGateway.cancelPairing();
+          return this.#json(response, 200, {});
+        }
       }
       if (isClientUse(method, url.pathname))
         this.#recordClientUse(authenticated.sessionId, authenticated.member.id, requestClientKind(request));
@@ -3433,6 +3472,7 @@ export class TeamApiServer {
     status: number,
     value: object | null,
   ): string {
+    if (route.path === TEAM_API_ROUTES.localMobilePairing) return JSON.stringify(value);
     const options = {
       preserveSemanticTags: supportsTeamSemanticTags(route.capabilities),
       historyExtent: route.capabilities.has(TEAM_HISTORY_EXTENT_CAPABILITY),

@@ -871,7 +871,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
   mobileConnectHost(): MobileConnectHostBinding | null {
     const server = this.#store.find(this.activeServerId);
     if (server?.role !== "owner") return null;
-    if (server.transport !== "webrtc-v2" && !this.#registeredThisComputerServers.has(server.id)) return null;
+    if (server.transport !== "webrtc-v2" && !this.#thisComputerServers.has(server.id)) return null;
     const binding = { hostId: server.id, fingerprint: server.fingerprint };
     if (
       !isMobileConnectHostBinding(binding) ||
@@ -879,6 +879,28 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     )
       return null;
     return binding;
+  }
+
+  async localMobileConnectRequest(method: "GET" | "POST" | "DELETE", sessionId?: string): Promise<unknown> {
+    const host = this.mobileConnectHost();
+    if (!host || !this.#thisComputerServers.has(host.hostId))
+      throw new Error(sourceText("error.host.mobileConnectPublishFailed"));
+    const server = this.#store.require(host.hostId);
+    if (!isLocalDevelopmentApi(server.apiUrl)) throw new Error("The local server address is invalid.");
+    const url = new URL(TEAM_API_ROUTES.localMobilePairing, server.apiUrl);
+    if (sessionId) url.searchParams.set("sessionId", sessionId);
+    const response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${this.#store.token(server)}`,
+        "OpenBot-Protocol-Version": "9",
+        "OpenBot-App-Version": "0.90.0",
+      },
+    });
+    const body = await response.json();
+    if (!response.ok)
+      throw new Error(isDynamicRecord(body) && isString(body.error) ? body.error : "Mobile Connect failed.");
+    return body;
   }
 
   list(): ServerSummary[] {

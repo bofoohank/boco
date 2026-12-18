@@ -496,18 +496,23 @@ export function SettingsModal(props: SettingsModalProps) {
         <Tabs.Content value="mobile-connect" class="settings-modal-tab-panel" data-tab="mobile-connect">
           <Show when={pairingKey()} keyed>
             {(_key) => {
-              const mobileConnect = createSettingsMobileConnectStore(props, () => activeTab() === "mobile-connect");
+              const mobileConnect = createSettingsMobileConnectStore(
+                {
+                  ...props,
+                  onGetMobileConnectLink: undefined,
+                  onGetRemoteNetworkRoute: undefined,
+                },
+                () => activeTab() === "mobile-connect",
+              );
               return (
                 <SettingsMobileConnectTab
                   store={mobileConnect}
                   pairingDescription={pairingDescription()}
                   canCreateTicket={canPairPhone() && Boolean(props.onCreateMobileConnect)}
                   canCancelTicket={Boolean(props.onCancelMobileConnect)}
-                  canManageLink={
-                    canPairPhone() && Boolean(props.onCreateMobileConnectLink && props.onRevokeMobileConnectLink)
-                  }
+                  canManageLink={false}
                   canRevokeDevice={Boolean(props.onRevokeMobileConnectedDevice)}
-                  canSetRoute={Boolean(props.onSetRemoteNetworkRoute)}
+                  canSetRoute={false}
                   installRequest={props.open ? props.mobileInstallRequest : null}
                   onInstallRequestHandled={props.onMobileInstallRequestHandled}
                 />

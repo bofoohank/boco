@@ -26,7 +26,18 @@ export interface AccountIpcDependencies {
   humanCheck: Pick<HumanCheckWindow, "open">;
   selectedMobileHost: () => MobileConnectHostBinding | null | undefined;
   refreshServers: () => void;
-  host: Pick<HostService, "configure" | "getStatus" | "start" | "getMobileConnectHost" | "refreshRegistration">;
+  host: Pick<
+    HostService,
+    | "configure"
+    | "getStatus"
+    | "start"
+    | "getMobileConnectHost"
+    | "refreshRegistration"
+    | "createLocalMobilePairing"
+    | "cancelLocalMobilePairing"
+    | "listLocalMobileSessions"
+    | "revokeLocalMobileSession"
+  >;
 }
 
 export function accountIpcHandlers({
@@ -71,12 +82,16 @@ export function accountIpcHandlers({
         runCauseEffect(centralAuth.updateChatColor(chatColor)),
       ),
       createMobileConnect: handler(() => {
+        if (BOCO_LOCAL_ONLY) return host.createLocalMobilePairing();
         const selected = pairingHost();
         return runCauseEffect(
           selected ? centralAuth.createMobileConnect(selected) : createHostedMobileConnect({ centralAuth, host }),
         );
       }),
-      cancelMobileConnect: handler(() => runCauseEffect(centralAuth.cancelMobileConnect(mobileHost()))),
+      cancelMobileConnect: handler(() => {
+        if (BOCO_LOCAL_ONLY) return host.cancelLocalMobilePairing();
+        return runCauseEffect(centralAuth.cancelMobileConnect(mobileHost()));
+      }),
       getMobileConnectLink: handler(() => centralAuth.getMobileConnectLink(mobileHost())),
       createMobileConnectLink: handler(() => {
         const selected = pairingHost();
@@ -87,9 +102,10 @@ export function accountIpcHandlers({
         );
       }),
       revokeMobileConnectLink: handler(() => runCauseEffect(centralAuth.revokeMobileConnectLink(mobileHost()))),
-      listMobileConnectedDevices: payloadHandler(stringPayload("serverId"), (serverId) =>
-        runCauseEffect(centralAuth.listMobileConnectedDevices(mobileConnectHostId(serverId))),
-      ),
+      listMobileConnectedDevices: payloadHandler(stringPayload("serverId"), (serverId) => {
+        if (BOCO_LOCAL_ONLY) return host.listLocalMobileSessions();
+        return runCauseEffect(centralAuth.listMobileConnectedDevices(mobileConnectHostId(serverId)));
+      }),
       listAccountSessions: handler(() => runCauseEffect(centralAuth.listAccountSessions())),
       revokeAccountSession: payloadHandler(stringPayload("sessionId", INPUT_LIMITS.identifier), (sessionId) =>
         runCauseEffect(centralAuth.revokeAccountSession(sessionId)),
@@ -97,9 +113,10 @@ export function accountIpcHandlers({
       getAccountDeletion: handler(() => runCauseEffect(centralAuth.accountDeletion("GET"))),
       scheduleAccountDeletion: handler(() => runCauseEffect(centralAuth.accountDeletion("POST"))),
       cancelAccountDeletion: handler(() => runCauseEffect(centralAuth.accountDeletion("DELETE"))),
-      revokeMobileConnectedDevice: payloadHandler(stringPayload("sessionId", INPUT_LIMITS.identifier), (sessionId) =>
-        runCauseEffect(centralAuth.revokeMobileConnectedDevice(sessionId)),
-      ),
+      revokeMobileConnectedDevice: payloadHandler(stringPayload("sessionId", INPUT_LIMITS.identifier), (sessionId) => {
+        if (BOCO_LOCAL_ONLY) return host.revokeLocalMobileSession(sessionId);
+        return runCauseEffect(centralAuth.revokeMobileConnectedDevice(sessionId));
+      }),
       logout: handler(() => runCauseEffect(centralAuth.logout())),
       openCompanySignIn: handler(() => runCauseEffect(centralAuth.openCompanySignIn())),
       openHumanCheck: handler(() => {

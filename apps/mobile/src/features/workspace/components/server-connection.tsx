@@ -26,6 +26,7 @@ import { nativeTransportFailed, useWebViewTeamTransport } from "@/features/works
 import type { MobileServerSync } from "@/features/workspace/sync/server-sync";
 import { type NetworkChange, strongerChange } from "@/shared/lib/network-change";
 import { subscribeNetworkMoves } from "@/shared/lib/network-path";
+import { createLocalTeamTransport } from "./local-team-transport";
 import {
   createNativeTeamTransport,
   type NativeTeamTransport,
@@ -36,6 +37,7 @@ import { RemoteTeamTransport, type RemoteTeamTransportRef } from "./remote-team-
 
 const QUIET_RESUME_MS = 5_000;
 const HANDOVER_RESUME_MS = 10_000;
+const LOCAL_RETRY_DELAY_MS = 15_000;
 const GATHERING_STALLS_BEFORE_WEB_VIEW = 2;
 
 function endsQuietResume(status: RemoteRecoveryStatus): boolean {
@@ -101,12 +103,13 @@ export const ServerConnection = memo(function ServerConnection({
   onMembershipChanged,
   onUnavailable,
 }: Props) {
-  const { refreshProfile } = useMobileSession();
+  const { refreshProfile, session } = useMobileSession();
+  const local = session?.local === true;
   const refreshProfileRef = useRef(refreshProfile);
   refreshProfileRef.current = refreshProfile;
   const webViewTransport = useWebViewTeamTransport(hostId);
-  const nativeForeground = nativeTeamTransportAvailable && !webViewTransport;
-  const wantsNative = nativeForeground || handover;
+  const nativeForeground = !local && nativeTeamTransportAvailable && !webViewTransport;
+  const wantsNative = !local && (nativeForeground || handover);
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
   const [client, setClient] = useState<RemoteTeamTransportRef | null>(null);
@@ -148,7 +151,22 @@ export const ServerConnection = memo(function ServerConnection({
   }, [hostId, endResume]);
   const attach = useCallback((value: RemoteTeamTransportRef | null) => setClient(value), []);
   const [nativeClient, setNativeClient] = useState<RemoteTeamTransportRef | null>(null);
-  const current = nativeClient ?? client;
+  const [localClient, setLocalClient] = useState<RemoteTeamTransportRef | null>(null);
+  const current = local ? localClient : (nativeClient ?? client);
+  useEffect(() => {
+    if (!local || !session) return;
+    const transport = createLocalTeamTransport(
+      session,
+      (event) => onTeamEvent(hostId, event),
+      (event) => sync.receive(hostId, event),
+      () => controller.current?.offline(new Error("The local server connection ended.")),
+    );
+    setLocalClient(transport.client);
+    return () => {
+      setLocalClient(null);
+      transport.close();
+    };
+  }, [local, session, hostId, onTeamEvent, sync]);
   const onMembershipChangedRef = useRef(onMembershipChanged);
   onMembershipChangedRef.current = onMembershipChanged;
   const handleNetworkRestored = useCallback(() => {
@@ -373,6 +391,7 @@ export const ServerConnection = memo(function ServerConnection({
         lastStatus.current = { status, failure };
         onStatus(hostId, status, failure, resuming.current);
       },
+      () => (local ? LOCAL_RETRY_DELAY_MS : null),
     );
     controller.current = recovery;
     register(hostId, {
@@ -397,7 +416,7 @@ export const ServerConnection = memo(function ServerConnection({
       controller.current = null;
       register(hostId, null);
     };
-  }, [current, hostId, publicKey, register, load, onStatus, analytics, quietStart]);
+  }, [current, hostId, publicKey, register, load, onStatus, analytics, quietStart, local]);
 
   useEffect(() => {
     const returned = active && inactiveSince.current !== null;
@@ -441,7 +460,7 @@ export const ServerConnection = memo(function ServerConnection({
     if (opened) controller.current?.resetBackoff();
   }, [background]);
 
-  if (nativeForeground) return null;
+  if (nativeForeground || local) return null;
   return (
     <RemoteTeamTransport
       ref={attach}

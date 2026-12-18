@@ -87,6 +87,42 @@ bun run dev
 
 `codex:doctor` kiểm tra phiên bản CLI, App Server handshake và đăng nhập ChatGPT mà không bắt đầu lượt mô hình. `bun run cua-driver:doctor` báo riêng driver Computer Use.
 
+#### Hai bản Desktop trên macOS
+
+Hai lệnh dưới đây tạo ứng dụng từ cùng một mã nguồn. Chạy chúng tại thư mục gốc của repository, sau khi cài Bun, Node và các gói phụ thuộc như phần trên. Không cần đổi tên project hay sửa `package.json` mỗi lần build.
+
+| Mục đích | Lệnh | Ứng dụng | Tệp cài đặt |
+| --- | --- | --- | --- |
+| Bản chính thức | `bun run dist:mac:official` | `BO&CO.app` | `dist/BO&CO-<version>-<arch>.dmg` |
+| Bản thử nghiệm | `bun run dist:mac:dev` | `BO&CO-Dev.app` | `dist/dev/BO&CO-Dev-<version>-<arch>.dmg` |
+
+`<version>` là phiên bản trong `package.json`; `<arch>` là `arm64` trên Apple Silicon hoặc `x64` trên Mac Intel. Mỗi lệnh cũng tạo tệp ZIP cùng tên trong thư mục tương ứng. Mở `dist/` hoặc `dist/dev/` bằng Finder để tìm DMG sau khi lệnh chạy xong. Các lệnh này dùng `--publish never`: chúng chỉ ghi tệp trên máy, không tải lên GitHub.
+
+**Build bản dev để thử chức năng:**
+
+```bash
+bun run dist:mac:dev
+```
+
+Mở DMG trong `dist/dev/`, kéo `BO&CO-Dev.app` vào Applications rồi mở ứng dụng. Bản này không ký và không notarize; nếu macOS chặn lần mở đầu, làm theo [hướng dẫn Open Anyway của Apple](https://support.apple.com/en-us/102445) sau khi đã xác nhận đó là bản bạn vừa build. Trên thanh trên của ứng dụng sẽ có dấu chấm màu và nhãn `dev` như hình tham khảo.
+
+**Build bản chính thức để cài hoặc phát hành:** cần chứng chỉ **Developer ID Application** và thông tin notarization của Apple. Đăng nhập Apple ID trong Xcode chưa đủ để thay cho chứng chỉ này. Cấu hình `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` và `APPLE_TEAM_ID`, hoặc dùng phương thức ký tương đương được mô tả trong [hướng dẫn phát hành](docs/RELEASING.md). Không lưu thông tin bí mật vào repository. Sau đó chạy:
+
+```bash
+bun run dist:mac:official
+```
+
+Lệnh chính thức buộc ký mã và dùng cấu hình notarization. Thiếu chứng chỉ ký sẽ làm build thất bại; với electron-builder 26, thiếu thông tin notarization có thể khiến bước đó bị bỏ qua, nên không xem một lệnh build thành công là bằng chứng ứng dụng đã notarize. Mở DMG trong `dist/` và kéo `BO&CO.app` vào Applications. Trước khi phát hành, kiểm tra ứng dụng được tạo (đổi `mac-arm64` thành `mac` trên máy Intel):
+
+```bash
+codesign --verify --deep --strict 'dist/mac-arm64/BO&CO.app'
+xcrun stapler validate 'dist/mac-arm64/BO&CO.app'
+```
+
+Hai lệnh kiểm tra phải thành công. Sau đó mở ứng dụng và thử một cuộc trò chuyện trên máy thật; xem thêm [hướng dẫn phát hành](docs/RELEASING.md).
+
+Hai ứng dụng có app ID và thư mục dữ liệu riêng: `~/Library/Application Support/BO&CO` và `~/Library/Application Support/BO&CO-Dev`. Có thể cài cả hai trong Applications; cuộc trò chuyện và cài đặt không tự sao chép qua lại. Bản đóng gói `BO&CO-Dev` cũng không dùng chung hồ sơ `BoCo Dev wt-<hash>` của `bun run dev`. Hai bản hiện cùng đăng ký liên kết `boco://`, nên khi cài song song, hãy mở đúng ứng dụng rồi tạo mã Mobile Connect từ ứng dụng đó. Lệnh `bun run dist:mac` và quy trình release hiện tại vẫn giữ tên tệp `BoCo-...` cũ.
+
 Trong git worktree mới, chạy `bun run dev:bootstrap`. Lệnh sao chép các tệp được `.worktreeinclude` liệt kê từ checkout chính nếu thiếu, cài phần phụ thuộc, migration API cục bộ và tạo dữ liệu cho hồ sơ cô lập. Đặt nó làm lệnh chuẩn bị worktree của agent harness.
 
 Trên macOS, `node_modules` của worktree dùng rất ít đĩa mới. Bun clone package từ cache; `postinstall` ở root clone Electron từ `~/Library/Caches/BO&CO/electron-dist`. `du` vẫn hiện đầy đủ dung lượng từng bản clone. Lần cài đầu của một phiên bản Electron giải nén một lần và lưu ở đó. Xóa thư mục để dọn cache; mục không ai dùng trong 30 ngày bị xóa ở lần lưu tiếp theo.
@@ -496,6 +532,30 @@ bun run dev
 `codex:doctor` checks the CLI version, App Server handshake, and ChatGPT login without starting a
 model turn. `bun run cua-driver:doctor` reports the Computer Use driver separately.
 
+### Two macOS Desktop builds
+
+Both builds use the same source code. Run the commands from the repository root after installing Bun, Node, and the project dependencies. You do not need to rename the project or edit `package.json` when switching builds.
+
+| Purpose | Command | App | Installer |
+| --- | --- | --- | --- |
+| Official | `bun run dist:mac:official` | `BO&CO.app` | `dist/BO&CO-<version>-<arch>.dmg` |
+| Test | `bun run dist:mac:dev` | `BO&CO-Dev.app` | `dist/dev/BO&CO-Dev-<version>-<arch>.dmg` |
+
+`<version>` comes from `package.json`. `<arch>` is `arm64` on Apple Silicon or `x64` on Intel. Each command also creates a ZIP file beside its DMG. Both commands use `--publish never`, so they write local files and do not upload them.
+
+For a test build, run `bun run dist:mac:dev`, open the DMG in `dist/dev/`, and drag `BO&CO-Dev.app` into Applications. This build is unsigned and not notarized. If macOS blocks the first launch, follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445) after confirming that this is the app you built. The app shows a colored dot and `dev` label in the top bar.
+
+For an official build, set up a **Developer ID Application** certificate and Apple notarization credentials first. Signing in to Xcode does not replace the certificate. Configure `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID`, or use an equivalent signing method from the [release guide](docs/RELEASING.md). Keep credentials out of the repository. Then run `bun run dist:mac:official`, open the DMG in `dist/`, and drag `BO&CO.app` into Applications. The command requires code signing and uses notarization settings. With electron-builder 26, missing notarization credentials can skip that step, so verify the generated app before distribution (replace `mac-arm64` with `mac` on Intel):
+
+```bash
+codesign --verify --deep --strict 'dist/mac-arm64/BO&CO.app'
+xcrun stapler validate 'dist/mac-arm64/BO&CO.app'
+```
+
+Both checks must pass. Launch the app and test a chat on a real Mac; see the [release guide](docs/RELEASING.md) for the other checks.
+
+The apps have separate app IDs and data folders: `~/Library/Application Support/BO&CO` and `~/Library/Application Support/BO&CO-Dev`. They can be installed together, but they do not copy chats or settings between them. The packaged dev build also differs from the `BoCo Dev wt-<hash>` profile used by `bun run dev`. Both apps currently register `boco://`; when testing Mobile Connect, open the intended Desktop app and create its QR code there. The existing `bun run dist:mac` command and release workflow keep the older `BoCo-...` artifact names.
+
 In a new git worktree, run `bun run dev:bootstrap`. It copies the files that `.worktreeinclude`
 lists from the main checkout when they are missing, installs dependencies, migrates the local API,
 and seeds the isolated profile. Set it as the worktree setup command of your agent harness.
@@ -573,6 +633,8 @@ Use `bun run storybook` and **Web → Workspace → Connected** for shared UI te
 See [web client delivery](docs/web-client.md) for the release gate and focused checks.
 When a dev command or the dev app does not behave as expected, read
 [Development environment](docs/development-environment.md).
+
+For build and install steps, see [Two macOS Desktop builds](#two-macos-desktop-builds).
 
 | Command | Purpose |
 | --- | --- |
@@ -661,6 +723,8 @@ When a dev command or the dev app does not behave as expected, read
 | `bun scripts/create-github-app.ts [--org <org>]` | Create the BO&CO GitHub App from `scripts/github-app/manifest.json` with the manifest flow. Prints the Client ID for `src/main/github-connector-config.ts` and writes the app secrets to `~/.config/openbot/github-app-<slug>.json` (mode 0600). Enable Device Flow in the app settings after the run. |
 | `bun run release:preflight` | Verify version, Git state, and GitHub release secrets before tagging. |
 | `bun run dist:mac` | Build unsigned local DMG and ZIP update artifacts for this Mac. |
+| `bun run dist:mac:official` | Build the signed Mac app `BO&CO.app` and `BO&CO-<version>-<arch>.dmg` in `dist/`. Requires release credentials. |
+| `bun run dist:mac:dev` | Build the unsigned test app `BO&CO-Dev.app` and `BO&CO-Dev-<version>-<arch>.dmg` in `dist/dev/`. |
 | `bun run dist:win` | Build an unsigned Windows x64 NSIS installer on Windows. |
 | `bun run dist:linux` | Build an unsigned Linux x64 AppImage on Linux. |
 | `bun run dist:linux:arm64` | Build an unsigned Linux arm64 AppImage on arm64 Linux. |

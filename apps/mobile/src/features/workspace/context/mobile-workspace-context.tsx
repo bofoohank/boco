@@ -935,18 +935,30 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
             const generation = ++directoryGeneration.current;
             setServerDirectoryState((current) => (current === "ready" ? current : "loading"));
             setServerDirectoryError(null);
-            const hosts = yield* directory.listHosts().pipe(
-              Effect.tapError((error) =>
-                Effect.sync(() => {
-                  if (generation !== directoryGeneration.current) return;
-                  setServerDirectoryState("error");
-                  const text = currentText();
-                  setServerDirectoryError(
-                    text.errorMessage(error, text.t("mobile.workspace.error.directoryUnavailable")),
+            const hosts =
+              session.local && session.host && session.localHostPublicKey && session.localHostName
+                ? [
+                    {
+                      hostId: session.host.hostId,
+                      name: session.localHostName,
+                      logoKey: null,
+                      devicePublicKey: session.localHostPublicKey,
+                      membershipId: session.user.id,
+                      role: "owner" as const,
+                    },
+                  ]
+                : yield* directory.listHosts().pipe(
+                    Effect.tapError((error) =>
+                      Effect.sync(() => {
+                        if (generation !== directoryGeneration.current) return;
+                        setServerDirectoryState("error");
+                        const text = currentText();
+                        setServerDirectoryError(
+                          text.errorMessage(error, text.t("mobile.workspace.error.directoryUnavailable")),
+                        );
+                      }),
+                    ),
                   );
-                }),
-              ),
-            );
             if (generation !== directoryGeneration.current) return;
             directoryLoaded.current = true;
             installHosts(hosts);
@@ -956,7 +968,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         Date.now,
         accountCheckIntervalMs,
       ),
-    [directory, installHosts, accountCheckIntervalMs],
+    [directory, installHosts, accountCheckIntervalMs, session],
   );
   useEffect(
     () =>

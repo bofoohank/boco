@@ -26,12 +26,12 @@ export const messages = {
   "mobile.auth.signIn.helpTitle": "Mã QR ở đâu?",
   "mobile.auth.signIn.helpStep1": "1. Mở BO&CO trên máy tính của bạn.",
   "mobile.auth.signIn.helpStep2": "2. Truy cập Cài đặt → Kết nối di động.",
-  "mobile.auth.signIn.helpStep3": "3. Chọn Thêm điện thoại → Đồng ý đăng nhập, sau đó quét mã ở đây.",
+  "mobile.auth.signIn.helpStep3": "3. Chọn Thêm điện thoại rồi quét mã QR ở đây. Hai thiết bị cần cùng mạng riêng.",
   "mobile.auth.signIn.helpEmail":
     "Nếu bạn sử dụng BO&CO trong trình duyệt hoặc trên máy chủ, hãy nhấn Tiếp tục với email. Sử dụng email của tài khoản BO&CO của bạn.",
   "mobile.auth.signIn.emailButton": "Tiếp tục bằng email",
   "mobile.auth.done.title": "Đã kết nối",
-  "mobile.auth.done.body": "Bạn đã đăng nhập.",
+  "mobile.auth.done.body": "Điện thoại đã kết nối với máy tính.",
   "mobile.auth.email.title": "Đăng nhập bằng email",
   "mobile.auth.email.description":
     "Nhập email để nhận mã đăng nhập dùng một lần. BO&CO hiện dùng dịch vụ tài khoản OpenBot.",

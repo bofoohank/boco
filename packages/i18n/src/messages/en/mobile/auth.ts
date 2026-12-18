@@ -25,12 +25,13 @@ export const messages = defineMessages("mobile.auth", {
   "mobile.auth.signIn.helpTitle": "Where is the QR code?",
   "mobile.auth.signIn.helpStep1": "1. Open BO&CO on your computer.",
   "mobile.auth.signIn.helpStep2": "2. Go to Settings → Mobile Connect.",
-  "mobile.auth.signIn.helpStep3": "3. Choose Add phone → Yes, sign in, then scan the code here.",
+  "mobile.auth.signIn.helpStep3":
+    "3. Choose Add phone, then scan the QR code here. Keep both devices on the same private network.",
   "mobile.auth.signIn.helpEmail":
     "If you use BO&CO in a browser or on a server, tap Continue with email. Use the email of your BO&CO account.",
   "mobile.auth.signIn.emailButton": "Continue with email",
   "mobile.auth.done.title": "Connected",
-  "mobile.auth.done.body": "You are signed in.",
+  "mobile.auth.done.body": "Your phone is connected to your computer.",
   "mobile.auth.email.title": "Sign in with email",
   "mobile.auth.email.description":
     "Enter your email address. We will send you a one-time code. BO&CO currently uses the OpenBot account service.",

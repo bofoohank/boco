@@ -74,7 +74,9 @@ import {
 } from "effect";
 import type { AgentService } from "../backend/agent-service";
 import type { ChannelService } from "../backend/channel-service";
+import { runCauseEffect } from "../backend/effect-boundary";
 import type { TeamChatStore } from "../backend/team-chat-store";
+import { BOCO_LOCAL_ONLY } from "./account-service-access";
 import type { AgentAccessStore } from "./agent-access-store";
 import { type AgentNotificationLevelStore, OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { BrowserViewGateway } from "./browser-view-gateway";
@@ -106,7 +108,7 @@ import {
   type RemoteScreenGatewayCreateRuntime,
   remoteControlDeclined,
 } from "./remote-screen-gateway";
-import { RemoteWorkflowError, remoteDecode } from "./remote-service-effects";
+import { RemoteWorkflowError, remoteCall, remoteDecode } from "./remote-service-effects";
 import { memberAuditChanges, memberAuditName, type ServerAuditStore } from "./server-audit-store";
 import { OWNER_PIN_KEY, type SidebarPinStore } from "./sidebar-pin-store";
 import type {
@@ -844,7 +846,11 @@ export class HostService extends EventEmitter<HostEvents> {
       const nextAccountId = user?.id ?? null;
       const stillBound = this.#options.store.configured || nextAccountId === null;
       if (this.#boundAccountId === nextAccountId && stillBound) {
-        if (user && this.#options.store.configured && (yield* this.#options.store.syncAccount(user))) {
+        if (
+          user &&
+          this.#options.store.configured &&
+          (yield* this.#options.store.syncAccount(user, { localOwner: BOCO_LOCAL_ONLY }))
+        ) {
           this.#api.refreshPresence();
         }
         return;
@@ -861,7 +867,7 @@ export class HostService extends EventEmitter<HostEvents> {
         if (user && this.#signedInAccountId() !== user.id) {
           return;
         }
-        if (user) yield* this.#options.store.activateAccount(user);
+        if (user) yield* this.#options.store.activateAccount(user, { localOwner: BOCO_LOCAL_ONLY });
         else yield* this.#options.store.deactivate();
         activated = true;
       }).pipe(
@@ -902,6 +908,32 @@ export class HostService extends EventEmitter<HostEvents> {
     return identity ? { hostId: identity.serverId, fingerprint: identity.fingerprint } : null;
   }
 
+  createLocalMobilePairing() {
+    return runCauseEffect(
+      this.#localPublish.withPermit(
+        Effect.gen({ self: this }, function* () {
+          if (this.#options.defaultServerDeleted)
+            return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.remote.localServerNotFound")) });
+          if (!this.#options.store.configured) yield* this.configure({ serverName: "BO&CO" });
+          yield* this.startLoopbackOnly();
+          return yield* remoteCall(() => this.#api.createLocalMobilePairing());
+        }),
+      ),
+    );
+  }
+
+  cancelLocalMobilePairing(): void {
+    this.#api.cancelLocalMobilePairing();
+  }
+
+  listLocalMobileSessions() {
+    return this.#api.listLocalMobileSessions();
+  }
+
+  revokeLocalMobileSession(sessionId: string): Promise<void> {
+    return this.#api.revokeLocalMobileSession(sessionId);
+  }
+
   readonly configure = Effect.fn("HostService.configure")(
     function* (
       this: HostService,
@@ -910,10 +942,13 @@ export class HostService extends EventEmitter<HostEvents> {
     ): Effect.fn.Return<HostStatus, RemoteWorkflowError> {
       if (this.#options.defaultServerDeleted)
         return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.remote.localServerNotFound")) });
-      const optionalRegisterRemoteHost = this.#options.registerRemoteHost;
-      const optionalUpdateRemoteHostLogo = this.#options.updateRemoteHostLogo;
       const account = yield* remoteDecode(() => this.#options.getSignedInUser());
-      const identity = yield* this.#options.store.configureWithAccount(input.serverName, account, input.logo);
+      const localOwner = BOCO_LOCAL_ONLY && account.email.trim() === "";
+      const optionalRegisterRemoteHost = localOwner ? undefined : this.#options.registerRemoteHost;
+      const optionalUpdateRemoteHostLogo = localOwner ? undefined : this.#options.updateRemoteHostLogo;
+      const identity = yield* this.#options.store.configureWithAccount(input.serverName, account, input.logo, {
+        localOwner,
+      });
       if (this.#signedInAccountId() !== account.id) {
         this.#options.store.unbindActiveHost();
         this.#status = initialHostStatus(null, this.#options.unattended ?? false);
@@ -1142,7 +1177,8 @@ export class HostService extends EventEmitter<HostEvents> {
     const generation = ++this.#runtimeGeneration;
     const signedInUser = yield* remoteDecode(() => this.#options.getSignedInUser());
     yield* remoteDecode(() => this.#options.store.assertOwnerAccount(signedInUser));
-    if (yield* this.#options.store.syncAccount(signedInUser)) this.#api.refreshPresence();
+    if (yield* this.#options.store.syncAccount(signedInUser, { localOwner: BOCO_LOCAL_ONLY }))
+      this.#api.refreshPresence();
     this.#setStatus({ phase: "starting", message: sourceText("status.host.starting") });
 
     const attempt1 = yield* Effect.gen({ self: this }, function* () {
@@ -2238,6 +2274,7 @@ export class HostService extends EventEmitter<HostEvents> {
   #findCurrentMemberId(): string | null {
     try {
       const email = this.#options.getSignedInUser().email.trim().toLowerCase();
+      if (BOCO_LOCAL_ONLY && !email) return this.#options.store.getOwnerMemberId();
       const member = this.#options.store
         .listMembers()
         .find(

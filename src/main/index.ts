@@ -336,6 +336,7 @@ const developmentRemoteDebuggingPort = !app.isPackaged
   ? readDevelopmentRemoteDebuggingPort(process.env.OPENBOT_DEV_REMOTE_DEBUGGING_PORT)
   : null;
 const analyticsCaptureUrl = !app.isPackaged ? readAnalyticsCaptureUrl(process.env.OPENBOT_ANALYTICS_CAPTURE_URL) : null;
+const packagedDev = app.isPackaged && app.getName() === "BO&CO-Dev";
 app.commandLine.appendSwitch("disable-features", "FedCm");
 if (developmentRemoteDebuggingPort) {
   app.commandLine.appendSwitch("remote-debugging-port", developmentRemoteDebuggingPort);
@@ -358,9 +359,9 @@ if (commandLineUserDataDirectory) {
     ),
   );
 } else {
-  app.setPath("userData", join(app.getPath("appData"), "BO&CO"));
+  app.setPath("userData", join(app.getPath("appData"), packagedDev ? "BO&CO-Dev" : "BO&CO"));
 }
-app.setName("BO&CO");
+app.setName(packagedDev ? "BO&CO-Dev" : "BO&CO");
 const systemTimezone =
   serverMode || hostedServer || localServerChild
     ? applyServerTimezone(join(app.getPath("userData"), SERVER_TIMEZONE_PREFERENCE_FILE), process.env)
@@ -468,7 +469,7 @@ const windowsGpu = configureWindowsGpu({
   userDataPath: app.getPath("userData"),
   server: hostedServer !== null || serverMode !== null || localServerChild !== null,
 });
-const appVariant = readAppVariant(process.env.OPENBOT_APP_VARIANT, app.isPackaged);
+const appVariant = readAppVariant(packagedDev ? "dev" : process.env.OPENBOT_APP_VARIANT, app.isPackaged);
 const appIconPath = resolveAppIconPath({
   variant: appVariant,
   platform: process.platform,
@@ -1994,8 +1995,14 @@ if (!hasSingleInstanceLock) {
         return;
       }
       const publishOnLaunch = () => {
-        if (BOCO_LOCAL_ONLY) return;
         const teamIdentity = teamStore.getIdentity();
+        if (BOCO_LOCAL_ONLY) {
+          if (teamIdentity && !built.localServers?.defaultServerDeleted)
+            void runCauseEffect(host.startLoopbackOnly()).catch((error) =>
+              logger.error("Unable to start the local BO&CO server:", toLogValue(error)),
+            );
+          return;
+        }
         if (built.serverMode) {
           const serverModeControl = built.serverMode;
           void runCauseEffect(

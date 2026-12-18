@@ -8,6 +8,57 @@
 - Bun 1.4.2 (phiên bản trong `packageManager` ở root)
 - Expo Go để thử trên thiết bị, gồm kết nối WebRTC đến máy chủ
 
+## Thử Mobile Connect trên iPhone bằng Expo Go
+
+Quy trình này chạy BO&CO Desktop từ mã nguồn trên Mac và BO&CO Mobile trong Expo Go trên iPhone. Không cần build bằng Xcode, cài file IPA hay đăng nhập email BO&CO. Mac và iPhone phải ở cùng Wi-Fi hoặc mạng riêng có thể truy cập trực tiếp giữa hai thiết bị. Giữ Mac, BO&CO Desktop và hai cửa sổ Terminal chạy trong lúc thử. Expo Go cần tài khoản Expo để mở dự án phát triển trên iPhone; tài khoản này chỉ dùng cho công cụ thử ứng dụng, không phải tài khoản BO&CO. Xem [yêu cầu đăng nhập của Expo Go](https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/).
+
+### 1. Chuẩn bị trên Mac và iPhone
+
+1. Cài đúng Node.js 24 và Bun 1.4.2 theo [hướng dẫn ở root](../../README.md#commands). Từ root của kho, chạy `bun install --frozen-lockfile` nếu chưa cài các phần phụ thuộc.
+2. Cài **Expo Go** từ App Store trên iPhone. Kết nối iPhone với cùng Wi-Fi của Mac. Khi iOS hỏi, cho phép Expo Go dùng **Local Network** và camera.
+3. Trong Terminal ở root kho, kiểm tra tài khoản Expo CLI bằng `bunx expo whoami`. Nếu chưa đăng nhập, chạy `bunx expo login --browser` và hoàn tất trong trình duyệt. Đăng nhập **cùng tài khoản Expo** trong Expo Go trên iPhone. Không nhập email Expo vào BO&CO Mobile.
+
+### 2. Chạy Desktop và Metro
+
+Mở hai cửa sổ Terminal tại root kho. Chạy một lệnh trong mỗi cửa sổ:
+
+```bash
+# Terminal 1: BO&CO Desktop từ checkout hiện tại
+bun run dev
+```
+
+```bash
+# Terminal 2: Metro cho Expo Go
+bun run mobile:go
+```
+
+Lần chạy Desktop đầu có thể cần thời gian chuẩn bị hồ sơ phát triển và dữ liệu mẫu. Chờ cửa sổ BO&CO hiện ra. `bun run dev:status` cho biết Desktop của checkout này đang chạy. Chờ Metro in QR và địa chỉ `exp://<IP-của-Mac>:<cổng>`. Nếu Metro đã chạy, dùng phiên đang chạy thay vì mở thêm một phiên cùng cổng.
+
+### 3. Mở BO&CO Mobile rồi ghép đôi
+
+Ở đây có **hai mã QR khác nhau**:
+
+1. **QR trong Terminal Metro:** mở dự án BO&CO trong Expo Go. Dùng camera iPhone quét QR này, rồi mở liên kết bằng Expo Go. Nếu Expo Go báo cần đăng nhập, kiểm tra Expo CLI và Expo Go dùng cùng tài khoản, sau đó nhấn **Try again**. Chờ BO&CO Mobile hiện màn hình **Quét mã QR**.
+2. **QR trong BO&CO Desktop:** cấp phiên kết nối local cho điện thoại. Trên Desktop mở **Cài đặt → Kết nối di động → Thêm điện thoại → Có, kết nối**. Mã này dùng một lần và hết hạn sau 5 phút; khi hết hạn, nhấn **Mã mới**. Trong **BO&CO Mobile**, nhấn **Quét mã QR** và quét QR trên Desktop. Cho phép camera nếu iOS hỏi.
+
+Chờ iPhone hiện danh sách chat và Desktop liệt kê **BO&CO Mobile** trong **Kết nối di động**. QR trong Terminal không ghép đôi với Desktop; QR trong Desktop không mở dự án Expo Go. Chức năng **Thêm máy chủ → Quét** trên iPhone quét mã lời mời máy chủ, không quét QR Mobile Connect.
+
+### 4. Kiểm tra chat hai chiều
+
+1. Trên iPhone, mở chat với một tác nhân có mô hình đang dùng được và gửi một câu dễ nhận biết, ví dụ `Kiểm tra Mobile Connect 1234`.
+2. Xác nhận đúng câu đó hiện trong chat của cùng tác nhân trên Desktop. Nếu tin gửi được nhưng tác nhân báo lỗi mô hình, chọn một mô hình khả dụng trên Desktop rồi gửi một câu mới. Lỗi mô hình không chứng minh kết nối Mobile Connect bị hỏng.
+3. Xác nhận câu trả lời mới của tác nhân hiện trên cả iPhone và Desktop. Trên màn hình chính iPhone, kiểm tra mục **cần bạn** tải được; nếu mục này báo lỗi, nhấn **Thử lại** sau khi kết nối đã ổn định.
+
+### Ghép đôi lại và xử lý lỗi
+
+- **Expo Go báo cần đăng nhập:** chạy `bunx expo whoami` trên Mac; đăng nhập CLI và Expo Go bằng cùng tài khoản Expo. Trên iPhone nhấn **Try again**. Đây là bước của Expo Go, không phải đăng nhập BO&CO.
+- **Không mở được dự án từ QR Metro:** kiểm tra Mac và iPhone cùng Wi-Fi, Metro còn chạy và iPhone truy cập được địa chỉ IP Mac mà Metro in ra. [Expo khuyên dùng cùng Wi-Fi](https://docs.expo.dev/get-started/start-developing/). Tunnel chỉ giúp tải mã JavaScript của Expo; nó không thay kết nối mạng riêng giữa iPhone và BO&CO Desktop.
+- **Không quét được QR Desktop:** xác nhận đang ở màn hình **Quét mã QR** của BO&CO Mobile, không phải màn hình quét lời mời máy chủ. Kiểm tra quyền camera, mạng riêng, Desktop còn chạy và thời hạn QR. Nhấn **Mã mới** nếu mã hết hạn.
+- **iPhone báo Đang kết nối lại sau khi Desktop khởi động lại hoặc đổi mạng:** giữ hai thiết bị cùng mạng, mở lại Desktop, vào **Kết nối di động** và tạo QR mới để bật cổng kết nối local. Nếu phiên cũ vẫn không trở lại, đăng xuất phiên BO&CO Mobile rồi quét QR mới. Đường đăng xuất trên iPhone: đóng **Cài đặt máy chủ** nếu đang mở → chạm biểu tượng máy chủ ở góc trên trái → chạm dòng hồ sơ ở cuối ngăn bên → chạm dòng hồ sơ đầu tiên trong **Cài đặt** → dấu ba chấm góc trên phải → **Đăng xuất**. Sau đó chọn **Quét mã QR** ở màn hình đầu. Đăng xuất BO&CO Mobile không đăng xuất Expo Go.
+- **Mục cần bạn không tải:** xác nhận điện thoại đang kết nối với Desktop của checkout mới nhất, nhấn **Thử lại**. Nếu vừa cập nhật mã nguồn Desktop, khởi động lại `bun run dev` và ghép đôi lại bằng QR mới trước khi thử.
+
+Expo Go dùng module native có sẵn trong ứng dụng Expo Go. Một tính năng cần module native riêng của BO&CO có thể cần bản build iPhone để thử; kết quả Mobile Connect và chat trong Expo Go không xác nhận các tính năng native đó.
+
 ## Phát triển
 
 Kho dùng hoisted linker của Bun để các module Expo native dùng một bản cài. React Native Skia 2.14 không cần bước cài riêng. CocoaPods sao chép thư viện tạo sẵn từ package `react-native-skia-apple-*`; Gradle đọc từ `react-native-skia-android`.

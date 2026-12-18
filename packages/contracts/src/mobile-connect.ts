@@ -1,5 +1,6 @@
 const MOBILE_CONNECT_PROTOCOL = "openbot:";
 const MOBILE_CONNECT_HOST = "mobile-connect";
+const LOCAL_MOBILE_CONNECT_PROTOCOL = "boco:";
 
 export interface MobileConnectHostBinding {
   hostId: string;
@@ -68,6 +69,54 @@ export interface MobileConnectPayload {
   host?: MobileConnectHostBinding;
 }
 
+export interface LocalMobileConnectPayload {
+  apiUrl: string;
+  pairingId: string;
+  token: string;
+  host: MobileConnectHostBinding;
+}
+
+export function createLocalMobileConnectUrl(payload: LocalMobileConnectPayload): string {
+  const apiUrl = normalizeLocalMobileConnectApiUrl(payload.apiUrl);
+  const token = normalizeMobileConnectTicket(payload.token);
+  if (!apiUrl || !/^[a-f0-9-]{36}$/u.test(payload.pairingId) || !token || !isMobileConnectHostBinding(payload.host))
+    throw new Error("Invalid local Mobile Connect payload.");
+  const url = new URL(`${LOCAL_MOBILE_CONNECT_PROTOCOL}//${MOBILE_CONNECT_HOST}`);
+  url.searchParams.set("api", apiUrl);
+  url.searchParams.set("pairing", payload.pairingId);
+  url.searchParams.set("token", token);
+  url.searchParams.set("host", payload.host.hostId);
+  url.searchParams.set("fingerprint", payload.host.fingerprint);
+  return url.toString();
+}
+
+export function parseLocalMobileConnectUrl(value: string): LocalMobileConnectPayload | null {
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== LOCAL_MOBILE_CONNECT_PROTOCOL ||
+      url.hostname !== MOBILE_CONNECT_HOST ||
+      (url.pathname !== "" && url.pathname !== "/") ||
+      url.hash !== "" ||
+      [...url.searchParams.keys()].some(
+        (key) =>
+          !["api", "pairing", "token", "host", "fingerprint"].includes(key) ||
+          url.searchParams.getAll(key).length !== 1,
+      )
+    )
+      return null;
+    const apiUrl = normalizeLocalMobileConnectApiUrl(url.searchParams.get("api") ?? "");
+    const pairingId = url.searchParams.get("pairing") ?? "";
+    const token = normalizeMobileConnectTicket(url.searchParams.get("token") ?? "");
+    const host = { hostId: url.searchParams.get("host"), fingerprint: url.searchParams.get("fingerprint") };
+    return apiUrl && /^[a-f0-9-]{36}$/u.test(pairingId) && token && isMobileConnectHostBinding(host)
+      ? { apiUrl, pairingId, token, host }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createMobileConnectUrl(payload: MobileConnectPayload): string {
   const apiUrl = normalizeMobileConnectApiUrl(payload.apiUrl);
   const ticket = normalizeMobileConnectTicket(payload.ticket);
@@ -106,6 +155,30 @@ export function parseMobileConnectUrl(value: string): MobileConnectPayload | nul
   } catch {
     return null;
   }
+}
+
+function normalizeLocalMobileConnectApiUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "ws:" || !url.port || url.pathname !== "/" || url.search || url.hash) return null;
+    const host = url.hostname.replace(/^\[|\]$/gu, "");
+    if (!isMobileConnectDevelopmentHost(host) && !isMobileConnectTailscaleHost(host)) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function isMobileConnectTailscaleHost(hostname: string): boolean {
+  const octets = hostname.split(".");
+  if (octets.length !== 4 || octets.some((octet) => !/^\d{1,3}$/u.test(octet))) return false;
+  const values = octets.map(Number);
+  return (
+    values.every((value) => value >= 0 && value <= 255) &&
+    values[0] === 100 &&
+    (values[1] ?? 0) >= 64 &&
+    (values[1] ?? 0) <= 127
+  );
 }
 
 function normalizeMobileConnectApiUrl(value: string): string | null {

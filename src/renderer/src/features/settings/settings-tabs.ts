@@ -185,18 +185,13 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     titleKey: "settings.tab.mobileConnect.title",
     descriptionKey: "settings.tab.mobileConnect.description",
     icon: Smartphone,
-    group: "settings.sections.group.account",
+    group: "settings.sections.group.thisComputer",
     rows: [
       {
         titleKey: "settings.mobileConnect.phones.title",
         descriptionKey: "settings.mobileConnect.phones.description",
       },
       { titleKey: "settings.mobileConnect.phones.add", descriptionKey: "settings.mobileConnect.add.question" },
-      { titleKey: "settings.mobileConnect.link.title", descriptionKey: "settings.mobileConnect.link.cardHint" },
-      {
-        titleKey: "settings.mobileConnect.route.title",
-        descriptionKey: "settings.mobileConnect.route.description",
-      },
     ],
   },
   {
@@ -293,14 +288,7 @@ export function settingsTabShown(
   tab: SettingsTab,
   window: { platform: AppInfo["platform"] | undefined; chatWindow: boolean },
 ): boolean {
-  if (
-    tab === "hosted-servers" ||
-    tab === "profile" ||
-    tab === "billing" ||
-    tab === "referral" ||
-    tab === "mobile-connect" ||
-    tab === "updates"
-  )
+  if (tab === "hosted-servers" || tab === "profile" || tab === "billing" || tab === "referral" || tab === "updates")
     return false;
   if (tab === "dynamic-island") return dynamicIslandSettingsShown(window.platform, window.chatWindow);
   if (tab === "agent-dock") return window.platform !== undefined && !window.chatWindow;

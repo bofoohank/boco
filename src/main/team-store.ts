@@ -75,6 +75,7 @@ export const TEAM_STORE_FILE = "openbot-team-server-v2.json";
 export const LEGACY_TEAM_STORE_FILE = "openbot-team-server-v1.json";
 const INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1_000;
+const LOCAL_PAIRING_TTL_MS = 5 * 60 * 1_000;
 
 export class TeamStoreError extends Schema.TaggedError<TeamStoreError>()("TeamStoreError", { message: Schema.String }) {
   constructor(message = "") {
@@ -105,6 +106,7 @@ interface StoredSession {
   tokenHash: string;
   expiresAt: string;
   createdAt: string;
+  localMobile?: true;
 }
 
 interface StoredTeam {
@@ -192,6 +194,7 @@ export class TeamStore {
   readonly #legacyLogoRoot: string | null;
   #file: StoredTeamFile = { version: 2, activeAccountId: null, hosts: [] };
   #state: StoredTeam | null = null;
+  #localPairing: { id: string; hostId: string; tokenHash: string; expiresAt: number } | null = null;
   readonly #remoteSessions = new Map<
     string,
     { member: TeamMemberSummary; sessionId: string; createdAt: string; sessionExpiresAt: string }
@@ -298,8 +301,12 @@ export class TeamStore {
   ).bind(this);
 
   readonly activateAccount = Effect.fn("TeamStore.activateAccount")(
-    function* (this: TeamStore, user: CentralAuthUser): Effect.fn.Return<void, RemoteWorkflowError, TeamStoreFiles> {
-      const email = yield* remoteDecode(() => normalizeEmail(user.email));
+    function* (
+      this: TeamStore,
+      user: CentralAuthUser,
+      options: { localOwner?: boolean } = {},
+    ): Effect.fn.Return<void, RemoteWorkflowError, TeamStoreFiles> {
+      const email = options.localOwner ? null : yield* remoteDecode(() => normalizeEmail(user.email));
       const hosts = this.#file.hosts;
       const unbound = hosts.find((host) => {
         const owner = hostOwner(host);
@@ -324,7 +331,7 @@ export class TeamStore {
         }
       }
       if (this.#state) {
-        yield* remoteDecode(() => this.#applyAccount(user));
+        yield* remoteDecode(() => this.#applyAccount(user, options.localOwner));
         this.#dropExpired(this.#state);
       }
       return yield* Effect.gen({ self: this }, function* () {
@@ -344,11 +351,13 @@ export class TeamStore {
   ).bind(this);
 
   unbindActiveHost(): void {
+    this.cancelLocalPairing();
     this.#state = null;
   }
 
   readonly deactivate = Effect.fn("TeamStore.deactivate")(
     function* (this: TeamStore): Effect.fn.Return<void, RemoteWorkflowError, TeamStoreFiles> {
+      this.cancelLocalPairing();
       const previousState = this.#state;
       const previousAccountId = this.#file.activeAccountId;
       this.#state = null;
@@ -392,6 +401,74 @@ export class TeamStore {
     return this.#state?.members.find((member) => member.role === "owner")?.id ?? null;
   }
 
+  createLocalPairing(): { id: string; token: string; expiresAt: number } {
+    const state = this.#requireState();
+    const id = randomUUID();
+    const token = randomBytes(32).toString("base64url");
+    const expiresAt = Date.now() + LOCAL_PAIRING_TTL_MS;
+    this.#localPairing = { id, hostId: state.serverId, tokenHash: hashToken(token), expiresAt };
+    return { id, token, expiresAt };
+  }
+
+  localMobileKey(kind: "pair" | "session", id: string): Uint8Array | null {
+    const state = this.#state;
+    if (!state) return null;
+    if (kind === "pair") {
+      const pairing = this.#localPairing;
+      return pairing?.id === id && pairing.expiresAt > Date.now() && pairing.hostId === state.serverId
+        ? Uint8Array.from(Buffer.from(pairing.tokenHash, "base64url"))
+        : null;
+    }
+    const session = state.sessions.find(
+      (candidate) => candidate.id === id && Date.parse(candidate.expiresAt) > Date.now(),
+    );
+    return session?.localMobile ? Uint8Array.from(Buffer.from(session.tokenHash, "base64url")) : null;
+  }
+
+  listLocalMobileSessions() {
+    return (this.#state?.sessions ?? [])
+      .filter((session) => session.localMobile && Date.parse(session.expiresAt) > Date.now())
+      .map((session) => ({
+        sessionId: session.id,
+        name: "BO&CO Mobile",
+        platform: "unknown" as const,
+        connectedAt: Date.parse(session.createdAt),
+        lastActiveAt: Date.parse(session.createdAt),
+        via: "code" as const,
+      }));
+  }
+
+  cancelLocalPairing(): void {
+    this.#localPairing = null;
+  }
+
+  readonly redeemLocalPairing = Effect.fn("TeamStore.redeemLocalPairing")(
+    function* (
+      this: TeamStore,
+      token: string,
+    ): Effect.fn.Return<AuthenticatedMember, RemoteWorkflowError, TeamStoreFiles> {
+      const state = yield* remoteDecode(() => this.#requireState());
+      const pairing = this.#localPairing;
+      if (
+        !pairing ||
+        pairing.hostId !== state.serverId ||
+        pairing.expiresAt <= Date.now() ||
+        !safeTextEqual(pairing.tokenHash, hashToken(token))
+      ) {
+        return yield* new RemoteWorkflowError({ cause: new TeamStoreError(sourceText("error.team.inviteInvalid")) });
+      }
+      this.#localPairing = null;
+      const owner = state.members.find((member) => member.role === "owner" && !member.disabled);
+      if (!owner)
+        return yield* new RemoteWorkflowError({ cause: new TeamStoreError(sourceText("error.team.ownerNotLinked")) });
+      const result = yield* remoteDecode(() => this.#createSession(owner, true));
+      yield* this.#persistEffect();
+      return result;
+    },
+    Effect.provide(TeamStoreFiles.layer),
+    Effect.uninterruptible,
+  ).bind(this);
+
   getOwnerAnalyticsIdentity(): Pick<CentralAuthUser, "id" | "email"> | null {
     const owner = this.#state?.members.find((member) => member.role === "owner");
     return owner?.accountId && owner.email ? { id: owner.accountId, email: owner.email } : null;
@@ -418,12 +495,12 @@ export class TeamStore {
 
   assertOwnerAccount(user: CentralAuthUser): void {
     const owner = this.#state?.members.find((member) => member.role === "owner");
-    if (!owner?.email) {
+    if (!owner) {
       throw new TeamStoreError(sourceText("error.team.ownerNotLinked"));
     }
     const matches = owner.accountId
       ? owner.accountId === user.id
-      : normalizeEmail(user.email) === normalizeEmail(owner.email);
+      : owner.email !== null && normalizeEmail(user.email) === normalizeEmail(owner.email);
     if (!matches) {
       throw new TeamStoreError(sourceText("error.team.ownerEmailRequired"));
     }
@@ -514,10 +591,10 @@ export class TeamStore {
       serverName: string,
       user: CentralAuthUser,
       logo?: AvatarImageInput | null,
-      options: { serverId?: string } = {},
+      options: { serverId?: string; localOwner?: boolean } = {},
     ): Effect.fn.Return<TeamIdentity, RemoteWorkflowError, TeamStoreFiles> {
-      const email = yield* remoteDecode(() => normalizeEmail(user.email));
-      yield* remoteDecode(() => this.#assertNoHostFor(user.id, email));
+      const email = options.localOwner ? null : yield* remoteDecode(() => normalizeEmail(user.email));
+      yield* remoteDecode(() => this.#assertNoHostFor(user.id, email ?? ""));
       yield* remoteDecode(() => validateServerName(serverName));
       const activeAccountBefore = this.#file.activeAccountId;
       const { publicKey, privateKey } = yield* remoteDecode(() =>
@@ -528,7 +605,7 @@ export class TeamStore {
       );
       const serverLogo = logo ? yield* this.#writeLogoEffect(logo) : undefined;
       const attempt5 = yield* Effect.gen({ self: this }, function* () {
-        yield* remoteDecode(() => this.#assertNoHostFor(user.id, email));
+        yield* remoteDecode(() => this.#assertNoHostFor(user.id, email ?? ""));
         if (this.#file.activeAccountId !== activeAccountBefore) {
           return yield* new RemoteWorkflowError({
             cause: new TeamStoreError(sourceText("error.team.accountChangedDuringCreate")),
@@ -552,7 +629,7 @@ export class TeamStore {
           {
             id: randomUUID(),
             accountId: user.id,
-            username: email,
+            username: email ?? "owner",
             email,
             name: yield* remoteDecode(() => normalizeName(user.name)),
             avatarUrl: yield* remoteDecode(() => normalizeAvatarUrl(user.avatarUrl)),
@@ -1415,9 +1492,13 @@ export class TeamStore {
   ).bind(this);
 
   readonly syncAccount = Effect.fn("TeamStore.syncAccount")(
-    function* (this: TeamStore, user: CentralAuthUser): Effect.fn.Return<boolean, RemoteWorkflowError, TeamStoreFiles> {
+    function* (
+      this: TeamStore,
+      user: CentralAuthUser,
+      options: { localOwner?: boolean } = {},
+    ): Effect.fn.Return<boolean, RemoteWorkflowError, TeamStoreFiles> {
       yield* remoteDecode(() => this.#requireState());
-      if (!(yield* remoteDecode(() => this.#applyAccount(user)))) return false;
+      if (!(yield* remoteDecode(() => this.#applyAccount(user, options.localOwner)))) return false;
       yield* this.#persistEffect();
       return true;
     },
@@ -1425,12 +1506,14 @@ export class TeamStore {
     Effect.uninterruptible,
   ).bind(this);
 
-  #applyAccount(user: CentralAuthUser): boolean {
+  #applyAccount(user: CentralAuthUser, localOwner = false): boolean {
     const state = this.#requireState();
-    const email = normalizeEmail(user.email);
+    const email = localOwner ? null : normalizeEmail(user.email);
     const member =
       state.members.find((candidate) => candidate.accountId === user.id) ??
-      state.members.find((candidate) => candidate.email === email || candidate.username === email);
+      (email === null
+        ? undefined
+        : state.members.find((candidate) => candidate.email === email || candidate.username === email));
     if (!member) return false;
     const name = normalizeName(user.name);
     const avatarUrl = normalizeAvatarUrl(user.avatarUrl);
@@ -1438,7 +1521,7 @@ export class TeamStore {
     if (
       member.email === email &&
       member.accountId === user.id &&
-      member.username === email &&
+      member.username === (email ?? "owner") &&
       member.name === name &&
       (member.avatarUrl ?? null) === avatarUrl &&
       (member.chatColor ?? null) === (chatColor ?? null)
@@ -1447,14 +1530,14 @@ export class TeamStore {
     }
     member.email = email;
     member.accountId = user.id;
-    member.username = email;
+    member.username = email ?? "owner";
     member.name = name;
     member.avatarUrl = avatarUrl;
     applyChatColor(member, user.chatColor);
     return true;
   }
 
-  #createSession(member: StoredMember): AuthenticatedMember {
+  #createSession(member: StoredMember, localMobile = false): AuthenticatedMember {
     const state = this.#requireState();
     const memberSessions = state.sessions
       .filter((session) => session.memberId === member.id)
@@ -1472,6 +1555,7 @@ export class TeamStore {
       tokenHash: hashToken(sessionToken),
       expiresAt: sessionExpiresAt,
       createdAt: new Date().toISOString(),
+      ...(localMobile ? { localMobile: true as const } : {}),
     });
     return { member: publicMember(member), sessionToken, sessionExpiresAt };
   }

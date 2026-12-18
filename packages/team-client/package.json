@@ -16,6 +16,7 @@
     "./account-access-token": "./src/account-access-token.ts",
     "./ice-diagnostics": "./src/ice-diagnostics.ts",
     "./team-relay": "./src/team-relay.ts",
+    "./local-mobile-client": "./src/local-mobile-client.ts",
     "./remote-peer": "./src/remote-peer.ts",
     "./conditional-read": "./src/conditional-read.ts",
     "./remote-path-watch": "./src/remote-path-watch.ts",

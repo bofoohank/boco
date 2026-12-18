@@ -246,6 +246,14 @@ export function MobileSessionProvider({ children }: PropsWithChildren) {
       return runTeamEffect(controller.refresh()).catch(() => undefined);
     };
     controller.setActive(foregroundRef.current);
+    if (sessionState?.local) {
+      return () => {
+        active = false;
+        controller.dispose();
+        validation.current = null;
+        refreshProfileRef.current = async () => undefined;
+      };
+    }
     const live = startMobileAccountLive(
       { apiUrl: credentialApiUrl, sessionToken: credentialToken },
       {
@@ -286,7 +294,14 @@ export function MobileSessionProvider({ children }: PropsWithChildren) {
       validation.current = null;
       refreshProfileRef.current = async () => undefined;
     };
-  }, [credentialToken, credentialApiUrl, setCurrentSession, accountCheckIntervalMs, notifyAccountLive]);
+  }, [
+    credentialToken,
+    credentialApiUrl,
+    sessionState?.local,
+    setCurrentSession,
+    accountCheckIntervalMs,
+    notifyAccountLive,
+  ]);
 
   useEffect(() => {
     validation.current?.setActive(foreground);

@@ -2260,7 +2260,7 @@ export class OpenBotToolRouter {
   ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
     const args = serverInstallCommandToolSchema.parse(params.arguments ?? {}, { reportInput: true });
     const name = parseHostedServerName(args.name);
-    if (!name) return openBotToolFailure("Use a server name of 6 to 32 characters, with letters or digits.");
+    if (!name) return openBotToolFailure("Use a server name of 4 to 32 characters, with letters or digits.");
     const claims = this.#serverClaims;
     if (!claims)
       return openBotToolFailure(
