@@ -366,7 +366,7 @@ export class NearOwnerSigning {
 
   #returnedLink(method: string | undefined, url: string | undefined): { nonce: string; data: string } | null {
     if (method !== "GET" || !url?.startsWith(`${NEAR_SIGNATURE_DEV_PATH}?`)) return null;
-    const link = parseDeepLink(`openbot://${url.replace(/^\/+/u, "")}`);
+    const link = parseDeepLink(`boco://${url.replace(/^\/+/u, "")}`);
     const session = this.#session;
     if (link?.kind !== "near-signature" || !session || !timingSafeEqualText(session.nonce, link.nonce)) return null;
     return { nonce: link.nonce, data: link.data };

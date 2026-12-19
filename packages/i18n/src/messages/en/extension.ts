@@ -2,8 +2,8 @@ import { defineMessages } from "../../message";
 
 export const messages = defineMessages("extension", {
   "extension.signIn.title": "Sign in to BO&CO",
-  "extension.signIn.withWeb": "Sign in with openbot.run",
-  "extension.signIn.waiting": "Finish in the openbot.run window…",
+  "extension.signIn.withWeb": "Sign in with BO&CO",
+  "extension.signIn.waiting": "Finish in the BO&CO window…",
   "extension.signIn.withCode": "Use an email code instead",
   "extension.signIn.cancelled": "The sign-in was cancelled.",
   "extension.signIn.failed": "Sign-in failed.",
@@ -19,7 +19,7 @@ export const messages = defineMessages("extension", {
   "extension.signIn.tipFirewall": "Let Chrome through your firewall.",
   "extension.signIn.connected": "Connected to BO&CO",
   "extension.signIn.companyUnsupported":
-    "This email signs in through your company. Go back and use Sign in with openbot.run.",
+    "This email signs in through your company. Go back and use Sign in with BO&CO.",
   "extension.connection.connecting": "Connecting to {server}…",
   "extension.connection.offline": "{server} is offline.",
   "extension.connection.changed": "The server changed. Try again.",

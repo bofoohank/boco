@@ -10,7 +10,7 @@ class LiveUpdatesModule : Module() {
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
   override fun definition() = ModuleDefinition {
-    Name("OpenBotLiveUpdates")
+    Name("BocoLiveUpdates")
 
     Events("onVoiceCallCommand")
 

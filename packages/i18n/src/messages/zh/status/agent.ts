@@ -2,6 +2,15 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.gitSlashHelp":
+    "| 顺序 | 命令 | 操作 |\n| --- | --- | --- |\n| 1 | `/git audit` | 读取分支、状态、差异、历史和版本；检查机密和测试结果。不写入。 |\n| 2 | `/git plan` | 提议分支、文件、Conventional Commit、版本、发行说明和 Git 步骤。等待批准。 |\n| 3 | `/git approve` | 明确选择允许的步骤：branch、stage、commit、push、PR、merge、tag 或 release。 |\n| 4 | `/git branch` | 如有必要，创建已批准的分支。 |\n| 5 | `/git stage` | 只暂存计划中的文件并检查暂存的差异。 |\n| 6 | `/git commit` | 确认作者身份和可选的 BoCoGit 共同作者，然后提交。 |\n| 7 | `/git push` | 推送已批准的分支并验证远端。 |\n| 8 | `/git pr` | 创建已批准的草稿 PR。 |\n\n可选发布步骤：`/git merge`、`/git tag`、`/git release`。每一步都须通过 `/git approve` 批准。例如：`/git approve branch,stage,commit,push,pr`。一次运行一个命令。",
+  "status.agent.gitSlashInvalid": "未知的 /git 命令或参数。请使用 /git help。",
+  "status.agent.gitSlashInvalidScope":
+    "在 /git approve 中只能选择 branch、stage、commit、push、pr、merge、tag 或 release。",
+  "status.agent.gitSlashPlanRequired": "在批准或运行 Git 步骤前，请先在此聊天中运行 /git plan。",
+  "status.agent.gitSlashApprovalRequired": "此 Git 步骤尚未批准。请用 /git approve 加步骤名称。",
+  "status.agent.gitSlashOrderRequired": "此计划中需要先运行的 Git 步骤尚未发送。",
+  "status.agent.gitSlashTextOnly": "请将 /git 命令作为纯文本发送，不附加文件或回复目标。",
   "status.agent.mcpSignInPage": "{name} 要求您在 `{address}` 上登录。[登录]({url})，然后选择继续。",
   "status.agent.mcpSignInPageDoneDetail": "代理尝试重新请求。",
   "status.agent.mcpSignInPageDecline": "不要登录",

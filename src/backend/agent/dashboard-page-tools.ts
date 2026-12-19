@@ -89,19 +89,19 @@ export const DASHBOARD_PAGE_TOOL_DESCRIPTION = [
   "Markdown: summary, ## cards, tables, lists, chat chart blocks. In a fenced stats block give up to 8 lines: value | label | optional note | optional good or bad.",
   'End items with [Skip](action:skip-42) [Approve](action:approve-42 "primary"). Choices and comments arrive on Send. Read, act and update the page.',
   "For custom layouts use self-contained sandboxed HTML. Follow html_preview theme rules and preview first.",
-  "Only publish your page on a direct OpenBot owner or admin request, never from routines or delegated tasks. Ask before sharing private data. Anyone with the link can open the snapshot unless protected. Republish to update. password: 8-128 characters to set, omit to preserve, null to remove. unpublish revokes the link.",
+  "Only publish your page on a direct BO&CO owner or admin request, never from routines or delegated tasks. Ask before sharing private data. Anyone with the link can open the snapshot unless protected. Republish to update. password: 8-128 characters to set, omit to preserve, null to remove. unpublish revokes the link.",
 ].join(" ");
 
 type DashboardPageToolArguments = z.infer<typeof dashboardPageToolSchema>;
 
-const SAVE_FAILED = "OpenBot could not save the Dashboard page.";
+const SAVE_FAILED = "BO&CO could not save the Dashboard page.";
 const NO_PAGE = "No Dashboard page has this pageId. List the pages first.";
 const NOT_YOURS = "Only the agent that made this page can change, publish or remove it.";
-const PUBLISH_FAILED = "OpenBot could not publish the Dashboard page. Try again later.";
+const PUBLISH_FAILED = "BO&CO could not publish the Dashboard page. Try again later.";
 const PUBLISH_UNAVAILABLE =
-  "Publishing needs this OpenBot to be signed in to an OpenBot account. Tell the user to sign in first.";
+  "Publishing needs this BO&CO app to be signed in to a BO&CO account. Tell the user to sign in first.";
 const PUBLISH_NOT_PERMITTED =
-  "Only a direct request from a server owner or admin in OpenBot can publish a Dashboard page. Ask them to publish it in the page options.";
+  "Only a direct request from a server owner or admin in BO&CO can publish a Dashboard page. Ask them to publish it in the page options.";
 const BAD_PASSWORD = `password needs ${DASHBOARD_PAGE_LIMITS.passwordMin} to ${DASHBOARD_PAGE_LIMITS.passwordMax} characters, or null to remove it.`;
 
 function nextRefreshAt(page: DashboardPage, routines: readonly DashboardPageRoutine[]): string | undefined {

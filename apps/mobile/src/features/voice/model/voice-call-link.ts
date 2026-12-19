@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { whenUnlocked } from "@/features/app-lock/model/app-lock";
 import { useVoiceCall } from "./voice-call";
 
-export const VOICE_CALL_LINK = "openbot://voice-call";
+export const VOICE_CALL_LINK = "boco://voice-call";
 
 export function isVoiceCallLink(path: string): boolean {
   try {

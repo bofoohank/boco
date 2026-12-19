@@ -1,6 +1,6 @@
 import { pendingNavigation } from "@/shared/lib/pending-navigation";
 
-const WIDGET_URL = "openbot://widget";
+const WIDGET_URL = "boco://widget";
 
 export function widgetHomeUrl(): string {
   return WIDGET_URL;

@@ -78,7 +78,7 @@ export const dashboardToolSchema = z.strictObject({
 
 type DashboardToolArguments = z.infer<typeof dashboardToolSchema>;
 
-const SAVE_FAILED = "OpenBot could not save the Dashboard.";
+const SAVE_FAILED = "BO&CO could not save the Dashboard.";
 
 function listedStat(body: DashboardStatBody) {
   return {

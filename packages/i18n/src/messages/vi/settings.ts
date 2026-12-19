@@ -207,7 +207,6 @@ export const messages = {
   "settings.keepRemoteSessions.title": "Kết nối nhanh với máy chủ",
   "settings.keepRemoteSessions.description":
     "Giữ kết nối với các máy chủ đã tham gia của bạn giữa các lần khởi chạy. BO&CO bắt đầu nhanh hơn khoảng một giây. Khi bạn thoát BO&CO, dịch vụ BO&CO không đóng kết nối.",
-  "settings.permissions.title": "Quyền",
   "settings.notifications.whatYouHear": "Những gì bạn nghe về",
   "settings.notifications.allDevices": "Tất cả thiết bị của tôi",
   "settings.notifications.thisComputer": "Máy tính này",
@@ -402,8 +401,6 @@ export const messages = {
   "settings.agentDock.agents.description": "Các tác nhân của {server}. Mỗi máy chủ có dock riêng.",
   "settings.agentDock.agents.empty": "Máy chủ này chưa có tác nhân.",
   "settings.analytics.title": "Liên kết phân tích với tài khoản của tôi",
-  "settings.analytics.description":
-    "Bật: siêu dữ liệu về mức sử dụng và độ tin cậy sẽ chuyển đến phân tích tự lưu trữ của BO&CO cùng với ID tài khoản và email của bạn, cùng với các trang web mà bạn và tác nhân của bạn truy cập, việc sử dụng công cụ và bản tóm tắt hàng ngày về thiết lập của bạn. Tắt: chỉ sử dụng cơ bản, chẳng hạn như số lượt và số lượng mã thông báo, mới đi kèm với ID cài đặt ngẫu nhiên. Trò chuyện, tập tin và lời nhắc không bao giờ được gửi.",
   "settings.analytics.webDescription":
     "Bật: siêu dữ liệu về mức sử dụng và độ tin cậy sẽ chuyển đến phân tích tự lưu trữ của BO&CO cùng với ID tài khoản và email của bạn. Tắt: siêu dữ liệu tương tự chỉ đi kèm với ID cài đặt ngẫu nhiên. Trò chuyện, tập tin và lời nhắc không bao giờ được gửi. Cài đặt này áp dụng cho trình duyệt này.",
   "settings.tab.general.title": "chung",

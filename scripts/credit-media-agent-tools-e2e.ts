@@ -20,6 +20,8 @@ import {
   CreditMediaTools,
   DEFAULT_MEDIA_APPROVAL_CREDITS,
 } from "../src/backend/agent/credit-media-tools";
+import { BUILTIN_TOOL_CATALOG } from "../src/backend/agent/tool-catalog";
+import { BROWSER_DYNAMIC_TOOLS } from "../src/backend/browser-tools";
 import { OPENBOT_TOOL_DEFINITIONS } from "../src/backend/openbot-tools";
 import type { DynamicToolResult } from "../src/backend/protocol";
 import {
@@ -361,9 +363,29 @@ async function call(
 
 async function flow() {
   check(
-    "the openbot namespace lists list_media_models, generate_image and generate_video",
-    CREDIT_MEDIA_TOOL_DEFINITIONS.every((definition) =>
-      OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === definition.name),
+    "the local namespace hides credit media tools",
+    CREDIT_MEDIA_TOOL_DEFINITIONS.every(
+      (definition) => !OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === definition.name),
+    ),
+  );
+  check(
+    "the local namespace hides account service tools",
+    [
+      "list_sites",
+      "publish_site",
+      "replace_site",
+      "delete_site",
+      "create_server_install_command",
+      "send_feedback",
+      "withdraw_feedback",
+    ].every((name) => !OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === name)),
+  );
+  check(
+    "the local browser namespace hides account payments",
+    ["request_link_payment", "request_near_payment"].every(
+      (name) =>
+        !BROWSER_DYNAMIC_TOOLS[0]?.tools.some((tool) => tool.name === name) &&
+        !BUILTIN_TOOL_CATALOG.some((tool) => tool.tool === name),
     ),
   );
 

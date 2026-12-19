@@ -126,7 +126,7 @@ export class HostedSiteCoordinator {
     if (!turnId || !agentId) {
       client.respondError(request.id, {
         code: -32602,
-        message: "OpenBot could not identify this hosted site request.",
+        message: "BO&CO could not identify this hosted site request.",
       });
       return null;
     }

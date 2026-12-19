@@ -77,7 +77,7 @@ export const createAgentToolSchema = z
       .optional(),
     folders: agentFoldersArgument
       .describe(
-        "Absolute paths of folders on the computer that runs OpenBot that the new agent can change. The owner approves them on a card.",
+        "Absolute paths of folders on the computer that runs BO&CO that the new agent can change. The owner approves them on a card.",
       )
       .optional(),
   })

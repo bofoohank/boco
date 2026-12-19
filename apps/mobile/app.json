@@ -6,7 +6,7 @@
     "version": "1.4.17",
     "orientation": "portrait",
     "icon": "./assets/icons/app-icon.png",
-    "scheme": "openbot",
+    "scheme": ["boco", "openbot"],
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "run.boco.mobile",
@@ -254,7 +254,7 @@
           "enableAndroid": true,
           "widgets": [
             {
-              "name": "OpenBotNeedsYou",
+              "name": "BocoNeedsYou",
               "displayName": "Cần bạn phản hồi",
               "description": "Xem các tác nhân đang chờ bạn phê duyệt hoặc trả lời.",
               "ios": {
@@ -278,7 +278,7 @@
               }
             },
             {
-              "name": "OpenBotFavoriteAgents",
+              "name": "BocoFavoriteAgents",
               "displayName": "Tác nhân",
               "description": "Mở cuộc trò chuyện của tác nhân đã ghim và xem trạng thái.",
               "ios": {
@@ -308,7 +308,7 @@
               }
             },
             {
-              "name": "OpenBotRecentChats",
+              "name": "BocoRecentChats",
               "displayName": "Trò chuyện gần đây",
               "description": "Đọc các câu trả lời mới nhất của tác nhân.",
               "ios": {
@@ -325,7 +325,7 @@
               }
             },
             {
-              "name": "OpenBotRoutines",
+              "name": "BocoRoutines",
               "displayName": "Lịch trình",
               "description": "Xem lần chạy tiếp theo và lần chạy lỗi gần nhất.",
               "ios": {
@@ -342,7 +342,7 @@
               }
             },
             {
-              "name": "OpenBotAgentActions",
+              "name": "BocoAgentActions",
               "displayName": "Hỏi tác nhân",
               "description": "Hỏi tác nhân đã chọn trong Cài đặt > Phím tắt, thêm ảnh, đọc tin nhắn hoặc bắt đầu trò chuyện bằng giọng nói.",
               "ios": {
@@ -357,7 +357,7 @@
       [
         "./plugins/with-notification-service",
         {
-          "targetName": "OpenBotNotificationService",
+          "targetName": "BocoNotificationService",
           "bundleIdentifier": "run.boco.mobile.NotificationService",
           "groupIdentifier": "group.run.boco.mobile"
         }

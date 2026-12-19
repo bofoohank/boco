@@ -1,4 +1,5 @@
-const MOBILE_CONNECT_PROTOCOL = "openbot:";
+const MOBILE_CONNECT_PROTOCOL = "boco:";
+const LEGACY_MOBILE_CONNECT_PROTOCOL = "openbot:";
 const MOBILE_CONNECT_HOST = "mobile-connect";
 const LOCAL_MOBILE_CONNECT_PROTOCOL = "boco:";
 
@@ -136,7 +137,7 @@ export function parseMobileConnectUrl(value: string): MobileConnectPayload | nul
   try {
     const url = new URL(value);
     if (
-      url.protocol !== MOBILE_CONNECT_PROTOCOL ||
+      (url.protocol !== MOBILE_CONNECT_PROTOCOL && url.protocol !== LEGACY_MOBILE_CONNECT_PROTOCOL) ||
       url.hostname !== MOBILE_CONNECT_HOST ||
       (url.pathname !== "" && url.pathname !== "/") ||
       url.hash !== "" ||

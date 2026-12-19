@@ -66,7 +66,7 @@ export const messages = {
   "account.login.connectingDescription": "Bắt đầu dịch vụ tài khoản. Việc này thường mất một chút thời gian.",
   "account.login.unavailableDescription": "BO&CO hiện không thể truy cập dịch vụ tài khoản.",
   "account.login.signInDescription":
-    "Dùng email để đăng nhập hoặc tạo tài khoản. Chúng tôi sẽ gửi mã dùng một lần. BO&CO hiện dùng dịch vụ tài khoản OpenBot.",
+    "Dùng email để đăng nhập hoặc tạo tài khoản. Chúng tôi sẽ gửi mã dùng một lần. BO&CO hiện dùng dịch vụ tài khoản BO&CO.",
   "account.login.keyringChangedDescription":
     "Khóa hệ thống đã làm mất lần đăng nhập cuối cùng của bạn. BO&CO hiện lưu giữ thông tin đăng nhập vào tệp riêng trên máy tính này. Đăng nhập một lần nữa.",
   "account.login.codeAccepted": "Mã của bạn đã được chấp nhận.",

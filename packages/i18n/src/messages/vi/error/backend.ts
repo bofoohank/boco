@@ -2,6 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
+  "error.backend.localServiceUnavailable": "Tính năng này không có trong BO&CO chạy cục bộ.",
   "error.backend.eventsUnavailable": "Không có sự kiện nào được cung cấp trên máy chủ này.",
   "error.backend.databaseIntegrity": "Cơ sở dữ liệu BO&CO đã thất bại kiểm tra tính toàn vẹn.",
   "error.backend.creditsHoldAdminOnly":
@@ -315,7 +316,7 @@ export const messages = {
   "error.backend.mcpSignInClientRefused":
     "Server không chấp nhận BO&CO khi hoàn tất đăng nhập. Vui lòng đăng nhập lại: BO&CO sẽ đăng ký lại với server.",
   "error.backend.googleSignInNeedsAccount":
-    "Vui lòng đăng nhập tài khoản OpenBot trước. BO&CO cần nó để hoàn thành đăng nhập Google.",
+    "Vui lòng đăng nhập tài khoản BO&CO trước. BO&CO cần nó để hoàn thành đăng nhập Google.",
   "error.backend.googleSignInUnavailable": "BO&CO không thể hoàn thành đăng nhập Google. Hãy thử lại sau.",
   "error.backend.googleMcpDailyLimit":
     "{service} đã đạt giới hạn ngày hôm nay cho tài khoản Google này trên BO&CO. Nó hoạt động lại vào ngày mai.",

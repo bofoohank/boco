@@ -25,7 +25,7 @@ export const messages = {
   "error.connector.linkFileTooLarge": "Tệp kết nối Link quá lớn.",
   "error.connector.nearSignIn": "Đăng nhập vào BO&CO để sử dụng ví tiền điện tử.",
   "error.connector.nearServiceUnavailable": "Dịch vụ ví tiền điện tử không khả dụng. Vui lòng thử lại sau.",
-  "error.connector.nearWalletNotFound": "Ví này không thuộc về tài khoản OpenBot hoặc máy chủ này.",
+  "error.connector.nearWalletNotFound": "Ví này không thuộc về tài khoản BO&CO hoặc máy chủ này.",
   "error.connector.nearWalletLimit": "Quá nhiều ví mới hôm nay. Vui lòng thử lại ngày mai.",
   "error.connector.nearProviderBusy": "NEAR Intents hiện không thể trả lời. Vui lòng thử lại sau một vài phút.",
   "error.connector.nearNoWallet":
@@ -84,15 +84,15 @@ export const messages = {
   "error.connector.onePasswordFileUnreadable": "Tệp kết nối 1Password không thể đọc được.",
   "error.connector.onePasswordFileTooLarge": "Tệp kết nối 1Password quá lớn.",
   "error.connector.bitwardenFailed":
-    "Không thể đọc Bitwarden. Hãy cài đặt bw CLI, đăng nhập, giải mật nó và tạo một thư mục tên là Shared with OpenBot. Kết nối bằng một khóa phiên mới.",
+    "Không thể đọc Bitwarden. Hãy cài đặt bw CLI, đăng nhập, giải mật nó và tạo một thư mục tên là Shared with BO&CO. Kết nối bằng một khóa phiên mới.",
   "error.connector.bitwardenCliMissing":
     "BO&CO không tìm thấy CLI Bitwarden. Cài đặt bw, đảm bảo rằng nó hoạt động trong một terminal mới, sau đó kết nối lại.",
   "error.connector.bitwardenFolderMissing":
-    "Bitwarden phải có đúng một thư mục tên là Shared with OpenBot. Tạo nó hoặc xóa thư mục thừa, sau đó kết nối lại.",
+    "Bitwarden phải có đúng một thư mục tên là Shared with BO&CO. Tạo nó hoặc xóa thư mục thừa, sau đó kết nối lại.",
   "error.connector.bitwardenHostInput":
     "Nhập địa chỉ máy chủ HTTPS, client_id và client_secret của khóa API, cùng với mật khẩu chính.",
   "error.connector.bitwardenHostFailed":
-    "Không thể mở Bitwarden trên máy chủ này. Kiểm tra địa chỉ máy chủ, khóa API và mật khẩu chính, và đảm bảo rằng có một thư mục tên là Shared with OpenBot. Sau đó kết nối lại.",
+    "Không thể mở Bitwarden trên máy chủ này. Kiểm tra địa chỉ máy chủ, khóa API và mật khẩu chính, và đảm bảo rằng có một thư mục tên là Shared with BO&CO. Sau đó kết nối lại.",
   "error.connector.bitwardenHostSignInFailed":
     "Không thể đăng nhập vào Bitwarden trên máy chủ này. Kiểm tra địa chỉ máy chủ và khóa API, sau đó kết nối lại.",
   "error.connector.bitwardenHostUnlockFailed":
@@ -121,5 +121,5 @@ export const messages = {
   "error.connector.protonPassFileUnreadable": "Tệp kết nối Pro: Proton Pass không thể đọc được.",
   "error.connector.protonPassSignInTimeout": "Quá trình đăng nhập Proton Pass quá lâu. Vui lòng kết nối lại.",
   "error.connector.protonPassSetupFailed":
-    "Không thể tạo kho Shared with OpenBot hoặc khóa truy cập của nó trong Proton Pass. Vui lòng kết nối lại.",
+    "Không thể tạo kho Shared with BO&CO hoặc khóa truy cập của nó trong Proton Pass. Vui lòng kết nối lại.",
 } as const satisfies PartialTranslation<typeof source>;

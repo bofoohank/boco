@@ -4,7 +4,7 @@ import { isIOS } from "@/shared/lib/platform";
 
 const DOWNLOAD_URL = "https://github.com/bofoohank/boco/releases";
 
-export function shareOpenBot(): void {
+export function shareBoco(): void {
   Share.share(isIOS ? { url: DOWNLOAD_URL } : { message: DOWNLOAD_URL }).catch((error: unknown) => {
     supportLog.add("warn", "app", `Share sheet not opened: ${supportLogValue(error)}`);
   });

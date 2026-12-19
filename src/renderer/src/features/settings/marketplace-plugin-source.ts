@@ -12,9 +12,18 @@ import { MARKETPLACE_PLUGINS } from "./marketplace-plugin-catalog";
 
 const CATALOG_LIFETIME_MS = 30 * 60 * 1000;
 
-const BUNDLED_SLUGS: ReadonlySet<string> = new Set(MARKETPLACE_PLUGINS.map((plugin) => plugin.slug));
+const SERVICE_SIGN_IN_SLUGS: ReadonlySet<string> = new Set([
+  "gmail",
+  "google-calendar",
+  "google-docs",
+  "google-drive",
+  "google-sheets",
+  "google-slides",
+]);
+const LOCAL_PLUGINS = MARKETPLACE_PLUGINS.filter((plugin) => !SERVICE_SIGN_IN_SLUGS.has(plugin.slug));
+const BUNDLED_SLUGS: ReadonlySet<string> = new Set(LOCAL_PLUGINS.map((plugin) => plugin.slug));
 
-const BUNDLED_PLUGINS: readonly MarketplacePluginDetail[] = MARKETPLACE_PLUGINS.map((plugin) => ({
+const BUNDLED_PLUGINS: readonly MarketplacePluginDetail[] = LOCAL_PLUGINS.map((plugin) => ({
   ...plugin,
   shareUrl: plugin.websiteUrl ?? "https://github.com/bofoohank/boco",
 }));
@@ -38,7 +47,9 @@ export function loadMarketplacePlugins(read: () => Promise<PluginCatalog | null>
   pending = read()
     .then((catalog) => {
       if (!catalog || catalog.plugins.length === 0) return;
-      const remote = catalog.plugins.map(marketplacePluginDetail);
+      const remote = catalog.plugins
+        .filter((plugin) => !SERVICE_SIGN_IN_SLUGS.has(plugin.slug))
+        .map(marketplacePluginDetail);
       setLoadedPlugins(withBundledPlugins(remote, BUNDLED_PLUGINS));
       loadedAt = Date.now();
     })

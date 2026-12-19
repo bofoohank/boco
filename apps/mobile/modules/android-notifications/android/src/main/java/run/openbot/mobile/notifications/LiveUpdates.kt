@@ -503,5 +503,5 @@ internal object LiveUpdates {
     return output
   }
 
-  private const val LIST_URL = "openbot://live-activity?list=1"
+  private const val LIST_URL = "boco://live-activity?list=1"
 }

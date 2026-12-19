@@ -3,8 +3,8 @@ import type { messages as source } from "../en/extension";
 
 export const messages = {
   "extension.signIn.title": "Đăng nhập vào BO&CO",
-  "extension.signIn.withWeb": "Đăng nhập bằng openbot.run",
-  "extension.signIn.waiting": "Kết thúc trong cửa sổ openbot.run…",
+  "extension.signIn.withWeb": "Đăng nhập bằng BO&CO",
+  "extension.signIn.waiting": "Kết thúc trong cửa sổ BO&CO…",
   "extension.signIn.withCode": "Thay vào đó hãy sử dụng mã email",
   "extension.signIn.cancelled": "Việc đăng nhập đã bị hủy.",
   "extension.signIn.failed": "Đăng nhập không thành công.",
@@ -20,7 +20,7 @@ export const messages = {
   "extension.signIn.tipFirewall": "Cho phép Chrome vượt qua tường lửa của bạn.",
   "extension.signIn.connected": "Đã kết nối với BO&CO",
   "extension.signIn.companyUnsupported":
-    "Email này đăng nhập thông qua công ty của bạn. Quay lại và sử dụng Đăng nhập bằng openbot.run.",
+    "Email này đăng nhập thông qua công ty của bạn. Quay lại và sử dụng Đăng nhập bằng BO&CO.",
   "extension.connection.connecting": "Đang kết nối với {server}…",
   "extension.connection.offline": "{server} đang ngoại tuyến.",
   "extension.connection.changed": "Máy chủ đã thay đổi. Hãy thử lại.",

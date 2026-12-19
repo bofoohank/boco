@@ -193,7 +193,6 @@ export const messages = {
   "settings.keepRemoteSessions.title": "加快连接服务器的速度",
   "settings.keepRemoteSessions.description":
     "在两次启动之间保持与你已加入的服务器的连接。BO&CO 启动会快约一秒。你退出 BO&CO 时，BO&CO 服务不会关闭该连接。",
-  "settings.permissions.title": "权限设置",
   "settings.notifications.whatYouHear": "你会收到哪些通知",
   "settings.notifications.allDevices": "我的所有设备",
   "settings.notifications.thisComputer": "这台电脑",
@@ -379,8 +378,6 @@ export const messages = {
   "settings.agentDock.agents.description": "{server} 的智能体。每台服务器都有自己的停靠栏。",
   "settings.agentDock.agents.empty": "这台服务器还没有智能体。",
   "settings.analytics.title": "将分析数据关联到我的账号",
-  "settings.analytics.description":
-    "开启：使用情况和可靠性元数据连同你的账号 ID 和邮箱发送到 BO&CO 自托管的分析服务，包括你和你的助手访问的网站、工具使用情况和每日设置摘要。关闭：仅随一个随机安装 ID 发送基本使用情况，例如轮次和 token 数量。绝不发送聊天、文件和提示词。",
   "settings.analytics.webDescription":
     "开启：使用情况和可靠性元数据会连同你的账号 ID 和电子邮件发送到 BO&CO 自托管的分析服务。关闭：相同的元数据只会连同随机的安装 ID 发送。聊天、文件和提示词绝不会被发送。此设置适用于当前浏览器。",
   "settings.tab.general.title": "常规",

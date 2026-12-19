@@ -973,7 +973,7 @@ export function vaultRequestFormSpec(args: VaultRequestArguments): UiBlockSpec |
   });
   return (
     normalizeUiBlockSpec({ type: "form", title: args.title, fields, submit: sourceText("status.agent.vaultSave") }) ??
-    "OpenBot could not show this form. Use a shorter title or shorter values and retry."
+    "BO&CO could not show this form. Use a shorter title or shorter values and retry."
   );
 }
 
@@ -1014,7 +1014,7 @@ function browserTakeoverNotes(
     ...(secureInputFailed === undefined
       ? {}
       : {
-          secureInput: `OpenBot could not finish entering the value.${secureInputFailed ? ` ${secureInputFailed}` : ""} The page went to the user.`,
+          secureInput: `BO&CO could not finish entering the value.${secureInputFailed ? ` ${secureInputFailed}` : ""} The page went to the user.`,
         }),
   };
 }
@@ -1119,7 +1119,7 @@ export function browserUserControlResult(): DynamicToolResult {
 }
 
 export function browserTakeoverError(
-  message = "OpenBot could not create a browser takeover request.",
+  message = "BO&CO could not create a browser takeover request.",
 ): DynamicToolResult {
   return {
     success: false,

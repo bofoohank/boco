@@ -83,7 +83,7 @@ export const CreatePasskeyCancelled: Story = {
 };
 
 export const PasskeyCreated: Story = {
-  args: { state: { step: "done", request: REGISTER, returnUrl: "openbot://near-signature?nonce=story" } },
+  args: { state: { step: "done", request: REGISTER, returnUrl: "boco://near-signature?nonce=story" } },
 };
 
 export const CheckBackup: Story = {

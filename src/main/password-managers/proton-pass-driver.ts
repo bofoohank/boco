@@ -29,7 +29,8 @@ import { allowedSignInPage } from "./password-managers-service";
 const logger = createOpenBotLogger("proton-pass");
 const { io } = causeHelpers(PasswordManagerError);
 
-const PROTON_PASS_SHARED_VAULT = "Shared with OpenBot";
+const PROTON_PASS_SHARED_VAULT = "Shared with BO&CO";
+const LEGACY_PROTON_PASS_SHARED_VAULT = "Shared with OpenBot";
 const PROTON_PASS_SIGN_IN_HOSTS = ["account.proton.me"] as const;
 const TOKEN_VARIABLE = "PROTON_PASS_PERSONAL_ACCESS_TOKEN";
 const READ_REASON = "BO&CO fills this login in its browser.";
@@ -592,7 +593,12 @@ export class ProtonPassDriver implements PasswordManagerDriver, PasswordVault {
           try: () => vaultNames(vaults.stdout),
           catch: () => fail(sourceText("error.connector.protonPassSetupFailed")),
         });
-        if (!names.includes(PROTON_PASS_SHARED_VAULT)) {
+        const sharedVault = names.includes(PROTON_PASS_SHARED_VAULT)
+          ? PROTON_PASS_SHARED_VAULT
+          : names.includes(LEGACY_PROTON_PASS_SHARED_VAULT)
+            ? LEGACY_PROTON_PASS_SHARED_VAULT
+            : PROTON_PASS_SHARED_VAULT;
+        if (!names.includes(sharedVault)) {
           const created = yield* call(["vault", "create", "--name", PROTON_PASS_SHARED_VAULT]);
           if (created.code !== 0) return yield* fail(sourceText("error.connector.protonPassSetupFailed"));
         }
@@ -605,7 +611,7 @@ export class ProtonPassDriver implements PasswordManagerDriver, PasswordVault {
           "--expiration",
           AGENT_EXPIRATION,
           "--vault",
-          PROTON_PASS_SHARED_VAULT,
+          sharedVault,
         ]);
         const token = agent.code === 0 ? createdAccessKey(agent.stdout) : null;
         if (!token) return yield* fail(sourceText("error.connector.protonPassSetupFailed"));

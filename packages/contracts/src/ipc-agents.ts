@@ -57,7 +57,7 @@ export type AgentDefaults = Record<AgentDefaultKey, boolean> & {
   commitCoAuthor: boolean;
 };
 
-export const OPENBOT_COMMIT_TRAILER = "Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>";
+export const BOCO_COMMIT_TRAILER = "Co-authored-by: BO&CO <370635666+bocogit[bot]@users.noreply.github.com>";
 
 export const DEFAULT_PLAN_START_AFTER_MS = 10_000;
 export const MIN_PLAN_START_AFTER_MS = 5_000;
@@ -73,7 +73,7 @@ export const DEFAULT_AGENT_DEFAULTS: AgentDefaults = {
   quickAcknowledgement: false,
   planStartAfterMs: DEFAULT_PLAN_START_AFTER_MS,
   automationRunsPerHour: DEFAULT_AUTOMATION_RUNS_PER_HOUR,
-  commitCoAuthor: true,
+  commitCoAuthor: false,
 };
 
 export function isAutomationRunsPerHour(value: unknown): value is number {

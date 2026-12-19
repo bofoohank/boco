@@ -96,9 +96,7 @@ export function configureWindowsGpu(options: ConfigureWindowsGpuOptions): Window
     }
     if (softwareRestartWanted && restartLoop && !onCpu) {
       quitting = true;
-      logger.error(
-        `${stopped} It still stops ${RESTART_LOOP_LIMIT} times in 60 s, so OpenBot restarts on the CPU now.`,
-      );
+      logger.error(`${stopped} It still stops ${RESTART_LOOP_LIMIT} times in 60 s, so BO&CO restarts on the CPU now.`);
       if (restart) {
         restart.now();
         return;

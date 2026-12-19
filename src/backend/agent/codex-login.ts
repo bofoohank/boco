@@ -28,7 +28,7 @@ export const CHATGPT_BROWSER_LOGIN = {
   codexStreamlinedLogin: true,
   useHostedLoginSuccessPage: true,
 } as const;
-const UNVERIFIED_MESSAGE = "OpenBot could not verify the ChatGPT connection. Try again.";
+const UNVERIFIED_MESSAGE = "BO&CO could not verify the ChatGPT connection. Try again.";
 const CODEX_WORKSPACE_MISSING = "selected workspace missing from routing discovery";
 
 function isCodexWorkspaceMissing(cause: unknown): boolean {
@@ -127,7 +127,7 @@ export class CodexLoginFlow {
         this.#track(client, cli, login.loginId);
         const opened = yield* Effect.result(loginIo(() => openExternal(login.authUrl)));
         if (Result.isFailure(opened)) {
-          yield* this.cancel("OpenBot could not open the ChatGPT connection page.");
+          yield* this.cancel("BO&CO could not open the ChatGPT connection page.");
           return yield* new CodexLoginFailed({ cause: new Error(sourceText("error.provider.chatgptPageFailed")) });
         }
       }),

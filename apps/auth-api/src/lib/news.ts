@@ -7,16 +7,16 @@ export const NEWS_COLLECTION: ContentCollection<"news"> = {
   indexRoute: "/news",
   articleRoute: "/news/$slug",
   name: "News",
-  indexTitle: "OpenBot News: Updates on the Local AI Agent App",
+  indexTitle: "BO&CO News: Updates on the Local AI Agent App",
   indexDescription:
-    "Notes on building OpenBot: local-first storage, agents that outlive their provider, and how the pieces fit together.",
+    "Notes on building BO&CO: local-first storage, agents that outlive their provider, and how the pieces fit together.",
   indexSocialImage: {
     path: "/social/news.jpg",
-    alt: "Good things in the making. OpenBot agents on a paper moon under the stars",
+    alt: "Good things in the making. BO&CO agents on a paper moon under the stars",
   },
-  feedTitle: "OpenBot news",
+  feedTitle: "BO&CO news",
   backLabel: "All news",
-  moreTitle: "More from OpenBot",
+  moreTitle: "More from BO&CO",
   imageEyebrow: "OPENBOT · NEWS",
   articles: publishedFirst([
     {

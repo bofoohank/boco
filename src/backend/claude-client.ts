@@ -376,7 +376,7 @@ function withClaudeClientLabels(environment: NodeJS.ProcessEnv): NodeJS.ProcessE
   };
 }
 const CLAUDE_MCP_USER_AGENT = "claude-code-mcp-client";
-const CLAUDE_SESSION_TITLE = "OpenBot";
+const CLAUDE_SESSION_TITLE = "BO&CO";
 
 interface ClientEvents {
   notification: [notification: AppServerNotification];
@@ -589,7 +589,7 @@ const STALLED_HOST_CALL_RESULT: CallToolResult = {
   content: [
     {
       type: "text",
-      text: `OpenBot stopped this tool call because it sent no answer for ${CLAUDE_TOOL_STALL_MS / 60_000} minutes. Its action can be incomplete. Check the result before you call the tool again.`,
+      text: `BO&CO stopped this tool call because it sent no answer for ${CLAUDE_TOOL_STALL_MS / 60_000} minutes. Its action can be incomplete. Check the result before you call the tool again.`,
     },
   ],
   isError: true,

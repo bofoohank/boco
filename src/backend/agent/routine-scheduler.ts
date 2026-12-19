@@ -117,12 +117,12 @@ const logger = createOpenBotLogger("routine-scheduler");
 const DELIVERY_TIMEZONE_LIMIT = 10_000;
 const LONG_PROMPT_CACHE_MS = 60 * 60_000;
 const SKIPPED_WITHOUT_KNOWN_CAUSE =
-  "Skipped: OpenBot did not start the routine at the scheduled time. OpenBot does not know why.";
+  "Skipped: BO&CO did not start the routine at the scheduled time. BO&CO does not know why.";
 const QUEUED_RUN_REASONS: Record<string, string> = {
   "active-turn": "Waiting: another turn still runs in the same chat. This run starts when that turn ends.",
-  "provider-start": "Waiting: the provider did not start a new chat in time. OpenBot tries again later.",
+  "provider-start": "Waiting: the provider did not start a new chat in time. BO&CO tries again later.",
   "usage-limit": "Waiting: the provider usage limit is reached. This run starts when the limit resets.",
-  "sign-in": "Waiting: the provider needs sign-in on the computer that runs OpenBot. This run starts after sign-in.",
+  "sign-in": "Waiting: the provider needs sign-in on the computer that runs BO&CO. This run starts after sign-in.",
   "stopped-turn":
     "Waiting: the provider restarts when its running tasks end. This run starts after the other agents finish their turns.",
 };
@@ -1464,7 +1464,7 @@ export class RoutineScheduler implements RoutineDueSource {
     if (!webhooks) throw new RoutineInputError("This server cannot create webhook routines.");
     if (!requestedByPerson()) {
       throw new RoutineInputError(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can create, change or delete a webhook routine. Ask the user to request it there.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can create, change or delete a webhook routine. Ask the user to request it there.",
       );
     }
     return webhooks;

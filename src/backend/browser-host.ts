@@ -329,9 +329,9 @@ const IDLE_UNLOAD_NOTE =
 const PAGE_CLOSED_TAB_ERROR = (tabId: string) =>
   `Browser tab ${tabId} is closed: the page in it closed its own tab (a script of the site called window.close()). The browser did not fail. Open the address again if you need the page. A site that closes its tab each time does not let an automated browser use it.`;
 const IDLE_CLOSED_TAB_ERROR = (tabId: string) =>
-  `Browser tab ${tabId} is closed: OpenBot closed it because no one used it for some time, to free memory. The browser did not fail. Open the address again if you still need the page.`;
+  `Browser tab ${tabId} is closed: BO&CO closed it because no one used it for some time, to free memory. The browser did not fail. Open the address again if you still need the page.`;
 const ROOM_CLOSED_TAB_ERROR = (tabId: string) =>
-  `Browser tab ${tabId} is closed: OpenBot closed it to make room for a new tab, because the browser reached its tab limit and this tab was the one used least recently. The browser did not fail. Open the address again if you still need the page.`;
+  `Browser tab ${tabId} is closed: BO&CO closed it to make room for a new tab, because the browser reached its tab limit and this tab was the one used least recently. The browser did not fail. Open the address again if you still need the page.`;
 const CLOSED_TAB_ERRORS = {
   page: PAGE_CLOSED_TAB_ERROR,
   idle: IDLE_CLOSED_TAB_ERROR,
@@ -411,7 +411,7 @@ const USES_BACKGROUND_WINDOW =
   process.platform === "darwin" || process.platform === "win32" || process.platform === "linux";
 
 const SHOWS_VIEWS_IN_BACKGROUND = process.platform === "linux";
-const PAGE_ALERT_ACCEPTED = "The page showed an alert. OpenBot pressed OK so the app stays usable. Alert text: ";
+const PAGE_ALERT_ACCEPTED = "The page showed an alert. BO&CO pressed OK so the app stays usable. Alert text: ";
 
 function createBackgroundWindow(): BaseWindow {
   const window = new BaseWindow({
@@ -2268,7 +2268,7 @@ export class BrowserHost {
   #requireNoKeptPassword(tab: BrowserHostTab, action: string): void {
     if (tab.keptSecrets)
       throw new Error(
-        `${action} is unavailable while the page holds a password that OpenBot typed. Use snapshots until it navigates.`,
+        `${action} is unavailable while the page holds a password that BO&CO typed. Use snapshots until it navigates.`,
       );
   }
 
@@ -2278,7 +2278,7 @@ export class BrowserHost {
     tab.diagnostics.add({
       kind: "load",
       level: "error",
-      message: "OpenBot stopped a navigation to an address that holds the typed password. Use takeover to continue.",
+      message: "BO&CO stopped a navigation to an address that holds the typed password. Use takeover to continue.",
     });
     this.#emitChanged();
     return true;
@@ -2289,7 +2289,7 @@ export class BrowserHost {
       throw new Error(`${action} is unavailable while the page shows a filled card. Use snapshots until it navigates.`);
     if (tab.secretShown)
       throw new Error(
-        `${action} is unavailable while the page can show a password or code that OpenBot typed. Use snapshots until it navigates.`,
+        `${action} is unavailable while the page can show a password or code that BO&CO typed. Use snapshots until it navigates.`,
       );
   }
 
@@ -5574,7 +5574,7 @@ const CRASH_RELOAD_TIMEOUT_MS = 30_000;
 const SILENT_PAGE_EXIT_WAIT_MS = 5_000;
 
 const STOPPED_PAGE_ERROR =
-  "Browser navigate timed out. The page did not answer, so OpenBot stopped the page. Open another page or close the tab.";
+  "Browser navigate timed out. The page did not answer, so BO&CO stopped the page. Open another page or close the tab.";
 
 const VIEW_START_CHECK_MS = 3_000;
 
@@ -5644,7 +5644,7 @@ function boundedCaptureDataUrl(image: NativeImage): string {
   const size = image.getSize();
   if (size.width <= 0 || size.height <= 0)
     throw new Error(
-      "Browser screenshot is empty: the page drew no image. This can happen while the OpenBot window is minimized or hidden. If it is, ask the person to open the OpenBot window, then try again.",
+      "Browser screenshot is empty: the page drew no image. This can happen while the BO&CO window is minimized or hidden. If it is, ask the person to open the BO&CO window, then try again.",
     );
   const area = size.width * size.height;
   const scale = Math.sqrt(MAX_ENCODED_CAPTURE_PIXELS / area);

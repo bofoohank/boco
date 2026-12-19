@@ -49,10 +49,13 @@ const githubUserSchema = z.object({
   avatar_url: z.string().nullish(),
 });
 const GITHUB_PAGE_SIZE = 100;
+const LEGACY_GITHUB_APP_CLIENT_ID = "Iv23lik5pzHz70cb0RUL";
 const MAX_LISTED_REPOSITORIES = 500;
 const PUBLIC_REPOSITORIES_CACHE_MS = 60_000;
 const githubInstallationsSchema = z.object({
-  installations: z.array(z.object({ id: z.number(), events: z.array(z.string()).optional() })),
+  installations: z.array(
+    z.object({ id: z.number(), app_id: z.number().optional(), events: z.array(z.string()).optional() }),
+  ),
 });
 
 interface InstallationRepository extends GitHubConnectorRepository {
@@ -150,19 +153,20 @@ export class GitHubConnectorService {
       const error = yield* this.#store.load();
       if (error) logger.warn("The GitHub connection file could not be read.", { cause: toLogValue(error) });
       const record = this.#store.read();
-      if (this.#app) yield* this.#startMcpProxyEffect(record);
+      const currentRecord = record?.appClientId === this.#app?.clientId ? record : null;
+      if (this.#app) yield* this.#startMcpProxyEffect(currentRecord);
       yield* this.#serialize(() =>
         Effect.gen({ self: this }, function* () {
-          if (!record || !this.#app) {
+          if (!currentRecord || !this.#app) {
             yield* this.#removeToolFiles();
             return;
           }
-          registerTokenSecrets(record);
-          if (!this.#canRefresh(record) && this.#accessTokenExpired(record)) {
+          registerTokenSecrets(currentRecord);
+          if (!this.#canRefresh(currentRecord) && this.#accessTokenExpired(currentRecord)) {
             this.#expired = true;
             yield* this.#removeToolFiles();
           } else {
-            yield* this.#writeToolFilesEffect(record).pipe(
+            yield* this.#writeToolFilesEffect(currentRecord).pipe(
               Effect.catch(({ cause: error }) =>
                 Effect.sync(() => {
                   logger.warn("The GitHub token files could not be written.", { cause: toLogValue(error) });
@@ -184,7 +188,8 @@ export class GitHubConnectorService {
   ).bind(this);
 
   status(): GitHubConnectorStatus {
-    const record = this.#store.read();
+    const stored = this.#store.read();
+    const record = stored?.appClientId === this.#app?.clientId ? stored : null;
     const device = this.#pending?.device ?? null;
     return {
       available: this.#app !== null,
@@ -509,13 +514,13 @@ export class GitHubConnectorService {
   });
 
   #agentConnected(): boolean {
-    return this.#app !== null && this.#store.read() !== null && !this.#expired;
+    return this.#app !== null && this.#store.read()?.appClientId === this.#app.clientId && !this.#expired;
   }
 
   #state(): GitHubConnectorState {
     if (!this.#app) return "disconnected";
     if (this.#pending) return "pending";
-    if (!this.#store.read()) return "disconnected";
+    if (this.#store.read()?.appClientId !== this.#app.clientId) return "disconnected";
     return this.#expired ? "expired" : "connected";
   }
 
@@ -535,7 +540,12 @@ export class GitHubConnectorService {
       });
       registerTokenSecrets(tokens);
       const user = yield* this.#readUserEffect(tokens.accessToken, pending.controller.signal);
-      const record: GitHubConnectorRecord = { ...tokens, ...user, mcpProxy: this.#mcpProxySettings() };
+      const record: GitHubConnectorRecord = {
+        ...tokens,
+        ...user,
+        appClientId: app.clientId,
+        mcpProxy: this.#mcpProxySettings(),
+      };
       const committed = yield* this.#serialize(() =>
         Effect.gen({ self: this }, function* () {
           if (this.#pending !== pending || this.#disposed) return false;
@@ -616,6 +626,7 @@ export class GitHubConnectorService {
     );
     let total = 0;
     for (const installation of installations) {
+      if (this.#app?.appId && installation.app_id !== undefined && installation.app_id !== this.#app.appId) continue;
       const events = eventsByInstallation.get(installation.id) ?? false;
       for (let page = 1; ; page += 1) {
         const answer = yield* this.#getGitHubEffect(
@@ -652,6 +663,7 @@ export class GitHubConnectorService {
     this: GitHubConnectorService,
     token: string,
   ): Effect.fn.Return<z.infer<typeof publicRepositoriesSchema>["repositories"], GitHubOperationError, GitHubPlatform> {
+    if (this.#app?.slug !== "openbotgit" || this.#app.clientId !== LEGACY_GITHUB_APP_CLIENT_ID) return [];
     const cached = this.#publicRepositoriesCache;
     if (cached?.token === token && this.#now() - cached.at < PUBLIC_REPOSITORIES_CACHE_MS) return cached.repositories;
     const response = yield* GitHubPlatform.use((platform) =>
@@ -754,6 +766,7 @@ export class GitHubConnectorService {
   readonly #renewBotTokens = Effect.fn("GitHubConnector.renewBotTokensAdmission")(function* (
     this: GitHubConnectorService,
   ) {
+    if (this.#app?.slug !== "openbotgit" || this.#app.clientId !== LEGACY_GITHUB_APP_CLIENT_ID) return;
     if (this.#renewingBotTokens) return yield* Deferred.await(this.#renewingBotTokens);
     const done = Deferred.makeUnsafe<void, GitHubOperationError>();
     this.#renewingBotTokens = done;
@@ -1069,7 +1082,7 @@ function githubApiHeaders(accessToken: string): Record<string, string> {
   return {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${accessToken}`,
-    "User-Agent": "OpenBot",
+    "User-Agent": "BOCO",
     "X-GitHub-Api-Version": "2022-11-28",
   };
 }

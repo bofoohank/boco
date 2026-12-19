@@ -285,6 +285,7 @@ import {
   finishCheckPrompt,
 } from "./agent/finish-check";
 import { type GeminiLiveFetch, GeminiLiveVoice } from "./agent/gemini-live-voice";
+import { GitSlashSessions, parseGitSlash } from "./agent/git-slash";
 import { type AgentHostedSites, HostedSiteCoordinator } from "./agent/hosted-site-coordinator";
 import { ImageGenRuntime } from "./agent/image-gen-runtime";
 import {
@@ -747,6 +748,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     Map<string, { tail: Deferred.Deferred<void>; pending: number }>
   >();
   readonly #pendingUserSends = new Map<string, Deferred.Deferred<QueuedMessageReceipt, AgentLifecycleFailed>>();
+  readonly #gitSlash = new GitSlashSessions();
   readonly #pendingTaskStarts = new Map<string, Deferred.Deferred<AgentTask, AgentLifecycleFailed>>();
   readonly #pendingAgentCreates = new Map<string, Deferred.Deferred<AgentSummary, AgentLifecycleFailed>>();
   readonly #store: AgentStore;
@@ -8385,7 +8387,46 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     fromChrome = false,
     privileged = true,
   ): Effect.fn.Return<QueuedMessageReceipt, AgentLifecycleFailed> {
+    const git = yield* lifecycleStep("parse Git command", () => parseGitSlash(input.text));
+    if (git) {
+      if (input.attachmentDraftIds?.length || input.replyToMessageId || input.voiceRecordingDraftId)
+        return yield* new AgentLifecycleFailed({
+          operation: "send Git command",
+          cause: new Error(sourceText("status.agent.gitSlashTextOnly")),
+        });
+      const key = stopKey(input.agentId, input.taskId ?? null);
+      const requestedBy = sender?.id ?? "local";
+      yield* lifecycleStep("check Git command", () => this.#gitSlash.check(key, requestedBy, git));
+      if (git.command === "help") {
+        yield* this.#store
+          .getOrCreate(input.agentId)
+          .pipe(
+            Effect.mapError(
+              (failure) => new AgentLifecycleFailed({ operation: "load Git help agent", cause: failure.cause }),
+            ),
+          );
+        const message: ConversationMessage = {
+          id: `git-help-${randomUUID()}`,
+          author: "assistant",
+          source: "system",
+          text: sourceText("status.agent.gitSlashHelp"),
+          createdAt: new Date().toISOString(),
+          status: "completed",
+          itemType: "git.help",
+        };
+        yield* lifecycleStep("show Git help", () => {
+          if (!input.taskId) this.#appendSystemMessage(input.agentId, message, "thread.git-help");
+          else {
+            const threadId = this.#tasks.threadId(input.taskId);
+            if (!threadId) throw new Error(sourceText("error.backend.threadArchived"));
+            this.#appendSideThreadSystemMessage(input.agentId, threadId, message, "thread.git-help");
+          }
+        });
+        return { messageId: message.id, deliveries: [] };
+      }
+    }
     const receipt = yield* this.#sendMessageOnce(input, sender, timezone, false, privileged);
+    if (git) this.#gitSlash.record(stopKey(input.agentId, input.taskId ?? null), sender?.id ?? "local", git);
     if (fromChrome) this.#noteFromChrome(receipt.deliveries.map((delivery) => delivery.id));
     return receipt;
   }).bind(this);

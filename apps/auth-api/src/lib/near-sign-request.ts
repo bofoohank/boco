@@ -178,6 +178,6 @@ export function nearReturnUrl(request: NearSignRequest, data: string, page: URL)
   const target = request.returnTo;
   if (target.kind === "web") return `${webClientOrigin(page)}${WEB_NEAR_SIGNATURE_PATH}#${query}`;
   return target.kind === "app"
-    ? `openbot://near-signature?${query}`
+    ? `boco://near-signature?${query}`
     : `http://127.0.0.1:${target.port}/near-signature?${query}`;
 }

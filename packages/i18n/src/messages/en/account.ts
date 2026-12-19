@@ -65,7 +65,7 @@ export const messages = defineMessages("account", {
   "account.login.connectingDescription": "Starting the account service. This usually takes a moment.",
   "account.login.unavailableDescription": "BO&CO can’t reach the account service right now.",
   "account.login.signInDescription":
-    "Use your email to sign in or create an account. We’ll send you a one-time code. BO&CO currently uses the OpenBot account service.",
+    "Use your email to sign in or create an account. We’ll send you a one-time code. BO&CO currently uses the BO&CO account service.",
   "account.login.keyringChangedDescription":
     "The system keyring lost your last sign-in. BO&CO now keeps sign-ins in its own file on this computer. Sign in one more time.",
   "account.login.codeAccepted": "Your code was accepted.",

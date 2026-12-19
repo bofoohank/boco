@@ -28,7 +28,7 @@ export const messages = {
   "onboarding.setup.defaultProviderHint":
     "Sử dụng cho các tác nhân cục bộ mới. Bạn có thể thay đổi nó cho từng tác nhân sau này.",
   "onboarding.setup.invitation": "Mời gọi máy chủ",
-  "onboarding.setup.invitationPlaceholder": "Dán một liên kết mời tham gia https://openbot.run/join",
+  "onboarding.setup.invitationPlaceholder": "Dán liên kết mời tham gia máy chủ",
   "onboarding.setup.otherInvitation": "Sử dụng lời mời khác",
   "onboarding.setup.joinNote":
     "Bạn sẽ tham gia với tên {email}. Chỉ có email mời mới hoạt động cho địa chỉ nhận chúng.",

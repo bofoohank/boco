@@ -1,6 +1,7 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.backend", {
+  "error.backend.localServiceUnavailable": "This feature is not available in local BO&CO.",
   "error.backend.eventsUnavailable": "Events are not available on this host.",
   "error.backend.databaseIntegrity": "BO&CO database failed its integrity check.",
   "error.backend.creditsHoldAdminOnly": "Only an owner or admin of this server can let agents use credits.",
@@ -300,7 +301,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpSignInClientRefused":
     "The sign-in server did not accept BO&CO when it completed the sign-in. Sign in again: BO&CO registers with the server again.",
   "error.backend.googleSignInNeedsAccount":
-    "Sign in to your OpenBot account first. BO&CO needs it to complete a Google sign-in.",
+    "Sign in to your BO&CO account first. BO&CO needs it to complete a Google sign-in.",
   "error.backend.googleSignInUnavailable": "BO&CO could not complete the Google sign-in. Try again later.",
   "error.backend.googleMcpDailyLimit":
     "{service} reached today's BO&CO limit for this Google account. It works again tomorrow.",

@@ -387,6 +387,7 @@ import {
   waylandLayerShellAvailable,
   x11OverlaysShow,
 } from "./linux-wayland-output";
+import { LocalMarketplaceCatalog } from "./local-marketplace-catalog";
 import { localRoutineFeedDocument } from "./local-routine-calendar";
 import {
   formatLocalServerMembersRequest,
@@ -1733,7 +1734,7 @@ export async function createApplicationServices({
     sites: hostedSites,
     folder: join(workspaceData, DASHBOARD_PAGE_PUBLISH_FOLDER),
     apiOrigin: () => new URL(centralAuth.resolveApiUrl("/")).origin,
-    signedIn: () => centralAuth.hasSession(),
+    signedIn: () => !BOCO_LOCAL_ONLY && centralAuth.hasSession(),
     language,
   });
   dashboardPagesService.bindPublishing(dashboardPagePublisher);
@@ -2246,7 +2247,7 @@ export async function createApplicationServices({
   const mcpOAuthProxyLoadError = await Effect.runPromise(mcpOAuthProxySettings.load());
   if (mcpOAuthProxyLoadError) {
     logger.warn(
-      `OpenBot could not read the MCP sign-in proxy file (${mcpOAuthProxyLoadError.name}). A new port is used.`,
+      `BO&CO could not read the MCP sign-in proxy file (${mcpOAuthProxyLoadError.name}). A new port is used.`,
     );
   }
   let mcpOAuthAuthority: McpOAuth | null = null;
@@ -2282,7 +2283,7 @@ export async function createApplicationServices({
     },
   }).catch((error: unknown) => {
     logger.warn(
-      "OpenBot could not listen for MCP sign-ins on this machine, so the openbot:// link is used instead. Servers that refuse it cannot be signed in to:",
+      "BO&CO could not listen for MCP sign-ins on this machine, so the boco:// link is used instead. Servers that refuse it cannot be signed in to:",
       toLogValue(error),
     );
     return null;
@@ -2891,7 +2892,7 @@ export async function createApplicationServices({
       { prefix: "boco:", name: "the BO&CO Vault", vault: vault.logins },
     ]),
     vaultItems: vault.items,
-    linkWallet: linkAccount,
+    linkWallet: BOCO_LOCAL_ONLY ? null : linkAccount,
     nearWallet: BOCO_LOCAL_ONLY ? null : nearWallet,
     agentApiKeys,
     localSkillTools: () => localSkillTools(skills),
@@ -3491,7 +3492,15 @@ export async function createApplicationServices({
     if (event.type === "agents-changed") storageUsage.invalidate();
   });
   approvalAutomation.subscribe(() => service.notifyAgentsChanged());
-  const marketplaceAuth = localServerChild ? localServerMarketplace : centralAuth;
+  const marketplaceAuth = localServerChild
+    ? localServerMarketplace
+    : BOCO_LOCAL_ONLY
+      ? await runCauseEffect(
+          LocalMarketplaceCatalog.load(
+            app.isPackaged ? join(process.resourcesPath, "boco-catalog") : resolve("resources/boco-catalog"),
+          ),
+        )
+      : centralAuth;
   const skills = new SkillMarketplaceService(
     marketplaceAuth,
     () => service.listAgents(),
@@ -5331,9 +5340,7 @@ export async function createApplicationServices({
                 Effect.sync(() => {
                   if (siblings.length === 0) return;
                   const list = siblings.map(({ pid, uid }) => `pid ${pid} (uid ${uid})`).join(", ");
-                  logger.warn(
-                    `OpenBot update install refused: other OpenBot processes run from this application: ${list}`,
-                  );
+                  logger.warn(`BO&CO update install refused: other BO&CO processes run from this application: ${list}`);
                 }),
               ),
             ),

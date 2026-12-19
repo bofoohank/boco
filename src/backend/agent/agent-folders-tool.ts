@@ -34,7 +34,7 @@ export const agentFoldersArgument = z
       .trim()
       .min(1)
       .max(FOLDER_PATH_MAX)
-      .refine(isAbsolute, "Use the absolute path of the folder on the computer that runs OpenBot."),
+      .refine(isAbsolute, "Use the absolute path of the folder on the computer that runs BO&CO."),
   )
   .min(1)
   .max(AGENT_FOLDER_LIMIT)
@@ -48,7 +48,7 @@ export const addAgentFoldersToolSchema = z.strictObject({
     .max(INPUT_LIMITS.identifier)
     .describe("Id from list_agents. Omit it to add the folders to yourself.")
     .optional(),
-  folders: agentFoldersArgument.describe("Absolute paths of folders on the computer that runs OpenBot."),
+  folders: agentFoldersArgument.describe("Absolute paths of folders on the computer that runs BO&CO."),
 });
 
 export interface AgentFolderToolRequest {
@@ -80,9 +80,9 @@ function coverageReason(coverage: AgentFolderCoverage): string {
 function refusalReason(refusal: AgentFolderRefusal): string {
   switch (refusal) {
     case "missing":
-      return "No folder is at this path on the computer that runs OpenBot.";
+      return "No folder is at this path on the computer that runs BO&CO.";
     case "protected":
-      return "It holds OpenBot data or the files of other agents.";
+      return "It holds BO&CO data or the files of other agents.";
     case "limit":
       return `An agent can have at most ${AGENT_FOLDER_LIMIT} folders.`;
   }
@@ -103,7 +103,7 @@ export type FolderGrantPlan =
 function requestRefusal(request: AgentFolderToolRequest): string | null {
   if (request.requestedByPerson) return null;
   return request.requestersCanAdminister
-    ? "Only a person's message, in your OpenBot chat or a thread they opened, can give an agent folders. Tell the user that they can add them in the agent's settings, Folders."
+    ? "Only a person's message, in your BO&CO chat or a thread they opened, can give an agent folders. Tell the user that they can add them in the agent's settings, Folders."
     : "A server member who is not an owner or admin sent this request. Only an owner or admin can give an agent folders. Tell the user to ask an owner or admin of the server.";
 }
 
@@ -115,7 +115,7 @@ export const planAgentFolderGrant = Effect.fn("AgentFoldersTool.plan")(function*
 ): Effect.fn.Return<FolderGrantPlan, ToolOperationFailed> {
   const folders = request.folders;
   if (!folders)
-    return { kind: "answer", response: openBotToolFailure("This OpenBot cannot give agents folders.") } as const;
+    return { kind: "answer", response: openBotToolFailure("This BO&CO app cannot give agents folders.") } as const;
   const refusal = requestRefusal(request);
   if (refusal) return { kind: "answer", response: openBotToolFailure(refusal) } as const;
   const checks = yield* Effect.tryPromise({

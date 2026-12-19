@@ -17,7 +17,7 @@ private let voiceActivityLog = Logger(subsystem: "run.boco.mobile", category: "V
 
 enum ShortcutVoiceActivity {
   private static let activityName = "VoiceCall"
-  private static let callLink = "openbot://voice-call"
+  private static let callLink = "boco://voice-call"
   private static let avatarPrefix = "voice-call-shortcut-"
   private static let avatarPixels: CGFloat = 132
   private static let staleAfter: TimeInterval = 60

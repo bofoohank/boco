@@ -275,7 +275,7 @@ export class UpdateService extends EventEmitter<UpdateServiceEvents> {
     };
     if (options.notInstalledUpdate)
       logger.warn(
-        `The last update restart did not install OpenBot ${options.notInstalledUpdate.version} (attempt ${options.notInstalledUpdate.attempts}).`,
+        `The last update restart did not install BO&CO ${options.notInstalledUpdate.version} (attempt ${options.notInstalledUpdate.attempts}).`,
       );
     this.#status = {
       phase: options.enabled ? "idle" : "unsupported",
@@ -704,7 +704,7 @@ export class UpdateService extends EventEmitter<UpdateServiceEvents> {
       if (this.#downloadedFile !== file || this.#downloadedVersion !== version || !this.#canInstall()) return false;
       if (this.#installStarted || this.#staging?.version === version) return false;
       logUpdateFailure(
-        `The downloaded update ${version} is missing or incomplete, so OpenBot downloads it again.`,
+        `The downloaded update ${version} is missing or incomplete, so BO&CO downloads it again.`,
         Result.isFailure(found) ? found.failure.cause : { code: "size_changed" },
       );
       this.#downloadedAgainVersion = version;

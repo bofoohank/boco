@@ -1,6 +1,15 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("status.agent", {
+  "status.agent.gitSlashHelp":
+    "| Order | Command | Action |\n| --- | --- | --- |\n| 1 | `/git audit` | Read branch, status, diff, recent commits and version; check secrets and test results. Do not write. |\n| 2 | `/git plan` | Propose branch, files, Conventional Commit, version, release note and Git steps. Wait for approval. |\n| 3 | `/git approve` | Choose the allowed steps: branch, stage, commit, push, PR, merge, tag, or release. |\n| 4 | `/git branch` | Create the approved branch if needed. |\n| 5 | `/git stage` | Stage only planned files and review the staged diff. |\n| 6 | `/git commit` | Confirm author identity and optional BoCoGit co-author, then make the approved commit. |\n| 7 | `/git push` | Push the approved branch and verify the remote. |\n| 8 | `/git pr` | Open an approved draft PR. |\n\nOptional release steps: `/git merge`, `/git tag`, `/git release`. Each needs approval in `/git approve`. Example: `/git approve branch,stage,commit,push,pr`. Run one command at a time.",
+  "status.agent.gitSlashInvalid": "Unknown /git command or arguments. Use /git help.",
+  "status.agent.gitSlashInvalidScope":
+    "Choose only branch, stage, commit, push, pr, merge, tag, or release in /git approve.",
+  "status.agent.gitSlashPlanRequired": "Run /git plan in this chat before approving or running Git steps.",
+  "status.agent.gitSlashApprovalRequired": "This Git step was not approved. Use /git approve with the step name.",
+  "status.agent.gitSlashOrderRequired": "A required earlier Git step has not been sent in this plan.",
+  "status.agent.gitSlashTextOnly": "Send /git commands as text without attachments or a reply target.",
   "status.agent.mcpSignInPage": "{name} asks you to sign in on `{address}`. [Sign in]({url}), then choose Continue.",
   "status.agent.mcpSignInPageDoneDetail": "The agent tries the request again.",
   "status.agent.mcpSignInPageDecline": "Don't sign in",

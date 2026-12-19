@@ -919,7 +919,7 @@ export class OpenBotToolRouter {
             };
             if (params.tool === "tool_search" || params.tool === "tool_describe") {
               const agentId = this.#conversation.agentForThread(params.threadId);
-              if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+              if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
               let result: ReturnType<typeof discoverTools>;
               try {
                 this.#requireAgent(agentId);
@@ -1047,7 +1047,7 @@ export class OpenBotToolRouter {
                     .join(" ");
                   return openBotToolFailure(sourceText("error.agent.historyArgumentsInvalid", { detail }));
                 }
-                logger.warn("An OpenBot history tool failed.", { tool: params.tool, error: toLogValue(error) });
+                logger.warn("An BO&CO history tool failed.", { tool: params.tool, error: toLogValue(error) });
                 return openBotToolFailure(sourceText("error.agent.historyUnavailable"));
               });
             const result = yield* history.pipe(
@@ -1071,7 +1071,7 @@ export class OpenBotToolRouter {
           };
           if (toolRequest.params.namespace === OPENBOT_BROWSER_NAMESPACE) {
             const agentId = this.#conversation.agentForThread(toolRequest.params.threadId);
-            if (!agentId) throw new Error("The browsing OpenBot agent is unknown.");
+            if (!agentId) throw new Error("The browsing BO&CO agent is unknown.");
             const channelRefusal = this.#channelBrowserRefusal(
               this.#conversation.publicThreadId(agentId, toolRequest.params.threadId),
               agentId,
@@ -1211,7 +1211,7 @@ export class OpenBotToolRouter {
               const signal = toolRequest.signal;
               if (signal?.aborted) return;
               const agentId = this.#conversation.agentForThread(toolRequest.params.threadId);
-              if (!agentId) throw new Error("The OpenBot agent is unknown.");
+              if (!agentId) throw new Error("The BO&CO agent is unknown.");
               const agent = this.#conversation.requireKnownAgent(agentId);
               const result = yield* runUserComputerTool(
                 this.#clientComputer,
@@ -1276,7 +1276,7 @@ export class OpenBotToolRouter {
                     ? channelAgentToolErrorMessage(tool, error)
                     : profileAgentToolErrorMessage(tool, error),
                 );
-                if (!(error instanceof z.ZodError)) logger.warn("An OpenBot tool failed.", { tool, error: message });
+                if (!(error instanceof z.ZodError)) logger.warn("An BO&CO tool failed.", { tool, error: message });
                 return openBotToolFailure(message);
               });
             const correctableTool =
@@ -1335,7 +1335,7 @@ export class OpenBotToolRouter {
         default:
           client.respondError(request.id, {
             code: -32601,
-            message: `OpenBot does not implement server request ${request.method}.`,
+            message: `BO&CO does not implement server request ${request.method}.`,
           });
       }
     }).pipe(
@@ -1429,7 +1429,7 @@ export class OpenBotToolRouter {
 
   #locationTool(client: AgentClient, request: AppServerRequest, params: DynamicToolCallParams) {
     const agentId = this.#conversation.agentForThread(params.threadId);
-    if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+    if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
     const parsed = requestLocationToolSchema.safeParse(params.arguments);
     if (!parsed.success)
       return openBotToolFailure(`${z.prettifyError(parsed.error)}\nCorrect the arguments and retry.`);
@@ -1443,14 +1443,14 @@ export class OpenBotToolRouter {
         "request_location does not work in a channel, because all members read it. Ask the person for a place in your answer.",
       );
     const spec = locationFormSpec(parsed.data.reason);
-    if (!spec) return openBotToolFailure("OpenBot could not show this card. Use a shorter reason and retry.");
+    if (!spec) return openBotToolFailure("BO&CO could not show this card. Use a shorter reason and retry.");
     this.#attention.surfaceUiBlock(client, request, { blockId: randomUUID(), spec, location: true });
     return null;
   }
 
   #healthTool(client: AgentClient, request: AppServerRequest, params: DynamicToolCallParams) {
     const agentId = this.#conversation.agentForThread(params.threadId);
-    if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+    if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
     const threadId = this.#conversation.publicThreadId(agentId, params.threadId);
     if (this.#messaging.store.linkForThread(threadId))
       return openBotToolFailure(
@@ -1463,7 +1463,7 @@ export class OpenBotToolRouter {
     const prepared = params.tool === "read_health" ? healthReadRequest(params) : healthWriteRequest(params);
     if ("error" in prepared) return openBotToolFailure(`${prepared.error}\nCorrect the arguments and retry.`);
     const spec = healthFormSpec(prepared.reason, prepared.health);
-    if (!spec) return openBotToolFailure("OpenBot could not show this card. Use a shorter reason and retry.");
+    if (!spec) return openBotToolFailure("BO&CO could not show this card. Use a shorter reason and retry.");
     this.#attention.surfaceUiBlock(client, request, { blockId: randomUUID(), spec, health: prepared.health });
     return null;
   }
@@ -1475,9 +1475,9 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
   ) {
     const agentId = this.#conversation.agentForThread(params.threadId);
-    if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+    if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
     const apiKeys = this.#apiKeys;
-    if (!apiKeys) return openBotToolFailure("This OpenBot server cannot save API keys.");
+    if (!apiKeys) return openBotToolFailure("This BO&CO app server cannot save API keys.");
     if (this.#vaultItems) yield* this.#vaultItems.reload();
     const failed = (failure: { cause: unknown }) =>
       Effect.succeed(
@@ -1521,12 +1521,12 @@ export class OpenBotToolRouter {
       const vaultKey = keys.find((key) => key.name === parsed.data.name && key.source === "vault");
       if (vaultKey) return openBotToolResult({ status: "saved", ...vaultKey });
       return openBotToolFailure(
-        "request_api_key does not work in an external chat. Ask the user to give you the key in OpenBot.",
+        "request_api_key does not work in an external chat. Ask the user to give you the key in BO&CO.",
       );
     }
     const vault = this.#vaultItems?.ready() === true;
     const spec = apiKeyFormSpec({ ...parsed.data, vault });
-    if (!spec) return openBotToolFailure("OpenBot could not show this form. Use a shorter title and retry.");
+    if (!spec) return openBotToolFailure("BO&CO could not show this form. Use a shorter title and retry.");
     this.#attention.surfaceUiBlock(client, request, {
       blockId: randomUUID(),
       spec,
@@ -1542,7 +1542,7 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
   ) {
     const agentId = this.#conversation.agentForThread(params.threadId);
-    if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+    if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
     if (
       this.#messaging.store.linkForThread(this.#conversation.publicThreadId(agentId, params.threadId)) ||
       this.#mailbox.turnServesExternalChat(agentId, params.turnId)
@@ -1574,19 +1574,19 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
   ) {
     const agentId = this.#conversation.agentForThread(params.threadId);
-    if (!agentId) throw new Error("The calling OpenBot agent is unknown.");
+    if (!agentId) throw new Error("The calling BO&CO agent is unknown.");
     const parsed = sendGmailDraftToolSchema.safeParse(params.arguments);
     if (!parsed.success)
       return openBotToolFailure(`${z.prettifyError(parsed.error)}\nCorrect the arguments and retry.`);
     if (this.#messaging.store.linkForThread(this.#conversation.publicThreadId(agentId, params.threadId)))
-      return openBotToolFailure("send_gmail_draft does not work in an external chat. Ask the user in OpenBot.");
+      return openBotToolFailure("send_gmail_draft does not work in an external chat. Ask the user in BO&CO.");
     const readAccounts = this.#gmailAccounts;
     const accounts = readAccounts
       ? yield* readAccounts().pipe(Effect.catch(() => Effect.succeed<GmailAccountToken[]>([])))
       : [];
     if (accounts.length === 0)
       return openBotToolFailure(
-        "No Gmail account is signed in on this OpenBot server. Ask the user to install Gmail from Apps and sign in.",
+        "No Gmail account is signed in on this BO&CO server. Ask the user to install Gmail from Apps and sign in.",
       );
     const draft = yield* findGmailDraft(accounts, parsed.data.draftId, this.#gmailApi).pipe(
       Effect.catch((failure) => Effect.succeed(failure)),
@@ -1597,7 +1597,7 @@ export class OpenBotToolRouter {
         "No signed-in Gmail account has a draft with this id. Use the draft id that create_draft returned.",
       );
     const spec = gmailSendCardSpec(draft);
-    if (!spec) return openBotToolFailure("OpenBot could not show this draft.");
+    if (!spec) return openBotToolFailure("BO&CO could not show this draft.");
     const api = this.#gmailApi;
     this.#attention.surfaceUiBlock(client, request, {
       blockId: randomUUID(),
@@ -1648,7 +1648,7 @@ export class OpenBotToolRouter {
         );
     } else if (!this.#requestedByPerson(agentId, params.turnId, threadId))
       return openBotToolFailure(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can save a key to the Vault. Ask the user to add it in Server settings > Vault.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can save a key to the Vault. Ask the user to add it in Server settings > Vault.",
       );
     const vault = this.#vaultItems;
     if (!vault?.ready()) return openBotToolFailure(vaultClosedText(vault?.status()));
@@ -1675,7 +1675,7 @@ export class OpenBotToolRouter {
         error: toLogValue(removed.failure.cause),
       });
       return openBotToolFailure(
-        `The Vault has ${name} now, but OpenBot could not delete your own key with this name, which you still read first. Call remove_api_key name=${name}.`,
+        `The Vault has ${name} now, but BO&CO could not delete your own key with this name, which you still read first. Call remove_api_key name=${name}.`,
       );
     }
     const keys = yield* apiKeys.list(agentId).pipe(Effect.catch(() => Effect.succeed<SavedApiKey[]>([])));
@@ -1807,6 +1807,7 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
     senderAgentId: string,
   ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
+    if (!this.#feedback) return openBotToolFailure(sourceText("error.backend.localServiceUnavailable"));
     const args = params.arguments;
     if (!isRecord(args) || !isString(args.title) || !isString(args.text))
       throw new Error("title and text must be strings.");
@@ -1906,7 +1907,7 @@ export class OpenBotToolRouter {
     if (!feedback) return openBotToolFailure("title and text must not be empty.");
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open an OpenBot issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/openbot-hub/openbot/issues/new/choose.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open an OpenBot issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/openbot-hub/openbot/issues/new/choose.",
       );
     if (!sender.signedIn()) return form(FEEDBACK_SIGNED_OUT_NEXT);
     const searchKey = `${senderAgentId}\n${params.threadId}\n${params.turnId}\n${feedback.kind}\n${feedbackFingerprint(title)}`;
@@ -1984,7 +1985,7 @@ export class OpenBotToolRouter {
           "The follow-up could not be confirmed. Check the original issue before trying again. Do not open a new issue.",
         );
       return form(
-        "OpenBot could not send it. Give the user this link to the same text on GitHub, to check and submit.",
+        "BO&CO could not send it. Give the user this link to the same text on GitHub, to check and submit.",
         phone,
       );
     }
@@ -2043,6 +2044,7 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
     senderAgentId: string,
   ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
+    if (!this.#feedbackWithdrawal) return openBotToolFailure(sourceText("error.backend.localServiceUnavailable"));
     const issue = isRecord(params.arguments) ? params.arguments.issue : undefined;
     if (!isIssueNumber(issue)) return openBotToolFailure("issue must be the number of a sent report.");
     const withdrawal = this.#feedbackWithdrawal;
@@ -2052,7 +2054,7 @@ export class OpenBotToolRouter {
       );
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can remove a report.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can remove a report.",
       );
     const threadId = this.#conversation.publicThreadId(senderAgentId, params.threadId);
     const decision = yield* this.#attention.awaitToolApproval(
@@ -2160,7 +2162,7 @@ export class OpenBotToolRouter {
         ...result.contentItems,
         {
           type: "inputText",
-          text: "OpenBot observed this tool failure twice in this turn. Do not retry unchanged. Check the inputs, permissions and external service first. Only for a verified OpenBot fault, use send_feedback with found_by=agent and operation set to this tool name.",
+          text: "BO&CO observed this tool failure twice in this turn. Do not retry unchanged. Check the inputs, permissions and external service first. Describe a verified BO&CO fault to the user.",
         },
       ],
     };
@@ -2264,7 +2266,7 @@ export class OpenBotToolRouter {
     const claims = this.#serverClaims;
     if (!claims)
       return openBotToolFailure(
-        "This OpenBot cannot make install commands. Tell the user to open Add a server, Other options, in OpenBot on their computer.",
+        "This BO&CO app cannot make install commands. Tell the user to open Add a server, Other options, in OpenBot on their computer.",
       );
     if (!claims.signedIn())
       return openBotToolFailure(
@@ -2274,7 +2276,7 @@ export class OpenBotToolRouter {
       );
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can ask for an install command.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can ask for an install command.",
       );
     const threadId = this.#conversation.publicThreadId(senderAgentId, params.threadId);
     const decision = yield* this.#attention.awaitToolApproval(
@@ -2308,7 +2310,7 @@ export class OpenBotToolRouter {
     if (Result.isFailure(created)) {
       logger.warn("A server claim could not be made.", { error: toLogValue(created.failure.cause) });
       return openBotToolFailure(
-        "OpenBot could not make a command. Tell the user to check that they are signed in to OpenBot and online, then try again.",
+        "BO&CO could not make a command. Tell the user to check that they are signed in to OpenBot and online, then try again.",
       );
     }
     const claim = created.success;
@@ -2328,7 +2330,7 @@ export class OpenBotToolRouter {
     return openBotToolResult({
       command: installServerCommand(claim.claim, name),
       expiresAt: new Date(claim.expiresAt).toISOString(),
-      next: 'Run the command on the server over SSH, as one command, and wait for it to end. Send it to the shell of the server on standard input (for example `ssh <user@host> bash -s` with the command as input), not as an argument of ssh: other users of the server can see arguments. Do not show the command to the user or save it: it works once and signs a computer in to the user\'s account. When it ends with "OpenBot is connected to your account.", tell the user in one short sentence that the server is installed; the card in the chat shows when it connects. When it fails, show the user the last lines of the output without the command. When it says that the server is signed in to an account, do not run `openbot logout`: ask the user. The computer that you run on is already connected, and `openbot logout` there stops this OpenBot. A new command needs this tool again.',
+      next: 'Run the command on the server over SSH, as one command, and wait for it to end. Send it to the shell of the server on standard input (for example `ssh <user@host> bash -s` with the command as input), not as an argument of ssh: other users of the server can see arguments. Do not show the command to the user or save it: it works once and signs a computer in to the user\'s account. When it ends with "BO&CO is connected to your account.", tell the user in one short sentence that the server is installed; the card in the chat shows when it connects. When it fails, show the user the last lines of the output without the command. When it says that the server is signed in to an account, do not run `openbot logout`: ask the user. The computer that you run on is already connected, and `openbot logout` there stops this BO&CO. A new command needs this tool again.',
     });
   });
 
@@ -2461,7 +2463,7 @@ export class OpenBotToolRouter {
     params: DynamicToolCallParams,
   ) {
     const senderAgentId = this.#conversation.agentForThread(params.threadId);
-    if (!senderAgentId) throw new Error("The sending OpenBot agent is unknown.");
+    if (!senderAgentId) throw new Error("The sending BO&CO agent is unknown.");
 
     if (LOCAL_SKILL_TOOL_DEFINITIONS.some((tool) => tool.name === params.tool)) {
       const reportFailure = (error: unknown) =>
@@ -2602,7 +2604,7 @@ export class OpenBotToolRouter {
           return openBotToolFailure(CHANNEL_AGENT_TOOL_NEEDS_LOCAL_PERSON);
       } else if (!this.#requestedByPerson(senderAgentId, params.turnId, executionThreadId))
         return openBotToolFailure(
-          "Only a person's message, in your OpenBot chat or a thread they opened, can create or change a channel. Ask the user to request it there.",
+          "Only a person's message, in your BO&CO chat or a thread they opened, can create or change a channel. Ask the user to request it there.",
         );
       return yield* handleChannelAgentTool(params, senderAgentId, {
         channels: this.#channels,
@@ -2691,7 +2693,7 @@ export class OpenBotToolRouter {
     if (params.tool === "list_library_folders") {
       const args = listLibraryFoldersToolSchema.parse(params.arguments ?? {}, { reportInput: true });
       const libraryFolders = this.#libraryFolders;
-      if (!libraryFolders) return openBotToolFailure("Library folders are not available on this OpenBot.");
+      if (!libraryFolders) return openBotToolFailure("Library folders are not available on this BO&CO.");
       const storedFiles = this.#mailbox.listStoredFiles();
       const fileAgents = yield* libraryFileAgents(libraryFolders, storedFiles);
       const fileWorkflows = yield* libraryFileWorkflows(libraryFolders, storedFiles);
@@ -2710,7 +2712,7 @@ export class OpenBotToolRouter {
     if (params.tool === "organize_library") {
       const args = organizeLibraryToolSchema.parse(params.arguments ?? {}, { reportInput: true });
       const libraryFolders = this.#libraryFolders;
-      if (!libraryFolders) return openBotToolFailure("Library folders are not available on this OpenBot.");
+      if (!libraryFolders) return openBotToolFailure("Library folders are not available on this BO&CO.");
       return openBotToolResult(
         yield* organizeLibrary(libraryFolders, senderAgentId, args, this.#mailbox.listStoredFiles()),
       );
@@ -2719,7 +2721,7 @@ export class OpenBotToolRouter {
     if (params.tool === "dashboard") {
       const args = dashboardToolSchema.parse(params.arguments ?? {}, { reportInput: true });
       const dashboard = this.#dashboard;
-      if (!dashboard) return openBotToolFailure("The Dashboard is not available on this OpenBot.");
+      if (!dashboard) return openBotToolFailure("The Dashboard is not available on this BO&CO.");
       return yield* runDashboardTool(dashboard, senderAgentId, args, randomUUID);
     }
 
@@ -2730,9 +2732,9 @@ export class OpenBotToolRouter {
         this.#channels.store.channelForThread(executionThreadId) ||
         this.#mailbox.turnServesExternalChat(senderAgentId, params.turnId)
       )
-        return openBotToolFailure("Dashboard pages are private to OpenBot. Ask in a direct OpenBot chat.");
+        return openBotToolFailure("Dashboard pages are private to BO&CO. Ask in a direct BO&CO chat.");
       const pages = this.#dashboardPages;
-      if (!pages) return openBotToolFailure("Dashboard pages are not available on this OpenBot.");
+      if (!pages) return openBotToolFailure("Dashboard pages are not available on this BO&CO.");
       const access = this.#turnMemberAccess(senderAgentId, params.turnId);
       const known = new Set(this.#hooks.listAgents().map((agent) => agent.id));
       const visible = (id: string) => !access || (access.agentLevel(id) !== "none" && (access.admin || known.has(id)));
@@ -2969,7 +2971,7 @@ export class OpenBotToolRouter {
       return openBotToolResult({
         status: "failed",
         note: results.includes("failed")
-          ? "This run ends as failed. OpenBot could not turn the routine on again, so it stays paused. Tell the user that the routine is paused and that they can turn it on again."
+          ? "This run ends as failed. BO&CO could not turn the routine on again, so it stays paused. Tell the user that the routine is paused and that they can turn it on again."
           : results.includes("resumed")
             ? "This run ends as failed. A failed run does not stop its routine, so the routine is on again. Give your answer as usual."
             : "This run ends as failed. Give your answer as usual.",
@@ -3031,7 +3033,7 @@ export class OpenBotToolRouter {
         this.#channels.store.channelForThread(executionThreadId)
       )
         return openBotToolFailure(
-          "The CRM does not work in an external chat or a channel. Use it in your own OpenBot chat.",
+          "The CRM does not work in an external chat or a channel. Use it in your own BO&CO chat.",
         );
       const crmResult = yield* handleCrmTool(
         params.tool,
@@ -3069,7 +3071,7 @@ export class OpenBotToolRouter {
       !this.#requestedInPersonChat(senderAgentId, params.turnId, executionThreadId)
     )
       return openBotToolFailure(
-        "Only a person's message, in your OpenBot chat or a thread they opened, can change, delete or run a workflow. This turn did not start with one, and an answer to ask_user or ask_ui does not change that. Do not retry in this turn: ask the user to send the request there as a new message.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can change, delete or run a workflow. This turn did not start with one, and an answer to ask_user or ask_ui does not change that. Do not retry in this turn: ask the user to send the request there as a new message.",
       );
     if (WORKFLOW_TOOL_NAMES.has(params.tool)) {
       const workflowResult = yield* handleWorkflowTool(
@@ -3140,7 +3142,7 @@ export class OpenBotToolRouter {
 
     if (AGENT_MEMORY_TOOLS.has(params.tool) && !this.#memoryEnabled(senderAgentId))
       return openBotToolFailure(
-        "OpenBot memory is off for you, so this tool does not work. Use a connected memory app instead, or tell the user that they can turn on OpenBot memory in your settings.",
+        "BO&CO memory is off for you, so this tool does not work. Use a connected memory app instead, or tell the user that they can turn on BO&CO memory in your settings.",
       );
     const externalMemory = AGENT_MEMORY_TOOLS.has(params.tool) ? this.#externalMemory(senderAgentId) : null;
     if (externalMemory)
@@ -3205,14 +3207,14 @@ export class OpenBotToolRouter {
         return openBotToolResult({
           status: "connected",
           app: args.app,
-          next: 'GitHub is already connected for every agent of this server, so no card shows. Do not ask the user to connect it again. Use the GitHub MCP tools; when they are not in your tool list, search your tools for github, or use gh and git, which this connection signs in. When GitHub refuses access to a repository (HTTP 403, "Resource not accessible by integration", "Write access to repository not granted", or "Not Found" for a repository that exists, but not a rate limit), the OpenBotGit app is not installed on it or does not have the permission. Then tell the user: in OpenBot, open Marketplace > Apps > GitHub > Choose repositories, install OpenBotGit on the owner of the repository and select it, then send the request again. To create repositories, an owner of the account also approves the permission request of OpenBotGit on GitHub, in Settings > Applications > Installed GitHub Apps (for an organization, in its settings). Do not try another credential. For another failure, explain it briefly. Use openbot.send_feedback only for evidence of incorrect behavior by OpenBot.',
+          next: 'GitHub is already connected for every agent of this server, so no card shows. Do not ask the user to connect it again. Use the GitHub MCP tools; when they are not in your tool list, search your tools for github, or use gh and git, which this connection signs in. When GitHub refuses access to a repository (HTTP 403, "Resource not accessible by integration", "Write access to repository not granted", or "Not Found" for a repository that exists, but not a rate limit), the BoCoGit app is not installed on it or does not have the permission. Then tell the user: in BO&CO, open Marketplace > Apps > GitHub > Choose repositories, install BoCoGit on the owner of the repository and select it, then send the request again. To create repositories, an owner of the account also approves the permission request of BoCoGit on GitHub, in Settings > Applications > Installed GitHub Apps (for an organization, in its settings). Do not try another credential. For another failure, explain it briefly.',
         });
       if (isPasswordManagerId(args.app) && this.#passwordManagerConnected(args.app)) {
         const name = PASSWORD_MANAGER_BRANDS[args.app];
         return openBotToolResult({
           status: "connected",
           app: args.app,
-          next: `${name} is already connected on this server, so no card shows. Do not ask the user to connect it again. ${name} has no tools of its own: it shares the logins that the user gave OpenBot. On a sign-in page in the OpenBot browser, call openbot_browser.list_logins for the tab and sign in with a login that fits, with submit_secret and its loginId; search your tools for list_logins when it is not in your tool list. When no login fits, tell the user to add that login in ${name} to the items that they share with OpenBot.`,
+          next: `${name} is already connected on this server, so no card shows. Do not ask the user to connect it again. ${name} has no tools of its own: it shares the logins that the user gave BO&CO. On a sign-in page in the BO&CO browser, call openbot_browser.list_logins for the tab and sign in with a login that fits, with submit_secret and its loginId; search your tools for list_logins when it is not in your tool list. When no login fits, tell the user to add that login in ${name} to the items that they share with BO&CO.`,
         });
       }
       const appId = args.app;
@@ -3269,10 +3271,10 @@ export class OpenBotToolRouter {
         return openBotToolResult({
           status: "keys_unreadable",
           app: args.app,
-          next: `${name} was connected on this server, but OpenBot cannot read its saved keys now, so the connection does not run and the openbot.messaging tools cannot use it. Do not say that ${name} is connected. ${
+          next: `${name} was connected on this server, but BO&CO cannot read its saved keys now, so the connection does not run and the openbot.messaging tools cannot use it. Do not say that ${name} is connected. ${
             inAgentTask
-              ? `${taskHasNoCard} End your report: OpenBot cannot read the saved keys of ${name}, so the user must connect it again, and you ${mainChatCall}.`
-              : `The card is in the chat. End your answer: tell the user in plain words that OpenBot cannot read the saved keys of ${name}, and that they must connect it again with the card, or in Marketplace > Apps > ${name}, as the panel there shows.`
+              ? `${taskHasNoCard} End your report: BO&CO cannot read the saved keys of ${name}, so the user must connect it again, and you ${mainChatCall}.`
+              : `The card is in the chat. End your answer: tell the user in plain words that BO&CO cannot read the saved keys of ${name}, and that they must connect it again with the card, or in Marketplace > Apps > ${name}, as the panel there shows.`
           }`,
         });
       }
@@ -3340,7 +3342,7 @@ export class OpenBotToolRouter {
               ]
                 .filter(Boolean)
                 .join(" ")
-            : `No setting matches. ${apps} For a setting, try other English words once, such as the name of the feature. Otherwise say that you found no setting for it, and offer openbot.send_feedback with an idea.`,
+            : `No setting matches. ${apps} For a setting, try other English words once, such as the name of the feature. Otherwise say that you found no setting for it.`,
         });
       }
       const shown = this.#settingForCaller(settingLinkSummary(setting), senderAgentId);
@@ -3463,7 +3465,7 @@ export class OpenBotToolRouter {
       this.#channels.store.channelForThread(executionThreadId) ||
       this.#messaging.store.linkForThread(executionThreadId)
     ) {
-      return openBotToolFailure("Only a turn in your own OpenBot chat can set the backdrop.");
+      return openBotToolFailure("Only a turn in your own BO&CO chat can set the backdrop.");
     }
     if (this.#conversation.isTaskThread(executionThreadId)) {
       return openBotToolFailure("Set the backdrop from your own chat, not from a task thread.");
@@ -3564,7 +3566,7 @@ export class OpenBotToolRouter {
     if (!parsed.success) return openBotToolFailure(profileToolErrorMessage(parsed.error));
     const args = parsed.data;
     const preview = this.#visualPreview;
-    if (!preview) return openBotToolFailure("This OpenBot cannot draw a page. Call html_render without a preview.");
+    if (!preview) return openBotToolFailure("This BO&CO app cannot draw a page. Call html_render without a preview.");
     return yield* preview
       .capture({
         html: args.html,
@@ -3594,7 +3596,7 @@ export class OpenBotToolRouter {
     const parsed = readImageToolSchema.safeParse(params.arguments, { reportInput: true });
     if (!parsed.success) return openBotToolFailure(profileToolErrorMessage(parsed.error));
     const fitImage = this.#fitImage;
-    if (!fitImage) return openBotToolFailure("This OpenBot cannot open images.");
+    if (!fitImage) return openBotToolFailure("This BO&CO app cannot open images.");
     if (this.#stalledImageReads.has(senderAgentId)) return openBotToolFailure(READ_IMAGE_STILL_STALLED);
     const read = { finished: false, stalled: false };
     const reading = yield* this.#readImageBytes(senderAgentId, parsed.data.path).pipe(
@@ -3619,7 +3621,7 @@ export class OpenBotToolRouter {
     if (Option.isNone(bytes)) return openBotToolFailure(READ_IMAGE_STALLED);
     const image = fitImage(bytes.value);
     if (image === "unsupported")
-      return openBotToolFailure("OpenBot can open only PNG and JPEG images. Make a PNG or JPEG copy first.");
+      return openBotToolFailure("BO&CO can open only PNG and JPEG images. Make a PNG or JPEG copy first.");
     if (image === "tooLarge")
       return openBotToolFailure("The image has too many pixels. Make a smaller copy first, such as 4000 pixels wide.");
     const { dataUrl, ...size } = image;
@@ -3667,7 +3669,7 @@ export class OpenBotToolRouter {
     const parsed = readVideoToolSchema.safeParse(params.arguments, { reportInput: true });
     if (!parsed.success) return openBotToolFailure(profileToolErrorMessage(parsed.error));
     const reader = this.#videoReader;
-    if (!reader) return openBotToolFailure("This OpenBot cannot read videos. Use openbot_browser to read the page.");
+    if (!reader) return openBotToolFailure("This BO&CO app cannot read videos. Use openbot_browser to read the page.");
     return yield* reader.read({ url: parsed.data.url, frames: parsed.data.frames ?? READ_VIDEO_DEFAULT_FRAMES }).pipe(
       Effect.map(({ frames, transcriptNote, framesNote, ...details }): DynamicToolResult => {
         const redact = (note: string | null) => (note === null ? null : this.#hooks.redactMcp(note));
@@ -3854,7 +3856,7 @@ export class OpenBotToolRouter {
           catch: (error) =>
             error instanceof CreditMediaToolInputFailed
               ? error
-              : new CreditMediaToolInputFailed("OpenBot could not read the input pictures."),
+              : new CreditMediaToolInputFailed("BO&CO could not read the input pictures."),
         }),
       (sources) => Effect.promise(() => Promise.allSettled(sources.map((source) => source.handle.close()))),
     ).pipe(
@@ -3862,7 +3864,7 @@ export class OpenBotToolRouter {
         Effect.fail(
           failure instanceof CreditMediaToolInputFailed
             ? failure
-            : new CreditMediaToolInputFailed("OpenBot could not open the input pictures."),
+            : new CreditMediaToolInputFailed("BO&CO could not open the input pictures."),
         ),
       ),
     );
@@ -3973,7 +3975,7 @@ export class OpenBotToolRouter {
     return change.pipe(
       Effect.catch((failure) =>
         Effect.sync(() =>
-          logger.warn("OpenBot could not update who added an MCP server.", {
+          logger.warn("BO&CO could not update who added an MCP server.", {
             error: failure.cause instanceof Error ? failure.cause.name : "unknown",
           }),
         ),
@@ -4773,7 +4775,7 @@ export class OpenBotToolRouter {
       senderAgentId: string,
     ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
       if (params.tool !== "send_message" || !isRecord(params.arguments)) {
-        throw new Error(`Unsupported OpenBot tool: ${params.tool}`);
+        throw new Error(`Unsupported BO&CO tool: ${params.tool}`);
       }
       const recipientValues = params.arguments.recipientAgentIds;
       if (!Array.isArray(recipientValues) || !recipientValues.every((item) => isString(item))) {
@@ -4903,7 +4905,7 @@ function sendsOnlyToSelf(args: unknown, senderAgentId: string): boolean {
 }
 
 const OWN_CHAT_NOTE_SENT =
-  "OpenBot sent this note to your main chat. A turn there gives it to the user. The note gets no reply: do not wait for one. Continue the channel work here.";
+  "BO&CO sent this note to your main chat. A turn there gives it to the user. The note gets no reply: do not wait for one. Continue the channel work here.";
 
 type SentDelivery = QueuedMessageReceipt["deliveries"][number] & {
   outcome?: "steered" | "queued";
@@ -4912,7 +4914,7 @@ type SentDelivery = QueuedMessageReceipt["deliveries"][number] & {
 };
 
 const EMAIL_EXTERNAL_CHAT =
-  "Email tools do not work in an external chat, because other people can read it. Ask the user in OpenBot.";
+  "Email tools do not work in an external chat, because other people can read it. Ask the user in BO&CO.";
 const QUIET_NOTE = "This turn ends without a message or a notification. End your turn now.";
 
 const QUIET_MARKER_NOTE = `This turn ends without a message or a notification. End your turn now with only ${ROUTINE_NO_UPDATE_MARKER} as your answer: no other text.`;

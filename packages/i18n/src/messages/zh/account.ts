@@ -66,7 +66,7 @@ export const messages = {
   "account.login.connectingDescription": "正在启动账户服务。通常只需片刻。",
   "account.login.unavailableDescription": "BO&CO 目前无法连接账户服务。",
   "account.login.signInDescription":
-    "使用你的邮箱登录或创建账户。我们会向你发送一次性验证码。BO&CO 目前使用 OpenBot 的账户服务。",
+    "使用你的邮箱登录或创建账户。我们会向你发送一次性验证码。BO&CO 目前使用 BO&CO 的账户服务。",
   "account.login.keyringChangedDescription":
     "系统密钥环丢失了你上次的登录。BO&CO 现在把登录信息保存在这台电脑上的专用文件中。请再登录一次。",
   "account.login.codeAccepted": "验证码正确。",

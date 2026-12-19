@@ -28,7 +28,8 @@ import type { RuntimeTarget } from "./provider-runtime-descriptors";
 
 const logger = createOpenBotLogger("onepassword-connector");
 
-const ONEPASSWORD_SHARED_VAULT = "Shared with OpenBot";
+const ONEPASSWORD_SHARED_VAULT = "Shared with BO&CO";
+const LEGACY_ONEPASSWORD_SHARED_VAULT = "Shared with OpenBot";
 const MIN_CLI_VERSION = [2, 18] as const;
 const CLI_TIMEOUT_MS = 2 * 60_000;
 const SETUP_CHECK_TIMEOUT_MS = 15_000;
@@ -623,6 +624,7 @@ export class OnePasswordConnectorService implements PasswordVault {
     );
     const vaultId =
       vaults.find((vault) => vault.name === ONEPASSWORD_SHARED_VAULT)?.id ??
+      vaults.find((vault) => vault.name === LEGACY_ONEPASSWORD_SHARED_VAULT)?.id ??
       (yield* this.#cli(
         [
           "vault",
@@ -640,7 +642,7 @@ export class OnePasswordConnectorService implements PasswordVault {
       [
         "service-account",
         "create",
-        `OpenBot on ${this.#hostName}`,
+        `BO&CO on ${this.#hostName}`,
         "--vault",
         `${vaultId}:read_items`,
         ...scope,

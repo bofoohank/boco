@@ -1320,14 +1320,14 @@ function branchTitle(sourceTitle: string, titles: readonly string[]): string {
 
 function startedTaskResult(task: AgentThreadRecord, waiting: readonly string[]): OpenBotToolResponse {
   const note =
-    "The task runs in its own conversation beside this chat, and the user can follow it in its tab. When its turn ends, OpenBot shows its final answer to the user in your main chat. When you start more than one task in a turn, their answers come back to you as task reports instead. Start the other independent tasks now, do the quick parts yourself, tell the user in one sentence what runs, and end your turn. Do not wait for the task or read it to check progress.";
+    "The task runs in its own conversation beside this chat, and the user can follow it in its tab. When its turn ends, BO&CO shows its final answer to the user in your main chat. When you start more than one task in a turn, their answers come back to you as task reports instead. Start the other independent tasks now, do the quick parts yourself, tell the user in one sentence what runs, and end your turn. Do not wait for the task or read it to check progress.";
   return openBotToolResult({
     taskId: task.taskId,
     title: task.title,
     note:
       waiting.length === 0
         ? note
-        : `${note} ${waiting.join(", ")} still wait for the result of their request: OpenBot sends them your answer to the task report as your reply. Do not send them a status or a result now.`,
+        : `${note} ${waiting.join(", ")} still wait for the result of their request: BO&CO sends them your answer to the task report as your reply. Do not send them a status or a result now.`,
   });
 }
 
@@ -1336,7 +1336,7 @@ function messagedTaskResult(task: AgentThreadRecord, running: boolean): OpenBotT
     taskId: task.taskId,
     title: task.title,
     state: running ? "queued after the current turn of the task" : "sent",
-    note: "The task answers in its own conversation, and OpenBot shows that answer to the user in your main chat. Continue with other work or end your turn.",
+    note: "The task answers in its own conversation, and BO&CO shows that answer to the user in your main chat. Continue with other work or end your turn.",
   });
 }
 

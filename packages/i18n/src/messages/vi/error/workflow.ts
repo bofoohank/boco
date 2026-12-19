@@ -124,8 +124,8 @@ export const messages = {
   "error.workflow.githubChoseNothing": "Mô hình không chọn nhãn hoặc người dùng của kho lưu trữ này.",
   "error.workflow.githubNotConnected": "Kết nối GitHub trên máy tính chạy quy trình này.",
   "error.workflow.githubNoAccess":
-    "Ứng dụng GitHub OpenBot không thể nhìn thấy kho lưu trữ hoặc mục này. Mở GitHub và cho phép nó truy cập.",
-  "error.workflow.githubNoWrite": "Ứng dụng GitHub OpenBot không thể thay đổi kho lưu: Mở GitHub và cho phép truy cập.",
+    "Ứng dụng GitHub BoCoGit không thể nhìn thấy kho lưu trữ hoặc mục này. Mở GitHub và cho phép nó truy cập.",
+  "error.workflow.githubNoWrite": "Ứng dụng GitHub BoCoGit không thể thay đổi kho lưu: Mở GitHub và cho phép truy cập.",
   "error.workflow.githubLocked": "Conversation này bị khóa trên GitHub.",
   "error.workflow.githubRefused": "GitHub từ chối thay đổi: {detail}",
   "error.workflow.githubUnreachable": "BO&CO không thể kết nối với GitHub. Vui lòng chạy lại bước này.",

@@ -124,7 +124,7 @@ const PI_PROMPT_SUGGESTION_FOLDER_PREFIX = "openbot-pi-suggestion-";
 const PI_PROMPT_SUGGESTION_STALE_MS = 10 * 60_000;
 
 const PI_PROMPT_SUGGESTION_GUARD = `export default function (pi) {
-  pi.on("tool_call", () => ({ block: true, reason: "Tools are not available while OpenBot predicts the next message." }));
+  pi.on("tool_call", () => ({ block: true, reason: "Tools are not available while BO&CO predicts the next message." }));
   pi.on("session_before_compact", () => ({ cancel: true }));
 }
 `;

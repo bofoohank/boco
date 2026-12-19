@@ -1,4 +1,4 @@
-import { OPENBOT_COMMIT_TRAILER } from "@openbot/contracts/ipc";
+import { BOCO_COMMIT_TRAILER } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -52,7 +52,7 @@ export const handleSetCommitCoAuthorTool = Effect.fn("SetCommitCoAuthorTool.hand
       enabled,
       next: enabled
         ? `Agents add the trailer to the commits that they make from their next turn. The user can change it in ${SETTING_PLACE}.`
-        : `Agents no longer add the trailer. Do not add it in this turn either: "${OPENBOT_COMMIT_TRAILER}". The commits made before keep it; change them only when the user asks. The user can change it in ${SETTING_PLACE}.`,
+        : `Agents no longer add the trailer. Do not add it in this turn either: "${BOCO_COMMIT_TRAILER}". The commits made before keep it; change them only when the user asks. The user can change it in ${SETTING_PLACE}.`,
     });
   },
   Effect.catchDefect((cause) => Effect.fail(new ToolOperationFailed({ cause }))),

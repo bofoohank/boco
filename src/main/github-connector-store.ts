@@ -7,6 +7,7 @@ import { GitHubOperationError, githubCall, githubDecode, toGitHubOperationError 
 import type { SecretCipher } from "./provider-credential-store";
 
 const githubConnectorRecordSchema = z.object({
+  appClientId: z.string().min(1).optional(),
   accessToken: z.string().min(1),
   accessTokenExpiresAt: z.number().nullable(),
   refreshToken: z.string().min(1).nullable(),

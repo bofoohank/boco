@@ -13,7 +13,7 @@ interface SettingLinkEntry {
   words: string;
 }
 
-const APP = "OpenBot Settings";
+const APP = "BO&CO Settings";
 const AGENT = "agent settings (side panel of the agent's chat)";
 
 const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
@@ -45,7 +45,7 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "general.external-links": {
     title: "Open external links in",
     place: `${APP} > General`,
-    about: "Open links from chats in the OpenBot browser or the default browser of the computer.",
+    about: "Open links from chats in the BO&CO browser or the default browser of the computer.",
     words: "links browser chrome safari default open url",
   },
   "appearance.theme": {
@@ -57,7 +57,7 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "appearance.language": {
     title: "Language",
     place: `${APP} > Appearance`,
-    about: "The language of the OpenBot menus, buttons and messages.",
+    about: "The language of the BO&CO menus, buttons and messages.",
     words: "translation locale interface english polish german spanish french",
   },
   "appearance.interface-size": {
@@ -99,7 +99,7 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "appearance.logo-color": {
     title: "Logo color",
     place: `${APP} > Appearance`,
-    about: "The color of the OpenBot icon in the Dock, the taskbar and the Dynamic Island.",
+    about: "The color of the BO&CO icon in the Dock, the taskbar and the Dynamic Island.",
     words: "app icon dock icon",
   },
   "notifications.desktop": {
@@ -141,7 +141,7 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "voice.read-replies": {
     title: "Read replies aloud",
     place: `On a computer: ${APP} > Voice. The phone app has no switch that reads replies aloud automatically: there, the user touches and holds one reply, then taps Read aloud.`,
-    about: "When the user dictates a message, OpenBot reads the agent's reply aloud.",
+    about: "When the user dictates a message, BO&CO reads the agent's reply aloud.",
     words: "text to speech tts speak voice output read aloud audio say cloud elevenlabs xai api key",
   },
   "voice.speech-voice": {
@@ -180,13 +180,13 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "phones.devices": {
     title: "Your phones",
     place: `${APP} > Mobile Connect`,
-    about: "Connect the OpenBot phone app (iPhone, Android) to this computer, and see the connected phones.",
+    about: "Connect the BO&CO phone app (iPhone, Android) to this computer, and see the connected phones.",
     words: "mobile iphone android ios app pair qr code",
   },
   "app.launch-at-login": {
-    title: "Launch OpenBot at login",
+    title: "Launch BO&CO at login",
     place: `${APP} > App behavior`,
-    about: "Open OpenBot when the user signs in to the computer.",
+    about: "Open BO&CO when the user signs in to the computer.",
     words: "startup autostart boot login items",
   },
   "app.restore-workspace": {
@@ -241,20 +241,20 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
   "updates.track": {
     title: "Early access",
     place: `${APP} > Updates`,
-    about: "Get each OpenBot release while it rolls out, before most computers get it. It may be unstable.",
+    about: "Get each BO&CO release while it rolls out, before most computers get it. It may be unstable.",
     words: "early access staged rollout beta preview channel version unstable",
   },
   "updates.auto-install": {
     title: "Install updates automatically",
     place: `${APP} > Updates`,
-    about: "Install new OpenBot versions without a question.",
+    about: "Install new BO&CO versions without a question.",
     words: "auto update upgrade",
   },
   "credits.explainer": {
     title: "What are credits?",
-    place: "OpenBot > Credits (the credits button in the narrow bar on the left, or Help > What are credits?)",
+    place: "BO&CO > Credits (the credits button in the narrow bar on the left, or Help > What are credits?)",
     about:
-      "A short explainer of OpenBot credits: they pay for pictures, videos and voices that agents make, chats do not use them, each media model has its own price, and packs of credits can be bought.",
+      "A short explainer of BO&CO credits: they pay for pictures, videos and voices that agents make, chats do not use them, each media model has its own price, and packs of credits can be bought.",
     words: "credits credit tokens token price prices cost costs pay balance buy pack packs media picture video free",
   },
   "agent.model": {
@@ -367,7 +367,7 @@ const SETTING_LINKS: Record<SettingLinkId, SettingLinkEntry> = {
     title: "BO&CO memory",
     place: `${AGENT} > Advanced`,
     about:
-      "Turn off OpenBot memory to use only a memory app that you connect, such as Mem0. The agent then does not read or save OpenBot memories. Saved memories stay.",
+      "Turn off BO&CO memory to use only a memory app that you connect, such as Mem0. The agent then does not read or save BO&CO memories. Saved memories stay.",
     words: "memory mem0 openviking provider external remember disable off",
   },
 };
@@ -476,7 +476,7 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
   {
     title: "Add a server",
     place:
-      "On a computer: the server button at the bottom of the narrow bar on the left, below Settings (Open server menu for <server name>) > Add a server, or Add remote server when no plans show. In the Server rail layout, use the + button at the bottom of the server list instead; with plans, it opens Add a server directly. Add a server opens Run OpenBot 24/7 on an external server, with hosted server plans. In it, Other options > New server on another computer gives one install command for a Linux computer or VPS that the user owns (Ubuntu 24.04 or 26.04). When no plans show, New server on another computer is in that menu itself. New server on another computer is only in the desktop app, not in the browser at openbot.run/app. On the phone app: Servers > Add a server, for a hosted server.",
+      "On a computer: the server button at the bottom of the narrow bar on the left, below Settings (Open server menu for <server name>) > Add a server, or Add remote server when no plans show. In the Server rail layout, use the + button at the bottom of the server list instead; with plans, it opens Add a server directly. Add a server opens Run BO&CO 24/7 on an external server, with hosted server plans. In it, Other options > New server on another computer gives one install command for a Linux computer or VPS that the user owns (Ubuntu 24.04 or 26.04). When no plans show, New server on another computer is in that menu itself. New server on another computer is only in the desktop app, not in the browser at openbot.run/app. On the phone app: Servers > Add a server, for a hosted server.",
     about:
       "A server that runs 24/7 on another computer, so that agents, routines and chat apps such as WhatsApp keep working while this computer is off. The user runs the install command as root on that computer, then opens the new server and connects a provider and apps there. When the user gives the SSH address, create_server_install_command makes the same command for you to run over SSH. Never run it, or `openbot logout`, on the computer that you run on: it is already connected.",
     words:
@@ -499,7 +499,7 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
     title: "Publish this server",
     place: `On the computer that runs the server: ${SERVER_SETTINGS} > Members > Access > Publish this server.`,
     about:
-      "Only on the computer that runs the server, by its owner. On: the user's phone, the browser extension, the web app at openbot.run/app and the user's other computers can open this server, and invited people can join it. That computer must stay on, awake and with OpenBot open. Another computer cannot turn it on; when a server of the user's own other computer shows as offline or does not connect, the user turns it on there. Off: only this computer uses the server.",
+      "Only on the computer that runs the server, by its owner. On: the user's phone, the browser extension, the web app at openbot.run/app and the user's other computers can open this server, and invited people can join it. That computer must stay on, awake and with BO&CO open. Another computer cannot turn it on; when a server of the user's own other computer shows as offline or does not connect, the user turns it on there. Off: only this computer uses the server.",
     words:
       "publish published unpublished reachable reach online offline remote access share sharing other devices device phone mobile extension web another second",
     foundWithoutServerWord: ["publish", "published", "reachable"],
@@ -515,7 +515,7 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
     title: "Import",
     place: `On a computer: ${SERVER_SETTINGS} > Import. On the phone app: the server's Server settings > Import agents.`,
     about:
-      "Any member copies agents from another app into this server: Grok Bot (an export agent there makes a .zip file) or Hermes Agent (its folder or an exported .zip file). Owners and admins also see Another OpenBot computer, which opens Transfer. The user sees every item before anything changes.",
+      "Any member copies agents from another app into this server: Grok Bot (an export agent there makes a .zip file) or Hermes Agent (its folder or an exported .zip file). Owners and admins also see Another BO&CO computer, which opens Transfer. The user sees every item before anything changes.",
     words: "importing grok hermes bot bring",
     foundWithoutServerWord: ["import", "hermes"],
   },
@@ -538,7 +538,7 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
   {
     title: "Providers",
     place: `On a computer: ${SERVER_SETTINGS} > Providers > the provider. On the phone app: Server settings > Providers.`,
-    about: `Only the owner or an admin signs in a provider; a member asks the owner. OpenBot supports these providers: ${PROVIDER_NAMES}. Each agent uses one provider and model: choose them in the agent's settings, Agent model.`,
+    about: `Only the owner or an admin signs in a provider; a member asks the owner. BO&CO supports these providers: ${PROVIDER_NAMES}. Each agent uses one provider and model: choose them in the agent's settings, Agent model.`,
     words: ["provider providers supported available list sign signin login connect", ...PROVIDER_WORDS].join(" "),
     foundWithoutServerWord: ["provider", ...PROVIDER_WORDS],
   },
@@ -596,7 +596,7 @@ const CHAT_PLACES: readonly SettingLinkEntry[] = [
     place:
       "On a computer: in an agent or channel chat, the voice button beside the microphone (Start voice conversation). The voice bar has Mute the microphone, Interrupt, End voice conversation, and How you talk: Open microphone or Push to talk. On the phone app: in a chat with an agent or a channel, with an empty message box, the voice button in place of Send (Start a voice conversation). When the phone has no voice yet, it opens Settings > Voice. The button shows only where voice is available.",
     about:
-      "A continuous spoken conversation with the agent: OpenBot listens, the agent replies aloud, then OpenBot listens again, with no dictation for each message. It uses the voices of Settings > Voice. Codex live voice, an OpenAI voice with a ChatGPT sign-in, is optional, not required.",
+      "A continuous spoken conversation with the agent: BO&CO listens, the agent replies aloud, then BO&CO listens again, with no dictation for each message. It uses the voices of Settings > Voice. Codex live voice, an OpenAI voice with a ChatGPT sign-in, is optional, not required.",
     words: "talk talking speak spoken live realtime continuous handsfree hands call microphone listen",
   },
 ];

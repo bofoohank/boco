@@ -2,6 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
+  "error.backend.localServiceUnavailable": "本地 BO&CO 不提供此功能。",
   "error.backend.eventsUnavailable": "该主机不支持事件。",
   "error.backend.databaseIntegrity": "BO&CO 数据库未通过完整性检查。",
   "error.backend.creditsHoldAdminOnly": "只有此服务器的所有者或管理员可以允许助手使用积分。",

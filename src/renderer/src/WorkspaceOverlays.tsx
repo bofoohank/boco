@@ -88,7 +88,6 @@ import { useUpdates } from "./features/updates/updates-context";
 import { useWhatsNew } from "./features/updates/whats-new-context";
 import { usePlanLimitRows } from "./features/usage/plan-limit-rows";
 import { serverNearWalletApi } from "./features/vault/near-wallet-port";
-import { createLinkAccountStore } from "./features/vault/stores/link-account-store";
 import { createNearWalletStore } from "./features/vault/stores/near-wallet-store";
 import { createVaultStore } from "./features/vault/stores/vault-store";
 import { desktopVaultCalls, hostVaultCalls } from "./features/vault/vault-port";
@@ -719,7 +718,6 @@ function ServerSettings() {
       store: createVaultStore(local ? desktopVaultCalls() : hostVaultCalls(serverId, vaultImport())),
       apiKeys: vaultApiKeys(),
       twoStep: vaultTwoStep(),
-      link: local ? createLinkAccountStore() : undefined,
       near: local ? undefined : vaultNear() ? createNearWalletStore(() => serverNearWalletApi(serverId)) : undefined,
       nearAgents,
       listAgents: () => appPort().agent.listAgents(serverId),
@@ -1027,7 +1025,7 @@ function ServerSettings() {
               : undefined
           }
           hostedSites={
-            serverSupportsCapability(server(), "hosted-sites-v1")
+            server().kind === "remote" && serverSupportsCapability(server(), "hosted-sites-v1")
               ? {
                   api: appPort().hostedSites,
                   onOpenSite: (url) => void appPort().openUrl(url),

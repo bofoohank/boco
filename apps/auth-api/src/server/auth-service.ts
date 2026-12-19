@@ -314,7 +314,7 @@ export class AuthService {
         }
         yield* dependencies.repository.completeEmailChallengeDelivery(challengeHash, "failed", dependencies.now());
         yield* dependencies.mailGuard.releaseRecipient(email, now);
-        return yield* emailDeliveryFailure(deliveryError, "OpenBot could not send the sign-in code.");
+        return yield* emailDeliveryFailure(deliveryError, "BO&CO could not send the sign-in code.");
       }
       yield* dependencies.repository.completeEmailChallengeDelivery(challengeHash, "sent", dependencies.now());
 
@@ -344,7 +344,7 @@ export class AuthService {
       );
     }
     if (challenge.deliveryState === "failed") {
-      return yield* new AuthServiceError(502, "email_delivery_failed", "OpenBot could not send the sign-in code.");
+      return yield* new AuthServiceError(502, "email_delivery_failed", "BO&CO could not send the sign-in code.");
     }
     if (challenge.deliveryState === "pending") {
       const remainingMs = challenge.createdAt + EMAIL_CODE_DELIVERY_BUDGET_MS - now;

@@ -57,6 +57,7 @@ function feedbackSentTitle(text: string): string {
 }
 
 function conversationMessageBody(message: ConversationMessage): string {
+  if (message.itemType === "git.help") return currentText().sourceText(message.text);
   if (feedbackRequest(message)) return currentText().sourceText(message.text);
   return message.author === "user" ? message.text : cleanAgentMessageText(message.text);
 }

@@ -46,9 +46,7 @@ export async function recoverFromNewerDatabase(options: NewerDatabaseRecoveryOpt
     await Effect.runPromise(updater.stop());
   }
   if (loopVersion) {
-    logger.warn(
-      `An older OpenBot started over newer data, and OpenBot ${loopVersion} did not start. Not installing it.`,
-    );
+    logger.warn(`An older BO&CO started over newer data, and BO&CO ${loopVersion} did not start. Not installing it.`);
     await showLatestDidNotStart(options.translate, loopVersion);
   } else {
     await showUpdateRequired(options.translate);

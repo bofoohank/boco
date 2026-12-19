@@ -34,7 +34,7 @@ export const messages = {
   "mobile.auth.done.body": "Điện thoại đã kết nối với máy tính.",
   "mobile.auth.email.title": "Đăng nhập bằng email",
   "mobile.auth.email.description":
-    "Nhập email để nhận mã đăng nhập dùng một lần. BO&CO hiện dùng dịch vụ tài khoản OpenBot.",
+    "Nhập email để nhận mã đăng nhập dùng một lần. BO&CO hiện dùng dịch vụ tài khoản BO&CO.",
   "mobile.auth.email.label": "Email",
   "mobile.auth.email.placeholder": "you@example.com",
   "mobile.auth.email.inviteCode": "Mã hoặc liên kết mời (tùy chọn)",

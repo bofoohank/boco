@@ -1,7 +1,7 @@
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { getArray, getString, isRecord } from "./protocol";
 
-export const CLAUDE_COMPACTION_TITLE = "OpenBot (background compaction)";
+export const CLAUDE_COMPACTION_TITLE = "BO&CO (background compaction)";
 
 type Entry = DynamicRecord;
 

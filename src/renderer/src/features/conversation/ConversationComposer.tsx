@@ -996,6 +996,7 @@ export function ConversationComposer() {
           <div class="composer-input-label">
             <ComposerEditor
               agentId={props.agent?.id}
+              slashCommands={!channel}
               agents={props.mentionAgents ?? props.agents}
               everyoneMention={Boolean(channel) && (props.mentionAgents ?? props.agents).length > 1}
               skills={installedSkills()}

@@ -102,7 +102,7 @@ function clockLines(clock: FinishCheckClock | undefined): string[] {
   if (requestedAt === null || now === null) return [];
   return [
     "",
-    `${clock.userTimezone ? "Time zone of the user" : "The user's time zone is not known. Time zone of the computer that runs OpenBot"}: ${clock.timezone}. The request was sent on ${requestedAt}. It is now ${now}. Read times such as today, tomorrow, or in 2 hours in the request from the time it was sent.`,
+    `${clock.userTimezone ? "Time zone of the user" : "The user's time zone is not known. Time zone of the computer that runs BO&CO"}: ${clock.timezone}. The request was sent on ${requestedAt}. It is now ${now}. Read times such as today, tomorrow, or in 2 hours in the request from the time it was sent.`,
   ];
 }
 
@@ -147,7 +147,7 @@ function earlierTurnLines(answers: readonly string[], gaps: readonly string[]): 
   if (answers.length === 0 && gaps.length === 0) return [];
   return [
     "",
-    "OpenBot already continued this request automatically. The work of the earlier turns counts for the request.",
+    "BO&CO already continued this request automatically. The work of the earlier turns counts for the request.",
     ...(answers.length > 0
       ? [
           "The agent's earlier answers to the user in this request, oldest first. The user already sees them:",
@@ -214,7 +214,7 @@ function completedFormLines(forms: readonly string[]): string[] {
   if (forms.length === 0) return [];
   return [
     "",
-    "Forms of this request that the user already completed in the chat. OpenBot keeps the values private and gave the result to the agent:",
+    "Forms of this request that the user already completed in the chat. BO&CO keeps the values private and gave the result to the agent:",
     "<completed-forms>",
     ...forms.slice(-COMPLETED_FORMS).map((form) => `- ${clip(oneLine(form), STEP_CHARACTERS)}`),
     "</completed-forms>",
@@ -236,7 +236,7 @@ function shownFileLines(files: readonly string[]): string[] {
   if (files.length === 0) return [];
   return [
     "",
-    "Files that OpenBot already showed to the user in the chat for this request, with the agent's answers:",
+    "Files that BO&CO already showed to the user in the chat for this request, with the agent's answers:",
     "<shown-files>",
     ...files.slice(-SHOWN_FILES).map((file) => `- ${clip(oneLine(file).replace(/[<>]/g, ""), STEP_CHARACTERS)}`),
     "</shown-files>",
@@ -280,7 +280,7 @@ export function finishCheckPrompt(input: FinishCheckInput): string {
     "</request>",
     ...(input.briefedThread
       ? [
-          "The request is a brief that the agent wrote for one of its own background threads. OpenBot shows the last answer of this thread to the user.",
+          "The request is a brief that the agent wrote for one of its own background threads. BO&CO shows the last answer of this thread to the user.",
         ]
       : []),
     ...(input.replies && input.replies.length > 0
@@ -330,7 +330,7 @@ export function finishCheckPrompt(input: FinishCheckInput): string {
           "</tool-steps>",
           ...(resultsShortened
             ? [
-                `OpenBot shortened each tool result that is longer than ${RESULT_CHARACTERS} characters for this check. A shortened result does not show that the output of the tool was cut off. Do not tell the agent to run a step again only to show more of its result.`,
+                `BO&CO shortened each tool result that is longer than ${RESULT_CHARACTERS} characters for this check. A shortened result does not show that the output of the tool was cut off. Do not tell the agent to run a step again only to show more of its result.`,
               ]
             : []),
         ]),
@@ -353,7 +353,7 @@ export function finishCheckPrompt(input: FinishCheckInput): string {
     ...(input.awaitsTeammate
       ? [
           "",
-          "The agent sent requests to teammate agents, and they still work on them. OpenBot gives each reply to the agent automatically, and the reply starts a new turn of the agent.",
+          "The agent sent requests to teammate agents, and they still work on them. BO&CO gives each reply to the agent automatically, and the reply starts a new turn of the agent.",
         ]
       : []),
     "",
@@ -371,7 +371,7 @@ export function finishCheckPrompt(input: FinishCheckInput): string {
     'When the request names a number of items or asks for all or each of a list, compare that number with the items that the agent finished. Fewer is "continue". When the agent stops after a part, such as a batch, and asks whether to go on with work that the request already asked for, choose "continue", not "user".',
     ...(routineChanged
       ? [
-          `When the request asks for work at a later time or on a repeat, such as a reminder, a check at a time, or a daily task, a tool step whose result starts with "${ACTIVE_ROUTINE}" does that work: OpenBot runs the routine at its time. That part of the request is done. Do not tell the agent to do that work now, to check the routine again, or to move its time by a few minutes. A part of the request that is for now is still checked.`,
+          `When the request asks for work at a later time or on a repeat, such as a reminder, a check at a time, or a daily task, a tool step whose result starts with "${ACTIVE_ROUTINE}" does that work: BO&CO runs the routine at its time. That part of the request is done. Do not tell the agent to do that work now, to check the routine again, or to move its time by a few minutes. A part of the request that is for now is still checked.`,
         ]
       : []),
     ...(input.requestFromUser && (routineRunShown || routineToolUsed)

@@ -3,8 +3,8 @@ import type { messages as source } from "../en/extension";
 
 export const messages = {
   "extension.signIn.title": "使用 BO&CO 账号登录",
-  "extension.signIn.withWeb": "使用 openbot.run 登录",
-  "extension.signIn.waiting": "请在 openbot.run 窗口完成登录…",
+  "extension.signIn.withWeb": "使用 BO&CO 登录",
+  "extension.signIn.waiting": "请在 BO&CO 窗口完成登录…",
   "extension.signIn.withCode": "使用邮箱验证码登录",
   "extension.signIn.cancelled": "登录已取消",
   "extension.signIn.failed": "登录失败",
@@ -19,7 +19,7 @@ export const messages = {
   "extension.signIn.tipIt": "请让 IT 部门允许 {host}。",
   "extension.signIn.tipFirewall": "请在防火墙中允许 Chrome。",
   "extension.signIn.connected": "已连接到 BO&CO",
-  "extension.signIn.companyUnsupported": "此邮箱通过公司进行登录。请返回并使用 openbot.run 的登录方式。",
+  "extension.signIn.companyUnsupported": "此邮箱通过公司进行登录。请返回并使用 BO&CO 登录。",
   "extension.connection.connecting": "连接中... {server}",
   "extension.connection.offline": "{server} 已离线。",
   "extension.connection.changed": "服务器已更改，请重新尝试。",

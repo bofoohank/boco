@@ -50,7 +50,7 @@ export const messages = {
   "status.messaging.telegramNotLinked":
     "BO&CO không được kết nối với cuộc trò chuyện này. Để kết nối, hãy mở ứng dụng BO&CO, đi tới Marketplace → Ứng dụng → Telegram và chọn Thêm vào nhóm hoặc Mở cuộc trò chuyện trực tiếp.",
   "status.messaging.telegramLinkTaken":
-    "Một tài khoản OpenBot khác được kết nối với cuộc trò chuyện này. Để kết nối nó với BO&CO của bạn, trước tiên hãy ngắt kết nối nó trong tài khoản khác: Marketplace → Ứng dụng → Telegram → Ngắt kết nối.",
+    "Một tài khoản BO&CO khác được kết nối với cuộc trò chuyện này. Để kết nối nó với BO&CO của bạn, trước tiên hãy ngắt kết nối nó trong tài khoản khác: Marketplace → Ứng dụng → Telegram → Ngắt kết nối.",
   "status.messaging.telegramLinkLimit":
     "Máy chủ BO&CO này có số lượng cuộc trò chuyện Telegram tối đa. Để kết nối cuộc trò chuyện này, hãy ngắt kết nối cuộc trò chuyện khác trong BO&CO: Marketplace → Ứng dụng → Telegram.",
   "status.messaging.telegramLinkExpired":
@@ -58,7 +58,7 @@ export const messages = {
   "status.messaging.telegramLinkFailed":
     "BO&CO không thể kết nối cuộc trò chuyện này. Đợi vài phút. Sau đó, trong BO&CO, đi tới Marketplace → Ứng dụng → Telegram và chọn Thêm vào nhóm hoặc Mở lại cuộc trò chuyện trực tiếp.",
   "status.messaging.telegramLinkRefusedGroup":
-    "BO&CO không thể kết nối nhóm này. Nguyên nhân có thể: liên kết đã hết hạn, máy chủ BO&CO có số lượng cuộc trò chuyện tối đa hoặc tài khoản OpenBot khác được kết nối với nhóm này. Trong BO&CO, đi tới Marketplace → Ứng dụng → Telegram và chọn lại Thêm vào nhóm.",
+    "BO&CO không thể kết nối nhóm này. Nguyên nhân có thể: liên kết đã hết hạn, máy chủ BO&CO có số lượng cuộc trò chuyện tối đa hoặc tài khoản BO&CO khác được kết nối với nhóm này. Trong BO&CO, đi tới Marketplace → Ứng dụng → Telegram và chọn lại Thêm vào nhóm.",
   "status.messaging.telegramOrchestratorName": "Tác nhân điều phối Telegram",
   "status.messaging.telegramOrchestratorTitle": "Câu trả lời trong Telegram và hỏi nhóm",
   "status.messaging.whatsappNoAgent":

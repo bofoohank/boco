@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { OPENBOT_COMMIT_TRAILER } from "@openbot/contracts/ipc";
+import { BOCO_COMMIT_TRAILER } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
@@ -133,14 +133,21 @@ try {
     return parsed.commitCoAuthor;
   };
 
+  await step("A new profile does not credit a bot in commits", async () => {
+    assert.equal(store.agentDefaults().commitCoAuthor, false);
+    assert.ok(!prompt().includes(BOCO_COMMIT_TRAILER));
+    await runCauseEffect(settings.update({ commitCoAuthor: true }));
+    return { commitCoAuthor: false };
+  });
+
   await step("Agents get the tool, and the prompt names it while the trailer is on", async () => {
     assert.ok(OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === "set_commit_co_author"));
     assert.ok(PROFILE_TOOL_NAMES.has("set_commit_co_author"), "A failure goes back to the agent to correct.");
-    assert.equal(store.agentDefaults().commitCoAuthor, true, "The trailer is on by default.");
+    assert.equal(store.agentDefaults().commitCoAuthor, true, "The trailer is on after the setting changes.");
     const text = prompt();
-    assert.ok(text.includes(OPENBOT_COMMIT_TRAILER));
+    assert.ok(text.includes(BOCO_COMMIT_TRAILER));
     assert.ok(text.includes("openbot.set_commit_co_author"));
-    assert.ok(text.includes(`trailer once: ${OPENBOT_COMMIT_TRAILER}\n`), "No period follows the trailer.");
+    assert.ok(text.includes(`trailer once: ${BOCO_COMMIT_TRAILER}\n`), "No period follows the trailer.");
     return { commitCoAuthor: true };
   });
 
@@ -175,7 +182,7 @@ try {
     assert.equal(value.enabled, false);
     assert.equal(store.agentDefaults().commitCoAuthor, false);
     assert.equal(saved(), false, "The preference file keeps the change.");
-    assert.ok(!prompt().includes(OPENBOT_COMMIT_TRAILER), "The prompt no longer asks for the trailer.");
+    assert.ok(!prompt().includes(BOCO_COMMIT_TRAILER), "The prompt no longer asks for the trailer.");
     return value;
   });
 
@@ -201,7 +208,7 @@ try {
     assert.equal(value.status, "changed");
     assert.equal(cards.at(-1), sourceText("status.agent.commitCoAuthorOn"));
     assert.equal(saved(), true);
-    assert.ok(prompt().includes(OPENBOT_COMMIT_TRAILER));
+    assert.ok(prompt().includes(BOCO_COMMIT_TRAILER));
     return value;
   });
 

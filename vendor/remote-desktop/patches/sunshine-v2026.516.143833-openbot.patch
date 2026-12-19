@@ -3433,7 +3433,7 @@ index 00000000..c31c8cf0
 +  [[NSColor windowBackgroundColor] setFill];
 +  NSRectFill(self.bounds);
 +  NSDictionary *attributes = @{NSFontAttributeName: [NSFont systemFontOfSize:20], NSForegroundColorAttributeName: [NSColor labelColor]};
-+  [@"OpenBot remote desktop test" drawAtPoint:NSMakePoint(24, 240) withAttributes:attributes];
++  [@"BO&CO remote desktop test" drawAtPoint:NSMakePoint(24, 240) withAttributes:attributes];
 +  [@"Click the target through the remote connection." drawAtPoint:NSMakePoint(24, 198) withAttributes:attributes];
 +  [[NSColor controlAccentColor] setFill];
 +  NSRectFill(NSMakeRect(24, 110, 390, 60));
@@ -3529,7 +3529,7 @@ index 00000000..c31c8cf0
 +      panel = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 480, 290) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
 +      panel.releasedWhenClosed = NO;
 +      panel.movable = NO;
-+      panel.title = @"OpenBot remote desktop test";
++      panel.title = @"BO&CO remote desktop test";
 +      panel.level = NSFloatingWindowLevel;
 +      panel.contentView = [[OpenBotTestView alloc] initWithFrame:NSMakeRect(0, 0, 480, 290)];
 +      NSScreen *target = NSScreen.screens.firstObject;

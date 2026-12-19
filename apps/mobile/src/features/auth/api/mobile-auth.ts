@@ -956,8 +956,8 @@ function normalizeLocalApiUrl(value: string): string | null {
 
 function normalizeAccountApiUrl(value: string): string | null {
   return (
-    parseMobileConnectUrl(`openbot://mobile-connect?api=${encodeURIComponent(value)}&ticket=${"x".repeat(32)}`)
-      ?.apiUrl ?? null
+    parseMobileConnectUrl(`boco://mobile-connect?api=${encodeURIComponent(value)}&ticket=${"x".repeat(32)}`)?.apiUrl ??
+    null
   );
 }
 

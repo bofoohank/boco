@@ -680,7 +680,7 @@ const categoryArtwork: Record<SkillCategory, { background: string; mark: string 
 
 function createCategoryIcon(category: SkillCategory): string {
   const artwork = categoryArtwork[category];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="${artwork.background}"/><g transform="translate(16 16) scale(2)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${artwork.mark}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><title>${category}</title><rect width="80" height="80" rx="18" fill="${artwork.background}"/><g transform="translate(16 16) scale(2)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${artwork.mark}</g></svg>\n`;
 }
 
 function stableJson(value: unknown): string {

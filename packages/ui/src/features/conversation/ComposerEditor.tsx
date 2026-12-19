@@ -7,6 +7,7 @@ import {
 } from "@openbot/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { DraftAttachment } from "@openbot/contracts/ipc";
+import type { AppTextKey } from "@openbot/i18n";
 import { AppWindow, ArrowRightToLine, Badge, Blocks, Button, Listbox, Puzzle, Split, UsersRound } from "@openbot/ui";
 import { usesTouchLayout } from "@openbot/ui/utils";
 import { Dynamic, type JSX, Portal } from "@solidjs/web";
@@ -95,6 +96,7 @@ interface ComposerEditorProps {
   agentId: string | undefined;
   agents: ComposerAgent[];
   skills?: ComposerSkill[] | undefined;
+  slashCommands?: boolean | undefined;
   mcpServers?: ComposerMcpServer[] | undefined;
   attachments?: DraftAttachment[] | undefined;
   browserTabs?: ComposerBrowserTab[] | undefined;
@@ -152,7 +154,7 @@ interface MentionContext {
   query: string;
   start: number;
   end: number;
-  trigger: "@" | "$";
+  trigger: "@" | "$" | "/";
 }
 
 const DICTATION_INTERIM_WORDS = 2;
@@ -165,6 +167,20 @@ const PASTED_TEXT_FILE_NAME = "pasted-text.txt";
 const OFFICE_CLIPBOARD_HTML_MARKER = "urn:schemas-microsoft-com:office";
 
 const PICKER_EXIT_FALLBACK_MS = 300;
+const SLASH_COMMANDS = [
+  { command: "/git help", description: "composer.picker.slash.help" },
+  { command: "/git audit", description: "composer.picker.slash.audit" },
+  { command: "/git plan", description: "composer.picker.slash.plan" },
+  { command: "/git approve", description: "composer.picker.slash.approve" },
+  { command: "/git branch", description: "composer.picker.slash.branch" },
+  { command: "/git stage", description: "composer.picker.slash.stage" },
+  { command: "/git commit", description: "composer.picker.slash.commit" },
+  { command: "/git push", description: "composer.picker.slash.push" },
+  { command: "/git pr", description: "composer.picker.slash.pr" },
+  { command: "/git merge", description: "composer.picker.slash.merge" },
+  { command: "/git tag", description: "composer.picker.slash.tag" },
+  { command: "/git release", description: "composer.picker.slash.release" },
+] as const satisfies { command: string; description: AppTextKey }[];
 
 function sameReferenceIds(previous: ReadonlySet<string>, next: ReadonlySet<string>): boolean {
   if (previous.size !== next.size) return false;
@@ -363,6 +379,19 @@ export function ComposerEditor(props: ComposerEditorProps) {
   });
   const pickerSections = createMemo<PickerSection[]>(() => {
     const trigger = mention()?.trigger;
+    if (trigger === "/") {
+      const query = mention()?.query.trim().toLocaleLowerCase() ?? "";
+      return [
+        {
+          id: "slash",
+          title: null,
+          options: SLASH_COMMANDS.filter(({ command }) => command.slice(1).includes(query)).map((option) => ({
+            type: "slash" as const,
+            ...option,
+          })),
+        },
+      ].filter((section) => section.options.length > 0);
+    }
     if (trigger === "$")
       return [
         {
@@ -733,6 +762,8 @@ export function ComposerEditor(props: ComposerEditorProps) {
     if (!selection || selection.anchor !== selection.focus) return null;
     const beforeCaret = editorText(editor).slice(0, selection.focus);
     const match = beforeCaret.match(/(?:^|\s)([@$])([^@$\n\uFFFC]{0,60})$/u);
+    const slash = props.slashCommands && beforeCaret.match(/^(\/)([a-z]*(?: [a-z]*)?)$/iu);
+    if (slash) return { query: slash[2] ?? "", start: 0, end: beforeCaret.length, trigger: "/" };
     if (!match) return null;
     const trigger = match[1] === "$" ? "$" : "@";
     const query = match[2] ?? "";
@@ -778,6 +809,14 @@ export function ComposerEditor(props: ComposerEditorProps) {
     const range = rangeFromTextOffsets(editor, context.start, context.end);
     if (!range) return;
     range.deleteContents();
+    if (option.type === "slash") {
+      range.insertNode(document.createTextNode(`${option.command} `));
+      placeCaretAtEnd(editor);
+      setMention(null);
+      emitValue();
+      editor.focus();
+      return;
+    }
     const token =
       option.type === "agent"
         ? createMentionToken(option.agent, t)
@@ -1310,7 +1349,11 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 ref={bindPickerList}
                 class="mention-picker-list"
                 aria-label={t(
-                  mention()?.trigger === "$" ? "composer.picker.skillLabel" : "composer.picker.mentionLabel",
+                  mention()?.trigger === "/"
+                    ? "composer.picker.slashLabel"
+                    : mention()?.trigger === "$"
+                      ? "composer.picker.skillLabel"
+                      : "composer.picker.mentionLabel",
                 )}
                 options={pickerSections()}
                 optionGroupChildren="options"
@@ -1365,7 +1408,11 @@ export function ComposerEditor(props: ComposerEditorProps) {
                         setActiveOption(optionIndex());
                       }}
                     >
-                      {option.type === "agent" ? (
+                      {option.type === "slash" ? (
+                        <span class="mention-picker-skill-icon" aria-hidden="true">
+                          <ArrowRightToLine />
+                        </span>
+                      ) : option.type === "agent" ? (
                         <AgentAvatar agent={option.agent} />
                       ) : option.type === "everyone" ? (
                         <span class="mention-picker-skill-icon" aria-hidden="true">

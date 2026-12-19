@@ -1,14 +1,13 @@
-const GITHUB_APP_CLIENT_ID = "Iv23lik5pzHz70cb0RUL";
-const GITHUB_APP_SLUG = "openbotgit";
+const GITHUB_APP_CLIENT_ID = "Iv23liufIpMdBZjk103F";
+const GITHUB_APP_SLUG = "bocogit";
+const GITHUB_APP_ID = 6280845;
 
 export interface GitHubAppConfig {
   clientId: string;
   slug: string;
+  appId?: number;
 }
 
-export function githubAppConfig(env: NodeJS.ProcessEnv = process.env): GitHubAppConfig | null {
-  const clientId = env.OPENBOT_GITHUB_CLIENT_ID?.trim() || GITHUB_APP_CLIENT_ID;
-  const slug = env.OPENBOT_GITHUB_APP_SLUG?.trim() || GITHUB_APP_SLUG;
-  if (!/^[A-Za-z0-9.]+$/u.test(clientId) || !/^[a-z0-9-]+$/u.test(slug)) return null;
-  return { clientId, slug };
+export function githubAppConfig(): GitHubAppConfig {
+  return { clientId: GITHUB_APP_CLIENT_ID, slug: GITHUB_APP_SLUG, appId: GITHUB_APP_ID };
 }

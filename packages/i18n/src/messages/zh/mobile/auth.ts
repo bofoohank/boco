@@ -31,7 +31,7 @@ export const messages = {
   "mobile.auth.done.title": "已接入",
   "mobile.auth.done.body": "手机已连接到电脑。",
   "mobile.auth.email.title": "使用邮箱登录",
-  "mobile.auth.email.description": "输入邮箱地址以接收一次性验证码。BO&CO 目前使用 OpenBot 的账户服务。",
+  "mobile.auth.email.description": "输入邮箱地址以接收一次性验证码。BO&CO 目前使用 BO&CO 的账户服务。",
   "mobile.auth.email.label": "电子邮箱",
   "mobile.auth.email.placeholder": "you@example.com",
   "mobile.auth.email.inviteCode": "邀请链接或代码（可选）",

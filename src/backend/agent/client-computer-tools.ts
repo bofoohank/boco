@@ -46,7 +46,7 @@ export interface ClientComputer {
 }
 
 const NOT_SHARED =
-  "The person who sent this message does not share a computer with this server now. Tell the person to open OpenBot on their computer and turn on Server Settings > General > Share this computer with agents. Do not try another way to reach their computer.";
+  "The person who sent this message does not share a computer with this server now. Tell the person to open BO&CO on their computer and turn on Server Settings > General > Share this computer with agents. Do not try another way to reach their computer.";
 
 const FAILURES: Record<ClientComputerFailureCode, string> = {
   denied: "The person denied this action on their computer. Do not try it again in another way; tell the person.",

@@ -2,6 +2,16 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.gitSlashHelp":
+    "| Thứ tự | Lệnh | Việc thực hiện |\n| --- | --- | --- |\n| 1 | `/git audit` | Đọc branch, status, diff, lịch sử, version; kiểm tra file nhạy cảm và kết quả kiểm thử. Không ghi gì. |\n| 2 | `/git plan` | Đề xuất branch, các file sẽ commit, Conventional Commit, version, ghi chú thay đổi và các bước Git. Dừng chờ bạn duyệt. |\n| 3 | `/git approve` | Bạn chọn rõ các bước được phép: branch, stage, commit, push, PR, merge, tag hoặc release. |\n| 4 | `/git branch` | Tạo branch đã duyệt nếu cần. |\n| 5 | `/git stage` | Stage đúng các file trong kế hoạch; kiểm tra diff đã stage. |\n| 6 | `/git commit` | Xác nhận Git identity và lựa chọn đồng tác giả BoCoGit, rồi tạo commit đã duyệt. |\n| 7 | `/git push` | Đẩy branch đã duyệt và kiểm tra trên remote. |\n| 8 | `/git pr` | Tạo draft PR đã duyệt. |\n\nCác bước phát hành tùy chọn: `/git merge`, `/git tag`, `/git release`. Từng bước phải được duyệt bằng `/git approve`. Ví dụ: `/git approve branch,stage,commit,push,pr`. Chạy từng lệnh một.",
+  "status.agent.gitSlashInvalid": "Lệnh /git hoặc đối số không hợp lệ. Dùng /git help.",
+  "status.agent.gitSlashInvalidScope":
+    "Trong /git approve, chỉ chọn branch, stage, commit, push, pr, merge, tag hoặc release.",
+  "status.agent.gitSlashPlanRequired":
+    "Hãy chạy /git plan trong cuộc trò chuyện này trước khi duyệt hoặc chạy bước Git.",
+  "status.agent.gitSlashApprovalRequired": "Bước Git này chưa được duyệt. Dùng /git approve kèm tên bước.",
+  "status.agent.gitSlashOrderRequired": "Bước Git cần chạy trước trong kế hoạch này chưa được gửi.",
+  "status.agent.gitSlashTextOnly": "Hãy gửi lệnh /git bằng văn bản, không kèm tệp hoặc trả lời một tin nhắn khác.",
   "status.agent.mcpSignInPage":
     "{name} yêu cầu bạn đăng nhập trên `{address}`. [Đăng nhập]({url}), sau đó chọn Tiếp tục.",
   "status.agent.mcpSignInPageDoneDetail": "Tác nhân thử lại yêu cầu.",

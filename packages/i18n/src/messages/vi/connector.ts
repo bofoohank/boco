@@ -530,7 +530,7 @@ export const messages = {
   "connector.onePassword.description":
     "Chia sẻ kho 1Password chuyên dụng với BO&CO thông qua tài khoản dịch vụ để các tác nhân có thể đăng nhập vào các trang web trong trình duyệt BO&CO.",
   "connector.onePassword.howItWorks":
-    "Việc kết nối sẽ thiết lập một kho tiền “Shared with OpenBot” trong tài khoản 1Password của bạn và một tài khoản dịch vụ chỉ có thể đọc kho tiền đó. BO&CO điền thông tin đăng nhập đã lưu vào trình duyệt của nó trên máy tính này, vì vậy chỉ những mục bạn di chuyển vào kho tiền đó mới được chia sẻ. tác nhân không bao giờ nhìn thấy mật khẩu.",
+    "Việc kết nối sẽ thiết lập một kho tiền “Shared with BO&CO” trong tài khoản 1Password của bạn và một tài khoản dịch vụ chỉ có thể đọc kho tiền đó. BO&CO điền thông tin đăng nhập đã lưu vào trình duyệt của nó trên máy tính này, vì vậy chỉ những mục bạn di chuyển vào kho tiền đó mới được chia sẻ. tác nhân không bao giờ nhìn thấy mật khẩu.",
   "connector.onePassword.connect": "Kết nối 1Password",
   "connector.onePassword.setupTitle": "thiết lập",
   "connector.onePassword.stepCliTitle": "Cài đặt CLI 1Password",
@@ -551,7 +551,7 @@ export const messages = {
   "connector.onePassword.checkAgain": "Kiểm tra lại",
   "connector.onePassword.stepVaultTitle": "Tạo kho tiền chung",
   "connector.onePassword.stepVaultDescription":
-    "BO&CO tạo kho tiền “Shared with OpenBot” và một tài khoản dịch vụ chỉ có thể đọc nó. 1Password yêu cầu bạn phê duyệt.",
+    "BO&CO tạo kho tiền “Shared with BO&CO” và một tài khoản dịch vụ chỉ có thể đọc nó. 1Password yêu cầu bạn phê duyệt.",
   "connector.onePassword.useTokenDescription":
     "Thay vì thực hiện các bước này, hãy dán mã thông báo tài khoản dịch vụ từ 1Password.com.",
   "connector.onePassword.useTokenAction": "Sử dụng mã thông báo",
@@ -584,9 +584,9 @@ export const messages = {
   "connector.bitwarden.title": "Bitwarden",
   "connector.bitwarden.description": "Điền thông tin đăng nhập trình duyệt từ Bitwarden.",
   "connector.bitwarden.setup":
-    "Cài đặt Bitwarden CLI và đăng nhập bằng bw login. Tạo một thư mục có tên Shared with OpenBot và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Chạy bw unlock --raw và dán khóa phiên bên dưới. Không dán mật khẩu chính của bạn.",
+    "Cài đặt Bitwarden CLI và đăng nhập bằng bw login. Tạo một thư mục có tên Shared with BO&CO và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Chạy bw unlock --raw và dán khóa phiên bên dưới. Không dán mật khẩu chính của bạn.",
   "connector.bitwarden.scope":
-    "Tất cả các tác nhân trên máy tính này có thể sử dụng thông tin đăng nhập phù hợp trong Shared with OpenBot. BO&CO sử dụng nguồn gốc HTTPS chính xác. Nó không sử dụng các mục yêu cầu lời nhắc mật khẩu chính hoặc quy tắc khớp URI tùy chỉnh.",
+    "Tất cả các tác nhân trên máy tính này có thể sử dụng thông tin đăng nhập phù hợp trong Shared with BO&CO. BO&CO sử dụng nguồn gốc HTTPS chính xác. Nó không sử dụng các mục yêu cầu lời nhắc mật khẩu chính hoặc quy tắc khớp URI tùy chỉnh.",
   "connector.bitwarden.session":
     "Khóa phiên vẫn còn trong bộ nhớ. Kết nối lại sau 8 giờ không sử dụng vault hoặc sau khi thoát BO&CO. Ngắt kết nối dừng truy cập BO&CO; nó không khóa các máy khách Bitwarden khác.",
   "connector.bitwarden.sessionKey": "Khóa phiên Bitwarden",
@@ -602,16 +602,16 @@ export const messages = {
   "connector.bitwarden.descriptionHost":
     "Điền thông tin đăng nhập trình duyệt trên {host} từ Bitwarden hoặc Vaultwarden.",
   "connector.bitwarden.setupHost":
-    "{host} đăng nhập bằng Bitwarden CLI của riêng mình. Trong kho lưu trữ của bạn, hãy tạo một thư mục có tên Shared with OpenBot và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Trong web vault, mở Cài đặt > Bảo mật > Khóa và xem khóa API của bạn. Nhập địa chỉ máy chủ, client_id, client_secret và mật khẩu chính của bạn bên dưới.",
+    "{host} đăng nhập bằng Bitwarden CLI của riêng mình. Trong kho lưu trữ của bạn, hãy tạo một thư mục có tên Shared with BO&CO và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Trong web vault, mở Cài đặt > Bảo mật > Khóa và xem khóa API của bạn. Nhập địa chỉ máy chủ, client_id, client_secret và mật khẩu chính của bạn bên dưới.",
   "connector.bitwarden.scopeHost":
-    "Tất cả các tác nhân trên {host} có thể sử dụng thông tin đăng nhập phù hợp trong Shared with OpenBot. BO&CO sử dụng nguồn gốc HTTPS chính xác. Nó không sử dụng các mục yêu cầu lời nhắc mật khẩu chính hoặc quy tắc khớp URI tùy chỉnh.",
+    "Tất cả các tác nhân trên {host} có thể sử dụng thông tin đăng nhập phù hợp trong Shared with BO&CO. BO&CO sử dụng nguồn gốc HTTPS chính xác. Nó không sử dụng các mục yêu cầu lời nhắc mật khẩu chính hoặc quy tắc khớp URI tùy chỉnh.",
   "connector.bitwarden.sessionHost":
     "{host} mã hóa khóa API và mật khẩu chính để có thể mở khóa lại sau khi khởi động lại. Máy tính này không giữ chúng. Ngắt kết nối sẽ xóa chúng khỏi {host}. {host} phải đến địa chỉ máy chủ qua HTTPS.",
   "connector.bitwarden.serverUrl": "Địa chỉ máy chủ",
   "connector.bitwarden.folderTitle": "Thư mục chia sẻ",
   "connector.bitwarden.folderDescription":
     "Di chuyển thông tin đăng nhập vào thư mục này trong Bitwarden để cho phép các tác nhân đăng nhập bằng nó. Loại bỏ nó để dừng lại.",
-  "connector.bitwarden.folderName": "Shared with OpenBot",
+  "connector.bitwarden.folderName": "Shared with BO&CO",
   "connector.bitwarden.folderKind": "Thư mục trong Bitwarden",
   "connector.bitwarden.clientId": "Khóa API client_id",
   "connector.bitwarden.clientSecret": "Khóa API client_secret",
@@ -632,7 +632,7 @@ export const messages = {
     "Connect sẽ mở đăng nhập Proton trong trình duyệt của bạn. Sau đó BO&CO tạo kho tiền chung và chỉ giữ khóa chỉ đọc cho nó.",
   "connector.protonPass.setupDescriptionHost":
     "Connect sẽ mở đăng nhập Proton trong trình duyệt của bạn. Sau đó {host} tạo kho tiền chung và chỉ giữ một khóa chỉ đọc cho nó.",
-  "connector.protonPass.vaultName": "Shared with OpenBot",
+  "connector.protonPass.vaultName": "Shared with BO&CO",
   "connector.protonPass.vaultSetup":
     "BO&CO tạo vault này khi bạn kết nối. Di chuyển thông tin đăng nhập vào đó để chia sẻ chúng.",
   "connector.protonPass.showSteps": "Hiện các bước",

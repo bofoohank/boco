@@ -88,7 +88,7 @@ export function safeGitHubResult(result: CallToolResult): CallToolResult {
   const { content, ...details } = result;
   const masked = toSecretSafeValue(details);
   if (!isDynamicRecord(masked) || (result.structuredContent && !isDynamicRecord(masked.structuredContent)))
-    return failed(`${outcome(result)} OpenBot could not mask the reply.`);
+    return failed(`${outcome(result)} BO&CO could not mask the reply.`);
   return { ...masked, content: content.map(safeBlock) };
 }
 
@@ -204,6 +204,6 @@ export class GitHubMcpResults {
 }
 
 function withCursor(page: CallToolResult, id: string, next: number): CallToolResult {
-  const text = `[OpenBot split this result. Join text fragments in order. Call ${GITHUB_PAGE_TOOL.name} with cursor "${id}.${next}" within 5 minutes. Do not repeat the original call.]`;
+  const text = `[BO&CO split this result. Join text fragments in order. Call ${GITHUB_PAGE_TOOL.name} with cursor "${id}.${next}" within 5 minutes. Do not repeat the original call.]`;
   return { ...page, content: [...page.content, { type: "text", text }] };
 }

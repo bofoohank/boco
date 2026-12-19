@@ -48,7 +48,7 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.telegramNotLinked":
     "BO&CO is not connected to this chat. To connect it, open the BO&CO app, go to Marketplace → Apps → Telegram, and select Add to a group or Open a direct chat.",
   "status.messaging.telegramLinkTaken":
-    "Another OpenBot account is connected to this chat. To connect it to your BO&CO, first disconnect it in the other account: Marketplace → Apps → Telegram → Disconnect.",
+    "Another BO&CO account is connected to this chat. To connect it to your BO&CO, first disconnect it in the other account: Marketplace → Apps → Telegram → Disconnect.",
   "status.messaging.telegramLinkLimit":
     "This BO&CO server has the maximum number of Telegram chats. To connect this chat, disconnect a different chat in BO&CO: Marketplace → Apps → Telegram.",
   "status.messaging.telegramLinkExpired":
@@ -56,7 +56,7 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.telegramLinkFailed":
     "BO&CO could not connect this chat. Wait a few minutes. Then, in BO&CO, go to Marketplace → Apps → Telegram and select Add to a group or Open a direct chat again.",
   "status.messaging.telegramLinkRefusedGroup":
-    "BO&CO could not connect this group. Possible causes: the link expired, the BO&CO server has the maximum number of chats, or a different OpenBot account is connected to this group. In BO&CO, go to Marketplace → Apps → Telegram and select Add to a group again.",
+    "BO&CO could not connect this group. Possible causes: the link expired, the BO&CO server has the maximum number of chats, or a different BO&CO account is connected to this group. In BO&CO, go to Marketplace → Apps → Telegram and select Add to a group again.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Answers in Telegram and asks the team",
   "status.messaging.whatsappNoAgent": "No agent can answer here yet. Add the WhatsApp Orchestrator in BO&CO.",

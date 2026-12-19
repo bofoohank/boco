@@ -1337,6 +1337,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
           <div class="composer-input-label" ref={draftRows.label}>
             <ComposerEditor
               agentId={props.agent.id}
+              slashCommands={true}
               agents={props.agents}
               skills={props.skills}
               skillsLoadFailed={props.skillsLoadFailed}
