@@ -15,7 +15,7 @@ const APP = join(ROOT, "apps", "auth-api");
 const PROBE_WORKER = join(APP, "scripts", "host-live-worker.ts");
 const MIGRATIONS = join(APP, "migrations");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
-const OUT = join(ROOT, ".openbot-build", "host-live");
+const OUT = join(ROOT, ".boco-build", "host-live");
 const FAR_FUTURE = 4_102_444_800_000;
 const MESSAGE_LIMIT_MS = 10_000;
 const OFFLINE_LIMIT_MS = 5_000;

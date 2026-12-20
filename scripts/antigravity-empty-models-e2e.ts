@@ -10,7 +10,7 @@ import { decodeModelListResponse } from "../src/backend/protocol";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-empty-models-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-empty-models-e2e");
 
 interface StartResult {
   sessions: number;

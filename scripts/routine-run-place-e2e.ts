@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-run-place-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/routine-run-place-e2e");
 
 interface Check {
   name: string;

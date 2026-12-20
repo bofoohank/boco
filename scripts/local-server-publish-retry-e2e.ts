@@ -11,7 +11,7 @@ import { LocalServers } from "../src/main/local-servers/local-servers";
 import { RemoteWorkflowError } from "../src/main/remote-service-effects";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/local-server-publish-retry-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/local-server-publish-retry-e2e");
 const CHILD = join(OUT, "fake-local-server-child.mjs");
 const READY_VARIABLE = "OPENBOT_E2E_PUBLISH_READY";
 const MACHINE_TOKEN = "machine-token-of-the-e2e-server";

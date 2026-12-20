@@ -21,17 +21,17 @@ export const NEWS_COLLECTION: ContentCollection<"news"> = {
   articles: publishedFirst([
     {
       slug: "near-intents-payments",
-      title: "NEAR Intents × OpenBot - How your agents can pay with crypto",
+      title: "NEAR Intents × BO&CO - How your agents can pay with crypto",
       description:
-        "Set up a NEAR Intents wallet in OpenBot so your AI agents can pay with crypto. Approve payments in chat, choose which agents can pay, and set daily limits.",
+        "Set up a NEAR Intents wallet in BO&CO so your AI agents can pay with crypto. Approve payments in chat, choose which agents can pay, and set daily limits.",
       publishedAt: "2026-12-01",
       author: NEWS_AUTHOR,
     },
     {
       slug: "introducing-openbot",
-      title: "Introducing OpenBot: A Shared Workspace for AI Agents",
+      title: "Introducing BO&CO: A Shared Workspace for AI Agents",
       description:
-        "Meet OpenBot, a local-first workspace where the AI models you already use can work as a team of agents, alongside you and your coworkers.",
+        "Meet BO&CO, a local-first workspace where the AI models you already use can work as a team of agents, alongside you and your coworkers.",
       publishedAt: "2026-09-14",
       author: NEWS_AUTHOR,
     },
@@ -79,7 +79,7 @@ export const NEWS_COLLECTION: ContentCollection<"news"> = {
       slug: "run-the-team-server-yourself",
       title: "Run the team server yourself",
       description:
-        "Learn how self-hosting an OpenBot team server works, where conversations and files live, what the account service handles, and who is responsible for uptime.",
+        "Learn how self-hosting an BO&CO team server works, where conversations and files live, what the account service handles, and who is responsible for uptime.",
       publishedAt: "2026-07-11",
       updatedAt: "2026-10-07",
       author: NEWS_AUTHOR,
@@ -94,9 +94,9 @@ export const NEWS_COLLECTION: ContentCollection<"news"> = {
     },
     {
       slug: "openbot-referral-program",
-      title: "OpenBot Referral Program: Invite Friends and Earn Credit",
+      title: "BO&CO Referral Program: Invite Friends and Earn Credit",
       description:
-        "Learn how to share your OpenBot referral link, give a friend 10% off their first eligible payment, and earn credit toward your own invoices.",
+        "Learn how to share your BO&CO referral link, give a friend 10% off their first eligible payment, and earn credit toward your own invoices.",
       publishedAt: "2026-12-02",
       author: NEWS_AUTHOR,
     },

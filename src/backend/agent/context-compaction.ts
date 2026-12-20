@@ -672,7 +672,7 @@ export class ContextCompaction {
       const adopted = yield* adopt(agentId, client, threadId, true).pipe(
         Effect.catch((failure) =>
           Effect.sync(() => {
-            logger.warn("OpenBot could not switch to the compaction prepared beside the session.", {
+            logger.warn("BO&CO could not switch to the compaction prepared beside the session.", {
               provider: client.provider,
               error: String(failure.cause),
             });

@@ -8,7 +8,7 @@ import { type AntigravityCliInfo, resolveAntigravityCli } from "../src/backend/c
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-login-path-e2e");
 const ROOT_VARIABLE = "OPENBOT_ANTIGRAVITY_LOGIN_PATH_E2E_ROOT";
 const MCP_COMMAND = "openbot-e2e-mcp-server";
 

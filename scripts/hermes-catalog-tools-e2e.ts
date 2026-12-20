@@ -15,7 +15,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { LocalMcpBridge, type LocalMcpSession } from "../src/backend/local-mcp-bridge";
 import type { DynamicToolCallParams } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/hermes-catalog-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/hermes-catalog-tools-e2e");
 const HERMES_REPO = process.env.HERMES_REPO;
 const HERMES_PYTHON = process.env.HERMES_PYTHON ?? "python3";
 

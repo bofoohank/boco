@@ -20,7 +20,7 @@ import {
 } from "../src/backend/provider-drivers";
 import { installFakeAgent, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-slow-start-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-slow-start-e2e");
 
 interface CatalogCase {
   timedOut: boolean;

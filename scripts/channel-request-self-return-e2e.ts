@@ -14,7 +14,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-request-self-return-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-request-self-return-e2e");
 const PERSON = { id: "member-e2e", name: "Owner" };
 const WAIT_MS = 5_000;
 const RETURN_MARK = "This answers your openbot.send_to_channel request.";

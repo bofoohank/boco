@@ -16,7 +16,7 @@ import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backe
 import { ProviderCredentialStore } from "../src/main/provider-credential-store";
 import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/cursor-key-accounts-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/cursor-key-accounts-e2e");
 const GOOD_KEY = "key_e2e_good_5d1c0a97";
 const SECOND_GOOD_KEY = "key_e2e_good_second_77aa";
 const BAD_KEY = "key_e2e_refused_0b44";

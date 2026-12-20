@@ -40,7 +40,7 @@ export const VIKTOR_COMPARISON: Comparison = {
     {
       icon: "laptop",
       topic: "Where agents work",
-      openbot: `On your computer, a server you manage, or a OpenBot hosted server. ${OPENBOT_TEXT.hostingRegions}`,
+      openbot: `On your computer, a server you manage, or a BO&CO hosted server. ${OPENBOT_TEXT.hostingRegions}`,
       rival: "On Viktor's own cloud computer for your workspace, in the US.",
       better: "openbot",
     },
@@ -192,12 +192,12 @@ export const VIKTOR_COMPARISON: Comparison = {
     {
       question: "Where does Viktor store my data?",
       answer:
-        "In the US: Viktor is hosted on AWS in us-east-1, and EU data residency is only on Enterprise contracts. BO&CO keeps your data on your computer, or on a OpenBot hosted server.",
+        "In the US: Viktor is hosted on AWS in us-east-1, and EU data residency is only on Enterprise contracts. BO&CO keeps your data on your computer, or on a BO&CO hosted server.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. Viktor works on its own cloud computer, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
+        "Yes, with both. Viktor works on its own cloud computer, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a BO&CO hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is Viktor open source?",
@@ -206,7 +206,7 @@ export const VIKTOR_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Viktor", url: "https://viktor.com/" },
     { label: "Viktor pricing", url: "https://viktor.com/pricing" },
     { label: "Viktor security", url: "https://viktor.com/security" },

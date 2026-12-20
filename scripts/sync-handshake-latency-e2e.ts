@@ -19,7 +19,7 @@ import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import type { TeamApiServer as TeamApiServerType } from "../src/main/team-api-server";
 import type { TraceSpan } from "../src/main/trace-file";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/sync-handshake-latency-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/sync-handshake-latency-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 40_000;
 const ROUND_TRIP_MS = 60;

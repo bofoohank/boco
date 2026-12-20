@@ -19,7 +19,7 @@ import { RoutineTimer } from "../src/backend/routine-timer";
 import { parseSaveEventRoutine } from "../src/main/host-events-inputs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "routine-timezone-move-e2e");
+const OUT = join(ROOT, ".boco-build", "routine-timezone-move-e2e");
 const STEP_DEADLINE_MS = 15_000;
 const FROM = "Africa/Cairo";
 const TO = "Europe/Istanbul";

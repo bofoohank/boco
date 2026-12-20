@@ -45,7 +45,7 @@ declare class ShortcutsModule extends NativeModule<{
   protectedDataAvailable?(): Promise<boolean>;
 }
 
-const native = requireOptionalNativeModule<ShortcutsModule>("OpenBotShortcuts");
+const native = requireOptionalNativeModule<ShortcutsModule>("BocoShortcuts");
 
 export const shortcutsSupported = native?.supported === true;
 

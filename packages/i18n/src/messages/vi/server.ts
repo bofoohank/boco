@@ -332,7 +332,7 @@ export const messages = {
   "server.settings.storageTitle": "Storage",
   "server.settings.storageDescription": "See what BO&CO keeps on this server’s disk, and free space.",
   "server.settings.hostedSitesTitle": "Sites",
-  "server.settings.hostedSitesDescription": "The static sites that agents on this server published to openbot.site.",
+  "server.settings.hostedSitesDescription": "The static sites that agents on this server published.",
   "server.settings.importTitle": "Nhập",
   "server.settings.importDescription": "Chuyển các tác nhân từ Grok Bot hoặc Hermes Agent sang máy chủ này.",
   "server.settings.transferTitle": "Chuyển",
@@ -784,11 +784,11 @@ export const messages = {
   "server.update.path.hosted":
     "Dịch vụ được lưu trữ sẽ tải cập nhật trong nền. Một bản cập nhật được tải sẽ bắt đầu khi máy chủ khởi động lại lần tiếp theo. Hãy đợi công việc hoạt động kết thúc trước khi dừng và khởi động lại máy chủ. Nếu vẫn ở phiên bản cũ, hãy liên hệ quản trị viên máy chủ.",
   "server.update.path.system":
-    "Trên máy chủ, chạy lệnh sudo openbot update để cài đặt phiên bản mới nhất. Lệnh này sẽ dừng BO&CO. Đợi công việc hoạt động kết thúc trước khi thực hiện. Các bản cập nhật tự động sẽ được cài đặt khi khởi động lại lần tiếp theo.",
+    "Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản BO&CO mới nhất sau khi công việc đang chạy kết thúc. Bản cập nhật tự động sẽ được cài đặt khi khởi động lại.",
   "server.update.path.container":
     "Trên máy chủ Docker, hãy lấy hình ảnh BO&CO mới và tạo lại container với các volume dữ liệu giống như trước. Đợi công việc hoạt động kết thúc trước khi thực hiện. Giữ các volume hiện có để bảo toàn dữ liệu của bạn.",
   "server.update.path.manual":
-    "Cài đặt này không thể thay thế cho bản thân nó. Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản tương thích từ github.com/openbot-hub/openbot/releases. Giữ dữ liệu BO&CO hiện có.",
+    "Bản cài đặt này không thể tự cập nhật. Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản BO&CO tương thích và giữ dữ liệu hiện có.",
   "server.update.path.unavailable":
     "Đây là phiên bản phát triển. Sử dụng phiên bản BO&CO đã cài đặt để kiểm tra cập nhật.",
   "server.update.check": "Kiểm tra cập nhật",
@@ -905,7 +905,7 @@ export const messages = {
   "server.setup.starting": "{name} đang khởi động",
   "server.setup.openApp": "Mở BO&CO",
   "server.setup.signOutDescription":
-    "Để sử dụng tài khoản khác, hãy chạy lệnh openbot logout trong terminal của container.",
+    "Để dùng tài khoản khác, hãy yêu cầu quản trị viên máy chủ đăng xuất trong container.",
   "server.setup.errorCompany": "Email này đăng nhập qua công ty của bạn. Sử dụng email khác.",
   "server.setup.errorRefused": "BO&CO đã từ chối yêu cầu.",
   "server.setup.errorNoAnswer": "BO&CO không trả lời. Vui lòng tải lại trang.",

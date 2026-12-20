@@ -71,7 +71,7 @@ import { TeamRelay } from "@openbot/team-client/team-relay";
 import { decodeJwt, exportJWK, type JWTPayload, SignJWT } from "jose";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/signal-security-e2e");
+const OUT = resolve(ROOT, ".boco-build/signal-security-e2e");
 const WAIT_MS = 10_000;
 
 const logger = createOpenBotLogger("signal-security-e2e");
@@ -3149,5 +3149,5 @@ const report = {
   ],
 };
 writeFileSync(resolve(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-logger.info(`Wrote .openbot-build/signal-security-e2e/report.json: ${report.passed} passed, ${report.failed} failed.`);
+logger.info(`Wrote .boco-build/signal-security-e2e/report.json: ${report.passed} passed, ${report.failed} failed.`);
 process.exit(failed.length === 0 ? 0 : 1);

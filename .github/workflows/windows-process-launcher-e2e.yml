@@ -81,8 +81,8 @@ jobs:
         with:
           name: windows-process-launcher-e2e
           path: |
-            .openbot-build/process-launcher-e2e/report.json
-            .openbot-build/windows-launcher-acp-start-e2e/report.json
-            .openbot-build/windows-launcher-short-commands-e2e/report.json
-            .openbot-build/windows-launcher-codex-start-e2e/report.json
+            .boco-build/process-launcher-e2e/report.json
+            .boco-build/windows-launcher-acp-start-e2e/report.json
+            .boco-build/windows-launcher-short-commands-e2e/report.json
+            .boco-build/windows-launcher-codex-start-e2e/report.json
           if-no-files-found: warn

@@ -85,9 +85,9 @@ user, project and local settings, so the client leaves out a skill override for 
 of the same name, and each key that a settings file that the query loads sets. Git instructions and the built-in
 `general-purpose`, `Explore`, `Plan` and `web-fetch` agents stay. `bun run bench:claude-prompt-settings`
 runs real Haiku turns and reports the prompt tokens, tools, and skills of each settings variant in
-`.openbot-build/claude-prompt-settings-bench/report.json`. `bun run smoke:claude-agent` runs one agent
+`.boco-build/claude-prompt-settings-bench/report.json`. `bun run smoke:claude-agent` runs one agent
 session through the core tools, a subagent, a skill, a deferred tool, and a commit, and writes
-`.openbot-build/claude-agent-smoke/report-setup-<on|off>.json`.
+`.boco-build/claude-agent-smoke/report-setup-<on|off>.json`.
 
 "Use my Claude Code setup" (`settingSources` in `claude-client.ts`) is off by default, also after an
 upgrade. The user's agents, skills and plugins make each request of each agent larger, and a user
@@ -119,9 +119,9 @@ finds and runs these two tools through OpenBot's `tool_search` and `tool_call`. 
 declared for its confirm card. The user's Pi settings, extensions, and skills stay, and a user extension
 can still change the prompt. `bun run bench:pi-prompt-settings`
 runs real Mercury turns and reports the system prompt sections, tools, and prompt tokens of each
-variant in `.openbot-build/pi-prompt-settings-bench/report.json`. `bun run smoke:pi-agent` runs one
+variant in `.boco-build/pi-prompt-settings-bench/report.json`. `bun run smoke:pi-agent` runs one
 agent session through the core tools, a commit, and a hidden tool, checks each request, and writes
-`.openbot-build/pi-agent-smoke/report.json`.
+`.boco-build/pi-agent-smoke/report.json`.
 
 Codex adds its own base prompt, tools, and skill listing to each Codex request.
 `agent/codex-prompt-settings.ts` turns off `features.tool_suggest` and `features.recommended_plugins`,
@@ -136,9 +136,9 @@ entry names. On Codex 0.166 and GPT-6 Luna these settings remove about 1,050 inp
 request: `request_plugin_install` about 430
 and the five skills about 620. Skill descriptions (about 2,950 tokens) and image generation (about 600)
 stay, as agent capabilities. `bun run bench:codex-prompt-settings` runs real turns and writes
-`.openbot-build/codex-prompt-settings-bench/report.json`. `bun run smoke:codex-agent` runs one thread
+`.boco-build/codex-prompt-settings-bench/report.json`. `bun run smoke:codex-agent` runs one thread
 through `update_plan`, the shell, `apply_patch`, a subagent, a skill, a deferred OpenBot tool, Codex's
-own web search, and a commit, and writes `.openbot-build/codex-agent-smoke/report.json`.
+own web search, and a commit, and writes `.boco-build/codex-agent-smoke/report.json`.
 
 Codex `thread/resume` ignores `developerInstructions`, and `thread/inject_items` only adds items. So
 the context that can change during a session, such as memories and section teammates, goes with each
@@ -156,7 +156,7 @@ requests, about 13,500 input tokens on GPT-6 Luna. The side thread turns off the
 environment, collaboration and skill texts (about 2,060 tokens in each request), and all toolless
 threads set `agents.enabled = false`: the model catalog turns on the multi-agent tools for each GPT-6
 model, and only this key turns them off (about 1,560 tokens). `bun run bench:codex-web-search` (writes
-`.openbot-build/codex-web-search-bench/report.json`) compares both on a Codex agent, in a chat of seven
+`.boco-build/codex-web-search-bench/report.json`) compares both on a Codex agent, in a chat of seven
 turns with three searches: `openbot.web_search` used 7% fewer input tokens but 8% more uncached tokens,
 because the first request of each side thread misses the prompt cache, and each search turn took 9.5 to
 12 seconds against 4 to 6 seconds inline. Both gave the same answers. For that reason a Codex agent does
@@ -290,7 +290,7 @@ Run `bun scripts/codex-api-bench.ts --live --holdout` and then
 QuickJS runs each function with the example input and a second input that the model does not see.
 Both results must match the specified request fields. The benchmark makes no calls to the target APIs.
 
-The script saves each result in `.openbot-build/codex-api-bench/report-<timestamp>.json`.
+The script saves each result in `.boco-build/codex-api-bench/report-<timestamp>.json`.
 Use `--report=<path>` to check the saved replies and print the totals offline.
 The full score uses the live checks made before redaction. If redaction prevents execution,
 the separate `replay` count excludes that task and lists its ID under `skipped`.
@@ -970,9 +970,9 @@ catalog shows 14 of 16 OpenBot tools, not 13, and `search` still finds the other
 a one-reply request goes from 5,987 to 5,288 o200k tokens (−11.7%), and a read-then-reply task from
 12,130 to 10,732. `bun run bench:opencode-prompt-settings` runs the real driver and CLI against a fake
 model on loopback in temporary XDG folders and reports the tokens, tools, skills and catalog of each
-variant in `.openbot-build/opencode-prompt-settings-bench/report.json`. `bun run smoke:opencode-agent`
+variant in `.boco-build/opencode-prompt-settings-bench/report.json`. `bun run smoke:opencode-agent`
 runs one agent turn with the core tools, a subagent and an OpenBot tool through `execute`, then checks
-that global and project rules of the user win, in `.openbot-build/opencode-agent-smoke/report.json`.
+that global and project rules of the user win, in `.boco-build/opencode-agent-smoke/report.json`.
 
 Grok `agent stdio` ignores `--tools` and `--disallowed-tools`, so only environment and `config.toml`
 switches remove a Grok feature. At each spawn, `grok-client.ts` turns off four features that an
@@ -1928,7 +1928,7 @@ user's file when the Hermes process starts, so a key that the user adds while an
 only after the next start, and a settings save of that process can remove it from the user's file.
 `bun run bench:hermes-prompt-settings` measures each setting with real
 turns on a free Nous Portal model in a temporary Hermes profile, and writes
-`.openbot-build/hermes-prompt-settings-bench/report.json`. On Hermes 0.21.5 the two settings take a
+`.boco-build/hermes-prompt-settings-bench/report.json`. On Hermes 0.21.5 the two settings take a
 reply from 14,524 to 12,159 prompt tokens (−16%). A Hermes home outside `~/.hermes` installs its
 own runtime and rewrites the shared `hermes` launchers, so the bench uses a profile, which shares the
 user's runtime, and stops when the launchers change.
@@ -1947,7 +1947,7 @@ get it too, because OpenBot's `tool_describe` is not listed. The browser core gu
 first browser result (`browserToolsPrimer`), as for the other providers. With the Hermes search off,
 the model gets all tools: about 230 KB of schemas with 142 catalog tools. `bun run test:hermes-catalog-tools`
 (`HERMES_REPO`, `HERMES_PYTHON`) gives the tools of the real bridge to the tool search of a Hermes
-checkout and writes `.openbot-build/hermes-catalog-tools-e2e/report.json`.
+checkout and writes `.boco-build/hermes-catalog-tools-e2e/report.json`.
 
 ### Custom agents
 
@@ -2444,7 +2444,7 @@ for the standard speed, a model with no tiers, or a model that is not in the lis
 OpenRouter key extension reads that file in `before_provider_request` for each request and adds
 `service_tier`, also for compaction and subagent requests of that thread. Pi 1.10.0 has no tier
 support of its own. `scripts/openrouter-speed-e2e.ts` checks the list, the picker fields and the
-request body with a fake Pi and a fake endpoint list (`.openbot-build/openrouter-speed-e2e/`).
+request body with a fake Pi and a fake endpoint list (`.boco-build/openrouter-speed-e2e/`).
 
 ## Muse
 
@@ -2462,7 +2462,7 @@ Muse profile generation fails before the CLI starts. The pinned native host stil
 MCP servers with `--disable-shell`, `--disable-write`, empty hooks, and session `mcpServers: {}`.
 It cannot meet the tool-free profile requirement. Generate the profile with another provider,
 then select Muse for the agent. The local echo test and synthetic MCP marker record this limit in
-`.openbot-build/muse-check/profile-mcp.mjs` and `profile-mcp-report.json`; this is not a live model
+`.boco-build/muse-check/profile-mcp.mjs` and `profile-mcp-report.json`; this is not a live model
 authentication test.
 
 Managed Muse downloads use the official stable-channel manifest and artifact SHA-256 values.

@@ -14,7 +14,7 @@ Máy chủ có thể kiểm tra một báo cáo gần đây khi người dùng m
 
 ## Đánh giá chất lượng
 
-Chạy `bun scripts/feedback-quality.ts YYYY-MM-DD` với GitHub CLI đã đăng nhập. Dùng ngày UTC đầu tiên của giai đoạn bảy ngày. Script đọc các issue có đủ ba nhãn `from-app`, `agent-reported` và `bug`. Nó lưu số liệu tại `.openbot-build/feedback-quality/YYYY-MM-DD.json`. GitHub Search giới hạn mỗi lần chạy ở 1.000 issue. Số báo cáo không có phản hồi dùng văn bản của bình luận cuối trong các issue đã đóng với trạng thái not planned.
+Chạy `bun scripts/feedback-quality.ts YYYY-MM-DD` với GitHub CLI đã đăng nhập. Dùng ngày UTC đầu tiên của giai đoạn bảy ngày. Script đọc các issue có đủ ba nhãn `from-app`, `agent-reported` và `bug`. Nó lưu số liệu tại `.boco-build/feedback-quality/YYYY-MM-DD.json`. GitHub Search giới hạn mỗi lần chạy ở 1.000 issue. Số báo cáo không có phản hồi dùng văn bản của bình luận cuối trong các issue đã đóng với trạng thái not planned.
 
 So sánh các tuần tại cùng một thời điểm sau khi mỗi tuần kết thúc. Đếm số issue trùng đã đóng, yêu cầu hết hạn và báo cáo có các bước tái hiện, ứng dụng, tần suất và hành vi trước đây. Có trường thông tin không chứng minh câu trả lời đúng. Nếu người dùng gặp lỗi hai lần, ghi hai lần xảy ra. Chỉ nêu tổng số lần thử khi người dùng hoặc quan sát trực tiếp xác nhận.
 
@@ -61,7 +61,7 @@ A user who does not return to the chat can miss a question.
 Run `bun scripts/feedback-quality.ts YYYY-MM-DD` with a signed-in GitHub CLI.
 Use the first UTC date of a seven-day period. The script reads issues with all three labels
 `from-app`, `agent-reported` and `bug`. It saves counts in
-`.openbot-build/feedback-quality/YYYY-MM-DD.json`. GitHub Search limits a run to 1,000 issues.
+`.boco-build/feedback-quality/YYYY-MM-DD.json`. GitHub Search limits a run to 1,000 issues.
 The no-reply count uses the text of the last comment on issues closed as not planned.
 
 Compare weeks at the same time after each week ends. Count duplicate closures, requests

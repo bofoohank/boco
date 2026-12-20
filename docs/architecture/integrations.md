@@ -409,7 +409,7 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
    leaves out the vendor icon addresses: the phone loads icons from `/plugins/icon/<slug>?app=<id>`.
 5. For an `http` server, run `bun run test:mcp-catalog`
    ([`mcp-catalog-smoke.ts`](../../scripts/mcp-catalog-smoke.ts)). It connects to the live servers
-   with no account and writes `.openbot-build/mcp-catalog-smoke/report.json`. It needs the network,
+   with no account and writes `.boco-build/mcp-catalog-smoke/report.json`. It needs the network,
    so it is a manual run and not a CI gate.
 
 The smoke checks an `http` server with no `auth` or with a `link` flow. It skips `stdio` servers and
@@ -1283,8 +1283,8 @@ foreign and late answers, denial, a missing file, a timeout, refusals and the en
 the Team API. `scripts/client-computer-e2e.ts` (`bun run test:client-computer`) connects a real hub to a
 real client with the real shell and disk in a temporary folder, and checks the approval answers, file
 actions, the end of a process group at its deadline, full access, and the end of sharing during an
-open question. It writes `.openbot-build/client-computer-e2e/report.json`.
+open question. It writes `.boco-build/client-computer-e2e/report.json`.
 `scripts/client-computer-use-e2e.ts` connects a real hub and client to the real `cua-driver` daemon
 and tap, and checks the presence flag, the tool list, a call through the agent tap session, the tray
 name and Stop, and the approval after a Stop. It writes
-`.openbot-build/client-computer-use-e2e/report.json`.
+`.boco-build/client-computer-use-e2e/report.json`.

@@ -15,7 +15,7 @@ import { modelTextMask } from "../src/backend/mcp-redaction";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const NAME = "streaming-disk-writes-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const OLDER_MESSAGES = 200;
 const STREAM_MS = Number(process.env.STREAMING_DISK_WRITES_MS ?? 10_000);
 const CHUNK_EVERY_MS = 20;

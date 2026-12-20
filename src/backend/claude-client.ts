@@ -666,7 +666,7 @@ function lostBackgroundTaskLine(task: ClaudeBackgroundTask): string {
 function lostBackgroundWorkNote(tasks: readonly ClaudeBackgroundTask[]): string {
   return [
     `<${LOST_BACKGROUND_WORK_TAG}>`,
-    "OpenBot note, not a message from the user. Your Claude Code process exited unexpectedly while this chat was idle. This background work stopped, or it ended but its result did not reach you, and it does not report back on its own:",
+    "BO&CO note, not a message from the user. Your Claude Code process exited unexpectedly while this chat was idle. This background work stopped, or it ended but its result did not reach you, and it does not report back on its own:",
     ...tasks.map(lostBackgroundTaskLine),
     "Tell the user in one short line what stopped. Then resume or restart only the work that the user's request still needs, and wait for its result. A step possibly finished before the stop: check its result before you do it again. This note does not approve a risky action.",
     USER_LANGUAGE_LINE,
@@ -793,7 +793,7 @@ const readClaudeSettingsFile = Effect.fn("readClaudeSettingsFile")(function* (pa
   try {
     parsed = JSON.parse(text.value);
   } catch {
-    queryLogger.warn("OpenBot reads no values from a Claude settings file: the file is not valid JSON.", { path });
+    queryLogger.warn("BO&CO reads no values from a Claude settings file: the file is not valid JSON.", { path });
     return {};
   }
   const record: DynamicRecord = isDynamicRecord(parsed) ? parsed : {};
@@ -1303,7 +1303,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       if (turn.hostCallsStoppedAt === null) {
         if (silentFor < limit) continue;
         if (turn.hostToolCalls.size > 0) {
-          queryLogger.warn("Stopped OpenBot tool calls that sent nothing past the stall limit.", {
+          queryLogger.warn("Stopped BO&CO tool calls that sent nothing past the stall limit.", {
             threadId: runtime.id,
             silentForMinutes: Math.floor(silentFor / 60_000),
             openHostRequests: turn.hostRequests,
@@ -1926,7 +1926,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     }).pipe(
       Effect.catch((error) =>
         Effect.sync(() =>
-          queryLogger.warn("OpenBot could not save the drop of a refused Claude message.", {
+          queryLogger.warn("BO&CO could not save the drop of a refused Claude message.", {
             error: redactText(String(error)),
           }),
         ),

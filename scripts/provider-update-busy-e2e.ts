@@ -11,7 +11,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 import { checkProviderAccountReload } from "./provider-account-reload-e2e";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-update-busy-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-update-busy-e2e");
 const WAIT_MS = 15_000;
 const INSTALLED = "1.5.3";
 const NEWER = "1.5.4";

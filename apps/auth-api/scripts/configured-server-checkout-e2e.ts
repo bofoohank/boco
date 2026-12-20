@@ -249,7 +249,7 @@ assert(cancellationAlert);
 assert(cancellationAlert.content.includes("**Cancelled** custom server"));
 assert(!cancellationAlert.content.includes("<@"));
 assert.deepEqual(cancellationAlert.allowed_mentions, { parse: [] });
-const output = resolve(import.meta.dirname, "../../../.openbot-build/custom-server-checkout");
+const output = resolve(import.meta.dirname, "../../../.boco-build/custom-server-checkout");
 await mkdir(output, { recursive: true });
 await writeFile(
   join(output, "billing.json"),

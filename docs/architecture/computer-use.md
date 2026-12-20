@@ -65,15 +65,15 @@ This check needs the menu bar icon, Accessibility access for the test process an
 access for the app. It cancels the selection without saving or sending the image.
 Use `--service=test-client` for the joined client. Add `--default-in-use` if a second instance
 holds the default and the test client uses a custom shortcut. The test then checks that
-Reset keeps the previous shortcut. Reports go to `.openbot-build/screen-ask-shortcut-<service>/`.
+Reset keeps the previous shortcut. Reports go to `.boco-build/screen-ask-shortcut-<service>/`.
 
 To check the crop and delivery, start `bun run dev:test-client` and select a test agent on the
 local host. Run `bun scripts/screen-ask-e2e.ts --agent=<id> --allow-mutations` for the host.
 Add `--service=test-client` to run it from the joined desktop. Each run sends two questions about
 a generated calendar. It checks the dock preview, a drawn arrow, and all covered pixels in the saved image.
 It also checks the cleanup of unused attachments after a retry and a rejected send.
-It does not capture the desktop. The reports go to `.openbot-build/screen-ask-e2e/` and
-`.openbot-build/screen-ask-joined-e2e/`.
+It does not capture the desktop. The reports go to `.boco-build/screen-ask-e2e/` and
+`.boco-build/screen-ask-joined-e2e/`.
 
 ## Computer Use
 
@@ -250,7 +250,7 @@ The highlight controller sends the placements to an overlay when they change, an
 tool call of an agent wakes it at once, so a click does not wait for the slower poll.
 `scripts/computer-use-cursor-motion-e2e.ts` measures these rules on the `AgentCursorMotion` story,
 with a covering "Mail" window, and writes its report to
-`.openbot-build/computer-use-cursor-motion-e2e/`.
+`.boco-build/computer-use-cursor-motion-e2e/`.
 
 The driver lets only one `type_text` at a time into one app process. It refuses a second one at once
 with `input_busy`, also when two agents type into two windows of the same app, and the model must

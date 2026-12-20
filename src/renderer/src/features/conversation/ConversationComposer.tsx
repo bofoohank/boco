@@ -69,6 +69,7 @@ import { useText } from "@openbot/ui/text";
 import { usesTouchLayout } from "@openbot/ui/utils";
 import { createEffect, createMemo, createSignal, createStore, For, Loading, lazy, Show, snapshot } from "solid-js";
 import { reportErrorBanner, reportNotification } from "../../error-reports";
+import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { deviceSendShortcut, sendShortcutAriaKey, sendShortcutHintKey } from "../../send-shortcut-preference";
 import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
@@ -89,6 +90,12 @@ const [dismissedCompactions, setDismissedCompactions] = createSignal<Record<stri
 const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<string, Record<string, string>>>({});
 
 export function ConversationComposer() {
+  createEffect(
+    () => true,
+    () => {
+      void refreshPluginSlashCommands();
+    },
+  );
   const {
     agentReady,
     providerUpdateRequired,
@@ -997,6 +1004,7 @@ export function ConversationComposer() {
             <ComposerEditor
               agentId={props.agent?.id}
               slashCommands={!channel}
+              pluginSlashCommands={props.server?.kind === "remote" ? [] : pluginSlashCommands()}
               agents={props.mentionAgents ?? props.agents}
               everyoneMention={Boolean(channel) && (props.mentionAgents ?? props.agents).length > 1}
               skills={installedSkills()}

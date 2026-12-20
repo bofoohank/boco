@@ -9,7 +9,7 @@ import { ROUTINE_NO_UPDATE_TOOL, ROUTINE_REPORT_FAILURE_TOOL } from "./routine-q
 
 export const FINISH_CHECK_DEADLINE_MS = 30_000;
 
-const FINISH_CHECK_MARKER = "OpenBot finish check";
+const FINISH_CHECK_MARKER = "BO&CO finish check";
 
 export const FINISH_CHECK_ABORT_POLL = "250 millis";
 

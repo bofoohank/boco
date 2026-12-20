@@ -75,7 +75,7 @@ bun run test:obsidian -- \
   --allow-mutations
 ```
 
-Email mặc định là `openbot-dev-host@example.com`. Dùng `--email=<test address>` để đổi. Báo cáo nằm ở `.openbot-build/obsidian-plugin-e2e/report.json`.
+Email mặc định là `openbot-dev-host@example.com`. Dùng `--email=<test address>` để đổi. Báo cáo nằm ở `.boco-build/obsidian-plugin-e2e/report.json`.
 
 ## Giấy phép
 
@@ -194,7 +194,7 @@ bun run test:obsidian -- \
 ```
 
 The default email is `openbot-dev-host@example.com`. Use `--email=<test address>` to change it.
-The report is in `.openbot-build/obsidian-plugin-e2e/report.json`.
+The report is in `.boco-build/obsidian-plugin-e2e/report.json`.
 
 ## License
 

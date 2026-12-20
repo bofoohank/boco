@@ -10,7 +10,7 @@ import { decodeModelListResponse, type ModelListResponse } from "../src/backend/
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/cline-free-models-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/cline-free-models-e2e");
 
 const RECOMMENDED = {
   recommended: [{ id: "anthropic/claude-sonnet-5.5", name: "claude-sonnet-5.5", description: "", tags: ["NEW"] }],

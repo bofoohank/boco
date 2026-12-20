@@ -15,10 +15,10 @@ import {
 import type { WatchCommand } from "@openbot/contracts/watch-protocol";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "wear-crypto-interop-e2e");
+const OUT = join(ROOT, ".boco-build", "wear-crypto-interop-e2e");
 const CLASSES = join(OUT, "classes");
 const SOURCES = [
-  join(ROOT, "apps/mobile/wear/src/main/java/run/openbot/mobile/wear/core/WatchCrypto.kt"),
+  join(ROOT, "apps/mobile/wear/src/main/java/run/boco/mobile/wear/core/WatchCrypto.kt"),
   join(ROOT, "scripts/wear-crypto-interop/Main.kt"),
 ];
 const KOTLIN_VERSION = process.env.OPENBOT_WEAR_KOTLIN_VERSION ?? "2.2.10";

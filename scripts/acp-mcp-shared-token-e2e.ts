@@ -15,7 +15,7 @@ import {
 } from "../src/backend/local-mcp-bridge";
 import { isRecord } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-mcp-shared-token-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-mcp-shared-token-e2e");
 
 interface Report {
   passed: boolean;

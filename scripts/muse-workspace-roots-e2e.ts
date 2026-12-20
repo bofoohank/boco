@@ -14,7 +14,7 @@ assert.ok(
   process.argv.length === 3 && (phase === "--phase=before" || phase === "--phase=after"),
   "Use --phase=before or --phase=after.",
 );
-const out = resolve(import.meta.dirname, ".openbot-build/muse-workspace-roots-e2e", phase.slice(8));
+const out = resolve(import.meta.dirname, ".boco-build/muse-workspace-roots-e2e", phase.slice(8));
 const deadlineMs = 8_000;
 
 const fixture = `#!${process.execPath}

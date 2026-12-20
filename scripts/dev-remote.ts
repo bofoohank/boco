@@ -56,7 +56,7 @@ const MIRROR_EXCLUDES = [
   ".git",
   "node_modules",
   ".openbot",
-  ".openbot-build",
+  ".boco-build",
   ".wrangler",
   "out-dev-app",
   "out-dev-test-client",
@@ -67,7 +67,7 @@ const MIRROR_EXCLUDES = [
 ];
 const REMOTE_WATCHER = `
 const { watch } = require("node:fs");
-const skipped = /(^|\\/)(\\.git|node_modules|\\.openbot|\\.openbot-build|\\.wrangler|out-dev-app|out-dev-test-client|\\.expo)(\\/|$)|^apps\\/mobile\\/(ios|android)\\//;
+const skipped = /(^|\\/)(\\.git|node_modules|\\.openbot|\\.boco-build|\\.wrangler|out-dev-app|out-dev-test-client|\\.expo)(\\/|$)|^apps\\/mobile\\/(ios|android)\\//;
 watch(".", { recursive: true }, (_event, file) => {
   if (file && !skipped.test(file)) process.stdout.write(file + "\\n");
 });

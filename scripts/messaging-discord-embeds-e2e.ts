@@ -34,7 +34,7 @@ import {
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-discord-embeds-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/messaging-discord-embeds-e2e");
 const REPORT = join(OUT, "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-messaging-discord-embeds-"));
 const userData = join(root, "user-data");

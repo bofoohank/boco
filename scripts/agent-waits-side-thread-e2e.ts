@@ -22,7 +22,7 @@ import { RoutineTimer } from "../src/backend/routine-timer";
 import { parseCreateRoutine } from "../src/main/ipc/agent-inputs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "agent-waits-side-thread-e2e");
+const OUT = join(ROOT, ".boco-build", "agent-waits-side-thread-e2e");
 
 interface Step {
   name: string;

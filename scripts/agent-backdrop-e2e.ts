@@ -5,7 +5,7 @@ import { translateFor } from "@openbot/i18n";
 import type { Page } from "playwright-core";
 import { argument, ChannelClient, connectChannelE2e, queueBusy, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-backdrop-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-backdrop-e2e");
 const UI_WAIT_MS = 30_000;
 const CHOICE_KEY = "openbot:chat-backdrop";
 const DATABASE = "openbot-backdrops";

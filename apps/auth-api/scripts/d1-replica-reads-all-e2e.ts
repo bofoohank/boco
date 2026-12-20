@@ -12,7 +12,7 @@ import { getPlatformProxy } from "wrangler";
 
 const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT_DIR = join(ROOT, ".openbot-build", "d1-replica-reads-all-e2e");
+const OUT_DIR = join(ROOT, ".boco-build", "d1-replica-reads-all-e2e");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
 const API = "https://account.openbot.test";
 const GATEWAY = "https://openbot-media-gateway.internal";

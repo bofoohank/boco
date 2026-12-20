@@ -23,7 +23,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-native-team-transport-e2e");
+const OUT = join(ROOT, ".boco-build", "mobile-native-team-transport-e2e");
 const MOBILE = join(ROOT, "apps", "mobile", "src");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;

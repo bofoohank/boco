@@ -12,7 +12,7 @@ const RUNS = 7;
 const MEMBER_ID = "member-bench";
 const SHOWN_MESSAGE_SQL =
   "(instr(message_json, '\"deleted\"') = 0 OR json_extract(message_json, '$.deleted') IS NOT 1)";
-const outputPath = resolve(".openbot-build", "channel-list-bench.json");
+const outputPath = resolve(".boco-build", "channel-list-bench.json");
 
 function channel(id: string) {
   return {
@@ -168,7 +168,7 @@ async function main(): Promise<void> {
       tasksInFirstChannelAfterChange: { open: changedSummary.openTasks, active: changedSummary.activeTasks },
     };
     const medianMs = { cold: median(cold), warm: median(warm), oneChanged: median(oneChanged) };
-    await mkdir(resolve(".openbot-build"), { recursive: true });
+    await mkdir(resolve(".boco-build"), { recursive: true });
     await writeFile(outputPath, `${JSON.stringify({ counts, runs: RUNS, medianMs }, null, 2)}\n`);
     process.stdout.write(`${outputPath}\n`);
   } finally {

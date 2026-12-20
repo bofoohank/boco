@@ -9,7 +9,7 @@ import { countCrashDumps } from "../src/main/run-marker";
 import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "linux-gpu-fallback-e2e");
+const OUT = join(ROOT, ".boco-build", "linux-gpu-fallback-e2e");
 const STATE_TIMEOUT_MS = 30_000;
 const GPU_START_FILE = "gpu-start.json";
 const GPU_CRASH_FILE = "gpu-crash.json";

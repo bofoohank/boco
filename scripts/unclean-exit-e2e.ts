@@ -11,7 +11,7 @@ import { RUN_MARKER_FILE } from "../src/main/run-marker";
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/unclean-exit-e2e");
+const OUT = join(ROOT, ".boco-build/unclean-exit-e2e");
 const portFlag = process.argv.find((argument) => argument.startsWith("--capture-port="));
 const CAPTURE_PORT = Number(portFlag?.slice("--capture-port=".length) ?? 47321);
 const START_TIMEOUT_MS = 240_000;

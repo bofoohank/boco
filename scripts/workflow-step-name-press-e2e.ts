@@ -19,7 +19,7 @@ const WAIT_MS = 60_000;
 const logger = createOpenBotLogger(NAME);
 
 const allowMutations = process.argv.includes("--allow-mutations");
-const outDir = join(ROOT, ".openbot-build", NAME);
+const outDir = join(ROOT, ".boco-build", NAME);
 
 interface SavedNode {
   at: { x: number; y: number };

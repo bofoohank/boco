@@ -59,7 +59,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamWebRtcChannel } from "../src/main/team-webrtc-bridge";
 import { readWebHostCompatibility } from "../src/renderer/src/features/web-client/web-host-compatibility";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/team-protocol-v10-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/team-protocol-v10-e2e");
 const FIXTURES = resolve(import.meta.dirname, "../packages/contracts/src/team-protocol/fixtures");
 const HOST_VERSION = "0.0.0-e2e";
 const CLIENT_VERSION = "0.74.0";

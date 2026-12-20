@@ -33,7 +33,7 @@ import { readBinary } from "../src/main/team-api/request-helpers";
 import { TeamApiServer } from "../src/main/team-api-server";
 import { TeamStore } from "../src/main/team-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/desktop-host-stability-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/desktop-host-stability-e2e");
 const root = mkdtempSync(join(tmpdir(), "openbot-desktop-host-stability-e2e-"));
 
 const unused = () => Effect.die(new Error("Not used by this check."));
@@ -169,7 +169,7 @@ try {
   const apiDir = join(root, "team-api");
   const userData = join(apiDir, "user-data");
   const home = join(apiDir, "home");
-  const database = new OpenBotDatabase(join(userData, "openbot.db"));
+  const database = new OpenBotDatabase(join(userData, "boco.db"));
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

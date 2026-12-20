@@ -10,7 +10,7 @@ import { readDevStackRecords } from "./dev-automation/stack-registry";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const EXTENSION = resolve(ROOT, "apps/browser-extension");
-const PROFILE = resolve(ROOT, ".openbot-build/dev-extension-chrome");
+const PROFILE = resolve(ROOT, ".boco-build/dev-extension-chrome");
 const WAIT_MS = 60_000;
 const english = translateFor("en");
 const email = argument("email") ?? "openbot-dev-host@example.com";

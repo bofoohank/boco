@@ -21,7 +21,7 @@ const session = await connectToDevApp(instance.remoteDebuggingPort, createOpenBo
   expectedRendererPort: instance.rendererPort,
   ownerPid: instance.pid,
 });
-const out = resolve(".openbot-build/composer-attachments-e2e");
+const out = resolve(".boco-build/composer-attachments-e2e");
 mkdirSync(out, { recursive: true });
 const results: string[] = [];
 let passed = false;

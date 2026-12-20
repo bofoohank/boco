@@ -8,7 +8,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { readSetupState, startupDatabaseState, writeSetupState } from "../src/main/setup-store";
 
-const output = resolve(import.meta.dirname, "../.openbot-build/profile-restart-e2e");
+const output = resolve(import.meta.dirname, "../.boco-build/profile-restart-e2e");
 await mkdir(output, { recursive: true });
 const root = await mkdtemp(join(output, "run-"));
 const profile = join(root, "profile");
@@ -87,7 +87,7 @@ try {
   });
   const emptyProfile = join(root, "empty-profile");
   await mkdir(emptyProfile);
-  await writeFile(join(emptyProfile, "openbot.db"), "");
+  await writeFile(join(emptyProfile, "boco.db"), "");
   await boot(emptyProfile, "empty", async (store) => {
     assert.equal(store.agentCount(), 0);
     checks.push("An empty database is distinct from a missing database");

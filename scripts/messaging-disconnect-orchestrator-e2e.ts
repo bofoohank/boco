@@ -16,7 +16,7 @@ import type { MessagingIngress } from "../src/backend/messaging/messaging-types"
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-disconnect-orchestrator-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/messaging-disconnect-orchestrator-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-messaging-disconnect-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

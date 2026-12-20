@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { argument, connectChannelE2e, WAIT_MS, waitFor, writeReport } from "./channel-e2e-support";
 
 const NAME = "mcp-sign-in-card-smoke";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 mkdirSync(OUT, { recursive: true });
 const english = translateFor("en");
 const SERVER_ID = "local";

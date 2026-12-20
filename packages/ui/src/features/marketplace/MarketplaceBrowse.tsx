@@ -2,6 +2,7 @@ import type { SkillCategory } from "@openbot/contracts/ipc";
 import { Button, Heading, Input, Plus, Search, Text } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createEffect, For, Match, Show, Switch, untrack } from "solid-js";
+import { LocalPlugins } from "./LocalPlugins";
 import { AgentLibrary, agentFromSource } from "./MarketplaceAgents";
 import { AppRow } from "./MarketplaceCards";
 import { MarketplaceNoMatchPlush } from "./MarketplaceNoMatchPlush";
@@ -23,18 +24,21 @@ const NO_MATCH = {
   agents: "marketplace.noMatch.agents",
   apps: "marketplace.noMatch.apps",
   skills: "marketplace.noMatch.skills",
+  plugins: "marketplace.noMatch.plugins",
 } as const;
 
 const EMPTY = {
   agents: "marketplace.empty.agents",
   apps: "marketplace.empty.apps",
   skills: "marketplace.empty.skills",
+  plugins: "marketplace.empty.plugins",
 } as const;
 
 const SHOW_TAB = {
   agents: "marketplace.noMatch.showAgents",
   apps: "marketplace.noMatch.showApps",
   skills: "marketplace.noMatch.showSkills",
+  plugins: "marketplace.noMatch.showPlugins",
 } as const;
 
 function NoMatch(props: {
@@ -102,6 +106,7 @@ export function createBrowseLists(scope: MarketplaceScope) {
     agents: agents().length,
     apps: apps().length,
     skills: skills().length,
+    plugins: model().localPlugins?.list().length ?? 0,
   });
   return {
     agents,
@@ -224,6 +229,9 @@ export function MarketplaceBrowse(props: { scope: MarketplaceScope; lists: Brows
 
   return (
     <Switch>
+      <Match when={state().tab === "plugins"}>
+        <LocalPlugins model={model()} />
+      </Match>
       <Match when={state().tab === "skills"}>
         <SkillLibrary
           scope={props.scope}

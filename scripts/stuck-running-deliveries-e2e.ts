@@ -9,7 +9,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { getRecord, getString, isRecord } from "../src/backend/protocol";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/stuck-running-deliveries-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/stuck-running-deliveries-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-stuck-deliveries-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

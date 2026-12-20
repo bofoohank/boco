@@ -256,4 +256,11 @@ export const messages = defineMessages("status.agent", {
     "I finished the browser takeover in tab {tabId}. Take a fresh snapshot and continue.",
   "status.agent.takeoverLateCancelled":
     "I cancelled the browser takeover in tab {tabId}. Do not try it again until I ask.",
+  "status.agent.pluginCompleted": "Plugin command completed.",
+  "status.agent.graphifyReady": "Graph ready",
+  "status.agent.graphifyStats": "{nodes} nodes · {edges} links · {communities} communities",
+  "status.agent.graphifyOpenGraph": "Open interactive graph",
+  "status.agent.graphifyOpenReport": "Open report",
+  "status.agent.graphifyLocalLimit":
+    "Local mode uses no model tokens. Documents, papers, and images are not analyzed semantically.",
 });

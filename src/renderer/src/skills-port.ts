@@ -10,6 +10,7 @@ import {
 } from "@openbot/contracts/ipc";
 
 export interface SkillsPort {
+  localPlugins: OpenBotDesktopApi["localPlugins"];
   agent: Pick<
     OpenBotDesktopApi["agent"],
     | "addMarketplaceAgent"

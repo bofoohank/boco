@@ -59,7 +59,7 @@ import { parseStartWhatsAppLinkInput, parseWhatsAppSenderInput } from "../src/ma
 const reactionsOnly = process.argv.includes("--reactions-only");
 const OUT = resolve(
   import.meta.dirname,
-  "../.openbot-build",
+  "../.boco-build",
   reactionsOnly ? "messaging-whatsapp-reactions-e2e" : "messaging-whatsapp-e2e",
 );
 const REPORT = join(OUT, "report.json");

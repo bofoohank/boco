@@ -23,7 +23,7 @@ import { createAgentDefaultsPreferenceStore } from "../src/main/agent-defaults-p
 import { createAgentDefaultsSettings } from "../src/main/agent-defaults-settings";
 import { BusyMessageModePreferenceStore } from "../src/main/busy-message-mode-preference-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-commit-co-author-tool-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-commit-co-author-tool-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-commit-co-author-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

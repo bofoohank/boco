@@ -18,7 +18,7 @@ import { OnePasswordConnectorStore } from "../src/main/onepassword-connector-sto
 import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/browser-takeover-deadline-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/browser-takeover-deadline-e2e");
 const AGENT = "agent-1";
 const THREAD = "thread-1";
 const TAB = "tab-1";

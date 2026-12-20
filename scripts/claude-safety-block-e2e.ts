@@ -22,7 +22,7 @@ import {
 import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-safety-block-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-safety-block-e2e");
 const BLOCKED = "BLOCKED-REQUEST";
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-safety-block-"));
 const userData = join(root, "user-data");

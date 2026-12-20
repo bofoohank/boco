@@ -25,7 +25,7 @@ declare global {
 }
 
 const NAME = "browser-extension-sync-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const EXTENSION = resolve(import.meta.dirname, "../apps/browser-extension");
 const english = translateFor("en");
 const logger = createOpenBotLogger(NAME);

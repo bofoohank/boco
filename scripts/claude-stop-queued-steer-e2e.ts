@@ -13,7 +13,7 @@ import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecode
 import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-stop-queued-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-stop-queued-steer-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-stop-queued-steer-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

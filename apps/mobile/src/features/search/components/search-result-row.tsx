@@ -20,6 +20,7 @@ import { useText } from "@/shared/lib/text";
 import { typeScale } from "@/shared/lib/type-scale";
 import {
   Bell,
+  type BocoIcon,
   CalendarClock,
   ChartArea,
   EyeOff,
@@ -31,7 +32,6 @@ import {
   LifeBuoy,
   MessagesSquare,
   MonitorSmartphone,
-  type OpenBotIcon,
   Palette,
   Radio,
   Server,
@@ -110,7 +110,7 @@ function SearchRow({
   );
 }
 
-function RowIcon({ icon: Icon }: { icon: OpenBotIcon }) {
+function RowIcon({ icon: Icon }: { icon: BocoIcon }) {
   const muted = useThemeColor("muted");
   return (
     <View className="size-11 items-center justify-center">
@@ -152,7 +152,7 @@ const SETTING_ICON = {
   serverMembers: UsersRound,
   serverRoutines: CalendarClock,
   serverUsage: ChartArea,
-} as const satisfies Record<MobileSearchSettingId, OpenBotIcon>;
+} as const satisfies Record<MobileSearchSettingId, BocoIcon>;
 
 function openSetting(id: MobileSearchSettingId, serverId: string) {
   switch (id) {
@@ -194,7 +194,7 @@ function openSetting(id: MobileSearchSettingId, serverId: string) {
   }
 }
 
-function fileIcon(file: Extract<MobileSearchResult, { kind: "file" }>["file"]): OpenBotIcon {
+function fileIcon(file: Extract<MobileSearchResult, { kind: "file" }>["file"]): BocoIcon {
   if (showsAsImage(file.attachment)) return FileImage;
   return file.attachment.previewKind === "pdf" || file.attachment.previewKind === "text" ? FileText : FileIcon;
 }

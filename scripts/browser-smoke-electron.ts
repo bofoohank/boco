@@ -2286,9 +2286,9 @@ async function runStuckPageTakeoverScenario(browser: BrowserHost, origin: string
     const healthyTyped = await typeIntoTakeover(healthy.contents);
     browser.endTakeover(healthy.tab.id);
     const report = { stuckReloaded, stuckLoad, stuckTyped, healthyReloaded, healthyState, healthyTyped };
-    await mkdir(join(process.cwd(), ".openbot-build"), { recursive: true });
+    await mkdir(join(process.cwd(), ".boco-build"), { recursive: true });
     await writeFile(
-      join(process.cwd(), ".openbot-build", "browser-takeover-stuck-page.json"),
+      join(process.cwd(), ".boco-build", "browser-takeover-stuck-page.json"),
       `${JSON.stringify(report, null, 2)}\n`,
     );
     assert.deepEqual(report, {
@@ -2348,9 +2348,9 @@ async function runSlowScriptPageScenario(origin: string, root: string): Promise<
       openedText: await pageText(openedUrl),
     };
     browser.endTakeover(saved.id);
-    await mkdir(join(process.cwd(), ".openbot-build"), { recursive: true });
+    await mkdir(join(process.cwd(), ".boco-build"), { recursive: true });
     await writeFile(
-      join(process.cwd(), ".openbot-build", "browser-slow-script-page.json"),
+      join(process.cwd(), ".boco-build", "browser-slow-script-page.json"),
       `${JSON.stringify(report, null, 2)}\n`,
     );
     assert.deepEqual(report, {
@@ -2612,9 +2612,9 @@ async function runTypingFocusScenario(browser: BrowserHost, origin: string): Pro
         });
       }
     }
-    await mkdir(".openbot-build", { recursive: true });
+    await mkdir(".boco-build", { recursive: true });
     await writeFile(
-      ".openbot-build/browser-typing-focus.json",
+      ".boco-build/browser-typing-focus.json",
       JSON.stringify(
         { status: cases.every((item) => item.safe) ? "passed" : "issues_found", versions: process.versions, cases },
         null,
@@ -2704,9 +2704,9 @@ async function runFocusScenario(browser: BrowserHost, origin: string, window: Br
     openedFocusedTab = webContents.getFocusedWebContents() === openedContents;
   });
   await runCauseEffect(browser.close((await focusedOpen).id));
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-focus-same-window.json",
+    ".boco-build/browser-focus-same-window.json",
     JSON.stringify(
       { sameWindowFocus, appWindowBlurs, hiddenAddressKeptAppFocus, addressFocusedTab, openedFocusedTab },
       null,
@@ -2784,9 +2784,9 @@ async function runFocusScenario(browser: BrowserHost, origin: string, window: Br
   );
   const closeKeptFocus = webContents.getFocusedWebContents() === focusSentinel.webContents;
   await runCauseEffect(browser.close(opener.id));
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-focus-report.json",
+    ".boco-build/browser-focus-report.json",
     JSON.stringify({ focusLosses, success: backgroundAction.success, popupKeptFocus, closeKeptFocus }, null, 2),
   );
   if (!popupKeptFocus)
@@ -2839,9 +2839,9 @@ async function runRedirectNavigationScenario(browser: BrowserHost, origin: strin
   } finally {
     await runCauseEffect(browser.close(tab.id));
   }
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-redirect-navigation-report.json",
+    ".boco-build/browser-redirect-navigation-report.json",
     JSON.stringify({ processAlive: true, attempts: outcomes.length, outcomes }, null, 2),
   );
   const failed = outcomes.filter((outcome) => !outcome.success);
@@ -2866,8 +2866,8 @@ async function runStalledOpenScenario(browser: BrowserHost, origin: string): Pro
     tabsAfter: tabs.length,
     text: toolError(result).slice(0, 300),
   };
-  await mkdir(".openbot-build", { recursive: true });
-  await writeFile(".openbot-build/browser-stalled-open-report.json", JSON.stringify(outcome, null, 2));
+  await mkdir(".boco-build", { recursive: true });
+  await writeFile(".boco-build/browser-stalled-open-report.json", JSON.stringify(outcome, null, 2));
   if (!outcome.success || !outcome.text.includes("Stalled page") || outcome.tabsAfter !== 1)
     throw new Error(`A page with a stalled image did not open with its snapshot: ${JSON.stringify(outcome)}`);
   if (seconds > STALLED_OPEN_LIMIT_SECONDS)
@@ -3168,9 +3168,9 @@ async function runLiveViewScenario(browser: BrowserHost, tabId: string, contents
   })()`,
     true,
   );
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-live-view-frames.json",
+    ".boco-build/browser-live-view-frames.json",
     `${JSON.stringify({ captured, delivered: afterStop }, null, 2)}\n`,
   );
   await runLiveViewPageCopy(browser, tabId, contents);
@@ -3267,7 +3267,7 @@ async function runLiveViewPageCopy(browser: BrowserHost, tabId: string, contents
     await click("page-copy-library", "copied by a library selection");
     await click("page-copy-library-data", "copied by a library format");
     const report = { armed, copies };
-    const reportDirectory = join(process.cwd(), ".openbot-build");
+    const reportDirectory = join(process.cwd(), ".boco-build");
     await mkdir(reportDirectory, { recursive: true });
     await writeFile(join(reportDirectory, "browser-live-view-page-copy.json"), `${JSON.stringify(report, null, 2)}\n`);
     if (!armed) throw new Error("The live view did not arm the page that loaded for page copies.");
@@ -3476,7 +3476,7 @@ async function runLiveViewClipboard(browser: BrowserHost, tabId: string, content
   const hostClipboardHasMemberText = (await clipboard.readText()).includes(pasted);
   if (hostClipboardHasMemberText) throw new Error("A live view copy or paste wrote the host clipboard.");
 
-  const reportDirectory = join(process.cwd(), ".openbot-build");
+  const reportDirectory = join(process.cwd(), ".boco-build");
   await mkdir(reportDirectory, { recursive: true });
   await writeFile(
     join(reportDirectory, "browser-live-view-clipboard.json"),
@@ -4403,8 +4403,8 @@ async function runAgentTabBackgroundScenario(browser: BrowserHost, origin: strin
       if (!existing.has(tab.id)) await runCauseEffect(browser.close(tab.id)).catch(() => undefined);
     }
     await runCauseEffect(browser.setVisible({ visible: true, bounds: shownBounds }));
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-agent-tab-background-report.json", JSON.stringify({ cases }, null, 2));
+    await mkdir(".boco-build", { recursive: true });
+    await writeFile(".boco-build/browser-agent-tab-background-report.json", JSON.stringify({ cases }, null, 2));
   }
   process.stdout.write(`BrowserHost: ${cases.length} agent tab background cases passed.\n`);
 }
@@ -4543,8 +4543,8 @@ async function runCookieBannerScenario(browser: BrowserHost, origin: string): Pr
       takeoverTab: "stopped",
       personTab: { output: personOutput, consentScript: personScript },
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-cookie-banner.json", JSON.stringify(report, null, 2));
+    await mkdir(".boco-build", { recursive: true });
+    await writeFile(".boco-build/browser-cookie-banner.json", JSON.stringify(report, null, 2));
     if (report.status !== "passed") throw new Error(`A cookie banner was changed: ${JSON.stringify(report)}`);
   } finally {
     await trackStep("close the agent cookie banner tab", () => runCauseEffect(browser.close(agent.tab.id)));
@@ -4621,9 +4621,9 @@ async function runIdentityScenario(browser: BrowserHost, origin: string): Promis
   const second = await checkBrowserIdentity(browser, secondTab.id);
   await runIdentityFrameProbe(browser, origin);
   const requestedHints = await runRequestedHintsProbe(browser, origin);
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-identity.json",
+    ".boco-build/browser-identity.json",
     JSON.stringify({ initial, reloaded, navigated, second, requestedHints, requests: recordedIdentityAgents }, null, 2),
   );
   process.stdout.write("BrowserHost: matching page, reload, navigation, and second-tab identity passed.\n");

@@ -33,6 +33,7 @@ import {
   LIBRARY_SKILL_DELETE_LIMIT,
   mcpConfigErrors,
 } from "@openbot/contracts/ipc";
+import type { LocalPlugin, LocalPluginManifest } from "@openbot/contracts/local-plugins";
 import { createMarketplaceShareUrl, type MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import {
   mcpAccountFragment,
@@ -81,6 +82,7 @@ import { createEffect, createMemo, createSignal, createStore, onCleanup, untrack
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
 import { writeClipboardText } from "../../clipboard";
+import { refreshPluginSlashCommands } from "../../local-plugin-commands";
 import type { AgentSkillCalls } from "../../skills-port";
 import type { ConnectorRegistry } from "../connectors/connector-registry";
 import type { McpServerSignIn, McpServerTools } from "../servers/mcp-server-tools";
@@ -261,6 +263,13 @@ export function createMarketplaceController(
     setErrorCode(cause === undefined ? null : errorReference(cause));
   };
   const [notice, setNotice] = createSignal("");
+  const [cliPlugins, setCliPlugins] = createSignal<LocalPlugin[]>([]);
+  createEffect(
+    () => (props.open ? calls().localPlugins : undefined),
+    (port) => {
+      if (port) void port.list().then(setCliPlugins);
+    },
+  );
   const [busy, setBusy] = createStore<Record<string, true>>({});
   const mark = (key: string, on: boolean) =>
     setBusy((draft) => {
@@ -1917,6 +1926,37 @@ export function createMarketplaceController(
   });
 
   const model: MarketplaceModel = {
+    get localPlugins() {
+      if (props.hostServerId) return undefined;
+      const port = calls().localPlugins;
+      if (!port) return undefined;
+      return {
+        list: cliPlugins,
+        previewGithub: (url: string) => port.previewGithub(url),
+        installGithub: async (url: string, commit: string) => {
+          const plugin = await port.installGithub({ url, commit });
+          setCliPlugins(await port.list());
+          await refreshPluginSlashCommands();
+          return plugin;
+        },
+        create: async (manifest: LocalPluginManifest) => {
+          const plugin = await port.create(manifest);
+          setCliPlugins(await port.list());
+          return plugin;
+        },
+        install: async (slug: string) => {
+          const plugin = await port.install(slug);
+          setCliPlugins(await port.list());
+          await refreshPluginSlashCommands();
+          return plugin;
+        },
+        remove: async (slug: string) => {
+          await port.remove(slug);
+          setCliPlugins(await port.list());
+          await refreshPluginSlashCommands();
+        },
+      };
+    },
     listAgents: async (query) => {
       const page = await calls().agents.list(agentQuery(query));
       return { items: page.agents.filter((agent) => agent.id !== X_AGENT_LISTING_ID), nextCursor: page.nextCursor };

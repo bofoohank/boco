@@ -18,7 +18,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/finish-check-live-bench");
+const OUT = resolve(import.meta.dirname, "../.boco-build/finish-check-live-bench");
 const REQUEST_TIMEOUT_MS = 15 * 60_000;
 const argument = (name: string) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 const runCount = Math.max(1, Number(argument("runs") ?? 1) || 1);

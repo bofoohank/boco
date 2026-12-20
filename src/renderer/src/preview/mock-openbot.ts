@@ -234,6 +234,7 @@ import {
   type WorkspaceDirectory,
   withAgentVoiceChange,
 } from "@openbot/contracts/ipc";
+import { GRAPHIFY_PLUGIN, type LocalPlugin } from "@openbot/contracts/local-plugins";
 import { ACTIVE_QUEUE_STATUSES } from "@openbot/contracts/team-protocol/agent-active-queues-v1";
 import { sourceText } from "@openbot/i18n/source";
 import {
@@ -536,6 +537,7 @@ const MOCK_MCP_SIGN_IN_URL = "https://mcp.granola.ai/mcp";
 const MOCK_THREAD_NAMING_MS = 2_400;
 
 export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBotControls {
+  let localPlugins: LocalPlugin[] = [clone(GRAPHIFY_PLUGIN)];
   const appInfo = clone(options.appInfo ?? STORY_APP_INFO);
   let setupState = clone<AppSetupState>(
     options.setupState ?? { completed: true, preferredProvider: "codex", preferredModel: null },
@@ -1961,6 +1963,40 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     credits: createMockCredits(),
     routineFeed: createMockRoutineFeed(),
     hostedServers: createMockHostedServers(billingPlans),
+    localPlugins: {
+      list: async () => clone(localPlugins),
+      previewGithub: async (url) => {
+        if (/^https:\/\/github\.com\/Graphify-Labs\/graphify\/?$/u.test(url)) return clone(GRAPHIFY_PLUGIN);
+        throw new Error("This repository has no boco-plugin.json manifest.");
+      },
+      installGithub: async ({ url }) => {
+        if (!/^https:\/\/github\.com\/Graphify-Labs\/graphify\/?$/u.test(url))
+          throw new Error("This repository has no boco-plugin.json manifest.");
+        const installed = { ...GRAPHIFY_PLUGIN, installed: true };
+        localPlugins = [
+          installed,
+          ...localPlugins.filter((plugin) => plugin.manifest.slug !== installed.manifest.slug),
+        ];
+        return clone(installed);
+      },
+      create: async (manifest) => {
+        const plugin: LocalPlugin = { manifest, source: { kind: "custom", url: null, commit: null }, installed: false };
+        localPlugins = [...localPlugins, plugin];
+        return clone(plugin);
+      },
+      install: async (slug) => {
+        const found = localPlugins.find((plugin) => plugin.manifest.slug === slug);
+        if (!found) throw new Error("The plugin was not found.");
+        const installed = { ...found, installed: true };
+        localPlugins = localPlugins.map((plugin) => (plugin.manifest.slug === slug ? installed : plugin));
+        return clone(installed);
+      },
+      remove: async (slug) => {
+        localPlugins = localPlugins.map((plugin) =>
+          plugin.manifest.slug === slug ? { ...plugin, installed: false } : plugin,
+        );
+      },
+    },
     customProviders: {
       list: async () => clone(customProviders),
       save: async (input) => {

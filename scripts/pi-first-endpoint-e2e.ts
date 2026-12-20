@@ -14,7 +14,7 @@ import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backe
 import { createCustomProviderChanges } from "../src/main/custom-provider-changes";
 import { CustomProviderStore } from "../src/main/custom-provider-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-first-endpoint-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-first-endpoint-e2e");
 const WAIT_MS = 15_000;
 
 const FAKE_PI = `#!/usr/bin/env node

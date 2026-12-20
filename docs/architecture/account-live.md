@@ -248,7 +248,7 @@ setting `SESSION_START_TICKET` turns it on (`on`). It is not set in the producti
   use a ticket again in the same session. A reconnect uses the resume token, or a new ticket.
 
 Requests for one connect with a new session (`bun run test:session-start-ticket`, report in
-`.openbot-build/session-start-ticket-e2e/report.json`): 2 with the setting `off` (start and ticket),
+`.boco-build/session-start-ticket-e2e/report.json`): 2 with the setting `off` (start and ticket),
 1 with it `on`. Rollback: set `SESSION_START_TICKET` to `off`, or remove it. Clients then use the
 ticket route again. No data changes.
 
@@ -377,7 +377,7 @@ E2E: `apps/auth-api/scripts/host-list-copy-e2e.ts` (`bun run test:host-list-copy
 off, each list reads D1. With the mode on, the body is the same, and 5 repeated lists make 0 D1
 queries in the Worker and in the object. A new host, a key handover, an owner transfer (new,
 cancelled and accepted) and a member removal each show in the next list. A removal with no notice
-stays more than 100 s and shows in 130 s or less. The report is in `.openbot-build/host-list-copy-e2e/`.
+stays more than 100 s and shows in 130 s or less. The report is in `.boco-build/host-list-copy-e2e/`.
 
 ## Host presence
 
@@ -455,7 +455,7 @@ Known gaps:
   this. A client must not treat a missing `offline` as proof that the host is online.
 
 `bun run test:host-live` (`apps/auth-api/scripts/host-live-e2e.ts`) drives the route, both objects
-and the released decoder in the local Worker, and writes `.openbot-build/host-live/report.json`.
+and the released decoder in the local Worker, and writes `.boco-build/host-live/report.json`.
 It checks: mode off gives 404; no token, a bad token and a session token give 401; `offline` arrives
 in less than 5 s (about 3.0 s); a reconnect in less than 3 s sends nothing; the row counts above; a
 socket without the cap and a user who is not a member get nothing; the old client keeps its version. It
@@ -493,7 +493,7 @@ Known gaps: a silent network loss on the host is found only by the missing `pong
 less than 30 s after its open, can wait more than 3 s and send a false `offline`.
 
 `bun run test:host-live-client` (`scripts/host-live-client-e2e.ts`) drives the real service against
-a local Bun WebSocket server and writes `.openbot-build/host-live-client/report.json`. It checks the
+a local Bun WebSocket server and writes `.boco-build/host-live-client/report.json`. It checks the
 path and the bearer, the reconnect delay after a server close, ping and pong, the backoff after
 failed opens, 404, 401, 403, a new credential, sign-out and shutdown. CI runs it in the Signal E2E
 job.
@@ -522,7 +522,7 @@ random delay of 0 to 1 s, so that the members of one host do not all connect at 
 `bun run test:account-live-presence-client` (`scripts/account-live-presence-client-e2e.ts`) drives
 the shared client, the desktop account live connection and `RemoteServerManager` against a local Bun
 server, and the shared recovery and router directly. It writes
-`.openbot-build/account-live-presence-client/report.json`. It checks the cap, an older `at`, offline
+`.boco-build/account-live-presence-client/report.json`. It checks the cap, an older `at`, offline
 and the slow retry, `online` in about 1 s, an unknown host, `offline` while Signal is connected, and
 no host list. It does not drive the web or mobile UI. CI runs it in the Signal E2E job.
 

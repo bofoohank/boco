@@ -94,7 +94,7 @@ export const messages = {
   "sitePage.humanCheck.unavailableBody": "请几分钟后再试。",
   "sitePage.report.pageTitle": "举报托管的网站 — BO&CO",
   "sitePage.report.title": "举报托管的网站",
-  "sitePage.report.intro": "就 openbot.site 地址上的有害或违法内容提交举报。",
+  "sitePage.report.intro": "举报托管网站上的有害或违法内容。",
   "sitePage.report.hostnameLabel": "网站地址",
   "sitePage.report.hostnameMissing": "请填写网站地址",
   "sitePage.report.reasonLabel": "举报理由",

@@ -243,4 +243,10 @@ export const messages = {
   "status.agent.importedChatTitle": "导入聊天",
   "status.agent.takeoverLateCompleted": "我已完成{tabId}标签页的浏览器接管。请重新快照并继续。",
   "status.agent.takeoverLateCancelled": "我已取消{tabId}标签页的浏览器接管。请勿再次尝试，直到我要求。",
+  "status.agent.pluginCompleted": "插件命令已完成。",
+  "status.agent.graphifyReady": "图谱已生成",
+  "status.agent.graphifyStats": "{nodes} 个节点 · {edges} 条连接 · {communities} 个社区",
+  "status.agent.graphifyOpenGraph": "打开交互式图谱",
+  "status.agent.graphifyOpenReport": "打开报告",
+  "status.agent.graphifyLocalLimit": "本地模式不消耗模型令牌。文档、论文和图片未经过语义分析。",
 } as const satisfies PartialTranslation<typeof source>;

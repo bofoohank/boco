@@ -21,7 +21,7 @@ import { salesAnalyticsTrackPayload, validateEvent } from "../src/server/sales-a
 const AUTH_API_ROOT = resolve(import.meta.dirname, "..");
 const REPOSITORY_ROOT = resolve(AUTH_API_ROOT, "..", "..");
 const WRANGLER = join(REPOSITORY_ROOT, "node_modules", ".bin", "wrangler");
-const STATE_DIRECTORY = join(REPOSITORY_ROOT, ".openbot-build", "billing-history-backfill");
+const STATE_DIRECTORY = join(REPOSITORY_ROOT, ".boco-build", "billing-history-backfill");
 const OPENPANEL_API_URL = process.env.OPENPANEL_API_URL?.trim() || "https://analytics.openbot.run/api";
 const PAGE_SIZE = 500;
 const MAX_RETRIES = 5;

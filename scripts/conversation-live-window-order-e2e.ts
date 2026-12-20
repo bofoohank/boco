@@ -15,7 +15,7 @@ import { AgentStore } from "../src/backend/agent-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/conversation-live-window-order-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/conversation-live-window-order-e2e");
 const UPDATES = 150;
 const SENDS = 6;
 const OLD_TURN = "turn-old";

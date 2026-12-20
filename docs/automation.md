@@ -75,9 +75,9 @@ Thư mục có mode `0700`, các tệp có mode `0600`, nên chỉ cùng ngườ
 
 `<userData>` là thư mục dữ liệu ứng dụng BO&CO:
 
-- macOS: `~/Library/Application Support/BO&CO`
-- Linux: `~/.config/BO&CO`
-- Windows: `%APPDATA%\BO&CO`
+- macOS: `~/Library/Application Support/BoCo`
+- Linux: `~/.config/BoCo`
+- Windows: `%APPDATA%\BoCo`
 
 ## Route
 
@@ -338,9 +338,9 @@ BO&CO quits, BO&CO stops listening and deletes the files.
 
 `<userData>` is the BO&CO application data folder:
 
-- macOS: `~/Library/Application Support/BO&CO`
-- Linux: `~/.config/BO&CO`
-- Windows: `%APPDATA%\BO&CO`
+- macOS: `~/Library/Application Support/BoCo`
+- Linux: `~/.config/BoCo`
+- Windows: `%APPDATA%\BoCo`
 
 ## Routes
 

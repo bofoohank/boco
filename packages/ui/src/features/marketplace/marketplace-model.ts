@@ -12,6 +12,7 @@ import type {
   McpServerConfig,
   SkillCategory,
 } from "@openbot/contracts/ipc";
+import type { LocalPlugin, LocalPluginManifest } from "@openbot/contracts/local-plugins";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
 import type { JSX } from "@solidjs/web";
@@ -164,6 +165,16 @@ export interface MarketplaceServerSlots {
 }
 
 export interface MarketplaceModel {
+  localPlugins?:
+    | {
+        list: () => readonly LocalPlugin[];
+        previewGithub: (url: string) => Promise<LocalPlugin>;
+        installGithub: (url: string, commit: string) => Promise<LocalPlugin>;
+        create: (manifest: LocalPluginManifest) => Promise<LocalPlugin>;
+        install: (slug: string) => Promise<LocalPlugin>;
+        remove: (slug: string) => Promise<void>;
+      }
+    | undefined;
   listAgents: CatalogList<MarketplaceAgentSummary>;
   agentHomeCache?: MarketplaceHomeCache<MarketplaceAgentSummary> | undefined;
   loadAgent: (id: string) => Promise<MarketplaceAgentDetail | undefined>;

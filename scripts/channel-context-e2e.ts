@@ -19,7 +19,7 @@ import { completeLines } from "./complete-lines";
 type HistoryPage = ReturnType<typeof boundedHistoryPage>;
 type HistoryPart = ReturnType<typeof historyMessagePart>;
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-context-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-context-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-context-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

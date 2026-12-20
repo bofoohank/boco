@@ -12,7 +12,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/usage-report-worker-e2e");
+const OUT = join(ROOT, ".boco-build/usage-report-worker-e2e");
 const DAY_MS = 86_400_000;
 const RECORDS = 60_000;
 const ACTIVITY = 30_000;

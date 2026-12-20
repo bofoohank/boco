@@ -24,7 +24,7 @@ import {
 } from "../src/backend/mcp-provider-shapes";
 import { decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-mcp-name-clash-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-mcp-name-clash-e2e");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 

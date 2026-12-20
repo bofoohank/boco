@@ -69,7 +69,7 @@ struct ComplicationData: Codable, Equatable {
   var moreLabel: String?
   var server: String?
 
-  static let storageKey = "openbot.watch.complication"
+  static let storageKey = "boco.watch.complication"
   static let none = ComplicationData(state: "none", count: 0, text: "", name: nil, color: nil)
   static let locked = ComplicationData(state: "locked", count: 0, text: "", name: nil, color: nil)
 
@@ -238,9 +238,9 @@ struct ComplicationChange {
 }
 
 enum WidgetSource {
-  static let snapshotKey = "openbot.watch.snapshot"
-  private static let chosenKey = "openbot.watch.widget.server"
-  private static let freshKey = "openbot.watch.widget.fresh"
+  static let snapshotKey = "boco.watch.snapshot"
+  private static let chosenKey = "boco.watch.widget.server"
+  private static let freshKey = "boco.watch.widget.fresh"
 
   static func save(_ snapshot: WatchReadySnapshot, chosen: String) {
     guard let defaults = UserDefaults(suiteName: watchAppGroup) else { return }
@@ -289,7 +289,7 @@ struct ComplicationStore: Codable, Equatable {
   var servers: [ComplicationServer]
   var data: [String: ComplicationData]
 
-  static let storageKey = "openbot.watch.complication.servers"
+  static let storageKey = "boco.watch.complication.servers"
 
   static func stored() -> ComplicationStore? {
     guard let stored = UserDefaults(suiteName: watchAppGroup)?.data(forKey: storageKey) else { return nil }

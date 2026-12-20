@@ -23,7 +23,7 @@ import { handleWorkflowTool } from "../src/backend/workflows/workflow-tools";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowNotice, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-output-templates-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-output-templates-e2e");
 const WAIT_MS = 5_000;
 const REPOSITORY = "acme/app";
 const ANSWER = "priority: high|normal|low\nsummary: text\ntags: list\nowner: text";

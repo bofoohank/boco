@@ -320,7 +320,7 @@ State which surfaces a change touches. Check all affected consumers and reverse 
   dev key controls its funds. Keep only a few dollars in it.
   `bun run smoke:near-wallet-live` drives the real wallet service against production on the test
   wallet: it signs a grant with the owner key, changes the budget, freezes and unfreezes the wallet,
-  and keeps its encrypted state in `.openbot-build/near-wallet-live/`. It moves no funds. Wait 5
+  and keeps its encrypted state in `.boco-build/near-wallet-live/`. It moves no funds. Wait 5
   minutes between two runs: the Agent API refuses a second rule change sooner. The Agent API has no
   testnet: ask before any call that moves funds.
 - For development and manual tests, the team has one test Google account. `apps/auth-api/.env.dev`
@@ -415,7 +415,7 @@ risks since the last release.
 - Use E2E tests only. Do not add unit tests. An E2E test is a script under `scripts/` (such as
   `scripts/*-e2e.ts` or `scripts/*-smoke.ts`) that drives the real app, process or service. At the
   end, it writes a verifiable and repeatable artifact, such as a JSON report or a screenshot under
-  `.openbot-build/`.
+  `.boco-build/`.
 - Vitest files are permitted only for these protected areas:
   - Database migrations: data-preservation fixtures for every affected released schema, plus the
     failure and rollback cases that [src/backend/AGENTS.md](src/backend/AGENTS.md) lists. A

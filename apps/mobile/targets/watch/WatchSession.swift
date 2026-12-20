@@ -36,8 +36,8 @@ final class WatchSession: NSObject, ObservableObject {
   static let pairRetry: TimeInterval = 60 * 60
   static let pairFailureRetry: TimeInterval = 30
   static let urlScheme = "boco-watch"
-  nonisolated static let serverKey = "openbot.watch.server"
-  static let themeKey = "openbot.watch.theme"
+  nonisolated static let serverKey = "boco.watch.server"
+  static let themeKey = "boco.watch.theme"
   static let shared = WatchSession()
 
   private static let snapshotKey = WidgetSource.snapshotKey

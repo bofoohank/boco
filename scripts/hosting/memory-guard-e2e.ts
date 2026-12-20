@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 const NAME = "memory-guard-e2e";
 const logger = createOpenBotLogger(NAME);
 const HOSTING = import.meta.dirname;
-const REPORT_DIRECTORY = join(process.cwd(), ".openbot-build", NAME);
+const REPORT_DIRECTORY = join(process.cwd(), ".boco-build", NAME);
 const REMOTE = `/tmp/openbot-${NAME}`;
 const LEAK_DIRECTORY = `/usr/local/lib/openbot-${NAME}`;
 const LEAK_PROGRAM = `${LEAK_DIRECTORY}/leak.py`;

@@ -8,7 +8,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-routine-session-open-retry-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-routine-session-open-retry-e2e");
 const FAKE = resolve(import.meta.dirname, "provider-fakes/agents/opencode-background-turn.ts");
 const root = await mkdtemp(join(tmpdir(), "openbot-opencode-routine-open-"));
 const userData = join(root, "user-data");

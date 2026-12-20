@@ -13,7 +13,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-prompt-suggestion-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-prompt-suggestion-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-acp-prompt-suggestion-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

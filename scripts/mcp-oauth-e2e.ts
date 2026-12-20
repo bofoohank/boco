@@ -41,7 +41,7 @@ import { AddressLookupError, isPublicAddress } from "../src/backend/network-addr
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mcp-oauth-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mcp-oauth-e2e");
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";
 const DEADLINE_MS = 10_000;
 

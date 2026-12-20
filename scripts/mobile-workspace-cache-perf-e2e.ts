@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { ControlChannel } from "./mobile-probe-control";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-workspace-cache-perf");
+const OUT = join(ROOT, ".boco-build", "mobile-workspace-cache-perf");
 const WORKLOADS = ["light", "heavy"] as const;
 const MODES = ["full", "change"] as const;
 

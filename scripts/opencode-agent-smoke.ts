@@ -16,7 +16,7 @@ import {
 } from "./opencode-agent-harness";
 import { runTurn } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-agent-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-agent-smoke");
 const NL = "\n";
 const SUBAGENT_MARKER = "SMOKE-SUBAGENT";
 const ANSWER = "Blue, please.";

@@ -12,7 +12,7 @@ import { McpServerError, McpServerStore } from "../src/backend/mcp-server-store"
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mcp-server-unreadable-row-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mcp-server-unreadable-row-e2e");
 const HEADER_SECRET = "header-secret-5e19c3";
 
 const draft = (name: string, fields: Partial<McpServerConfig>): McpServerConfig => ({

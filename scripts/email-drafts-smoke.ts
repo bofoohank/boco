@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ImapFlow, type ListResponse } from "imapflow";
 import { chromium, type Page } from "playwright-core";
 
-const REPORT_DIRECTORY = join(".openbot-build", "email-drafts-smoke");
+const REPORT_DIRECTORY = join(".boco-build", "email-drafts-smoke");
 const SAVE_MS = 15_000;
 const UNDO_WINDOW_MS = 7_000;
 const POLL_MS = 250;

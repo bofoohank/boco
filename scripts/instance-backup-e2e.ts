@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { migrateOpenBotDatabase } from "../src/backend/openbot-database-schema";
 
-const reportRoot = resolve(".openbot-build/instance-backup-e2e");
+const reportRoot = resolve(".boco-build/instance-backup-e2e");
 const dind = `openbot-backup-e2e-${randomBytes(4).toString("hex")}`;
 const script = "/opt/openbot-docker/instances/openbot-instance";
 const data = "/srv/openbot/main/data";

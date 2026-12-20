@@ -11,7 +11,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { INSTALL_RECORD } from "../src/main/provider-runtime-descriptors";
 import { ProviderRuntimeManager } from "../src/main/provider-runtime-manager";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-start-failure-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-start-failure-e2e");
 const PRINTED = "openbot-e2e-printed-text";
 const VERSION = "999.0.0";
 

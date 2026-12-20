@@ -14,7 +14,7 @@ import type { CustomProviderConfig } from "../src/backend/opencode-config";
 import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecoder } from "../src/backend/protocol";
 import { providerSync } from "../src/backend/provider-client-effects";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/github-connect-mid-turn-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/github-connect-mid-turn-e2e");
 const NL = String.fromCharCode(10);
 const PROVIDER = "pi";
 const MODEL = "probe/fake-coder";

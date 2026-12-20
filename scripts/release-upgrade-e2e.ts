@@ -35,7 +35,7 @@ declare global {
 
 const logger = createOpenBotLogger("release-upgrade-e2e");
 const REPOSITORY = "openbot-hub/openbot";
-const OUT = resolve(import.meta.dirname, "../.openbot-build/release-upgrade-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/release-upgrade-e2e");
 const LAUNCH_LIMIT_MS = 5 * 60_000;
 const TURN_LIMIT_MS = 2 * 60_000;
 const QUIT_LIMIT_MS = 2 * 60_000;
@@ -775,12 +775,13 @@ async function readAppVersion(page: Page): Promise<string> {
 async function openDatabaseCopy(name: string): Promise<DatabaseSync> {
   const directory = join(root, name);
   await mkdir(directory);
+  const databaseName = existsSync(join(userDataPath, "boco.db")) ? "boco.db" : "openbot.db";
   for (const suffix of ["", "-wal", "-shm"]) {
-    const source = join(userDataPath, `openbot.db${suffix}`);
-    if (existsSync(source)) await copyFile(source, join(directory, `openbot.db${suffix}`));
+    const source = join(userDataPath, `${databaseName}${suffix}`);
+    if (existsSync(source)) await copyFile(source, join(directory, `${databaseName}${suffix}`));
   }
-  check(existsSync(join(directory, "openbot.db")), "The user data folder has no openbot.db.");
-  return new DatabaseSync(join(directory, "openbot.db"));
+  check(existsSync(join(directory, databaseName)), `The user data folder has no ${databaseName}.`);
+  return new DatabaseSync(join(directory, databaseName));
 }
 
 function rows(db: DatabaseSync, sql: string) {

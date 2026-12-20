@@ -12,7 +12,7 @@ interface VoiceCallTabPlace {
   ready: boolean;
 }
 
-const KEY = "openbot.mobile.voice-call-tab.v1";
+const KEY = "boco.mobile.voice-call-tab.v1";
 
 export const useVoiceCallTabPlace = create<VoiceCallTabPlace>(() => ({
   side: END_X === 1 ? "right" : "left",

@@ -9,7 +9,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const NAME = "streaming-search-index-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const AGENT_ID = "streaming-search-agent";
 const THREAD_ID = `openbot-thread-${AGENT_ID}`;
 const TURN_ID = "streaming-search-turn";

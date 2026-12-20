@@ -2,7 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 import { create } from "zustand";
 
-const key = "openbot.mobile.signal-homes.v1";
+const key = "boco.mobile.signal-homes.v1";
 const VALUE_LIMIT = 2048;
 
 function isSignalUrl(value: string): boolean {

@@ -11,7 +11,7 @@ import { databaseRows, requiredStringColumn } from "../src/backend/database/data
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/roster-event-prune-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/roster-event-prune-e2e");
 const LEGACY_WRITES = 50;
 const root = await mkdtemp(join(tmpdir(), "openbot-roster-event-prune-"));
 const userData = join(root, "user-data");

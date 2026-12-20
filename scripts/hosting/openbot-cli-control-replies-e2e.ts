@@ -18,7 +18,7 @@ import { z } from "zod";
 
 const NAME = "openbot-cli-control-replies-e2e";
 const ROOT = resolve(import.meta.dirname, "..", "..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".boco-build", NAME);
 const HOSTING = join(ROOT, "scripts", "hosting");
 const DEADLINE_MS = 30_000;
 const ESC = "\u001b";

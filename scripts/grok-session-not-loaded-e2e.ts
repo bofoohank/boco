@@ -7,7 +7,7 @@ import type { AgentClient } from "../src/backend/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, type TurnResult } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/grok-session-not-loaded-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/grok-session-not-loaded-e2e");
 
 interface LogEntry {
   event: string;

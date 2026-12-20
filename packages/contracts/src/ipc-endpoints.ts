@@ -836,6 +836,7 @@ import type {
   LicenseState,
   LicenseUsersRequest,
 } from "./license";
+import type { LocalPlugin, LocalPluginGithubInput, LocalPluginManifest } from "./local-plugins";
 import type { MarketplaceListingLink } from "./marketplace-links";
 import type { AccountSession, MobileConnectedDevice, MobileConnectLink, MobileConnectTicket } from "./mobile-connect";
 import type { AcceptedOwnerTransfer, OwnerTransfer } from "./owner-transfer";
@@ -1183,6 +1184,14 @@ export const IPC_ENDPOINTS = {
     save: request<SaveCustomProviderInput, CustomProviderResult>()("custom-providers:save"),
     delete: request<DeleteCustomProviderInput, CustomProviderResult>()("custom-providers:delete"),
     update: request<UpdateCustomProviderInput, CustomProviderResult>()("custom-providers:update"),
+  },
+  localPlugins: {
+    list: request<undefined, LocalPlugin[]>()("local-plugins:list"),
+    previewGithub: request<string, LocalPlugin>()("local-plugins:preview-github"),
+    installGithub: request<LocalPluginGithubInput, LocalPlugin>()("local-plugins:install-github"),
+    create: request<LocalPluginManifest, LocalPlugin>()("local-plugins:create"),
+    install: request<string, LocalPlugin>()("local-plugins:install"),
+    remove: request<string, void>()("local-plugins:remove"),
   },
   providerDetection: {
     scanModelServers: scopedQuery<DetectedModelServer[], "required">()("provider-detection:scan-model-servers"),
@@ -2451,6 +2460,7 @@ export const IPC_GROUP_PATHS = {
   terminal: "terminal",
   skills: "skills",
   customProviders: "customProviders",
+  localPlugins: "localPlugins",
   providerDetection: "providerDetection",
   customAgents: "customAgents",
   acpRegistry: "acpRegistry",

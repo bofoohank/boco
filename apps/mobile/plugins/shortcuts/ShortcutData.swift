@@ -94,12 +94,12 @@ struct ShortcutSession: Decodable {
 
   /// Nil when there is no session, or it is for another account than the directory.
   static func read(for directory: ShortcutDirectory) -> ShortcutSession? {
-    guard let accessGroup = Bundle.main.object(forInfoDictionaryKey: "OpenBotShareKeychainGroup") as? String else {
+    guard let accessGroup = Bundle.main.object(forInfoDictionaryKey: "BocoShareKeychainGroup") as? String else {
       return nil
     }
     let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: "openbot.share-extension",
+      kSecAttrService as String: "boco.share-extension",
       kSecAttrAccount as String: "session",
       kSecAttrAccessGroup as String: accessGroup,
       kSecReturnData as String: true,

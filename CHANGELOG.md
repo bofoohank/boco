@@ -1,10 +1,32 @@
 # Changelog
 
-All notable changes to OpenBot will be documented here. The project follows
+All notable changes to BO&CO will be documented here. The project follows
 [Semantic Versioning](https://semver.org/). Notes for the next release are in
 [`changelog.d/`](changelog.d/README.md).
 
 ## [Unreleased]
+
+### Added
+
+- Add a local plugin catalog. Users can create plugins, install them from GitHub manifests, and run plugin slash commands in local chats.
+- Add Graphify to the plugin catalog. `/graphify` builds a local graph for the current folder and shows the result in chat with links to the graph and report. This path uses no model tokens.
+- Add a local catalog of 29 agents and 41 skills that does not need the former account service.
+- Add guided `/git` commands for review, planning, approval, and Git actions.
+
+### Changed
+
+- Show BO&CO names in app text, provider messages, desktop and mobile identifiers, development artifacts, account emails, and extension metadata.
+- Use `BoCo` and `BoCo-Dev` profiles with `boco.db` for new desktop installations. New profiles do not read the old `openbot.db` by default.
+- Arrange plugins like skills, with search, installed and catalog lists, a create action, and plugin avatars.
+- Use the selected BO&CO language for agent replies, greetings, side questions, and live voice. Refresh agent sessions after a language change.
+- Capitalize Vietnamese headings, keep app names such as Discord and 1Password in English, and put the Marketplace on the desktop page rail.
+- Hide tools that need the former account service when BO&CO runs locally, and disable site publishing in local agents and paired clients.
+- Use `boco-export` for new Hermes agent exports. New agent profiles use `BoCoGit` as the optional Git co-author.
+
+### Fixed
+
+- Make `/graphify` use the current folder when no path is given and create its HTML graph and report.
+- Show available Git commands when a user types `/` in a new chat thread.
 
 ## [0.90.0] - 2026-12-15
 

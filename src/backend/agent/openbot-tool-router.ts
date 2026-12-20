@@ -480,9 +480,9 @@ export interface AgentServerClaims {
 }
 
 const FEEDBACK_SIGNED_OUT_NEXT =
-  "The user is not signed in to OpenBot, so OpenBot did not send it. Give the user this link to the same text on GitHub, to check and submit, or ask them to sign in and try again.";
+  "The user is not signed in to BO&CO, so BO&CO did not send it. Give the user this link to the same text on GitHub, to check and submit, or ask them to sign in and try again.";
 const SETTING_CARD_ANSWER_NEXT =
-  "The OpenBot phone app shows no setting card, so in one or two sentences, tell the user what the setting does, where it is (from setting.place, in a few words), and what to choose there. Do not describe the card.";
+  "The BO&CO phone app shows no setting card, so in one or two sentences, tell the user what the setting does, where it is (from setting.place, in a few words), and what to choose there. Do not describe the card.";
 const FEEDBACK_PHONE_FORM_NEXT =
   " This is the form for the phone app. Tell the user to open the link on the phone, to complete the app version and the device when they are empty (Settings > About in the phone app), and to attach the support log (Settings > Support > Save log file).";
 
@@ -497,9 +497,9 @@ function feedbackLimitedNext(limit: { readonly daily: boolean; readonly retryAft
         ? `in about ${minutes === 1 ? "one minute" : `${minutes} minutes`}`
         : `in about ${Math.ceil(minutes / 60)} hours`;
   const why = limit.daily
-    ? "this account sent the most reports that OpenBot takes in one day"
+    ? "this account sent the most reports that BO&CO takes in one day"
     : "this account sent too many reports in the last minute";
-  return `OpenBot did not send it, because ${why}. It can send reports again ${wait}. Tell the user this in one sentence, and give them this link to the same text on GitHub, to check and submit. Do not call send_feedback again before then, and do not send it another way.`;
+  return `BO&CO did not send it, because ${why}. It can send reports again ${wait}. Tell the user this in one sentence, and give them this link to the same text on GitHub, to check and submit. Do not call send_feedback again before then, and do not send it another way.`;
 }
 
 function redactedPhone(phone: FeedbackPhone): FeedbackPhone {
@@ -1829,8 +1829,8 @@ export class OpenBotToolRouter {
         status: "needs_evidence",
         next:
           args.verification === "external" || args.verification === "uncertain"
-            ? "Nothing sent. Help with the current problem. Do not retry or offer a report unless new evidence shows an OpenBot fault or the user explicitly requests one."
-            : "Nothing sent. Agent discoveries need verification. Use observed only for a clear OpenBot state mismatch, reproduced for a safe check that confirmed the fault or at_risk for a crash or possible lost work. Use existing evidence. Never repeat a side effect. Otherwise continue helping without a report.",
+            ? "Nothing sent. Help with the current problem. Do not retry or offer a report unless new evidence shows an BO&CO fault or the user explicitly requests one."
+            : "Nothing sent. Agent discoveries need verification. Use observed only for a clear BO&CO state mismatch, reproduced for a safe check that confirmed the fault or at_risk for a crash or possible lost work. Use existing evidence. Never repeat a side effect. Otherwise continue helping without a report.",
       });
     const agent = this.#requireAgent(senderAgentId);
     const { provider } = agent;
@@ -1874,7 +1874,7 @@ export class OpenBotToolRouter {
       return openBotToolFailure("Invalid issue number. Do not open a new issue.");
     const sender = this.#feedback;
     if (args.same_as != null && (!sender?.signedIn() || !facts.version || !facts.os))
-      return openBotToolFailure("Cannot add a comment now. Sign in to OpenBot and try again. Do not open a new issue.");
+      return openBotToolFailure("Cannot add a comment now. Sign in to BO&CO and try again. Do not open a new issue.");
     if (!sender || !facts.version || !facts.os)
       return form(
         "Give the user this link. Tell them to check the text, complete the empty fields, tick the checklist, and submit. Do not open or submit it for them.",
@@ -1907,7 +1907,7 @@ export class OpenBotToolRouter {
     if (!feedback) return openBotToolFailure("title and text must not be empty.");
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
-        "Only a person's message, in your BO&CO chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open an OpenBot issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/openbot-hub/openbot/issues/new/choose.",
+        "Only a person's message, in your BO&CO chat or a thread they opened, can send feedback. Describe the problem in your reply instead. Do not open an BO&CO issue with GitHub tools, gh, or a browser: the repository closes issues that do not use its forms. A person can report it at https://github.com/openbot-hub/openbot/issues/new/choose.",
       );
     if (!sender.signedIn()) return form(FEEDBACK_SIGNED_OUT_NEXT);
     const searchKey = `${senderAgentId}\n${params.threadId}\n${params.turnId}\n${feedback.kind}\n${feedbackFingerprint(title)}`;
@@ -1963,8 +1963,8 @@ export class OpenBotToolRouter {
       return openBotToolResult({
         status: "cancelled",
         next: phoneReport
-          ? "Nobody sent the report from the phone app, so OpenBot did not send it. A report about the phone app goes out only from the phone, with its version, system and support log. Tell the user in one sentence to open this chat in the phone app and to select Send there when they want to report it. Do not send it another way."
-          : "Nobody answered the card, so OpenBot did not send it. Do not send it another way.",
+          ? "Nobody sent the report from the phone app, so BO&CO did not send it. A report about the phone app goes out only from the phone, with its version, system and support log. Tell the user in one sentence to open this chat in the phone app and to select Send there when they want to report it. Do not send it another way."
+          : "Nobody answered the card, so BO&CO did not send it. Do not send it another way.",
       });
     if (answer.decision !== "accept")
       return openBotToolResult({
@@ -1976,7 +1976,7 @@ export class OpenBotToolRouter {
     const phone = "phone" in answer && answer.phone ? redactedPhone(answer.phone) : undefined;
     const report = feedback.kind === "bug" && phone ? withFeedbackPhone(feedback, phone) : feedback;
     if (feedbackLacksPhone(report))
-      return openBotToolFailure("The report has no data from the phone app, so OpenBot did not send it.");
+      return openBotToolFailure("The report has no data from the phone app, so BO&CO did not send it.");
     const sent = yield* Effect.result(sender.send(report));
     if (Result.isFailure(sent)) {
       logger.warn("Feedback could not be sent.", { error: toLogValue(sent.failure.cause) });
@@ -1996,7 +1996,7 @@ export class OpenBotToolRouter {
       });
     if (sameAs !== null && sent.success.status !== "sent")
       return openBotToolFailure(
-        "OpenBot did not post the comment. Check your account and try again later. Do not open a new issue.",
+        "BO&CO did not post the comment. Check your account and try again later. Do not open a new issue.",
       );
     if (sent.success.status === "signedOut") return form(FEEDBACK_SIGNED_OUT_NEXT, phone);
     if (sent.success.status === "limited") {
@@ -2050,7 +2050,7 @@ export class OpenBotToolRouter {
     const withdrawal = this.#feedbackWithdrawal;
     if (!withdrawal || !this.#feedback?.signedIn())
       return openBotToolFailure(
-        "OpenBot cannot remove the report, because the user is not signed in to OpenBot. Ask them to sign in and try again.",
+        "BO&CO cannot remove the report, because the user is not signed in to BO&CO. Ask them to sign in and try again.",
       );
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
@@ -2093,19 +2093,19 @@ export class OpenBotToolRouter {
         });
       case "signedOut":
         return openBotToolFailure(
-          "The user is not signed in to OpenBot, so OpenBot cannot remove the report. Ask them to sign in and try again.",
+          "The user is not signed in to BO&CO, so BO&CO cannot remove the report. Ask them to sign in and try again.",
         );
       case "notYours":
         return openBotToolFailure(
-          "This account did not send a report on that issue, or the report was sent before OpenBot could remove reports. Tell the user that only the OpenBot team can remove it now, at https://github.com/openbot-hub/openbot/discussions.",
+          "This account did not send a report on that issue, or the report was sent before BO&CO could remove reports. Tell the user that only the BO&CO team can remove it now, at https://github.com/openbot-hub/openbot/discussions.",
         );
       case "unavailable":
         return openBotToolFailure(
-          "OpenBot cannot remove a whole issue now. Tell the user to try again later, or to ask the OpenBot team at https://github.com/openbot-hub/openbot/discussions.",
+          "BO&CO cannot remove a whole issue now. Tell the user to try again later, or to ask the BO&CO team at https://github.com/openbot-hub/openbot/discussions.",
         );
       case "moved":
         return openBotToolFailure(
-          "The issue moved to another public repository, so OpenBot cannot remove the report. Tell the user to ask the OpenBot team at https://github.com/openbot-hub/openbot/discussions.",
+          "The issue moved to another public repository, so BO&CO cannot remove the report. Tell the user to ask the BO&CO team at https://github.com/openbot-hub/openbot/discussions.",
         );
       case "limited":
         return openBotToolFailure("Too many tries. Wait one minute, then try again once.");
@@ -2266,13 +2266,13 @@ export class OpenBotToolRouter {
     const claims = this.#serverClaims;
     if (!claims)
       return openBotToolFailure(
-        "This BO&CO app cannot make install commands. Tell the user to open Add a server, Other options, in OpenBot on their computer.",
+        "This BO&CO app cannot make install commands. Tell the user to open Add a server, Other options, in BO&CO on their computer.",
       );
     if (!claims.signedIn())
       return openBotToolFailure(
         claims.signInFromTerminal
-          ? "This server is signed out of its OpenBot account, so OpenBot made no install command. Nobody can open this server in the app until it is signed in again. Tell the user this in plain words, with no error text. Then give them one way to sign it in again: the setup page of the server when it has one, or `sudo openbot login` on the server over SSH (`docker exec -it openbot openbot login` in Docker). Do not run an install command or `openbot logout` on this server."
-          : "OpenBot is signed out, so it made no install command. Tell the user this in plain words, with no error text: sign in to OpenBot again on the sign-in screen, then ask again.",
+          ? "This server is signed out of its BO&CO account, so BO&CO made no install command. Nobody can open this server in the app until it is signed in again. Tell the user this in plain words, with no error text. Then give them one way to sign it in again: the setup page of the server when it has one, or `sudo openbot login` on the server over SSH (`docker exec -it openbot openbot login` in Docker). Do not run an install command or `openbot logout` on this server."
+          : "BO&CO is signed out, so it made no install command. Tell the user this in plain words, with no error text: sign in to BO&CO again on the sign-in screen, then ask again.",
       );
     if (!this.#requestedByPerson(senderAgentId, params.turnId, params.threadId))
       return openBotToolFailure(
@@ -2299,18 +2299,18 @@ export class OpenBotToolRouter {
     if (decision === "cancel")
       return openBotToolResult({
         status: "cancelled",
-        next: "Nobody answered the card, so OpenBot made no command. Do not install OpenBot another way.",
+        next: "Nobody answered the card, so BO&CO made no command. Do not install BO&CO another way.",
       });
     if (decision !== "accept")
       return openBotToolResult({
         status: "declined",
-        next: "The user selected Not now. Do not install OpenBot another way, and do not ask again for this server.",
+        next: "The user selected Not now. Do not install BO&CO another way, and do not ask again for this server.",
       });
     const created = yield* Effect.result(claims.create());
     if (Result.isFailure(created)) {
       logger.warn("A server claim could not be made.", { error: toLogValue(created.failure.cause) });
       return openBotToolFailure(
-        "BO&CO could not make a command. Tell the user to check that they are signed in to OpenBot and online, then try again.",
+        "BO&CO could not make a command. Tell the user to check that they are signed in to BO&CO and online, then try again.",
       );
     }
     const claim = created.success;
@@ -3357,9 +3357,9 @@ export class OpenBotToolRouter {
         setting: shown,
         next:
           setting === "credits.explainer"
-            ? "The card is in the chat. Its Open button shows a short explainer of OpenBot credits, on the desktop app and the web client. In one or two sentences, answer the user's question about credits. Do not describe the card."
+            ? "The card is in the chat. Its Open button shows a short explainer of BO&CO credits, on the desktop app and the web client. In one or two sentences, answer the user's question about credits. Do not describe the card."
             : SETTING_LINK_SCOPES[setting] !== "agent"
-              ? `The card is in the chat. On the OpenBot desktop app, its Open button shows the row in OpenBot Settings of the computer that shows the chat; the web client shows only where it is. ${SETTING_CARD_ANSWER_NEXT}`
+              ? `The card is in the chat. On the BO&CO desktop app, its Open button shows the row in BO&CO Settings of the computer that shows the chat; the web client shows only where it is. ${SETTING_CARD_ANSWER_NEXT}`
               : this.#channels.store.channelForThread(executionThreadId)
                 ? `The card is in the channel. In a channel it has no Open button: the user opens the row in your agent settings from their own chat with you. ${SETTING_CARD_ANSWER_NEXT}`
                 : `The card is in the chat. Its Open button shows the row in your agent settings in the side panel. ${SETTING_CARD_ANSWER_NEXT}`,

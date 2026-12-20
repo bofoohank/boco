@@ -9,7 +9,7 @@ export const messages = {
   "mobile.onboarding.hello.body":
     "tác nhân thực hiện công việc trên một máy chủ. Bạn giao cho họ nhiệm vụ và làm theo từ điện thoại của bạn.",
   "mobile.onboarding.hello.start": "Bắt đầu",
-  "mobile.onboarding.server.title": "tác nhân của bạn sẽ làm việc ở đâu?",
+  "mobile.onboarding.server.title": "Tác nhân của bạn sẽ làm việc ở đâu?",
   "mobile.onboarding.server.body": "tác nhân chạy trên một máy chủ. Chọn cách kết nối một.",
   "mobile.onboarding.server.computer": "Máy tính của tôi",
   "mobile.onboarding.server.computerBody": "Sử dụng BO&CO trên máy tính của bạn làm máy chủ.",

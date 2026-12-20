@@ -15,7 +15,7 @@ export default defineConfig(async ({ command }): Promise<UserConfig> => {
   const target = command === "build" ? process.env.OPENBOT_SURFACE : undefined;
   const account = target === "account";
   const landing = target === "landing";
-  const tree = fileURLToPath(new URL(`./.openbot-build/${target}/routeTree.gen.ts`, import.meta.url));
+  const tree = fileURLToPath(new URL(`./.boco-build/${target}/routeTree.gen.ts`, import.meta.url));
   const port = readApiPort(process.env.OPENBOT_API_PORT);
   const localRuntimeVars: Record<string, string> =
     command === "serve"

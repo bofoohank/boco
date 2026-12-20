@@ -937,7 +937,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.title": "Bitwarden",
   "mobile.server.connectors.bitwarden.description": "在 {host} 上用 Bitwarden 或 Vaultwarden 填充浏览器登录信息。",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} 使用自己的 Bitwarden CLI 登录。请在你的保险库中创建一个名为 Shared with OpenBot 的文件夹，只把允许助手使用的登录信息放进去。在网页版保险库中打开“设置 › 安全 › 密钥”，查看你的 API 密钥。",
+    "{host} 使用自己的 Bitwarden CLI 登录。请在你的保险库中创建一个名为 Shared with BO&CO 的文件夹，只把允许助手使用的登录信息放进去。在网页版保险库中打开“设置 › 安全 › 密钥”，查看你的 API 密钥。",
   "mobile.server.connectors.bitwarden.serverUrl": "服务器地址",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden，或你的 Vaultwarden 服务器地址。{host} 必须能通过 HTTPS 访问它。",
@@ -950,7 +950,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.connecting": "正在连接…",
   "mobile.server.connectors.bitwarden.connectingBody": "{host} 正在登录 Bitwarden。首次登录可能需要几分钟。",
   "mobile.server.connectors.bitwarden.folderTitle": "共享文件夹",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with OpenBot",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with BO&CO",
   "mobile.server.connectors.bitwarden.folderKind": "Bitwarden 中的文件夹",
   "mobile.server.connectors.bitwarden.folderFooter":
     "在 Bitwarden 中把登录信息移入该文件夹，助手即可用它登录。移出后即停止。",
@@ -1430,7 +1430,7 @@ export const messages = {
   "mobile.server.providers.compactWindow": "压缩聊天的大小",
   "mobile.server.providers.compactWindowHint":
     "当聊天达到此大小时，Claude Code 会总结较早的轮次。较低可使轮次更快、更便宜。较高会保留更多细节。窗口较小的模型会在其自身上限处压缩。",
-  "mobile.server.providers.compactWindowOpenBotHint":
+  "mobile.server.providers.compactWindowBocoHint":
     "当聊天达到此大小时，BO&CO 会总结较早的轮次。较低可使轮次更快、更便宜。较高会保留更多细节。窗口较小的模型会在其自身上限处压缩。",
   "mobile.server.providers.compactWindowDefault": "Claude Code 默认",
   "mobile.server.providers.compactWindowModelLimit": "模型上限",
@@ -1787,11 +1787,10 @@ export const messages = {
   "mobile.server.update.path.hosted":
     "托管服务会在后台下载更新。下载好的更新会在服务器下次启动时开始安装。请等进行中的工作完成后，再停止并恢复服务器。如果它一直停留在旧版本，请联系主机管理员。",
   "mobile.server.update.path.system":
-    "在主机上运行 sudo openbot update 来安装最新版本。此命令会停止 BO&CO，请先等进行中的工作完成。自动下载的更新会在下次启动时安装。",
+    "请让主机管理员在当前工作完成后安装最新的 BO&CO 版本。自动下载的更新将在下次启动时安装。",
   "mobile.server.update.path.container":
     "在 Docker 主机上，拉取新的 BO&CO 镜像，并使用相同的数据卷重新创建容器。请先等进行中的工作完成。保留现有数据卷以保护你的数据。",
-  "mobile.server.update.path.manual":
-    "此安装无法自行替换。请让主机管理员从 github.com/openbot-hub/openbot/releases 安装兼容的版本，并保留现有的 BO&CO 数据。",
+  "mobile.server.update.path.manual": "此安装无法自行更新。请让主机管理员安装兼容的 BO&CO 版本，并保留现有数据。",
   "mobile.server.update.path.unavailable": "这是开发版本。请使用已安装的 BO&CO 正式版本来检查更新。",
   "mobile.server.update.check": "检查新版本",
   "mobile.server.update.start": "闲时更新",

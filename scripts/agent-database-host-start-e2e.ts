@@ -19,7 +19,7 @@ import {
 } from "../src/backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../src/backend/agent-data/agent-tables";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-database-host-start-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-database-host-start-e2e");
 const HOST = resolve(import.meta.dirname, "../src/backend/agent-data/agent-database-host.ts");
 const STATEMENT_DEADLINE_MS = 1_000;
 const READY_DELAY_MS = 2_000;

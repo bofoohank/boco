@@ -12,7 +12,7 @@ import { CuaDriverActionTap } from "../src/main/cua-driver-action-tap";
 import { parseAnswerLine } from "../src/main/cua-driver-structured-text";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/cua-driver-foreground-input-e2e");
+const OUT = join(ROOT, ".boco-build/cua-driver-foreground-input-e2e");
 const DRIVER =
   process.env.OPENBOT_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, "cua-driver");
 const ELECTRON = join(ROOT, "node_modules/electron/dist/electron");

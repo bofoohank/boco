@@ -13,7 +13,7 @@
 // 3. The host starts its server again. The web app loads the workspace without a user action.
 // 4. The host stops its server while the workspace is open. The web app shows "Reconnecting to <name>",
 //    never "Loading <name>". When the host starts again, the notice goes without a user action.
-// Writes .openbot-build/web-host-offline-e2e/report.json and screenshots.
+// Writes .boco-build/web-host-offline-e2e/report.json and screenshots.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -22,7 +22,7 @@ import { translateFor } from "@openbot/i18n";
 import { chromium, type Page } from "playwright-core";
 import { argument, connectChannelE2e, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/web-host-offline-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/web-host-offline-e2e");
 mkdirSync(OUT, { recursive: true });
 const UI_WAIT_MS = 60_000;
 const english = translateFor("en");

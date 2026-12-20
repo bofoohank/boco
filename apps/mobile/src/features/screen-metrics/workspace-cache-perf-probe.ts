@@ -8,7 +8,7 @@ import { setCacheStageSink } from "./perf-marks";
 import { type ControlHandler, workloadProbe } from "./workload-probe";
 
 const SCOPE = "https://perf.openbot.test:workspace-cache-perf";
-const SESSION_KEY = "openbot.mobile.session.v1";
+const SESSION_KEY = "boco.mobile.session.v1";
 const OFFLINE_API_URL = "http://127.0.0.1:9";
 const PERF_USER_ID = "workspace-cache-perf-user";
 const SERVER_ID = "8f0c2c4e-6b1f-4f0e-9d55-perf00000001";

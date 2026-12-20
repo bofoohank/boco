@@ -1,3 +1,3 @@
 ### Changed
 
-- OpenBot makes fewer copies of attachment data when you send files.
+- Boco makes fewer copies of attachment data when you send files.

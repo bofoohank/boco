@@ -22,7 +22,7 @@ const HELD_TAKEOVER = HELD === "takeover";
 const HELD_STREAM = HELD === "thinking" || HELD === "reply";
 const HELD_API_KEY = HELD === "api-key";
 const WAITS_FOR_PERSON = HELD_TAKEOVER || HELD_API_KEY;
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-steer-now-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-steer-now-e2e");
 const REPORT = join(OUT, HELD ? `report-${HELD}.json` : "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-steer-now-"));
 const userData = join(root, "user-data");

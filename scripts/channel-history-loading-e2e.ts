@@ -8,7 +8,7 @@ import { assertMutationAllowed, connectToDevApp } from "./dev-automation/cdp-cli
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
 const NAME = "channel-history-loading-e2e";
-const OUT = resolve(import.meta.dirname, "../.openbot-build", NAME);
+const OUT = resolve(import.meta.dirname, "../.boco-build", NAME);
 const TIMEOUT_MS = 30_000;
 const t = translateFor("en");
 const instances = readDevInstanceRecords().filter(

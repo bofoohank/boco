@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/chat-visual-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/chat-visual-e2e");
 const UI_WAIT_MS = 30_000;
 const TITLE = "Plan picker";
 const PICK_TEXT = "I pick plan B.";

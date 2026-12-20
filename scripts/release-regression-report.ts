@@ -711,7 +711,7 @@ async function buildReport(connection: Connection): Promise<Report | null> {
 
 function buildDirectory(): string {
   const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-  return join(projectRoot, ".openbot-build", "release-regression");
+  return join(projectRoot, ".boco-build", "release-regression");
 }
 
 async function writeReport(report: Report): Promise<string> {

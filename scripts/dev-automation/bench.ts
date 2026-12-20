@@ -34,7 +34,7 @@ import { ResourceSampler } from "./resource-sampler";
 const logger = createOpenBotLogger("dev-bench", (line) => process.stderr.write(`${line}\n`), "info");
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const BENCH_ROOT = join(PROJECT_ROOT, ".openbot-build", "dev-automation", "bench");
+const BENCH_ROOT = join(PROJECT_ROOT, ".boco-build", "dev-automation", "bench");
 const READY_TIMEOUT_MS = 90_000;
 const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
 

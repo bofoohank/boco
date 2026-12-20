@@ -22,7 +22,7 @@ import { seedDevelopmentState } from "./seed-dev-state";
 const logger = createOpenBotLogger("browser-tools-bench", (line) => process.stderr.write(`${line}\n`), "info");
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const OUTPUT_ROOT = join(PROJECT_ROOT, ".openbot-build", "browser-tools-bench");
+const OUTPUT_ROOT = join(PROJECT_ROOT, ".boco-build", "browser-tools-bench");
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${PROJECT_ROOT}#browser-tools-bench`);
 const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
 const MODEL = "claude-haiku-5-5";

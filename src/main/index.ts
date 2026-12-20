@@ -114,6 +114,7 @@ import { hostedSiteIpcHandlers } from "./ipc/hosted-site-handlers";
 import { instanceTransferIpcHandlers } from "./ipc/instance-transfer-handlers";
 import { licenseIpcHandlers } from "./ipc/license-handlers";
 import { linkAccountIpcHandlers } from "./ipc/link-account-handlers";
+import { localPluginIpcHandlers } from "./ipc/local-plugin-handlers";
 import { localServerIpcHandlers } from "./ipc/local-server-handlers";
 import { macAutomationIpcHandlers } from "./ipc/mac-automation-handlers";
 import { marketplaceAgentIpcHandlers } from "./ipc/marketplace-agent-handlers";
@@ -359,7 +360,7 @@ if (commandLineUserDataDirectory) {
     ),
   );
 } else {
-  app.setPath("userData", join(app.getPath("appData"), packagedDev ? "BO&CO-Dev" : "BO&CO"));
+  app.setPath("userData", join(app.getPath("appData"), packagedDev ? "BoCo-Dev" : "BoCo"));
 }
 app.setName(packagedDev ? "BO&CO-Dev" : "BO&CO");
 const systemTimezone =
@@ -543,7 +544,7 @@ type RendererDeepLink = Exclude<
 let pendingDeepLink: RendererDeepLink | null = takeRendererDeepLink(findDeepLink(process.argv, inviteLinkOptions));
 let deepLinkReceiverReady = false;
 
-const MAIN_WINDOW_STATE_FILE = "openbot-main-window-state-v1.json";
+const MAIN_WINDOW_STATE_FILE = "boco-main-window-state-v1.json";
 const WM_ENDSESSION = 0x0016;
 
 {
@@ -922,6 +923,7 @@ function registerIpcHandlers({
   routineFeed,
   events,
   customProviderChanges,
+  localPlugins,
   customAgentChanges,
   acpRegistry,
   providerDetection,
@@ -1108,6 +1110,7 @@ function registerIpcHandlers({
     ...hostedServerIpcHandlers({ hostedServers }),
     ...localServerIpcHandlers({ localServers }),
     ...customProviderIpcHandlers(customProviderChanges),
+    ...localPluginIpcHandlers(localPlugins),
     ...customAgentIpcHandlers({ changes: customAgentChanges, remoteServers }),
     ...acpRegistryIpcHandlers(acpRegistry, remoteServers),
     ...providerDetectionIpcHandlers({
@@ -1372,9 +1375,10 @@ async function recoverFromStartLoop(): Promise<
   }
   logger.warn(`BO&CO ${summary.appVersion} is in a start loop. Showing the recovery window.`);
   const databaseSchemaVersion = summary.damagedDatabase ? null : readDatabaseSchemaVersion(app.getPath("userData"));
-  const previousRelease = summary.damagedDatabase
-    ? null
-    : compatiblePreviousRelease({ summary, databaseSchemaVersion, appSchemaVersion: LATEST_SCHEMA_VERSION });
+  const previousRelease =
+    BOCO_LOCAL_ONLY || summary.damagedDatabase
+      ? null
+      : compatiblePreviousRelease({ summary, databaseSchemaVersion, appSchemaVersion: LATEST_SCHEMA_VERSION });
   logger.info(
     `Recovery window: ${summary.damagedDatabase ? "damaged database, " : ""}database schema ${databaseSchemaVersion ?? "unknown"}, last good version ${summary.lastGoodVersion ?? "none"} (schema ${summary.lastGoodSchemaVersion ?? "unknown"}), offered release: ${previousRelease ?? "latest"}.`,
   );

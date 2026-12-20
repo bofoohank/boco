@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/analytics-redaction-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/analytics-redaction-e2e");
 const portFlag = process.argv.find((argument) => argument.startsWith("--capture-port="));
 const CAPTURE_PORT = Number(portFlag?.slice("--capture-port=".length) ?? 47321);
 const CAPTURE_URL = `http://localhost:${CAPTURE_PORT}`;

@@ -11,7 +11,7 @@ const CASES = 4;
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-github-proxy-"));
-const reportPath = join(projectRoot, ".openbot-build/github-proxy-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/github-proxy-e2e/report.json");
 const runId = randomUUID();
 try {
   await mkdir(dirname(reportPath), { recursive: true });

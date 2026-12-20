@@ -19,7 +19,7 @@ import { startRenderRecording } from "./dev-automation/render-metrics";
 
 const NAME = "joined-stream-perf";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build", NAME);
+const OUT = resolve(ROOT, ".boco-build", NAME);
 const FAKE_CODEX_DIRECTORY = join(OUT, "fake-codex");
 const FAKE_LOG = join(FAKE_CODEX_DIRECTORY, "codex.jsonl");
 const DEV_HOST_EMAIL = "openbot-dev-host@example.com";

@@ -533,7 +533,7 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.profile.shareTitle": "Share your activity",
   "mobile.settings.profile.share.caption": "My last six months with BO&CO",
   "mobile.settings.profile.share.createFailed": "Could not make the image.",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "boco-activity.png",
   "mobile.settings.voice.title": "Voice",
   "mobile.settings.voice.sample": "Hello. This is how I will read my replies to you.",
   "mobile.settings.voice.voice": "Voice",

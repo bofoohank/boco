@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/widget";
 
 export const messages = {
-  "mobile.widget.needsYou.title": "cần bạn",
+  "mobile.widget.needsYou.title": "Cần bạn",
   "mobile.widget.needsYou.inline": "Cần bạn: {number}",
   "mobile.widget.needsYou.clear": "Tất cả đều rõ ràng",
   "mobile.widget.needsYou.clearDetail": "Không có tác nhân cần bạn bây giờ.",

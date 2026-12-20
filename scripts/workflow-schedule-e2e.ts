@@ -14,7 +14,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { WorkflowTriggers, workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-schedule-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-schedule-e2e");
 const ZONE = "UTC";
 const START = "2026-10-24T09:00:00.000Z";
 const EVERY_15: RoutineSchedule = { kind: "interval", amount: 15, unit: "minutes", anchorAt: START };

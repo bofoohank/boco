@@ -3091,12 +3091,12 @@ export class MailboxStore {
       text: [
         "Status: blocked",
         workEvidence
-          ? `Result: OpenBot note, not written by this teammate: the teammate's turn failed after it did work, before the teammate sent a result. Part of the work can be done. ${reason}`
+          ? `Result: BO&CO note, not written by this teammate: the teammate's turn failed after it did work, before the teammate sent a result. Part of the work can be done. ${reason}`
           : outcome === "failed"
-            ? `Result: OpenBot note, not written by this teammate: the request failed before the teammate answered. ${reason}`
+            ? `Result: BO&CO note, not written by this teammate: the request failed before the teammate answered. ${reason}`
             : steered
-              ? "Result: OpenBot note, not written by this teammate: the request went into a running turn of the teammate, and that turn ended before the teammate answered."
-              : "Result: OpenBot note, not written by this teammate: the teammate's turn stopped when OpenBot or its provider restarted, before the teammate answered. Part of the work can be done.",
+              ? "Result: BO&CO note, not written by this teammate: the request went into a running turn of the teammate, and that turn ended before the teammate answered."
+              : "Result: BO&CO note, not written by this teammate: the teammate's turn stopped when BO&CO or its provider restarted, before the teammate answered. Part of the work can be done.",
         `Evidence: ${workEvidence ? workEvidence.lines.join(" ") : "none"}`,
         workEvidence
           ? `Unblock: ${workEvidence.unblock}`

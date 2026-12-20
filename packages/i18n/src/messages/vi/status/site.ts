@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/site";
 
 export const messages = {
-  "status.site.protectedTitle": "trang được bảo vệ",
+  "status.site.protectedTitle": "Trang được bảo vệ",
   "status.site.passwordPrompt": "Trang này cần mật khẩu.",
   "status.site.passwordLabel": "Mật khẩu trang",
   "status.site.open": "Mở",

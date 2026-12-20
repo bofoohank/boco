@@ -3767,7 +3767,7 @@ export class ProviderRuntime implements ProviderPort {
     const readable =
       matchingSourceKeys(rawMessage).length > 0 ||
       error instanceof ProviderSignInError ||
-      /^(ChatGPT connection|OpenBot)/u.test(rawMessage);
+      /^(ChatGPT connection|BO&CO)/u.test(rawMessage);
     if (isProviderTimeout(error) || !readable) this.#recordProviderError(provider, error);
     const message = readable ? redactText(rawMessage) : fallbackMessage;
     const status = hasActiveClient
@@ -4309,7 +4309,7 @@ export class ProviderRuntime implements ProviderPort {
       const redacted = this.#redactMcp(raw);
       const message = shortenDiagnostic(redacted);
       if (origin?.duringStop) {
-        stderrLogger.warn("A provider wrote an error while OpenBot stopped it.", {
+        stderrLogger.warn("A provider wrote an error while BO&CO stopped it.", {
           provider: client.provider,
           message,
         });
@@ -4515,7 +4515,7 @@ export class ProviderRuntime implements ProviderPort {
               capabilities: { ...this.#status.capabilities, chat: "unavailable" },
               message: startStopped
                 ? this.#startStoppedMessage(client.provider, error.message)
-                : `${providerLabel(client.provider)} stopped repeatedly. Restart OpenBot after checking the CLI.`,
+                : `${providerLabel(client.provider)} stopped repeatedly. Restart BO&CO after checking the CLI.`,
             },
       );
       return;
@@ -4585,7 +4585,7 @@ export class ProviderRuntime implements ProviderPort {
     if (waitsForUser) this.#startWaitsForUser.add(provider);
     else this.#startWaitsForUser.delete(provider);
     if (failures === START_FAILURE_LIMIT || waitsForUser)
-      logger.warn("OpenBot stopped starting a provider by itself.", { provider, failures, waitsForUser });
+      logger.warn("BO&CO stopped starting a provider by itself.", { provider, failures, waitsForUser });
     return true;
   }
 
@@ -4605,17 +4605,14 @@ export class ProviderRuntime implements ProviderPort {
     )
       return false;
     if (cliProvider === "opencode" && !sameMajorVersion(cli.version, installed.version)) {
-      logger.warn(
-        "OpenBot's OpenCode did not start, and the installed OpenCode of another major version does not run.",
-        {
-          provider,
-          version: cli.version,
-          installedVersion: installed.version,
-        },
-      );
+      logger.warn("BO&CO's OpenCode did not start, and the installed OpenCode of another major version does not run.", {
+        provider,
+        version: cli.version,
+        installedVersion: installed.version,
+      });
       return false;
     }
-    logger.warn("OpenBot's provider CLI did not start, so the installed CLI runs.", {
+    logger.warn("BO&CO's provider CLI did not start, so the installed CLI runs.", {
       provider,
       version: cli.version,
       installedVersion: installed.version,
@@ -5059,7 +5056,7 @@ export class ProviderRuntime implements ProviderPort {
       Effect.tap((routesToOpenai) => Effect.sync(() => this.#codexRoutesToOpenai.set(client, routesToOpenai))),
       Effect.catch(() =>
         Effect.sync(() => {
-          logger.warn("Codex did not give its model route. OpenBot reads the ChatGPT usage.");
+          logger.warn("Codex did not give its model route. BO&CO reads the ChatGPT usage.");
           return this.#codexRoutesToOpenai.get(client) ?? true;
         }),
       ),

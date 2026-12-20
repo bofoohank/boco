@@ -182,7 +182,7 @@ export class ThreadFileHistory {
     try {
       return write();
     } catch (error) {
-      logger.warn("OpenBot could not keep the file history of a chat.", { operation, error });
+      logger.warn("BO&CO could not keep the file history of a chat.", { operation, error });
       return null;
     }
   }

@@ -23,7 +23,7 @@ const label = argument("label") ?? "run";
 const clients = (argument("clients") ?? "remote,local").split(",").filter(Boolean);
 const compare = argument("compare");
 const allowMutations = process.argv.includes("--allow-mutations");
-const outDir = join(ROOT, ".openbot-build", NAME, label);
+const outDir = join(ROOT, ".boco-build", NAME, label);
 
 interface PictureTimes {
   mountMs: number;

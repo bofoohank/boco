@@ -23,7 +23,7 @@ const report: Report = { passed: false };
 const session = await connectChannelE2e("channel-reply-quality-e2e");
 const { page, instance } = session;
 const client = new ChannelClient(page);
-const database = new Database(join(resolveDevelopmentAppDataRoot(), instance.profile, "openbot.db"), {
+const database = new Database(join(resolveDevelopmentAppDataRoot(), instance.profile, "boco.db"), {
   readonly: true,
 });
 

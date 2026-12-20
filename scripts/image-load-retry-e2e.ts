@@ -18,7 +18,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 const agent = argument("agent") ?? "Chief";
 const label = argument("label") ?? "current";
 assert.match(label, /^\w[\w.-]*$/, "--label takes a folder name, not a path.");
-const OUT = resolve(ROOT, ".openbot-build", NAME, label);
+const OUT = resolve(ROOT, ".boco-build", NAME, label);
 const logger = createOpenBotLogger(NAME);
 const SHORT_FAILURES = 3;
 const LASTING_FAILURES = 1_000;

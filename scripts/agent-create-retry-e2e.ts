@@ -31,7 +31,7 @@ import type { OpenBotDatabase as OpenBotDatabaseType } from "../src/backend/open
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-create-retry-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-create-retry-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };

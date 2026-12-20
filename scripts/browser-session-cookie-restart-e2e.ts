@@ -9,7 +9,7 @@ import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-session-cookie-restart-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-session-cookie-restart-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/browser-session-cookie-restart-e2e/report.json");
 const runId = randomUUID();
 try {
   await mkdir(dirname(reportPath), { recursive: true });

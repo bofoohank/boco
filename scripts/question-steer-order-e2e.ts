@@ -26,7 +26,7 @@ import {
 import { messagePromptRequestKey, promptRequestKey } from "../src/renderer/src/features/conversation/conversation-keys";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/question-steer-order-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/question-steer-order-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-question-steer-order-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

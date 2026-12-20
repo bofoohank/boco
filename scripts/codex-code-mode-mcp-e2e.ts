@@ -33,7 +33,7 @@ import { decodeRecordResponse, getRecord, getString } from "../src/backend/proto
 import { GitHubMcpProxy } from "../src/main/github-mcp-proxy";
 import { GITHUB_PAGE_TOOL } from "../src/main/github-mcp-results";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-code-mode-mcp-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-code-mode-mcp-e2e");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 const MODEL = "code-mode-model";

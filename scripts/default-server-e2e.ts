@@ -18,7 +18,7 @@ import { RemoteServerStore } from "../src/main/remote-server-store";
 import { RemoteWorkflowError } from "../src/main/remote-service-effects";
 import { fingerprint, TEAM_STORE_FILE, TeamStore } from "../src/main/team-store";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/default-server-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/default-server-e2e");
 await mkdir(out, { recursive: true });
 if (process.argv[2] === "verify") {
   const directory = process.argv[3];
@@ -48,12 +48,12 @@ const shared = join(agents.sharedRoot, "keep.txt");
 await writeFile(shared, "shared");
 const childData = join(userData, "local-servers", "child");
 await mkdir(childData, { recursive: true });
-await writeFile(join(childData, "openbot.db"), "child");
+await writeFile(join(childData, "boco.db"), "child");
 const link = join(agent.workspacePath, "external");
 await symlink(childData, link, "junction");
 const replaced = join(userData, "mailbox.json");
 await writeFile(replaced, "old");
-const databasePath = join(userData, "openbot.db");
+const databasePath = join(userData, "boco.db");
 const credentialsFile = "openbot-messaging-credentials-v1.json";
 const history = join(userData, "provider-handoffs", "conversation.txt");
 await mkdir(join(userData, "provider-handoffs"));
@@ -69,7 +69,7 @@ function desktop() {
     userData,
     serverFiles: [credentialsFile],
     trash: async (path) => {
-      if (basename(path) === "openbot.db" && failDatabaseTrash) throw new Error("Trash unavailable");
+      if (basename(path) === "boco.db" && failDatabaseTrash) throw new Error("Trash unavailable");
       const target = join(trash, String(moved.size));
       await rename(path, target);
       moved.set(path, target);
@@ -181,7 +181,7 @@ assert.ok(!existsSync(join(userData, credentialsFile)));
 assert.equal(await readFile(replaced, "utf8"), "new");
 assert.ok(!existsSync(workspaceFile));
 assert.equal(await readFile(shared, "utf8"), "shared");
-assert.equal(await readFile(join(childData, "openbot.db"), "utf8"), "child");
+assert.equal(await readFile(join(childData, "boco.db"), "utf8"), "child");
 await runCauseEffect(first.removeFromAccount("other", () => assert.fail("Wrong account")));
 await assert.rejects(
   runCauseEffect(
@@ -241,8 +241,8 @@ await runCauseEffect(after.remove("changed"));
 assert.equal(after.list().find((server) => server.active)?.id, "child");
 assert.equal(after.mobileConnectHost(), null);
 after.setRegisteredThisComputerServers(["child"]);
-assert.deepEqual(after.mobileConnectHost(), { hostId: "child", fingerprint: fingerprint("child") });
-assert.equal(after.list()[0]?.mobileConnectAvailable, true);
+assert.equal(after.mobileConnectHost(), null);
+assert.equal(after.list()[0]?.mobileConnectAvailable, undefined);
 after.setRegisteredThisComputerServers([]);
 assert.equal(after.mobileConnectHost(), null);
 await runCauseEffect(after.detachLocalServer("child", true));
@@ -329,13 +329,13 @@ const retried = desktop();
 await runCauseEffect(retried.load());
 assert.equal(retried.cleanupPending, false);
 assert.equal(retried.recoveryAvailable(owner.id), false);
-for (const name of ["openbot.db", credentialsFile, "provider-handoffs"])
+for (const name of ["boco.db", credentialsFile, "provider-handoffs"])
   assert.ok([...moved.keys()].some((path) => basename(path) === name));
-assert.equal(await readFile(join(childData, "openbot.db"), "utf8"), "child");
+assert.equal(await readFile(join(childData, "boco.db"), "utf8"), "child");
 assert.equal(await readFile(shared, "utf8"), "shared");
 const standalone = join(root, "standalone");
 await mkdir(standalone);
-const standaloneDb = join(standalone, "openbot.db");
+const standaloneDb = join(standalone, "boco.db");
 await writeFile(standaloneDb, "standalone");
 const offlineTeam = new TeamStore(join(standalone, TEAM_STORE_FILE));
 await runCauseEffect(offlineTeam.initialize());

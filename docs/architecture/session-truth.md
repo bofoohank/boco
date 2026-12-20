@@ -347,7 +347,7 @@ value and that the session list shows it.
 
 ### Cost
 
-From `.openbot-build/activity-truth/report.json`:
+From `.boco-build/activity-truth/report.json`:
 
 | Action | Object rows | D1 `last_used_at` writes |
 | --- | --- | --- |
@@ -451,7 +451,7 @@ same object (see [host truth counter sink](host-truth-shadow.md#counter-sink)).
 
 ## Cost
 
-Rows written in the E2E (`.openbot-build/session-truth-shadow/report.json`):
+Rows written in the E2E (`.boco-build/session-truth-shadow/report.json`):
 
 | Action | Object rows | Extra D1 writes |
 | --- | --- | --- |

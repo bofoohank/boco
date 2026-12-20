@@ -88,9 +88,9 @@ async function runFrameScenario(browser: BrowserHost): Promise<void> {
     report.completed === true &&
     report.snapshotHasValue === false &&
     report.otherSiteRefused === true;
-  await mkdir(".openbot-build", { recursive: true });
+  await mkdir(".boco-build", { recursive: true });
   await writeFile(
-    ".openbot-build/browser-secret-frame.json",
+    ".boco-build/browser-secret-frame.json",
     JSON.stringify({ status: passed ? "passed" : "issues_found", ...report }, null, 2),
   );
   if (!passed) throw new Error(`Secure fill in a frame is wrong: ${JSON.stringify(report)}`);
@@ -257,8 +257,8 @@ async function runStuckSubmitScenario(browser: BrowserHost): Promise<void> {
     status: Object.values(results).every((result) => result.passed) ? "passed" : "issues_found",
     ...results,
   };
-  await mkdir(".openbot-build", { recursive: true });
-  await writeFile(".openbot-build/browser-secret-stuck-submit.json", JSON.stringify(report, null, 2));
+  await mkdir(".boco-build", { recursive: true });
+  await writeFile(".boco-build/browser-secret-stuck-submit.json", JSON.stringify(report, null, 2));
   if (report.status !== "passed")
     throw new Error(`A tab stayed stuck after its sign-in page stopped answering: ${JSON.stringify(report)}`);
 }
@@ -363,8 +363,8 @@ async function runLiveViewScenario(browser: BrowserHost): Promise<void> {
       passwordKept,
       failedFillViewEnded,
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-secret-live-view.json", JSON.stringify(report, null, 2));
+    await mkdir(".boco-build", { recursive: true });
+    await writeFile(".boco-build/browser-secret-live-view.json", JSON.stringify(report, null, 2));
     if (report.status !== "passed")
       throw new Error(`The live view did not stay usable around a password card: ${JSON.stringify(report)}`);
   } finally {
@@ -998,9 +998,9 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       }
     }
     if (!vaultFillable) throw new Error("A sign-up password and confirmation were not vault-fillable.");
-    await mkdir(".openbot-build", { recursive: true });
+    await mkdir(".boco-build", { recursive: true });
     await writeFile(
-      ".openbot-build/browser-secret-confirm-password.json",
+      ".boco-build/browser-secret-confirm-password.json",
       JSON.stringify({ status: "passed", vaultFillable, signup }, null, 2),
     );
     const mirroredTab = await runCauseEffect(
@@ -1055,8 +1055,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         attributeEmpty: !page.attribute,
         snapshotHasValue: snapshot.includes(secret),
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-mirrored-value.json", JSON.stringify(report, null, 2));
+      await mkdir(".boco-build", { recursive: true });
+      await writeFile(".boco-build/browser-secret-mirrored-value.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`A same-document sign-in lost its answer: ${JSON.stringify(report)}`);
     } finally {
@@ -1165,8 +1165,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         cssTargetRefused,
         refClickWorks,
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-dialog.json", JSON.stringify(report, null, 2));
+      await mkdir(".boco-build", { recursive: true });
+      await writeFile(".boco-build/browser-secret-dialog.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`A password fill in a dialog lost the dialog or showed the value: ${JSON.stringify(report)}`);
     } finally {
@@ -1234,8 +1234,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
         takeoverViewFrames: frames > 0,
         secretInPage: page.includes(secret),
       };
-      await mkdir(".openbot-build", { recursive: true });
-      await writeFile(".openbot-build/browser-secret-takeover-view.json", JSON.stringify(report, null, 2));
+      await mkdir(".boco-build", { recursive: true });
+      await writeFile(".boco-build/browser-secret-takeover-view.json", JSON.stringify(report, null, 2));
       if (report.status !== "passed")
         throw new Error(`The takeover view of a protected tab is wrong: ${JSON.stringify(report)}`);
     } finally {
@@ -1386,8 +1386,8 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       status: Object.values(lostResults).every((result) => result.passed) ? "passed" : "issues_found",
       ...lostResults,
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-secret-ended-fill.json", JSON.stringify(lostReport, null, 2));
+    await mkdir(".boco-build", { recursive: true });
+    await writeFile(".boco-build/browser-secret-ended-fill.json", JSON.stringify(lostReport, null, 2));
     if (lostReport.status !== "passed")
       throw new Error(`A tab stayed locked after its saved login ended: ${JSON.stringify(lostReport)}`);
     await runLiveViewScenario(browser);
@@ -1491,8 +1491,8 @@ async function runResendPasswordCase(browser: BrowserHost, leaks: () => number):
       leakedNavigations: leaks(),
       signedIn: done.url.endsWith("/complete"),
     };
-    await mkdir(".openbot-build", { recursive: true });
-    await writeFile(".openbot-build/browser-secret-resend-password.json", JSON.stringify(report, null, 2));
+    await mkdir(".boco-build", { recursive: true });
+    await writeFile(".boco-build/browser-secret-resend-password.json", JSON.stringify(report, null, 2));
     if (report.status !== "passed")
       throw new Error(`A same-page code step lost the password: ${JSON.stringify(report)}`);
   } finally {

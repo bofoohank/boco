@@ -5,7 +5,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { assertMutationAllowed, connectToDevApp } from "./dev-automation/cdp-client";
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/marketplace-skills-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/marketplace-skills-e2e");
 const SKILL = "Change Review";
 const TOAST_WAIT = 15_000;
 

@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/settings-agent-defaults");
+const OUT = resolve(import.meta.dirname, "../.boco-build/settings-agent-defaults");
 const RESPONSE_DEADLINE_MS = 2_000;
 
 const SETTINGS = [

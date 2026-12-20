@@ -7,7 +7,7 @@ import { MOCK_DASHBOARD_ALL_CHARTS } from "../src/renderer/src/preview/mock-dash
 import { buildChartViewDocument, CHART_VIEW_MODULE, chartViewModule } from "./build-mobile-chart-view";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-chart-view-e2e");
+const OUT = join(ROOT, ".boco-build", "mobile-chart-view-e2e");
 const PHONE_CARD_WIDTH = 334;
 const CHART_HEIGHT = 280;
 const STILL_FRAMES = 10;

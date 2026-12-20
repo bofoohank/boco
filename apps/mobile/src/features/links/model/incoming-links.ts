@@ -77,8 +77,7 @@ export function pendingSignInLinkId(): string | undefined {
 }
 
 export function redirectIncomingLink(path: string, initial: boolean): string | null {
-  if (path === "openbot://" || path === "openbot:///" || path === "openbot:" || path === "boco://" || path === "boco:")
-    return initial ? "/" : null;
+  if (path === "boco://" || path === "boco:") return initial ? "/" : null;
   if (/^exps?:\/\//u.test(path)) return path;
   if (path.startsWith("/") && !path.startsWith("//")) {
     const url = new URL(path, "https://openbot.run");

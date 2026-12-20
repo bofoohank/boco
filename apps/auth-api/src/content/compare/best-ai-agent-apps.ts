@@ -15,7 +15,7 @@ export const BEST_AI_AGENT_APPS: RoundupComparison = {
       mark: "openbot",
       comparisons: [],
       bestFor: "A team of agents on your own computer, with the AI plans you already pay for.",
-      runsOn: "Your computer, a server you manage, or a OpenBot hosted server. Connect from desktop, mobile or web.",
+      runsOn: "Your computer, a server you manage, or a BO&CO hosted server. Connect from desktop, mobile or web.",
       models:
         "Your ChatGPT, Claude, Gemini, Grok, Cursor, GitHub Copilot, Cline or Muse Code plan, free models, Inception's Mercury models, your own model, or any ACP agent.",
       price: "Free for noncommercial use. Hosted servers start at €30 or $36 with monthly billing.",
@@ -222,7 +222,7 @@ export const BEST_AI_AGENT_APPS: RoundupComparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Claude Code overview", url: "https://code.claude.com/docs/en/overview" },
     { label: "Claude pricing", url: "https://claude.com/pricing" },
     { label: "Codex documentation", url: "https://learn.chatgpt.com/docs" },

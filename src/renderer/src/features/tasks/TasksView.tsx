@@ -14,6 +14,7 @@ import type {
   DraftAttachment,
   ResponseStyle,
 } from "@openbot/contracts/ipc";
+import { LOCAL_SERVER_ID } from "@openbot/contracts/ipc";
 import type { AppTextKey } from "@openbot/i18n";
 import { plainTaskTitle, taskApproval } from "@openbot/team-client/agent-tasks";
 import { retryOperationIds } from "@openbot/team-client/retry-operation-id";
@@ -50,6 +51,7 @@ import { useShowAgentSteps } from "../../agent-steps-preference";
 import { toAgentMessages } from "../../app-message-projection";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { readPanelWidth, savePanelWidth } from "../../components/panel-width-storage";
+import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { usePlatform } from "../../platform";
 import type { AgentTasks } from "../agent-tasks/agent-tasks-state";
 import { readAgentSelection, writeAgentSelection } from "../agents/agent-selection";
@@ -153,6 +155,12 @@ function toastError(error: unknown, fallback: AppTextKey): void {
 }
 
 export function TasksView(props: TasksViewProps) {
+  createEffect(
+    () => props.serverId,
+    (serverId) => {
+      if (serverId === LOCAL_SERVER_ID) void refreshPluginSlashCommands();
+    },
+  );
   const remoteChatContent = useRemoteChatContent();
   const [state, setState] = createStore<TasksViewState>({
     snapshots: {},
@@ -817,6 +825,7 @@ export function TasksView(props: TasksViewProps) {
               bubbleStyle={bubbleStyle()}
               responseStyle={props.responseStyle}
               agents={props.agents}
+              pluginSlashCommands={props.serverId === LOCAL_SERVER_ID ? pluginSlashCommands() : []}
               messages={shownMessages()}
               draft={state.drafts[taskId] ?? ""}
               draftAttachments={filesOf(taskId)}

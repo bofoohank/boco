@@ -21,7 +21,7 @@ import { providerFailure, providerSync, requiredString } from "../src/backend/pr
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-foreign-session-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-foreign-session-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-foreign-session-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

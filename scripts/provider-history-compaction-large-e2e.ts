@@ -11,7 +11,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase, type ProviderHistoryCompactionBatch } from "../src/backend/openbot-database";
 import { compactImportedProviderHistory } from "../src/backend/provider-history-import";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-history-compaction-large");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-history-compaction-large");
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 const BIG_ITEM_BYTES = 11 * MIB;
@@ -105,7 +105,7 @@ const neededBytes = targetBytes * (vacuum ? 3.5 : 2);
 if (freeBytes(OUT) < neededBytes) {
   throw new Error(`This run needs ${(neededBytes / GIB).toFixed(1)} GB of free disk in ${OUT}.`);
 }
-const databasePath = join(root, "openbot.db");
+const databasePath = join(root, "boco.db");
 
 type Group = "codexImported" | "claudeImported" | "codexFailed" | "grok";
 

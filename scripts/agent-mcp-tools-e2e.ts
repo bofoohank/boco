@@ -33,7 +33,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 import { catalogPluginSlug, loadCatalogPluginServers } from "../src/main/analytics-plugin-catalog";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-mcp-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-mcp-tools-e2e");
 const URL_SECRET = "url-secret-7f3a91";
 const HEADER_SECRET = "header-secret-2c8d40";
 

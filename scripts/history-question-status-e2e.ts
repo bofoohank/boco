@@ -10,7 +10,7 @@ import { AgentStore } from "../src/backend/agent-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/history-question-status-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/history-question-status-e2e");
 const AGENT_ID = "asker";
 const THREAD_ID = `openbot-thread-${AGENT_ID}`;
 

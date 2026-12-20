@@ -58,7 +58,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../src/backend/storage-usage";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-notifications-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-notifications-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const OWNER = { username: "owner-user", password: "owner-password-123" };
@@ -294,7 +294,7 @@ let agents: AgentService | undefined;
 let server: InstanceType<typeof TeamApiServer> | undefined;
 const storageSources = {
   roots: {
-    database: join(userData, "openbot.db"),
+    database: join(userData, "boco.db"),
     downloads: join(root, "downloads"),
     caches: [join(userData, "remote-attachments")],
     logs: [join(userData, "logs")],

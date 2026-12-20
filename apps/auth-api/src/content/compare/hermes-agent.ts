@@ -205,7 +205,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a OpenBot hosted server, and connect from your laptop or phone. Hermes Agent can run on a server or in Hermes Cloud, which bills daily for uptime and storage.",
+        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a BO&CO hosted server, and connect from your laptop or phone. Hermes Agent can run on a server or in Hermes Cloud, which bills daily for uptime and storage.",
     },
     {
       question: "How much do BO&CO and Hermes Agent cost?",
@@ -214,7 +214,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Hermes Agent on GitHub", url: "https://github.com/NousResearch/hermes-agent" },
     { label: "Hermes Agent AI providers", url: `${HERMES_DOCS}/integrations/providers` },
     { label: "Hermes Agent FAQ", url: `${HERMES_DOCS}/reference/faq` },

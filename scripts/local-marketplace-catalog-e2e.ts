@@ -9,7 +9,7 @@ import { AgentMarketplaceService } from "../src/main/agent-marketplace-service";
 import { LocalMarketplaceCatalog } from "../src/main/local-marketplace-catalog";
 import { SkillMarketplaceService } from "../src/main/skill-marketplace-service";
 
-const artifact = resolve(".openbot-build/local-marketplace-catalog-e2e/report.json");
+const artifact = resolve(".boco-build/local-marketplace-catalog-e2e/report.json");
 const workspace = await mkdtemp(join(tmpdir(), "boco-local-catalog-"));
 const agents = new Map<string, AgentSummary>();
 const routines = new Map<string, { agentId: string; name: string }>();
@@ -118,7 +118,7 @@ try {
   report.routines = routines.size;
   report.status = "pass";
 } finally {
-  await mkdir(resolve(".openbot-build/local-marketplace-catalog-e2e"), { recursive: true });
+  await mkdir(resolve(".boco-build/local-marketplace-catalog-e2e"), { recursive: true });
   await writeFile(artifact, `${JSON.stringify(report, null, 2)}\n`);
   await rm(workspace, { recursive: true, force: true });
 }

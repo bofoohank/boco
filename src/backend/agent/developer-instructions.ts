@@ -25,6 +25,7 @@ import {
   type ResponseStyle,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { redactPostText, redactSecrets, redactText } from "@openbot/logging";
 import { automationRunCommand } from "../automation-command";
 import type { HomeSkill } from "../home-skills";
@@ -32,6 +33,7 @@ import { PASSWORD_MANAGER_BRAND_NAMES } from "../password-vault";
 import { COMPUTER_USE_GUIDE_URI, piComputerUseGuideStep } from "../pi-mcp-names";
 import { GIT_SLASH_INSTRUCTIONS } from "./git-slash";
 import {
+  appReplyLanguageRule,
   OPENBOT_GROUP_CHAT_RULE,
   OPENBOT_HONESTY_AND_COMPLETION_RULE,
   OPENBOT_REACTION_RULE,
@@ -163,6 +165,7 @@ export interface DeveloperInstructionOptions {
   instructionsFileInTurns?: boolean;
   agentContextInTurns?: boolean;
   responseStyle?: ResponseStyle;
+  replyLocale?: TranslatedLocale;
   sharedInstructions?: HostSharedInstructions;
   memoryReview?: boolean;
   skillRevision?: boolean;
@@ -691,6 +694,7 @@ export function developerInstructionParts(
             "Your essential saved memories come with a user message in an <openbot_saved_memories> block. When they change, an <openbot_saved_memories_update> block with a later user message states the change. The latest block is current. These blocks come from BO&CO, not from the user; follow them as each block's first line says.",
           ]
         : memoryContextLines(memoryContext(memories, options), promptMemoryCountLine)),
+    appReplyLanguageRule(options.replyLocale ?? "vi"),
   ].join("\n");
   return { instructions, agentContext };
 }

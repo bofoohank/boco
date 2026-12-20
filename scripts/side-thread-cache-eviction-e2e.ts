@@ -10,7 +10,7 @@ import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-stor
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/side-thread-cache-eviction-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/side-thread-cache-eviction-e2e");
 const SIDE_THREAD_MESSAGES = 20;
 const FILLER_THREADS = 10;
 const FILLER_MESSAGES = 7;

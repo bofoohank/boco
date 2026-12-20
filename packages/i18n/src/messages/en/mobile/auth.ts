@@ -27,9 +27,6 @@ export const messages = defineMessages("mobile.auth", {
   "mobile.auth.signIn.helpStep2": "2. Go to Settings → Mobile Connect.",
   "mobile.auth.signIn.helpStep3":
     "3. Choose Add phone, then scan the QR code here. Keep both devices on the same private network.",
-  "mobile.auth.signIn.helpEmail":
-    "If you use BO&CO in a browser or on a server, tap Continue with email. Use the email of your BO&CO account.",
-  "mobile.auth.signIn.emailButton": "Continue with email",
   "mobile.auth.done.title": "Connected",
   "mobile.auth.done.body": "Your phone is connected to your computer.",
   "mobile.auth.email.title": "Sign in with email",
@@ -80,10 +77,7 @@ export const messages = defineMessages("mobile.auth", {
   "mobile.auth.error.sessionEnded": "Your session has ended. Sign in again.",
   "mobile.auth.error.connectionInProgress": "Another connection is in progress. Wait for it to finish.",
   "mobile.auth.error.invalidCode": "This is not a valid BO&CO Mobile Connect code.",
-  "mobile.auth.error.codeOutdated": "Generate a new Mobile Connect code in an updated desktop app.",
   "mobile.auth.error.alreadySignedIn": "You are already signed in. Sign out before connecting another account.",
-  "mobile.auth.error.desktopUnreachable":
-    "BO&CO could not reach your desktop. Keep both devices on the same Wi-Fi network and allow Local Network access.",
   "mobile.auth.error.accountServiceUnreachable":
     "BO&CO could not reach the account service. Check your connection and try again.",
   "mobile.auth.error.codeExpired": "This Mobile Connect code is invalid or has expired.",

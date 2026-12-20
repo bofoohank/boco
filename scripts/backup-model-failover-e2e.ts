@@ -27,7 +27,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/backup-model-failover-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/backup-model-failover-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-backup-model-failover-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

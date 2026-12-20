@@ -6,7 +6,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { McpOAuth, type McpOAuthRecord } from "../src/backend/mcp-oauth-provider";
 import { testMcpServer } from "../src/backend/mcp-probe";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/mcp-google-offline-access-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/mcp-google-offline-access-e2e");
 const SERVER_URL = "https://calendarmcp.googleapis.com/mcp/v1";
 const CLIENT_ID = "000000000000-e2e.apps.googleusercontent.com";
 

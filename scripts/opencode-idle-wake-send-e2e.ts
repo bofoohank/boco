@@ -14,7 +14,7 @@ import { HttpError } from "../src/main/team-api/http-error";
 import type { TeamApiRequestContext } from "../src/main/team-api/request-context";
 import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-background-turn-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-background-turn-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-opencode-idle-wake-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

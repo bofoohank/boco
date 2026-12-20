@@ -9,7 +9,7 @@ import { OPENROUTER_TIER_ENDPOINTS_URL } from "../src/backend/openrouter-service
 import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/openrouter-speed-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/openrouter-speed-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-openrouter-speed-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

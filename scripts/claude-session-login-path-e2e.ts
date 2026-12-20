@@ -6,7 +6,7 @@ import { ClaudeAgentClient } from "../src/backend/claude-client";
 import { runInLoginShell } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-session-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-session-login-path-e2e");
 const report: { passed: boolean; sessionPath?: string; error?: string } = { passed: false };
 
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-login-path-e2e-"));

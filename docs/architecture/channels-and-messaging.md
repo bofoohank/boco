@@ -258,7 +258,7 @@ staleAt, urgent }` to `POST /v2/remote/hosts/:hostId/android-live-update`. The W
 credential, its own key in `LIVE_ACTIVITY_RATE_LIMITER` (`live-update:host:<hostId>`) and the session,
 and sends a data message with `liveUpdate` (`update` or `end`), `timestamp`, `staleAt` and `sealed`,
 with priority `HIGH` when `urgent`, a 15-minute TTL and the collapse key `openbot-live-update`.
-`OpenBotMessagingService.kt` gives the message to `LiveUpdates.applyPush`, which changes only a view
+`BocoMessagingService.kt` gives the message to `LiveUpdates.applyPush`, which changes only a view
 that shows, ignores an update older than the last one, and opens the seal with the keys of the
 active host that the app writes into `live-update-keys.json`. A seal that it cannot open shows the
 fallback view as stale. A host advertises the capability only when it has an Android sender.
@@ -280,7 +280,7 @@ high-priority data message with `sealed` and, unless the notification is silent,
 and logs nothing. Firebase answers `UNREGISTERED` or `SENDER_ID_MISMATCH` for a token that no longer
 reaches the app, and the Worker answers `410`, which removes the registration.
 
-`OpenBotMessagingService.kt` (`apps/mobile/modules/android-notifications`) gets the message, also
+`BocoMessagingService.kt` (`apps/mobile/modules/android-notifications`) gets the message, also
 while the app does not run. It opens the seal with the keys that the app writes into
 `push-notifications.json` in its files folder, and gives the notification to `expo-notifications`,
 so a tap reaches the app as on iOS. When no key opens the seal, it shows the app name and the

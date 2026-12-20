@@ -10,7 +10,7 @@ import { completeLines } from "./complete-lines";
 const COMPUTER_USE = process.argv.includes("--computer-use");
 const OUT = resolve(
   import.meta.dirname,
-  `../.openbot-build/opencode-server-lost-e2e${COMPUTER_USE ? "-computer-use" : ""}`,
+  `../.boco-build/opencode-server-lost-e2e${COMPUTER_USE ? "-computer-use" : ""}`,
 );
 const root = await mkdtemp(join(tmpdir(), "openbot-opencode-server-lost-"));
 const userData = join(root, "user-data");

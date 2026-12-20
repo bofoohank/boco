@@ -8,7 +8,7 @@ import { type AutomationSession, assertMutationAllowed, connectToDevApp } from "
 import { type DevInstanceRecord, readDevInstanceRecords } from "./dev-automation/instance-registry";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/spreadsheet-preview-e2e");
+const OUT = resolve(ROOT, ".boco-build/spreadsheet-preview-e2e");
 const SOURCE = resolve(ROOT, "packages/contracts/src/spreadsheet-workbook.ts");
 const phase = process.argv.find((arg) => arg.startsWith("--phase="))?.slice("--phase=".length);
 if (phase !== "before" && phase !== "after") throw new Error("Pass --phase=before or --phase=after.");

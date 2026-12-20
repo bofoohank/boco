@@ -1030,7 +1030,7 @@ export class DrainScheduler {
         const adopted = yield* Effect.result(this.#threads.adoptCompactedSession(agent.id, client, threadId, false));
         if (Result.isSuccess(adopted)) threadId = adopted.success ?? threadId;
         else {
-          logger.warn("OpenBot could not switch to the compaction prepared beside the session.", {
+          logger.warn("BO&CO could not switch to the compaction prepared beside the session.", {
             provider: client.provider,
             error: String(adopted.failure.cause),
           });

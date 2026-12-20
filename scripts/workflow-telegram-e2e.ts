@@ -16,7 +16,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-telegram-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-telegram-e2e");
 const CONNECTION = "messaging-telegram-e2e";
 const CHAT = "-1001234567890";
 const WAIT_MS = 5_000;

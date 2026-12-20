@@ -9,7 +9,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "exit-watchdog-e2e");
+const OUT = join(ROOT, ".boco-build", "exit-watchdog-e2e");
 const STATE_TIMEOUT_MS = 30_000;
 const STUCK_EXIT_LIMIT_MS = 15_000;
 const CLEAN_EXIT_LIMIT_MS = 5_000;

@@ -77,9 +77,9 @@ export function ImportGrokBotAgents() {
       </p>
 
       <p>
-        In <strong>Downloads</strong>, look for the completed ZIP whose name starts with <code>openbot-export-</code>.
-        Keep it zipped so you can select the file in BO&CO. If you see a temporary <code>.zip.part</code> file, wait for
-        the export to finish.
+        In <strong>Downloads</strong>, look for the completed ZIP whose name starts with <code>boco-export-</code>. Keep
+        it zipped so you can select the file in BO&CO. If you see a temporary <code>.zip.part</code> file, wait for the
+        export to finish.
       </p>
 
       <h2>4. Review the agents and channels before importing</h2>

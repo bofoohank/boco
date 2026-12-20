@@ -13,7 +13,7 @@ import { WebSocket } from "ws";
 import { readyProvider, waitFor } from "./live-agent";
 import { BENCH_TAG, DEBUGGING_PORT_FILE, type LiveProvider, PROJECT_ROOT, profilePath, RENDERER_HOST } from "./targets";
 
-const OUT = join(PROJECT_ROOT, ".openbot-build", "provider-live-bench");
+const OUT = join(PROJECT_ROOT, ".boco-build", "provider-live-bench");
 const GOOGLE_SESSION = join(homedir(), ".config", "openbot", "test-google-account.storage.json");
 const INBOX = "https://mail.google.com/mail/u/0/#inbox";
 const POLL_MS = 1_000;

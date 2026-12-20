@@ -27,7 +27,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { WorkflowTriggers, workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "routine-due-revalidation-e2e");
+const OUT = join(ROOT, ".boco-build", "routine-due-revalidation-e2e");
 const DEADLINE_MS = 10_000;
 const OUTPUT_BYTES = 256 * 1024;
 const CRASH_EXIT = 86;

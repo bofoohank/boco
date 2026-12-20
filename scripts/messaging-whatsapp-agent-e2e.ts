@@ -25,7 +25,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { parseConnectWhatsAppAgentInput } from "../src/main/ipc/messaging-inputs";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-whatsapp-agent-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/messaging-whatsapp-agent-e2e");
 const REPORT = join(OUT, "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-whatsapp-agent-e2e-"));
 const userData = join(root, "user-data");

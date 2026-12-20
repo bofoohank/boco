@@ -67,7 +67,7 @@ const OPENBOT_PROVIDER_DATA = "External AI providers receive the messages, files
 
 export const OPENBOT_TEXT = {
   privacy: `${OPENBOT_STORAGE} ${OPENBOT_PROVIDER_DATA}`,
-  privacySection: `${OPENBOT_STORAGE} The mobile app keeps an encrypted copy of recent chats it has loaded. ${OPENBOT_PROVIDER_DATA} OpenBot's account service stores information needed for sign-in, server access and billing. Product analytics do not include chat content.`,
+  privacySection: `${OPENBOT_STORAGE} The mobile app keeps an encrypted copy of recent chats it has loaded. ${OPENBOT_PROVIDER_DATA} BO&CO's account service stores information needed for sign-in, server access and billing. Product analytics do not include chat content.`,
   hostingRegions: OPENBOT_HOSTING_REGIONS,
   models:
     "Use the plans you already have: ChatGPT, Claude, Gemini, Grok, Cursor, GitHub Copilot, Cline or Muse Code. Or run OpenCode's free models, Pi, Inception's Mercury models, your own model, or any agent that speaks the Agent Client Protocol. Choose one for each agent, and change it later.",

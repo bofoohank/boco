@@ -214,6 +214,7 @@ export interface AgentThreadViewProps {
   agents: AgentProfile[];
   messages: readonly AgentMessage[];
   skills?: InstalledSkill[] | undefined;
+  pluginSlashCommands?: readonly { command: string; description: string }[] | undefined;
   skillsLoadFailed?: boolean | undefined;
   mcpServers?: ComposerMcpServer[] | undefined;
   browserTabs?: ComposerBrowserTab[] | undefined;
@@ -1338,6 +1339,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
             <ComposerEditor
               agentId={props.agent.id}
               slashCommands={true}
+              pluginSlashCommands={props.pluginSlashCommands}
               agents={props.agents}
               skills={props.skills}
               skillsLoadFailed={props.skillsLoadFailed}

@@ -624,6 +624,17 @@ export function PageRail(props: PageRailProps) {
           <RailButton label={t("app.rail.agents")} current={props.current === "agents"} onClick={props.onAgents}>
             <RailIcon name="agents" />
           </RailButton>
+          <Show when={shown("marketplace") && props.onMarketplace}>
+            {(onMarketplace) => (
+              <RailButton
+                label={t("app.rail.marketplace")}
+                current={props.current === "marketplace"}
+                onClick={() => onMarketplace()()}
+              >
+                <RailIcon name="marketplace" />
+              </RailButton>
+            )}
+          </Show>
           <For each={shownPinnedPages()} keyed={(page) => page.id}>
             {(page) => (
               <RailButton
@@ -726,17 +737,6 @@ export function PageRail(props: PageRailProps) {
                     />
                   )}
                 </Show>
-              )}
-            </Show>
-            <Show when={shown("marketplace") && props.onMarketplace}>
-              {(onMarketplace) => (
-                <RailButton
-                  label={t("app.rail.marketplace")}
-                  current={props.current === "marketplace"}
-                  onClick={() => onMarketplace()()}
-                >
-                  <RailIcon name="marketplace" />
-                </RailButton>
               )}
             </Show>
             <Show when={shown("help")}>{props.help}</Show>

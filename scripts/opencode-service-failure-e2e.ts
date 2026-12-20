@@ -18,7 +18,7 @@ import {
 } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-service-failure-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-service-failure-e2e");
 const WAIT_MS = 30_000;
 
 interface StartReport {

@@ -16,7 +16,7 @@ import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 import { readTurnMetric, type TurnMetric } from "./provider-turn-report";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-step-note-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-step-note-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-pi-step-note-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

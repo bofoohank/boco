@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { useCheckedMobileFeature } from "@/shared/lib/mobile-features";
 
-const SAVED_KEY = "openbot.mobile.team-transport-web-view.v1";
+const SAVED_KEY = "boco.mobile.team-transport-web-view.v1";
 
 function readSaved(): boolean {
   try {

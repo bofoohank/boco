@@ -972,7 +972,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.bitwarden.title": "Bitwarden",
   "mobile.server.connectors.bitwarden.description": "Fill browser logins on {host} from Bitwarden or Vaultwarden.",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with OpenBot and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key.",
+    "{host} signs in with its own Bitwarden CLI. In your vault, create a folder named Shared with BO&CO and put only the logins that agents may use in it. In the web vault, open Settings › Security › Keys and view your API key.",
   "mobile.server.connectors.bitwarden.serverUrl": "Server address",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden, or the address of your Vaultwarden server. {host} must reach it over HTTPS.",
@@ -986,7 +986,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.bitwarden.connectingBody":
     "{host} is signing in to Bitwarden. The first sign-in can take a few minutes.",
   "mobile.server.connectors.bitwarden.folderTitle": "Shared folder",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with OpenBot",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with BO&CO",
   "mobile.server.connectors.bitwarden.folderKind": "Folder in Bitwarden",
   "mobile.server.connectors.bitwarden.folderFooter":
     "Move a login into this folder in Bitwarden to let agents sign in with it. Remove it to stop.",
@@ -1519,7 +1519,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.providers.compactWindow": "Compact chats at",
   "mobile.server.providers.compactWindowHint":
     "Claude Code sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
-  "mobile.server.providers.compactWindowOpenBotHint":
+  "mobile.server.providers.compactWindowBocoHint":
     "BO&CO sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
   "mobile.server.providers.compactWindowDefault": "Claude Code default",
   "mobile.server.providers.compactWindowModelLimit": "Model limit",
@@ -1899,11 +1899,11 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.update.path.hosted":
     "The hosted service downloads updates in the background. A downloaded update starts when the server next starts. Wait for active work to finish before you stop and resume the server. If it stays on an old version, contact the host administrator.",
   "mobile.server.update.path.system":
-    "On the host, run sudo openbot update to install the latest release. This command stops BO&CO. Wait for active work to finish first. Automatic downloads install at the next boot.",
+    "Ask the host administrator to install the latest BO&CO release after active work finishes. Automatic downloads install at the next boot.",
   "mobile.server.update.path.container":
     "On the Docker host, pull the new BO&CO image and create the container again with the same data volumes. Wait for active work to finish first. Keep the existing volumes to preserve your data.",
   "mobile.server.update.path.manual":
-    "This installation cannot replace itself. Ask the host administrator to install the compatible release from github.com/openbot-hub/openbot/releases. Keep the existing BO&CO data.",
+    "This installation cannot replace itself. Ask the host administrator to install a compatible BO&CO release. Keep the existing BO&CO data.",
   "mobile.server.update.path.unavailable":
     "This is a development build. Use an installed BO&CO release to check for updates.",
   "mobile.server.update.check": "Check for updates",

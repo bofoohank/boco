@@ -14,7 +14,7 @@ import {
   providerConnectRoute,
 } from "../src/renderer/src/features/provider-updates/provider-connect-route";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/gemini-linux-code-sign-in-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/gemini-linux-code-sign-in-e2e");
 const REAL_CLI = process.env.OPENBOT_E2E_ANTIGRAVITY_CLI?.trim() || null;
 const CODE = "4/0-openbot-e2e-code";
 const PLATFORMS = ["linux", "darwin", "win32"] as const;

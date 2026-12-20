@@ -10,7 +10,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
 const label = process.argv.find((argument) => argument.startsWith("--label="))?.slice("--label=".length) ?? "run";
-const OUT = resolve(import.meta.dirname, "../.openbot-build/attachment-load-bench");
+const OUT = resolve(import.meta.dirname, "../.boco-build/attachment-load-bench");
 const APP_VERSION = "0.0.0-bench";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const ROUND_TRIP_MS = Number(process.env.BENCH_ROUND_TRIP_MS ?? 100);

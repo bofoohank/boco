@@ -54,7 +54,7 @@ export const messages = {
   "import.guide.commandNote":
     "Nhập nó vào một cuộc trò chuyện Hermes. Trong terminal, chạy lệnh hermes skills install với tên giống nhau. Hermes sẽ quét kỹ năng trước khi cài đặt nó.",
   "import.guide.hermesSkillNote":
-    "Lưu nó ở ~/.hermes/skills/openbot-export/SKILL.md. Hermes sẽ tìm thấy nó trong cuộc trò chuyện tiếp theo. Việc xuất ra sẽ loại bỏ nó.",
+    "Lưu nó ở ~/.hermes/skills/boco-export/SKILL.md. Hermes sẽ tìm thấy nó trong cuộc trò chuyện tiếp theo. Việc xuất ra sẽ loại bỏ nó.",
   "import.guide.hermesMessageNote":
     "Nó hỏi bạn nên xuất các profile nào, sau đó lưu tệp .zip vào Downloads. Các khóa và máy chủ MCP vẫn ở trong Hermes.",
   "import.review.title": "{source} xuất",

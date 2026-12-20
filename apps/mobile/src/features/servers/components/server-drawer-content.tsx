@@ -55,6 +55,7 @@ import { currentText, useText } from "@/shared/lib/text";
 import { MIRROR_IN_RTL } from "@/shared/lib/text-direction";
 import { typeScale } from "@/shared/lib/type-scale";
 import {
+  type BocoIcon,
   CalendarClock,
   ChartArea,
   Check,
@@ -65,7 +66,6 @@ import {
   LayoutDashboard,
   ListChecks,
   Monitor,
-  type OpenBotIcon,
   Pin,
   PinOff,
   Plus,
@@ -696,7 +696,7 @@ export const ServerDrawerContent = memo(function ServerDrawerContent({
 });
 
 interface DrawerTool {
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   label: string;
   value?: string | null;
   accentValue?: boolean;
@@ -915,7 +915,7 @@ function DrawerEditRow({
   onMove,
   onPinnedChange,
 }: {
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   label: string;
   pinned: boolean;
   canMoveUp: boolean;
@@ -1025,7 +1025,7 @@ function DrawerDivider() {
 }
 
 interface DrawerRowProps {
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   label: string;
   value?: string | null;
   accentValue?: boolean;

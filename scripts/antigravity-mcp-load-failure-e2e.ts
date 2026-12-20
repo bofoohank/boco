@@ -15,7 +15,7 @@ import { type AppServerRequest, getRecord, getString } from "../src/backend/prot
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, type TurnResult } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-mcp-load-failure-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-mcp-load-failure-e2e");
 
 interface LogEntry {
   method: string;

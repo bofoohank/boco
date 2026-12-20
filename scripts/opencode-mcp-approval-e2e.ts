@@ -25,7 +25,7 @@ import { getArray, getRecord, getString, isRecord, type RequestId } from "../src
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-mcp-approval-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-mcp-approval-e2e");
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const SERVER = "google-calendar";

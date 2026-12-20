@@ -19,12 +19,11 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineTimer } from "../src/backend/routine-timer";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "routine-skipped-runs-report-e2e");
+const OUT = join(ROOT, ".boco-build", "routine-skipped-runs-report-e2e");
 const STEP = 5 * 60_000;
-const NOTE_START = "OpenBot note, not from the user:";
+const NOTE_START = "BO&CO note, not from the user:";
 const RUN_OPEN_REASON = sourceText("status.agent.routineSkippedRunOpen");
-const UNKNOWN_CAUSE_REASON =
-  "Skipped: OpenBot did not start the routine at the scheduled time. OpenBot does not know why.";
+const UNKNOWN_CAUSE_REASON = "Skipped: BO&CO did not start the routine at the scheduled time. BO&CO does not know why.";
 
 interface Fixture {
   store: AgentStore;

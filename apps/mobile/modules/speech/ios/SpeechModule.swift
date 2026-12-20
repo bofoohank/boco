@@ -314,7 +314,7 @@ private let interimFrames = 10
 /// The microphone, converted to 16 kHz mono. In `transcribe` mode it cuts the speech into segments
 /// at the user's pauses and recognizes each one with the loaded recognizer; in `stream` mode it sends the audio.
 private final class SpeechCapture {
-  let queue = DispatchQueue(label: "run.openbot.speech.capture", qos: .userInitiated)
+  let queue = DispatchQueue(label: "run.boco.speech.capture", qos: .userInitiated)
   /// Its own engine: the playback engine changes its configuration when a reply starts. Each capture
   /// makes a new one. An engine keeps the microphone format of the route it first saw, and a reply
   /// or a new route between two captures changes that format: the old engine then cannot start.
@@ -524,7 +524,7 @@ private final class SpeechCapture {
   private func openEngine() throws {
     let audio = AVAudioSession.sharedInstance()
     guard audio.recordPermission == .granted else { throw CaptureError.permission }
-    NotificationCenter.default.post(name: Notification.Name("run.openbot.voice.captureWillOpen"), object: nil)
+    NotificationCenter.default.post(name: Notification.Name("run.boco.voice.captureWillOpen"), object: nil)
     if conversation && voiceProcessing {
       try activateCallSession("capture", [.defaultToSpeaker, .allowBluetoothHFP], mode: .voiceChat) { session in
         session.category != .playAndRecord || session.mode != .voiceChat
@@ -921,7 +921,7 @@ private enum CaptureError: Error {
 }
 
 private final class CuePlayer {
-  private let queue = DispatchQueue(label: "run.openbot.speech.cue")
+  private let queue = DispatchQueue(label: "run.boco.speech.cue")
   private var players: [AVAudioPlayer] = []
 
   func play(_ data: Data) {
@@ -957,7 +957,7 @@ private final class SpeechPlayer {
   private var paused = false
   private let onStart: (String) -> Void
   private let onDone: (String) -> Void
-  let queue = DispatchQueue(label: "run.openbot.speech.playback")
+  let queue = DispatchQueue(label: "run.boco.speech.playback")
 
   init(host: @escaping () -> AVAudioEngine?, onStart: @escaping (String) -> Void, onDone: @escaping (String) -> Void) {
     self.host = host
@@ -1180,7 +1180,7 @@ private final class AudioHold {
   private var connected = false
   private(set) var active = false
   private var suspended = false
-  let queue = DispatchQueue(label: "run.openbot.speech.hold")
+  let queue = DispatchQueue(label: "run.boco.speech.hold")
 
   func suspend(_ value: Bool) {
     guard suspended != value else { return }
@@ -1245,11 +1245,11 @@ private final class AudioHold {
 }
 
 public class SpeechModule: Module {
-  private let synthesis = DispatchQueue(label: "run.openbot.speech.synthesis", qos: .userInitiated)
+  private let synthesis = DispatchQueue(label: "run.boco.speech.synthesis", qos: .userInitiated)
   private var voice: SupertonicVoice?
   /// Only `recognitionQueue` reads and writes it.
   private var recognizer: OfflineSpeechRecognizer?
-  private let recognitionQueue = DispatchQueue(label: "run.openbot.speech.recognition", qos: .userInitiated)
+  private let recognitionQueue = DispatchQueue(label: "run.boco.speech.recognition", qos: .userInitiated)
   private var observers: [NSObjectProtocol] = []
   private lazy var capture: SpeechCapture = SpeechCapture(
     recognition: recognitionQueue,
@@ -1326,7 +1326,7 @@ public class SpeechModule: Module {
   }
 
   public func definition() -> ModuleDefinition {
-    Name("OpenBotSpeech")
+    Name("BocoSpeech")
 
     Events(
       "onSpeechStart",
@@ -1687,7 +1687,7 @@ public class SpeechModule: Module {
   }
 }
 
-private let keyboardLanguageKey = "run.openbot.speech.keyboard-language"
+private let keyboardLanguageKey = "run.boco.speech.keyboard-language"
 
 @discardableResult
 private func rememberKeyboardLanguage() -> String? {

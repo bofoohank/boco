@@ -12,7 +12,7 @@ import {
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/computer-use-side-thread-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/computer-use-side-thread-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-computer-use-side-thread-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

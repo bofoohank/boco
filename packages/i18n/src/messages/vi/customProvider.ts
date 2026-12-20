@@ -173,7 +173,7 @@ export const messages = {
   "customProvider.detection.error.folderInvalid": "Nhập đường dẫn đầy đủ, chẳng hạn như {example}.",
   "customProvider.acp.title": "Thêm tác nhân ACP tùy chỉnh",
   "customProvider.acp.description": "Mô tả lệnh nói về Giao thức máy khách tác nhân.",
-  "customProvider.acp.heading": "tác nhân ACP tùy chỉnh",
+  "customProvider.acp.heading": "Tác nhân ACP tùy chỉnh",
   "customProvider.acp.subtitle": "Bất kỳ tác nhân nào nói Giao thức máy khách tác nhân.",
   "customProvider.acp.presets": "Bắt đầu từ",
   "customProvider.acp.displayNamePlaceholder": "tác nhân của tôi",
@@ -222,7 +222,7 @@ export const messages = {
   "customProvider.acp.error.usagePromptInvalid": "Sử dụng một dòng có tối đa {max} ký tự.",
   "customProvider.acp.error.agentIdPattern":
     "Sử dụng chữ cái viết thường, số hoặc dấu gạch nối, bắt đầu bằng một chữ cái hoặc số. Sử dụng tối đa 40 ký tự.",
-  "customProvider.agents.title": "tác nhân tùy chỉnh",
+  "customProvider.agents.title": "Tác nhân tùy chỉnh",
   "customProvider.agents.description": "Các tác nhân ACP mà BO&CO khởi động trên máy tính này.",
   "customProvider.agents.hostDescription": "Các tác nhân ACP mà BO&CO khởi động trên máy tính của máy chủ.",
   "customProvider.agents.empty": "Chưa có tác nhân tùy chỉnh nào.",

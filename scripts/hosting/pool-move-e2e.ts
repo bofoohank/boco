@@ -9,7 +9,7 @@ import { hostingCopy, MACHINE_HOSTING } from "./pool-machine";
 
 const logger = createOpenBotLogger("pool-move-e2e");
 const ROOT = resolve(import.meta.dirname, "../..");
-const OUT = join(ROOT, ".openbot-build", "pool-move-e2e");
+const OUT = join(ROOT, ".boco-build", "pool-move-e2e");
 const STATE = join(OUT, "state.json");
 const REPORT = join(OUT, "report.json");
 const API = "https://openbot-auth-api-test.internal9671.workers.dev";

@@ -6,7 +6,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { type OutputReport, outputChecks } from "./process-launcher-e2e-output";
 
 const logger = createOpenBotLogger("process-launcher-e2e");
-const OUTPUT = resolve(".openbot-build/process-launcher-e2e");
+const OUTPUT = resolve(".boco-build/process-launcher-e2e");
 const BUNDLE = join(OUTPUT, "bundle");
 const REPORT = join(OUTPUT, "report.json");
 const ELECTRON = String(createRequire(import.meta.url)("electron"));

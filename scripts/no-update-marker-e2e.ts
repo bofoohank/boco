@@ -8,7 +8,7 @@ import { AGENT_PROVIDERS, type AgentEvent, defaultProviderModel } from "@openbot
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/no-update-marker-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/no-update-marker-e2e");
 const MARKER = "[[no-update]]";
 const root = await mkdtemp(join(tmpdir(), "openbot-no-update-marker-"));
 const userData = join(root, "user-data");

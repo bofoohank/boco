@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-token-stream-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-token-stream-e2e");
 const binary = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;
 if (!binary) throw new Error("Give the OpenCode binary as the first argument or in OPENBOT_OPENCODE_PATH.");
 

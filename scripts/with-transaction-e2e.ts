@@ -9,7 +9,7 @@ import { withTransaction, withTransactionAsync } from "../src/backend/database/s
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/with-transaction");
+const OUT = resolve(import.meta.dirname, "../.boco-build/with-transaction");
 const root = await mkdtemp(join(tmpdir(), "openbot-with-transaction-"));
 const userData = join(root, "user-data");
 

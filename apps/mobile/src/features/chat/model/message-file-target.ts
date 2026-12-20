@@ -25,9 +25,9 @@ function isSharedPath(path: string): boolean {
     normalized.startsWith("~/BoCo/Shared/") ||
     normalized.startsWith("BoCo/Shared/") ||
     normalized.includes("/BoCo/Shared/") ||
-    normalized.startsWith("~/OpenBot/Shared/") ||
-    normalized.startsWith("OpenBot/Shared/") ||
-    normalized.includes("/OpenBot/Shared/")
+    normalized.startsWith("~/Boco/Shared/") ||
+    normalized.startsWith("Boco/Shared/") ||
+    normalized.includes("/Boco/Shared/")
   );
 }
 

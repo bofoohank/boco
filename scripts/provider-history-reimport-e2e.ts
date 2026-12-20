@@ -682,7 +682,7 @@ function count(database: OpenBotDatabase, sql: string, ...parameters: string[]):
 }
 
 if (import.meta.main) {
-  const outputPath = resolve(process.cwd(), ".openbot-build", REPORT_NAME);
+  const outputPath = resolve(process.cwd(), ".boco-build", REPORT_NAME);
   const report = await runProviderHistoryReimportCheck(outputPath);
   const failed = Object.entries(report.acceptance).flatMap(([name, passed]) => (passed ? [] : [name]));
   if (failed.length > 0) throw new Error(`Provider history reimport check failed: ${failed.join(", ")}. ${outputPath}`);

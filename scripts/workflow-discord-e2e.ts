@@ -16,7 +16,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-discord-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-discord-e2e");
 const CONNECTION = "messaging-discord-e2e";
 const CHANNEL = "110000000000000001";
 const WAIT_MS = 5_000;

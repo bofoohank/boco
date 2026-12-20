@@ -16,7 +16,7 @@ import {
 } from "./grok-live-harness";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/grok-prompt-settings-bench");
+const OUT = resolve(import.meta.dirname, "../.boco-build/grok-prompt-settings-bench");
 const REPLY_PROMPT = "Reply with the single word OK. Do not use any tool.";
 const TASK_PROMPT =
   "Read notes.md and count.txt with the read_file tool. Then reply with one line: the title of notes.md and the number in count.txt.";

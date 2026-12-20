@@ -6,7 +6,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect, Result } from "effect";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-state-busy-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-state-busy-e2e");
 const REQUEST_TIMEOUT_MS = 1_000;
 const SLOW_INITIALIZE_MS = 2_500;
 const LONG_START_TIMEOUT_MS = 8_000;

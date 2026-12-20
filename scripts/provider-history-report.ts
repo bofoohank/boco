@@ -379,7 +379,7 @@ function byteLength(value: string): number {
 
 function parseOptions(argv: readonly string[]): Options {
   let totalBytes = DEFAULT_TOTAL_BYTES;
-  let outputPath = resolve(process.cwd(), ".openbot-build", REPORT_NAME);
+  let outputPath = resolve(process.cwd(), ".boco-build", REPORT_NAME);
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === "--total-bytes") {

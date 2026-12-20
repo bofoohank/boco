@@ -22,6 +22,7 @@ import {
   ArrowUpToLine,
   Bell,
   BellOff,
+  type BocoIcon,
   Calendar,
   ChartColumn,
   Check,
@@ -61,7 +62,6 @@ import {
   Minimize2,
   Monitor,
   MousePointerClick,
-  type OpenBotIcon,
   Pause,
   Pencil,
   Pin,
@@ -87,7 +87,7 @@ import {
 
 export type { MenuAction, MenuComponentRef } from "@expo/ui/community/menu";
 
-const ICONS: Partial<Record<string, OpenBotIcon>> = {
+const ICONS: Partial<Record<string, BocoIcon>> = {
   archivebox: Archive,
   "arrow.clockwise": RotateCw,
   bolt: Zap,

@@ -75,7 +75,7 @@ export const AGENT_IMPORT_WARNINGS = [
 ];
 
 export const AGENT_IMPORT_SKILL = `---
-name: openbot-export
+name: boco-export
 description: Export the user's Grok Bot agents into one .zip file that OpenBot imports.
 ---
 
@@ -83,7 +83,7 @@ description: Export the user's Grok Bot agents into one .zip file that OpenBot i
 `;
 
 export const HERMES_EXPORT_SKILL = `---
-name: openbot-export
+name: boco-export
 description: Export the user's Hermes Agent profiles into one .zip file that OpenBot imports.
 ---
 

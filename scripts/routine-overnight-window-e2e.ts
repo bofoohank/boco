@@ -26,7 +26,7 @@ interface WindowCase {
   readBack: HourlyDraft;
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-overnight-window-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/routine-overnight-window-e2e");
 const START = new Date("2035-01-01T00:00:00.000Z");
 const DAYS_CHECKED = 7;
 const MINUTE_MS = 60_000;

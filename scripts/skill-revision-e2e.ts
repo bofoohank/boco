@@ -199,7 +199,7 @@ async function main(): Promise<void> {
 await main().catch(() => {
   report.status = "fail";
 });
-await mkdir(".openbot-build", { recursive: true });
-await writeFile(".openbot-build/skill-revision-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
+await mkdir(".boco-build", { recursive: true });
+await writeFile(".boco-build/skill-revision-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify({ status: report.status, cases: report.cases })}\n`);
 process.exitCode = report.status === "pass" ? 0 : 1;

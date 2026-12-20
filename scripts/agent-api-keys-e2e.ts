@@ -23,7 +23,7 @@ import { decodeVaultSaveInput } from "../src/main/vault-inputs";
 import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-api-keys-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-api-keys-e2e");
 const AGENT = "agent-1";
 const THREAD = "thread-1";
 const KEY = "e2e-key-value-4be1c0d7";

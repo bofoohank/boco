@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/server-switch-speed-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/server-switch-speed-e2e");
 const t = translateFor("en");
 const argument = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(`--${name}=`.length);
 const storybook = argument("storybook");

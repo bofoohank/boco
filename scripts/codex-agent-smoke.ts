@@ -21,7 +21,7 @@ import {
 
 const argument = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(`--${name}=`.length);
 const MODEL = argument("model") ?? "gpt-6-luna";
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-agent-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-agent-smoke");
 const ECHO_TOOL = "smoke_echo";
 const ECHO_TEXT = "smoke-echo-7341";
 const BROWSER_NAMESPACE = "openbot_browser";

@@ -23,7 +23,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowNotice, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-trigger-fields-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-trigger-fields-e2e");
 const WAIT_MS = 5_000;
 const REPOSITORY = "acme/app";
 const RECEIVED_AT = "2026-11-22T12:00:00.000Z";

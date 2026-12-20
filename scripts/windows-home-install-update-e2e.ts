@@ -28,7 +28,7 @@ const nestedFolder = join(defaultFolder, "BO&CO");
 const uninstallKey = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
 const runKey = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const loginItemName = "app.boco.desktop";
-const reportPath = resolve(".openbot-build/windows-home-install-update-e2e.json");
+const reportPath = resolve(".boco-build/windows-home-install-update-e2e.json");
 const installerLimitMs = 5 * 60_000;
 const longPathLength = 250;
 

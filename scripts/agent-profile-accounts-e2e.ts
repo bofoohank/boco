@@ -21,7 +21,7 @@ type ProfileToolArgs = z.input<typeof updateProfileToolSchema> &
   z.input<typeof listModelsToolSchema> &
   Pick<z.input<typeof updateAgentsToolSchema>, "agentIds">;
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-profile-accounts-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-profile-accounts-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-profile-accounts-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

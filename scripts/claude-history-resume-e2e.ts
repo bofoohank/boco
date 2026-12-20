@@ -12,7 +12,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { importProviderHistory } from "../src/backend/provider-history-import";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-history-resume-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-history-resume-e2e");
 const TURNS = 200;
 const SESSION = "11111111-2222-4333-8444-555555555555";
 const PROJECT = "-tmp-resume-project";

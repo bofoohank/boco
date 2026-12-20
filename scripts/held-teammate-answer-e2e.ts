@@ -7,7 +7,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/held-teammate-answer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/held-teammate-answer-e2e");
 const FAST_TEAMMATE = "teammate-fast";
 const STUCK_TEAMMATE = "teammate-stuck";
 

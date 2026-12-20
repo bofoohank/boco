@@ -385,6 +385,7 @@ import {
   decodeEmailThread,
 } from "./email-decoding";
 import { decodeHostReleaseStatusFromMain } from "./host-release-decoding";
+import { decodeLocalPlugin, decodeLocalPlugins } from "./local-plugin-decoding";
 import { decodeMacAutomationResults } from "./mac-automation-decoding";
 import {
   decodeAddOrchestratorReply,
@@ -1405,6 +1406,14 @@ const openbotApi: OpenBotDesktopApi = {
     save: decodeCustomProviderResult,
     delete: decodeCustomProviderResult,
     update: decodeCustomProviderResult,
+  }),
+  localPlugins: bridgeGroup(IPC_ENDPOINTS.localPlugins, {
+    list: decodeLocalPlugins,
+    previewGithub: decodeLocalPlugin,
+    installGithub: decodeLocalPlugin,
+    create: decodeLocalPlugin,
+    install: decodeLocalPlugin,
+    remove: decodeVoid,
   }),
   acpRegistry: bridgeGroup(IPC_ENDPOINTS.acpRegistry, {
     search: decodeRegistryEntries,

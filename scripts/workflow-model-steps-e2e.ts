@@ -16,7 +16,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-model-steps-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-model-steps-e2e");
 
 const FAKE_AGY = `#!/usr/bin/env node
 const fs = require("node:fs");

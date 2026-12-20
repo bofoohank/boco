@@ -171,10 +171,10 @@ Shortcut chạy bằng mã native, không chạy JavaScript ứng dụng. iOS c�
 - Ứng dụng ghi `shortcuts.json` vào App Group (`src/features/shortcuts/model/shortcut-directory.ts`): agent, agent trong **Settings > Shortcuts**, app lock và văn bản thẻ. Đăng xuất xóa tệp. Máy chủ với public key và ảnh agent là dữ liệu ứng dụng ghi cho share extension.
 - **Settings > Shortcuts** hiển thị agent đã chọn và liệt kê shortcut. Nhấn ảnh agent mở Agent page (`screens/shortcut-agent-picker-screen.tsx`) với tìm kiếm và agent theo máy chủ. Chọn sẽ lưu và quay lại. Nếu lưu lỗi, agent trước trở lại và trang hiện lỗi.
 - List Agents đọc tệp đó. Nhấn agent mở chat. Nút sóng âm chạy intent ẩn Talk with Agent để bắt đầu cuộc trò chuyện giọng nói như Talk to Agent. Nút tin nhắn chạy intent ẩn Message Agent: nó hỏi văn bản, gửi như Send Message và không mở ứng dụng.
-- Nút sóng âm của widget Home Screen "Ask your agent" (`OpenBotAgentActions`) chạy Talk with Agent cho agent trong **Settings > Shortcuts**, nên ứng dụng không mở. Nút widget chạy intent trong widget extension, nhưng iOS chạy `AudioRecordingIntent` hoặc `LiveActivityIntent` trong app khi app có intent cùng tên. Vì vậy `plugins/with-widget-intents.js` thêm bản Talk with Agent không làm gì (`plugins/widget-intents`) vào widget extension. Bản vá `expo-widgets` gán `target` của widget `Button` cho lớp `ExpoWidgetsIntentButtons` của extension để tạo nút intent. Trước iOS 26, nút là liên kết mở app và bắt đầu cuộc gọi tại đó. Nút khác của widget mở chat và focus ô soạn, mở camera/ảnh hoặc bắt đầu đọc chính tả.
+- Nút sóng âm của widget Home Screen "Ask your agent" (`BocoAgentActions`) chạy Talk with Agent cho agent trong **Settings > Shortcuts**, nên ứng dụng không mở. Nút widget chạy intent trong widget extension, nhưng iOS chạy `AudioRecordingIntent` hoặc `LiveActivityIntent` trong app khi app có intent cùng tên. Vì vậy `plugins/with-widget-intents.js` thêm bản Talk with Agent không làm gì (`plugins/widget-intents`) vào widget extension. Bản vá `expo-widgets` gán `target` của widget `Button` cho lớp `ExpoWidgetsIntentButtons` của extension để tạo nút intent. Trước iOS 26, nút là liên kết mở app và bắt đầu cuộc gọi tại đó. Nút khác của widget mở chat và focus ô soạn, mở camera/ảnh hoặc bắt đầu đọc chính tả.
 - Open Agent mở app vào chat của agent trong **Settings > Shortcuts**. Nếu chưa chọn agent, nó mở Settings > Shortcuts. Nó dùng cùng đường `ShortcutBridge` như nút trên thẻ.
 - Talk to Agent bắt đầu cuộc trò chuyện giọng nói với agent trong **Settings > Shortcuts**. Người dùng có thể gán vào Action Button. Ứng dụng không mở; chỉ Live Activity hiển thị cuộc trò chuyện. Các intent là `AudioRecordingIntent` chỉ chạy nền. Chúng hỏi JavaScript qua `ShortcutBridge.send` (`src/features/shortcuts/shortcut-voice-call.tsx`), bắt đầu cuộc gọi với giọng nhận dạng và trả lời đã chọn, rồi phản hồi khi microphone lắng nghe. GPT live voice không dùng ở đây vì phiên của nó bắt đầu trên kết nối web view mà iOS tạm dừng trong nền. Máy chủ cuộc gọi chuyển sang native transport như mọi cuộc gọi nền.
-- Khi iOS mở app cho intent, nó tạo window scene để React Native khởi động. Nhưng main thread chờ `perform` đầu trả về, nên React Native chưa thể chạy. Sau `perform`, `AudioRecordingIntent` cho app ba giây để mở Live Activity (SessionKit); nếu không, iOS tạm dừng app. Khi không JavaScript nào lắng nghe, intent tự mở Live Activity `VoiceCall` (`plugins/shortcuts/ShortcutVoiceActivity.swift`, cùng cấu trúc `LiveActivityAttributes` như `expo-widgets`). Nó hiển thị ảnh agent từ thư mục share extension. Intent cũng bật microphone (`ShortcutMicrophoneHold`) để iOS giữ app chạy như ứng dụng ghi âm, gửi yêu cầu cho app qua `ShortcutBridge.open` rồi trả về. Khi JavaScript chạy, nó bắt đầu cuộc gọi nền và nhận Live Activity đó: voice call activity cập nhật activity đang chạy, không mở cái thứ hai. Lần khởi động nền chỉ đọc cài đặt ở foreground vì điện thoại khóa không đọc được (`src/app/_layout.tsx`). Mỗi yêu cầu shortcut giọng nói trên đường open và send đọc chúng ngay khi điện thoại đã mở khóa (`protectedDataAvailable`). Khi điện thoại khóa, cuộc gọi không bắt đầu trước khi người dùng mở app. Máy chủ của cuộc gọi shortcut đang chờ cũng kết nối trong nền. Hold kết thúc khi module speech mở capture (notification `run.openbot.voice.captureWillOpen`), khi khởi động lỗi hoặc sau 45 giây; nó cũng kết thúc Live Activity. Activity còn sót kết thúc 30 giây sau khi bắt đầu nếu không có cuộc gọi. Mỗi bước JavaScript của quá trình khởi động ghi vào device log (category `VoiceIntent`) và **Settings > Support > Log**. Yêu cầu open cũng báo cho JavaScript Live Activity và microphone đã bắt đầu hay chưa để Support log có phần native của lần mở.
+- Khi iOS mở app cho intent, nó tạo window scene để React Native khởi động. Nhưng main thread chờ `perform` đầu trả về, nên React Native chưa thể chạy. Sau `perform`, `AudioRecordingIntent` cho app ba giây để mở Live Activity (SessionKit); nếu không, iOS tạm dừng app. Khi không JavaScript nào lắng nghe, intent tự mở Live Activity `VoiceCall` (`plugins/shortcuts/ShortcutVoiceActivity.swift`, cùng cấu trúc `LiveActivityAttributes` như `expo-widgets`). Nó hiển thị ảnh agent từ thư mục share extension. Intent cũng bật microphone (`ShortcutMicrophoneHold`) để iOS giữ app chạy như ứng dụng ghi âm, gửi yêu cầu cho app qua `ShortcutBridge.open` rồi trả về. Khi JavaScript chạy, nó bắt đầu cuộc gọi nền và nhận Live Activity đó: voice call activity cập nhật activity đang chạy, không mở cái thứ hai. Lần khởi động nền chỉ đọc cài đặt ở foreground vì điện thoại khóa không đọc được (`src/app/_layout.tsx`). Mỗi yêu cầu shortcut giọng nói trên đường open và send đọc chúng ngay khi điện thoại đã mở khóa (`protectedDataAvailable`). Khi điện thoại khóa, cuộc gọi không bắt đầu trước khi người dùng mở app. Máy chủ của cuộc gọi shortcut đang chờ cũng kết nối trong nền. Hold kết thúc khi module speech mở capture (notification `run.boco.voice.captureWillOpen`), khi khởi động lỗi hoặc sau 45 giây; nó cũng kết thúc Live Activity. Activity còn sót kết thúc 30 giây sau khi bắt đầu nếu không có cuộc gọi. Mỗi bước JavaScript của quá trình khởi động ghi vào device log (category `VoiceIntent`) và **Settings > Support > Log**. Yêu cầu open cũng báo cho JavaScript Live Activity và microphone đã bắt đầu hay chưa để Support log có phần native của lần mở.
 - Trong nền, iOS từ chối bật audio session không mix được (`'!int'`). Module speech (`modules/speech`) giữ tính trộn của phiên `playAndRecord` đang dùng để không đổi phiên đang chạy. Nó chỉ thêm `.mixWithOthers` khi đặt category mới trong nền và gỡ khi app active. Khi iOS từ chối bật phiên trong nền, module tắt phiên, đặt nó thành mixable rồi bật lại. Mỗi đổi phiên và lỗi vào device log (subsystem `run.boco.mobile`, category `VoiceAudio` và `VoiceIntent`).
 - Nếu cuộc gọi không bắt đầu, intent hiện thông báo ngắn và app không mở: app lock bật, chưa chọn agent, chưa thiết lập giọng nói hoặc microphone không lắng nghe kịp.
 - Send Message gửi đến agent trong **Settings > Shortcuts** bằng sender của share extension (`plugins/share-extension/ShareSender.swift` và trang `share-sender.html`, cũng được plugin thêm vào app target). Web view ẩn với Team client kết nối máy chủ agent, gửi tin nhắn rồi đóng. Session token là Keychain item của share extension. Intent trả về khi máy chủ nhận tin hoặc sau 24 giây; iOS dừng intent sau khoảng 30 giây. Câu trả lời đến bằng thông báo máy chủ.
@@ -250,14 +250,14 @@ bun run mobile:doctor
 
 ### Thời gian mở màn hình
 
-`scripts/mobile-screen-open-e2e.ts` đo thời gian mở. Nó mở chat, thông tin agent, Settings, Server Settings và sheet Hidden chats N lần từ danh sách agent, ghi p50/p90 vào `.openbot-build/mobile-screen-open/<label>.json`. Nó điều khiển app qua Metro inspector nên không cần nhấn hoặc deep link prompt.
+`scripts/mobile-screen-open-e2e.ts` đo thời gian mở. Nó mở chat, thông tin agent, Settings, Server Settings và sheet Hidden chats N lần từ danh sách agent, ghi p50/p90 vào `.boco-build/mobile-screen-open/<label>.json`. Nó điều khiển app qua Metro inspector nên không cần nhấn hoặc deep link prompt.
 
 Ứng dụng ghi thời gian bằng Expo Router performance mark (`unstable_enablePerformanceIntegration`) trong `src/features/screen-metrics/screen-open-probe.ts`. Probe chỉ chạy trong development bundle hoặc bundle Metro build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1`. Nó không gửi dữ liệu; script đọc thời gian qua inspector. `focusMs` là từ push đến `expo-router:page-focused` sau khi nội dung màn hình commit. `paintMs` cộng hai animation frame.
 
 1. Khởi động Metro và mở development build trên simulator. Để thời gian gần release build, chạy Metro với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `--no-dev --minify`.
 2. Đăng nhập và mở danh sách agent.
 3. Chạy `bun scripts/mobile-screen-open-e2e.ts --runs=20 --label=before`. Tùy chọn: `--metro-port`, `--screens=chat,settings`, `--device`, `--agent-id`, `--agent-server-id`, `--server-id`.
-4. Sau thay đổi, chạy lại với `--label=after --baseline=.openbot-build/mobile-screen-open/before.json`. Báo cáo có chênh lệch p50/p90.
+4. Sau thay đổi, chạy lại với `--label=after --baseline=.boco-build/mobile-screen-open/before.json`. Báo cáo có chênh lệch p50/p90.
 
 Lần mở đầu của mỗi màn hình thuộc `cold`; các lần khác thuộc `warm`. So trên cùng simulator, dữ liệu và bundle mode.
 
@@ -269,7 +269,7 @@ Lần mở đầu của mỗi màn hình thuộc `cold`; các lần khác thuộ
 - Idle: frame bị chặn và CPU time trong năm giây không sự kiện.
 - Event storm: gửi sự kiện agent (bắt đầu lượt, tiến độ, văn bản trả lời, kết thúc) cho 1, 10 và 100 agent qua cùng handler như sự kiện từ máy chủ, ghi CPU time mỗi sự kiện.
 
-Nó ghi `.openbot-build/mobile-agent-load-perf/<label>.json` và một `.cpuprofile` cho mỗi bước. Dùng `--metro=<url>`, `--device=<inspector device name>` và `--baseline=<earlier report>`.
+Nó ghi `.boco-build/mobile-agent-load-perf/<label>.json` và một `.cpuprofile` cho mỗi bước. Dùng `--metro=<url>`, `--device=<inspector device name>` và `--baseline=<earlier report>`.
 
 Release build không có inspector. Build với `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` và `EXPO_PUBLIC_OPENBOT_WORKLOAD_CONTROL=http://127.0.0.1:<port>`, rồi chạy script với `--control=<port>`. Trên Android, chạy `adb reverse tcp:<port> tcp:<port>` trước. Chế độ này ghi frame bị chặn và wall time, không có CPU profile. `--startups-only` bỏ event storm. Với host nhiều agent, seed development profile bằng `bun run dev:seed --scale=agents:96`.
 
@@ -282,7 +282,7 @@ Release build không có inspector. Build với `EXPO_PUBLIC_OPENBOT_SCREEN_METR
 - Tệp mô hình: thời gian tải tệp speech model từ HuggingFace (`--platform=android` dùng lệnh tải Android).
 - Streaming: câu trả lời 300 từ ở 50 từ/giây qua event handler. Báo cáo có thời gian đến từ đầu và thời gian từ lúc từ cuối đến khi hiện.
 
-`--offline` mở chat khi host dừng; `--once` bỏ lần mở thứ hai. Dùng `--agents=`, `--channels=` để chọn chat và `--baseline=<earlier report>` để so. Kết quả ở `.openbot-build/mobile-chat-perf/<label>.json`.
+`--offline` mở chat khi host dừng; `--once` bỏ lần mở thứ hai. Dùng `--agents=`, `--channels=` để chọn chat và `--baseline=<earlier report>` để so. Kết quả ở `.boco-build/mobile-chat-perf/<label>.json`.
 
 ### Cache workspace: khởi động và nền
 
@@ -294,7 +294,7 @@ Probe đăng nhập app vào dịch vụ tài khoản không trả lời (`http:
 - Nền: thời gian ghi đầy đủ và ghi sau khi một chat đổi (`light`, `heavy`), cùng frame dài nhất khi ghi.
 - Đọc: thời gian đọc workspace đã lưu và mọi chat với cache object mới.
 
-Nó ghi `.openbot-build/mobile-workspace-cache-perf/<label>.json`. Dùng `--baseline=<earlier report>` để so. `scripts/mobile-workspace-cache-e2e.ts` kiểm tra nâng cấp và rollback tệp cache so với mã `main` và định dạng phát hành đầu.
+Nó ghi `.boco-build/mobile-workspace-cache-perf/<label>.json`. Dùng `--baseline=<earlier report>` để so. `scripts/mobile-workspace-cache-e2e.ts` kiểm tra nâng cấp và rollback tệp cache so với mã `main` và định dạng phát hành đầu.
 
 ### Lịch routine
 
@@ -303,7 +303,7 @@ Nó ghi `.openbot-build/mobile-workspace-cache-perf/<label>.json`. Dùng `--base
 - Với mỗi độ trễ trong `--latencies=` (mặc định `0,150,400` ms), nó mở màn hình `--runs=` lần (mặc định 3) với cache trống và một lần với cache. Độ trễ được cộng trước mỗi team request, nên mạng chậm tốn theo số round trip.
 - Báo cáo có thời gian đến khi routine hiện, thời gian đến khi mọi tuần tải xong, số team request, thời gian frame bị chặn và frame dài nhất trong lúc tải.
 
-Với host nhiều routine, seed bằng `bun run dev:seed --scale=agents:40,channels:10,routines:3`. Routine seed không active nên không bắt đầu lượt agent. Dùng `--baseline=<earlier report>` để so. Báo cáo ở `.openbot-build/mobile-routines-perf/<label>.json`.
+Với host nhiều routine, seed bằng `bun run dev:seed --scale=agents:40,channels:10,routines:3`. Routine seed không active nên không bắt đầu lượt agent. Dùng `--baseline=<earlier report>` để so. Báo cáo ở `.boco-build/mobile-routines-perf/<label>.json`.
 
 ## EAS
 
@@ -341,7 +341,7 @@ Thiết lập một lần:
 
 1. Trong cài đặt kho GitHub, tạo môi trường `release-ios`. Trong deployment branches và tags, chỉ chọn `main`.
 2. Thêm environment secret `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`. Expo token cần quyền truy cập dự án BO&CO sau khi dự án được tạo. Bí mật Apple là Key ID, Issuer ID và toàn bộ nội dung `.p8` của App Store Connect team API key có vai trò App Manager.
-3. Cấu hình iOS distribution certificate và provisioning profile trong EAS trước khi chạy CI. CI tải credential đó. Nếu hết hạn hoặc cần sửa, cập nhật tương tác qua EAS trước khi thử lại; upload API key không đưa vào bước build. Mỗi target có profile riêng: ứng dụng, `ExpoWidgetsTarget` (`run.boco.mobile.ExpoWidgetsTarget`), `OpenBotNotificationService` (`run.boco.mobile.NotificationService`, Notification Service Extension) và `expo-sharing-extension` (`run.boco.mobile.ShareExtension`, share extension). Mỗi extension cần App Group `group.run.boco.mobile`. Khi bản phát hành thêm target, thiết lập profile tương tác một lần (`bunx eas-cli credentials -p ios`) trước khi CI build. Giữ push key đã lưu; không để EAS tạo khóa mới.
+3. Cấu hình iOS distribution certificate và provisioning profile trong EAS trước khi chạy CI. CI tải credential đó. Nếu hết hạn hoặc cần sửa, cập nhật tương tác qua EAS trước khi thử lại; upload API key không đưa vào bước build. Mỗi target có profile riêng: ứng dụng, `ExpoWidgetsTarget` (`run.boco.mobile.ExpoWidgetsTarget`), `BocoNotificationService` (`run.boco.mobile.NotificationService`, Notification Service Extension) và `expo-sharing-extension` (`run.boco.mobile.ShareExtension`, share extension). Mỗi extension cần App Group `group.run.boco.mobile`. Khi bản phát hành thêm target, thiết lập profile tương tác một lần (`bunx eas-cli credentials -p ios`) trước khi CI build. Giữ push key đã lưu; không để EAS tạo khóa mới.
 4. Giữ biến OpenPanel trong EAS `production` với mức `Plain text` hoặc `Sensitive`. Biến `Secret` không có trong local build này. Không sao chép giá trị vào source.
 5. Đảm bảo App Store Connect có ứng dụng `run.boco.mobile` và nhóm TestFlight dự kiến.
 
@@ -684,7 +684,7 @@ chat on screen is not marked as read. A refresh sends no connection analytics.
   number of servers that loaded, or why the run did nothing (`Background refresh skipped: ...`). On
   iOS, the device log (subsystem `run.boco.mobile`, category `BackgroundRefresh`) shows when iOS
   started the task and when it ended.
-- Test on a device. iOS has no background tasks in the Simulator. Attach Xcode to `OpenBot`, put
+- Test on a device. iOS has no background tasks in the Simulator. Attach Xcode to `Boco`, put
   the app in the background and pause it. Select a thread that is not the main thread
   (`thread select <n>`): on the main thread the command does not return. Then run
   `e -l objc -- @import Foundation`, `e -l objc -- @import BackgroundTasks` and
@@ -717,7 +717,7 @@ start, and iOS suspends the app soon after the intent returns.
   runs the hidden intent Talk with Agent, which starts a voice conversation with that agent as Talk
   to Agent does. The message button of an agent runs the hidden intent Message Agent: it asks for
   the text and sends it to that agent as Send Message does, and the app does not open.
-- The waveform button of the "Ask your agent" Home Screen widget (`OpenBotAgentActions`) runs Talk
+- The waveform button of the "Ask your agent" Home Screen widget (`BocoAgentActions`) runs Talk
   with Agent for the agent of Settings > Shortcuts, so the app does not open. A widget button runs
   its intent in the widget extension, but iOS runs an `AudioRecordingIntent` or a
   `LiveActivityIntent` in the app when the app has an intent with the same name. So
@@ -753,7 +753,7 @@ start, and iOS suspends the app soon after the intent returns.
   (`protectedDataAvailable`). On a locked phone the call cannot start before the user opens the
   app. The server of a waiting shortcut call connects also in the background. The
   hold stops when the speech module opens its capture (notification
-  `run.openbot.voice.captureWillOpen`), when the start fails, or after 45 seconds; then it also ends
+  `run.boco.voice.captureWillOpen`), when the start fails, or after 45 seconds; then it also ends
   the Live Activity. Leftover activities end 30 seconds after the start when no call runs. Each
   JavaScript step of the start goes to the device log (category `VoiceIntent`) and to Settings >
   Support > Log. The open request also tells JavaScript whether the Live Activity and the microphone
@@ -963,7 +963,7 @@ bun run mobile:doctor
 
 `scripts/mobile-screen-open-e2e.ts` measures how fast screens open. It opens chat, agent info,
 Settings, Server Settings and the Hidden chats sheet N times from the agent list, and writes the
-p50 and p90 times to `.openbot-build/mobile-screen-open/<label>.json`. It drives the app through the
+p50 and p90 times to `.boco-build/mobile-screen-open/<label>.json`. It drives the app through the
 Metro inspector, so it needs no taps and no deep link prompts.
 
 The app records the times with the Expo Router performance marks
@@ -978,7 +978,7 @@ screen content commits. `paintMs` adds two animation frames.
 2. Sign in and open the agent list.
 3. Run `bun scripts/mobile-screen-open-e2e.ts --runs=20 --label=before`. Options: `--metro-port`,
    `--screens=chat,settings`, `--device`, `--agent-id`, `--agent-server-id` and `--server-id`.
-4. After a change, run it again with `--label=after --baseline=.openbot-build/mobile-screen-open/before.json`.
+4. After a change, run it again with `--label=after --baseline=.boco-build/mobile-screen-open/before.json`.
    The report then has the p50 and p90 differences.
 
 The first run of each screen is in `cold`. `warm` has the other runs. Compare runs on the same
@@ -996,7 +996,7 @@ Metro inspector. The probe has the same switch as the screen open probe and send
 - Event storms: it sends agent events (turn start, progress, reply text, turn end) for 1, 10 and 100
   agents through the same handler as the events from the server, and records the CPU time per event.
 
-It writes `.openbot-build/mobile-agent-load-perf/<label>.json` and one `.cpuprofile` file for each
+It writes `.boco-build/mobile-agent-load-perf/<label>.json` and one `.cpuprofile` file for each
 step. Use `--metro=<url>`, `--device=<inspector device name>` and `--baseline=<earlier report>`.
 
 A Release build has no inspector. Build it with `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` and
@@ -1025,7 +1025,7 @@ uses the same control channel. Build the app with `EXPO_PUBLIC_OPENBOT_SCREEN_ME
 
 `--offline` opens the chats with the host stopped, and `--once` skips the second open. Use
 `--agents=` and `--channels=` to choose the chats and `--baseline=<earlier report>` to compare.
-It writes `.openbot-build/mobile-chat-perf/<label>.json`.
+It writes `.boco-build/mobile-chat-perf/<label>.json`.
 
 ### Workspace cache: start and background
 
@@ -1049,7 +1049,7 @@ simulator or emulator that is signed out: the probe does not replace a real sess
   data), and the longest frame during each write.
 - Read: the time to read the saved workspace and all its chats with a new cache object.
 
-It writes `.openbot-build/mobile-workspace-cache-perf/<label>.json`. Use `--baseline=<earlier
+It writes `.boco-build/mobile-workspace-cache-perf/<label>.json`. Use `--baseline=<earlier
 report>` to compare. `scripts/mobile-workspace-cache-e2e.ts` checks the upgrade and rollback of the
 cache files against the code of `main` and of the first released format.
 
@@ -1069,7 +1069,7 @@ the probes above. Build the app with `EXPO_PUBLIC_OPENBOT_SCREEN_METRICS=1` and
 
 For a host with many routines, seed it with `bun run dev:seed --scale=agents:40,channels:10,routines:3`.
 The seeded routines are inactive, so they do not start agent turns. Use `--baseline=<earlier report>`
-to compare. It writes `.openbot-build/mobile-routines-perf/<label>.json`.
+to compare. It writes `.boco-build/mobile-routines-perf/<label>.json`.
 
 ## EAS
 
@@ -1133,7 +1133,7 @@ One-time setup:
    these existing credentials. If they expire or need repair, update them interactively through
    EAS before retrying; the upload API key is not passed to the build step. Each target has its own
    profile: the app, `ExpoWidgetsTarget` (`run.boco.mobile.ExpoWidgetsTarget`),
-   `OpenBotNotificationService` (`run.boco.mobile.NotificationService`, the Notification Service
+   `BocoNotificationService` (`run.boco.mobile.NotificationService`, the Notification Service
    Extension) and `expo-sharing-extension` (`run.boco.mobile.ShareExtension`, the share extension).
    Each extension needs the App Group `group.run.boco.mobile`. When a release adds a
    target, set up its profile interactively once (`bunx eas-cli credentials -p ios`) before CI builds
@@ -1307,7 +1307,7 @@ The APK is not public after the build. It becomes public when the version is mar
 2. `scripts/android-apk-release.ts stage` reads the package, the version and the build number in
    the file and checks its signature. It stops when the file is not that build.
 3. The script puts the file on the draft GitHub release `android-v<version>` as
-   `OpenBot-<version>.apk`. Only people who can write to the repository see a draft. A second build
+   `Boco-<version>.apk`. Only people who can write to the repository see a draft. A second build
    of a version replaces the file of the first. The release notes have the SHA-256 of the file and
    of the signing certificate.
 
@@ -1382,10 +1382,10 @@ has its own post and its own workflow (`docs/RELEASING.md#discord-announcement`)
 
 | Event | Title | Line under the title |
 | --- | --- | --- |
-| The first store | `OpenBot vx.y.z is out on iOS` | `The Android version comes out later.` |
-| The second store | `OpenBot vx.y.z is out on Android` | `It is already out on iOS.` |
-| Both stores in the same run | `OpenBot vx.y.z is out on iOS and Android` | none |
-| The other store skipped the version | `OpenBot vx.y.z is out on iOS` | none |
+| The first store | `Boco vx.y.z is out on iOS` | `The Android version comes out later.` |
+| The second store | `Boco vx.y.z is out on Android` | `It is already out on iOS.` |
+| Both stores in the same run | `Boco vx.y.z is out on iOS and Android` | none |
+| The other store skipped the version | `Boco vx.y.z is out on iOS` | none |
 
 The message mentions the `Mobile Release Pings` role, then has the title, the highlights, and one
 line of links to each store that has the version and to `Full Changelog`, the version on the Mobile
@@ -1415,7 +1415,7 @@ One-time setup:
 1. In GitHub repository settings, create the `release-mobile` environment. Under deployment branches
    and tags, select only the `main` branch.
 2. In Discord, open the settings of the announcement channel, then Integrations > Webhooks. Make a
-   webhook named `OpenBot` with the BO&CO icon. Add its URL as the environment secret
+   webhook named `Boco` with the BO&CO icon. Add its URL as the environment secret
    `DISCORD_MOBILE_RELEASE_WEBHOOK_URL`. It can be the same channel as the desktop post.
 3. In Discord, turn on Developer Mode, open Server Settings > Roles, right-click `Mobile Release Pings`
    and select Copy Role ID. Add the ID as the environment variable `DISCORD_MOBILE_RELEASE_ROLE_ID`.

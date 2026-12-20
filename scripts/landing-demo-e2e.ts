@@ -9,7 +9,7 @@ import { type Browser, chromium, type FrameLocator, type Page } from "playwright
 const logger = createOpenBotLogger("landing-demo-e2e");
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/landing-demo");
+const OUT = resolve(ROOT, ".boco-build/landing-demo");
 const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const browserExecutable = option("browser-executable");
 const givenOrigin = option("origin");

@@ -34,7 +34,7 @@ export function OpenBot101() {
         scenes. Each agent gets its own workspace, saved conversations and identity.
       </p>
       <p>
-        BO&CO saves conversations and application records in a local database called <code>openbot.db</code>. The files
+        BO&CO saves conversations and application records in a local database called <code>boco.db</code>. The files
         your agents create live in their workspace folders. The computer or server running BO&CO holds the main copy of
         this work. If you connect the mobile app, your phone also keeps an encrypted copy of recently loaded chats.
       </p>
@@ -210,7 +210,7 @@ export function OpenBot101() {
         through an encrypted relay. For this connection, Signal handles the setup.
       </p>
       <p>
-        OpenBot's account service stores account details, avatars, host configuration, memberships, invitations and
+        BO&CO's account service stores account details, avatars, host configuration, memberships, invitations and
         logical session records. Its database does not store the chats, files or commands sent through the connection to
         your BO&CO computer or server.
       </p>

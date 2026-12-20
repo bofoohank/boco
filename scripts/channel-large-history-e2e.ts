@@ -14,7 +14,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-large-history-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-large-history-e2e");
 const PERSON = { id: "member-e2e", name: "Owner" };
 const HISTORY_MESSAGES = 20_000;
 const SETTLED_TASKS = 3_000;

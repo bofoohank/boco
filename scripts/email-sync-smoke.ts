@@ -7,7 +7,7 @@ import { chromium, type Page } from "playwright-core";
 
 const STEP_TIMEOUT_MS = 150_000;
 const POLL_MS = 200;
-const REPORT_DIRECTORY = join(".openbot-build", "email-sync-smoke");
+const REPORT_DIRECTORY = join(".boco-build", "email-sync-smoke");
 
 interface Step {
   name: string;

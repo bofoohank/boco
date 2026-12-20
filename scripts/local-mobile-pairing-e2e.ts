@@ -12,7 +12,7 @@ import { LocalMobileGateway } from "../src/main/local-mobile-gateway";
 import { TeamStore } from "../src/main/team-store";
 
 const root = await mkdtemp(join(tmpdir(), "boco-local-pairing-"));
-const output = resolve(import.meta.dirname, "../.openbot-build/local-mobile-pairing-e2e/report.json");
+const output = resolve(import.meta.dirname, "../.boco-build/local-mobile-pairing-e2e/report.json");
 const checks: string[] = [];
 
 try {

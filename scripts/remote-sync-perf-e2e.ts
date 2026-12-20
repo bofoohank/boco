@@ -27,7 +27,7 @@ const runs = Number(argument("runs") ?? "5");
 assert.ok(Number.isInteger(runs) && runs >= 1, "--runs takes a whole number, 1 or more.");
 const label = argument("label") ?? "baseline";
 assert.match(label, /^\w[\w.-]*$/, "--label takes a folder name, not a path.");
-const OUT = resolve(ROOT, ".openbot-build", NAME, label);
+const OUT = resolve(ROOT, ".boco-build", NAME, label);
 const api = (argument("api") ?? "http://localhost:3100").replace(/\/$/, "");
 const clients = new Set((argument("clients") ?? "web,desktop").split(","));
 for (const client of clients)

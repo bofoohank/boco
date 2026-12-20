@@ -57,7 +57,7 @@ import { ProviderAccountsHost } from "../src/main/provider-accounts-host";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import { createAccountReloads } from "../src/renderer/src/features/agents/host-account-reloads";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-accounts-events-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-accounts-events-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };

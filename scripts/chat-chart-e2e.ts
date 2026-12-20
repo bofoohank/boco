@@ -15,7 +15,7 @@ import type { Locator, Page } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "./dev-automation/cdp-client";
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/chat-chart-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/chat-chart-e2e");
 const SEED_FILE = join(OUT, "seed.json");
 const WAIT_MS = 30_000;
 const HEADING = "Chart block check.";

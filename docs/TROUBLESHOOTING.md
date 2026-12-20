@@ -55,7 +55,7 @@ Voice runtime của AppImage x64 cần glibc 2.32 trở lên, ví dụ Ubuntu 22
 
 ## BO&CO chậm hoặc dừng do GPU trên Linux
 
-Trên Linux, BO&CO dùng GPU đến khi GPU lỗi trên máy. Nếu tiến trình GPU sập hoặc lần khởi động dừng trong 30 giây đầu, BO&CO ghi `gpu-crash.json` hoặc `gpu-start.json` vào `~/.config/BO&CO`. Khi có một trong các tệp này, BO&CO render bằng CPU. Lần khởi động dừng mà không sập, ví dụ bị kill hoặc mất điện, được thử GPU thêm một lần; dừng lần thứ hai liên tiếp sẽ tắt GPU. Bản cập nhật có Chromium mới thử GPU lại. BO&CO bỏ qua các tệp do OpenBot 0.75.0 trở xuống ghi vì các bản đó có thể ghi nhầm sau khởi động lại hoặc GPU reset. Tiến trình GPU khởi động lại sau khi mất GPU context, ví dụ sau sleep, không tính. Nó dừng khi BO&CO thoát hoặc máy tắt/khởi động lại cũng không tính. Máy chủ (`OPENBOT_SERVER=1` hoặc máy chủ được lưu trữ) luôn render bằng CPU và trình duyệt chạy WebGL trên CPU (SwiftShader) cho trang như Figma. Tiến trình GPU của máy chủ bắt đầu ngay bằng SwiftShader, không thử GPU vì màn hình ảo không có GPU. Nếu tiến trình GPU dừng 10 lần trong một phút, không tính lần mất context, máy chủ thoát rồi dịch vụ chạy lại. Tiến trình GPU sập trên máy chủ ghi `gpu-crash.json` và tắt WebGL ở lần khởi động sau. Chromium cũng render bằng CPU khi nó chặn GPU driver, ví dụ trong remote desktop.
+Trên Linux, BO&CO dùng GPU đến khi GPU lỗi trên máy. Nếu tiến trình GPU sập hoặc lần khởi động dừng trong 30 giây đầu, BO&CO ghi `gpu-crash.json` hoặc `gpu-start.json` vào `~/.config/BoCo`. Khi có một trong các tệp này, BO&CO render bằng CPU. Lần khởi động dừng mà không sập, ví dụ bị kill hoặc mất điện, được thử GPU thêm một lần; dừng lần thứ hai liên tiếp sẽ tắt GPU. Bản cập nhật có Chromium mới thử GPU lại. BO&CO bỏ qua các tệp do OpenBot 0.75.0 trở xuống ghi vì các bản đó có thể ghi nhầm sau khởi động lại hoặc GPU reset. Tiến trình GPU khởi động lại sau khi mất GPU context, ví dụ sau sleep, không tính. Nó dừng khi BO&CO thoát hoặc máy tắt/khởi động lại cũng không tính. Máy chủ (`OPENBOT_SERVER=1` hoặc máy chủ được lưu trữ) luôn render bằng CPU và trình duyệt chạy WebGL trên CPU (SwiftShader) cho trang như Figma. Tiến trình GPU của máy chủ bắt đầu ngay bằng SwiftShader, không thử GPU vì màn hình ảo không có GPU. Nếu tiến trình GPU dừng 10 lần trong một phút, không tính lần mất context, máy chủ thoát rồi dịch vụ chạy lại. Tiến trình GPU sập trên máy chủ ghi `gpu-crash.json` và tắt WebGL ở lần khởi động sau. Chromium cũng render bằng CPU khi nó chặn GPU driver, ví dụ trong remote desktop.
 
 Khi BO&CO render bằng CPU, hộp thoại và panel không làm mờ nền, avatar agent không chuyển động, đổi theme không có hiệu ứng quét và mép trên/dưới cuộc trò chuyện không mờ dần. Các hiệu ứng này dùng nhiều thời gian CPU nhất. Trình duyệt agent vẫn dùng WebGL trên CPU (SwiftShader), nên trang như CapCut và Figma vẫn mở.
 
@@ -119,7 +119,7 @@ Trước tiên thoát BO&CO rồi mở lại. Khi mở, BO&CO đưa cuộc trò 
 Nếu vẫn thiếu, thoát BO&CO rồi đọc tệp trực tiếp. Lệnh sau báo các cuộc trò chuyện chưa agent nào nhận và số tin nhắn chờ trong từng cuộc:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/BO&CO/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/BoCo/boco.db" \
   "SELECT t.thread_id, t.agent_id, (SELECT count(*) FROM projection_thread_messages m
      WHERE m.thread_id = t.thread_id) AS messages
    FROM projection_threads t
@@ -144,7 +144,7 @@ Nếu tổ chức có Meta app riêng đã được chấp thuận, hãy nhờ q
 ## BO&CO lại hiện thiết lập hoặc thiếu agent
 
 1. Kiểm tra bạn đang dùng cùng tài khoản máy tính và cùng máy chủ BO&CO như trước. Nếu dùng joined server, chọn máy chủ đó trong danh sách.
-2. Nếu agent vẫn thiếu, thoát BO&CO. Giữ nguyên dữ liệu ứng dụng và thư mục workspace. Không reset ứng dụng hoặc thay `openbot.db`. Chỉ thư mục workspace không thể khôi phục agent, chat và routine.
+2. Nếu agent vẫn thiếu, thoát BO&CO. Giữ nguyên dữ liệu ứng dụng và thư mục workspace. Không reset ứng dụng hoặc thay `boco.db`. Chỉ thư mục workspace không thể khôi phục agent, chat và routine.
 3. Trong `logs/main/main.log`, tìm `Loaded the local profile.` của lần mở bị ảnh hưởng. So với lần trước nếu có. `databaseAtStartup` cho biết tệp cơ sở dữ liệu có mặt, trống hay thiếu trước khi BO&CO mở. `unknown` nghĩa là kiểm tra lỗi. `setupCompleted` chỉ nói về lựa chọn thiết lập. `false` không có nghĩa cơ sở dữ liệu trống.
 4. Báo phiên bản ứng dụng, thời gian khởi động lại và các giá trị trong dòng nhật ký. Bản cũ có thể không có dòng này. Không đưa cơ sở dữ liệu, đường dẫn riêng, nhật ký đầy đủ hoặc văn bản chat vào báo cáo.
 
@@ -157,11 +157,11 @@ Không làm theo bước reset bên dưới và không chuyển thư mục. Cài
 Nếu bản hiện tại vẫn dừng, thoát BO&CO và đọc hồ sơ được nêu. Trên macOS:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/BO&CO/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/BoCo/boco.db" \
   "SELECT agent_json FROM projection_agents WHERE agent_id = '<id>';"
 ```
 
-Trên Windows, cùng tệp ở `%APPDATA%\BO&CO\openbot.db`. Báo trường được nêu cùng chi tiết bên dưới. Đầu ra có đường dẫn tệp của bạn, nên xem lại trước khi công bố.
+Trên Windows, cùng tệp ở `%APPDATA%\BoCo\boco.db`. Báo trường được nêu cùng chi tiết bên dưới. Đầu ra có đường dẫn tệp của bạn, nên xem lại trước khi công bố.
 
 ## BO&CO nhiều lần không mở
 
@@ -243,7 +243,7 @@ Quy tắc bao phủ đăng nhập, Signal và TURN relay. Nó không bao phủ �
 Thoát BO&CO trước khi chuyển dữ liệu. Để reset trạng thái ứng dụng và hồ sơ trình duyệt dùng chung nhưng giữ workspace agent, chuyển thư mục này đến nơi an toàn:
 
 ```text
-~/Library/Application Support/BO&CO
+~/Library/Application Support/BoCo
 ```
 
 Để reset cả workspace agent, tệp chuyển có quản lý và tệp tải xuống, chuyển thêm thư mục này:
@@ -266,7 +266,7 @@ Với lỗi trên ứng dụng iPhone hoặc Android, dùng [biểu mẫu lỗi 
 
 Không bao giờ công bố token, `~/.codex`, `~/.claude`, cuộc trò chuyện, tệp riêng tư, dữ liệu Electron hoặc chẩn đoán đầy đủ chưa xem lại.
 
-Khi ứng dụng desktop tự đóng, xem thư mục `logs` trong dữ liệu người dùng (`%APPDATA%\BO&CO\logs` trên Windows, `~/Library/Application Support/BO&CO/logs` trên macOS, `~/.config/BO&CO/logs` trên Linux):
+Khi ứng dụng desktop tự đóng, xem thư mục `logs` trong dữ liệu người dùng (`%APPDATA%\BoCo\logs` trên Windows, `~/Library/Application Support/BoCo/logs` trên macOS, `~/.config/BoCo/logs` trên Linux):
 
 - `main/main.log` có dòng `Quitting: <reason>.` khi BO&CO tự thoát hoặc được đóng.
 - `trace.ndjson` có dòng `exit` với cùng lý do và dòng `crash` cho từng renderer hoặc helper process bị dừng.
@@ -357,7 +357,7 @@ voice prompts show an error. Use a newer distribution. The arm64 AppImage needs 
 
 On Linux, BO&CO uses the GPU until the GPU fails on your computer. If the GPU process crashes, or a
 start stops in its first 30 seconds, BO&CO writes `gpu-crash.json` or `gpu-start.json` in
-`~/.config/BO&CO`. While one of these files is there, BO&CO renders on the CPU. A start that
+`~/.config/BoCo`. While one of these files is there, BO&CO renders on the CPU. A start that
 stops with no crash, for example a kill or a power loss, gets one more try with the GPU; a second
 stop in a row turns it off. An update with a new Chromium version tries the GPU again. BO&CO
 ignores these files when OpenBot 0.75.0 or earlier wrote them: those versions could write them by
@@ -505,7 +505,7 @@ If the chat is still missing, quit BO&CO and read the file directly. This report
 agent currently claims, and the number of messages waiting in each:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/BO&CO/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/BoCo/boco.db" \
   "SELECT t.thread_id, t.agent_id, (SELECT count(*) FROM projection_thread_messages m
      WHERE m.thread_id = t.thread_id) AS messages
    FROM projection_threads t
@@ -540,7 +540,7 @@ Do not post a sign-in link, code or access token in the issue.
 1. Check that you opened the same computer account and the same BO&CO server as before.
    If you used a joined server, select that server in the server list.
 2. If the agents are still missing, quit BO&CO. Keep the application data and workspace folders
-   intact. Do not reset the app or replace `openbot.db`. The workspace folders alone cannot restore
+   intact. Do not reset the app or replace `boco.db`. The workspace folders alone cannot restore
    the agents, chats and routines.
 3. In `logs/main/main.log`, find `Loaded the local profile.` for the affected start. Compare it
    with the previous start if available. `databaseAtStartup` tells you if the database file was
@@ -562,11 +562,11 @@ workspace, while a release from before that repair refuses to start over the sam
 If the current version still stops, quit BO&CO and read the profile it names. On macOS:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/BO&CO/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/BoCo/boco.db" \
   "SELECT agent_json FROM projection_agents WHERE agent_id = '<id>';"
 ```
 
-On Windows, the same file is at `%APPDATA%\BO&CO\openbot.db`.
+On Windows, the same file is at `%APPDATA%\BoCo\boco.db`.
 
 Report the field the message names, together with the details below. The output holds your own file
 paths, so review it before you publish it.
@@ -708,7 +708,7 @@ Quit BO&CO before moving data. To reset application state and the shared browser
 keeping agent workspaces, move this folder somewhere safe:
 
 ```text
-~/Library/Application Support/BO&CO
+~/Library/Application Support/BoCo
 ```
 
 To also reset agent workspaces, managed transfers, and downloads, move this folder as well:
@@ -747,8 +747,8 @@ Never publish tokens, `~/.codex`,
 `~/.claude`, conversations, private files, Electron user data, or full unreviewed diagnostics.
 
 When the desktop app closes by itself, look in the `logs` folder of its user data
-(`%APPDATA%\BO&CO\logs` on Windows, `~/Library/Application Support/BO&CO/logs` on macOS,
-`~/.config/BO&CO/logs` on Linux):
+(`%APPDATA%\BoCo\logs` on Windows, `~/Library/Application Support/BoCo/logs` on macOS,
+`~/.config/BoCo/logs` on Linux):
 
 - `main/main.log` has a `Quitting: <reason>.` line when BO&CO quit by itself or was closed.
 - `trace.ndjson` has an `exit` line with the same reason, and a `crash` line for each renderer or

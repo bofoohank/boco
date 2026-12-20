@@ -9,7 +9,7 @@ import { resolveCodexCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-prompt-trim-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-prompt-trim-e2e");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 

@@ -193,12 +193,12 @@ export const PAPERCLIP_COMPARISON: Comparison = {
     {
       question: "Is there a Paperclip cloud?",
       answer:
-        "Paperclip Cloud runs managed instances. You can join the waitlist for a beta invite or host Paperclip yourself. If you do not want to keep a computer on for BO&CO, a OpenBot hosted server starts at €30 or $36 with monthly billing.",
+        "Paperclip Cloud runs managed instances. You can join the waitlist for a beta invite or host Paperclip yourself. If you do not want to keep a computer on for BO&CO, a BO&CO hosted server starts at €30 or $36 with monthly billing.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a OpenBot hosted server, and connect from your laptop or phone. With Paperclip, run the server on a computer or a cloud host that stays on.",
+        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a BO&CO hosted server, and connect from your laptop or phone. With Paperclip, run the server on a computer or a cloud host that stays on.",
     },
     {
       question: "How much do BO&CO and Paperclip cost?",
@@ -212,7 +212,7 @@ export const PAPERCLIP_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Paperclip", url: "https://paperclip.ing/" },
     { label: "Paperclip on GitHub", url: PAPERCLIP_REPO },
     { label: "Paperclip license", url: `${PAPERCLIP_REPO}/blob/master/LICENSE` },

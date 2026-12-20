@@ -11,7 +11,7 @@ import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 import { once, until } from "./linux-above-apps-e2e";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "linux-above-apps-hyprland");
+const OUT = join(ROOT, ".boco-build", "linux-above-apps-hyprland");
 const SIGNATURE = "e2e_hyprland";
 const DISPLAY = ":97";
 const OVERLAY = "abc123";

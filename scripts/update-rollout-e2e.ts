@@ -36,7 +36,7 @@ import {
 
 const logger = createOpenBotLogger("update-rollout-e2e");
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/update-rollout-e2e");
+const OUT = join(ROOT, ".boco-build/update-rollout-e2e");
 const RELEASE_TAG = "v0.67.0";
 const VERSION = RELEASE_TAG.slice(1);
 const INSTALLS = 2000;

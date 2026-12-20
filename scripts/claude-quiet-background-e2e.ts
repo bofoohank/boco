@@ -14,7 +14,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-quiet-background-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-quiet-background-e2e");
 const REPORT = join(OUT, "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-quiet-background-"));
 const userData = join(root, "user-data");

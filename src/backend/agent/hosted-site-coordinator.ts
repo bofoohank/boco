@@ -228,7 +228,7 @@ export class HostedSiteCoordinator {
   }
 
   #requireHostedSites(): AgentHostedSites {
-    if (!this.#hostedSites) throw new Error("OpenBot site hosting is unavailable.");
+    if (!this.#hostedSites) throw new Error("BO&CO site hosting is unavailable.");
     return this.#hostedSites;
   }
 

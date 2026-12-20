@@ -26,7 +26,7 @@ import {
 } from "../src/backend/protocol";
 import { installFakeAgent, readJsonl, runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-workspace-bridge-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-workspace-bridge-tools-e2e");
 
 const BRIDGE_CALLS = [
   { toolCallId: "agy-title", title: "Run mcp_openbot_send_message", kind: "other" },

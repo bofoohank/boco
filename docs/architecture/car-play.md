@@ -80,7 +80,7 @@ build.
 
 ## Android Auto
 
-The Android app has a `CarAppService` (`OpenBotCarAppService`) in the templated messaging category
+The Android app has a `CarAppService` (`BocoCarAppService`) in the templated messaging category
 (`androidx.car.app.category.MESSAGING`, Car API level 7, Car App Library 1.7.0). Google marks this
 category experimental: Google Play permits it only on internal and closed testing tracks, and Android
 Auto shows the app on other phones only when its developer settings allow unknown sources. The Kotlin

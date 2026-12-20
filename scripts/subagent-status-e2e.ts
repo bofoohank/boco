@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { desktopAgentEventLevel } from "../src/main/desktop-notifications";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/subagent-status-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/subagent-status-e2e");
 const BACKGROUND_MS = 1_500;
 const root = await mkdtemp(join(tmpdir(), "openbot-subagent-status-"));
 const userData = join(root, "user-data");

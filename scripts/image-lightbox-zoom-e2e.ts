@@ -4,7 +4,7 @@ import { translateFor } from "@openbot/i18n";
 import type { Locator } from "playwright-core";
 import { ChannelClient, connectChannelE2e, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/image-lightbox-zoom-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/image-lightbox-zoom-e2e");
 const UI_WAIT_MS = 30_000;
 const IMAGE_NAME = "zoom-check.png";
 const IMAGE_WIDTH = 3200;

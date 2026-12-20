@@ -16,7 +16,7 @@ import {
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { migrateOpenBotDatabase } from "../src/backend/openbot-database-schema";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/migration-large-db");
+const OUT = resolve(import.meta.dirname, "../.boco-build/migration-large-db");
 const BIG_TABLES = ["orchestration_events", "provider_history_staging", "projection_thread_messages"] as const;
 const GIB = 1024 ** 3;
 
@@ -455,7 +455,7 @@ const base = join(OUT, "base.db");
 const stepped = join(OUT, "stepped.db");
 const oneStartDir = join(OUT, "one-start");
 mkdirSync(oneStartDir, { recursive: true });
-const oneStart = join(oneStartDir, "openbot.db");
+const oneStart = join(oneStartDir, "boco.db");
 const copy = (from: string, to: string) => copyFileSync(from, to, constants.COPYFILE_FICLONE);
 
 process.stderr.write(`Generating ${sizeGb} GB at schema ${fromVersion}...\n`);

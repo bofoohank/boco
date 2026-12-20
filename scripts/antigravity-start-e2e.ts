@@ -20,7 +20,7 @@ import {
 import { sweepProviderTemp } from "../src/backend/provider-temp";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-start-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-start-e2e");
 const WAIT_MS = 15_000;
 const SLOW_UNPACK_MS = 7_000;
 const FIRST_INSTALL_START_TIMEOUT_MS = 4_000;

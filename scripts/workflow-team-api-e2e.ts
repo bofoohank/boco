@@ -153,7 +153,7 @@ import { LibraryFoldersService } from "../src/main/library-folders-service";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import { createWorkflowFileExporter } from "../src/main/workflow-file-export";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-team-api-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-team-api-e2e");
 let sunraSignedIn = false;
 let mediaFileId = "e2e-media-file";
 const sharedFileAgents = new Map<string, string>();

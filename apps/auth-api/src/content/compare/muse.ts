@@ -206,7 +206,7 @@ export const MUSE_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. With BO&CO, run it on a desktop or a server that stays on, or on a OpenBot hosted server, and connect from your laptop or phone. Only that computer must stay on. Muse keeps working on its cloud computer after you close the app.",
+        "Yes, with both. With BO&CO, run it on a desktop or a server that stays on, or on a BO&CO hosted server, and connect from your laptop or phone. Only that computer must stay on. Muse keeps working on its cloud computer after you close the app.",
     },
     {
       question: "Can I use Muse in Europe?",
@@ -220,7 +220,7 @@ export const MUSE_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Meta: Introducing Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/" },
     {
       label: "Meta: Security and safety for AI agents, our approach with Muse",

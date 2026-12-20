@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, type Page } from "playwright-core";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/review-fixes-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/review-fixes-e2e");
 const storybook = process.argv.find((arg) => arg.startsWith("--storybook="))?.slice("--storybook=".length);
 assert.ok(storybook, "Pass --storybook=<url> with the URL that `bun run storybook` reports.");
 const cases: string[] = [];

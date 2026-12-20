@@ -38,7 +38,7 @@ type RunResult =
 
 const outputIndex = process.argv.indexOf("--output");
 const outputRoot = resolve(
-  (outputIndex >= 0 ? process.argv[outputIndex + 1] : undefined) ?? ".openbot-build/workspace-symlink-roots",
+  (outputIndex >= 0 ? process.argv[outputIndex + 1] : undefined) ?? ".boco-build/workspace-symlink-roots",
 );
 await mkdir(outputRoot, { recursive: true });
 const runRoot = await mkdtemp(join(outputRoot, "run-"));

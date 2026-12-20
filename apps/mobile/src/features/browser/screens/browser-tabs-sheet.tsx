@@ -14,13 +14,13 @@ import { selectionColorProps } from "@/shared/lib/selection-color";
 import { useText } from "@/shared/lib/text";
 import { MIRROR_IN_RTL } from "@/shared/lib/text-direction";
 import {
+  type BocoIcon,
   Check,
   ChevronLeft,
   ChevronRight,
   CircleX,
   Globe,
   Link2,
-  type OpenBotIcon,
   Plus,
   RotateCw,
   Share2,
@@ -279,7 +279,7 @@ function SheetTile({
   disabled,
   onPress,
 }: {
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   iconColor: string;
   label: string;
   disabled: boolean;

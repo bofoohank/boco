@@ -12,7 +12,7 @@ import {
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/usage-cache-hit-rate");
+const OUT = resolve(import.meta.dirname, "../.boco-build/usage-cache-hit-rate");
 const DAY_MS = 86_400_000;
 const DAYS = 20;
 const SAMPLES_PER_MODEL = 1500;

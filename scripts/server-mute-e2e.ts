@@ -17,7 +17,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/server-mute-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/server-mute-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const TRUSTED_SENDER = { senderFrame: { url: "openbot-app://app/index.html" } };
 const UNTRUSTED_SENDER = { senderFrame: { url: "https://example.com/" } };

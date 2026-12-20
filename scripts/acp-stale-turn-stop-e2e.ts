@@ -11,7 +11,7 @@ import type { AgentClient, DiagnosticOrigin } from "../src/backend/agent-client"
 import type { AgentCliInfo } from "../src/backend/cli";
 import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecoder } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-stale-turn-stop-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-stale-turn-stop-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-acp-stale-stop-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

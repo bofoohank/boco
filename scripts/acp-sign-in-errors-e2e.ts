@@ -6,7 +6,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { isGoogleLocalSignInPage, startAcpAuthentication } from "../src/backend/acp-sign-in";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-sign-in-errors-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-sign-in-errors-e2e");
 const TIMEOUT_MS = 1_500;
 
 const FAKE_AGENT = `

@@ -9,7 +9,7 @@ import WebSocket from "ws";
 import { ControlChannel } from "./mobile-probe-control";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-agent-load-perf");
+const OUT = join(ROOT, ".boco-build", "mobile-agent-load-perf");
 const APP_IDS = new Set(["run.boco.mobile", "run.boco.mobile.dev"]);
 const PROBE = "__openbotWorkload";
 const READY_TIMEOUT_MS = 180_000;

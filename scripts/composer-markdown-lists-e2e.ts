@@ -6,7 +6,7 @@ import { chromium, type Locator } from "playwright-core";
 import { mentionDraft } from "../apps/mobile/src/features/chat/model/chat-mentions";
 import { applyMarkdownListEdit, markdownListReturn } from "../apps/mobile/src/features/chat/model/composer-lists";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/composer-markdown-lists-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/composer-markdown-lists-e2e");
 const storybook = process.argv.find((arg) => arg.startsWith("--storybook="))?.slice("--storybook=".length);
 const browserExecutable = process.argv
   .find((arg) => arg.startsWith("--browser-executable="))

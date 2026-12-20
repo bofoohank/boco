@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-restart-retry-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/routine-restart-retry-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-routine-restart-retry-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

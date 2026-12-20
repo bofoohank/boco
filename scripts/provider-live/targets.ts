@@ -16,7 +16,7 @@ export const BENCH_ENV = "OPENBOT_PROVIDER_LIVE_BENCH";
 export const BENCH_TAG = "bench";
 
 export function profilePath(provider: LiveProvider): string {
-  const base = process.env.OPENBOT_PROVIDER_LIVE_DIR || join(PROJECT_ROOT, ".openbot-build", "provider-live");
+  const base = process.env.OPENBOT_PROVIDER_LIVE_DIR || join(PROJECT_ROOT, ".boco-build", "provider-live");
   return join(base, provider, "profile");
 }
 

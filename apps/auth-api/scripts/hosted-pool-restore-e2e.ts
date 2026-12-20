@@ -30,7 +30,7 @@ import {
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "hosted-pool-restore-e2e");
+const OUT = join(ROOT, ".boco-build", "hosted-pool-restore-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const ALERT_URL = "https://alerts.example/webhook";
 const OWNER = {

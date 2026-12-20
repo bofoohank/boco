@@ -22,6 +22,7 @@ import {
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Deferred, Effect, Result, Schema, Semaphore } from "effect";
@@ -130,7 +131,7 @@ const SESSION_START_LIMIT = 256;
 export type SessionStart = "loaded" | "reopened" | "resumed" | "routine-session" | ProviderSessionStartReason;
 
 type CodexToolApprovals = Array<[string, DynamicRecord]>;
-const SESSION_NAME_PREFIX = "OpenBot · ";
+const SESSION_NAME_PREFIX = "BO&CO · ";
 
 interface InstructionsFileInPrompt {
   fileName: PromptInstructionsFile["fileName"];
@@ -181,7 +182,7 @@ function codexKeepsHostedWebSearch(client: AgentClient): Effect.Effect<boolean> 
   return readCodexKeepsHostedWebSearch(client, providerCheckTimeoutMs(CODEX_ROUTE_READ_TIMEOUT_MS)).pipe(
     Effect.catch((failure) =>
       Effect.sync(() => {
-        logger.warn("Codex did not give its model route. OpenBot keeps the Codex web search.", {
+        logger.warn("Codex did not give its model route. BO&CO keeps the Codex web search.", {
           message: failure instanceof Error ? failure.message : String(failure),
         });
         return true;
@@ -235,6 +236,7 @@ export interface ThreadLifecycleOptions {
   computerUseInputRefused?: () => boolean;
   computerUseForegroundInput?: boolean;
   responseStyle?: () => ResponseStyle;
+  replyLocale?: () => TranslatedLocale;
   sharedInstructions?: () => HostSharedInstructions;
   memoryReview?: () => boolean;
   skillRevision?: () => boolean;
@@ -271,6 +273,7 @@ export class ThreadLifecycle {
   readonly #computerUseInputRefused: () => boolean;
   readonly #computerUseForegroundInput: boolean;
   readonly #responseStyle: () => ResponseStyle;
+  readonly #replyLocale: () => TranslatedLocale;
   readonly #sharedInstructions: () => HostSharedInstructions;
   readonly #memoryReview: () => boolean;
   readonly #skillRevision: () => boolean;
@@ -319,6 +322,7 @@ export class ThreadLifecycle {
     this.#computerUseInputRefused = options.computerUseInputRefused ?? (() => false);
     this.#computerUseForegroundInput = options.computerUseForegroundInput ?? false;
     this.#responseStyle = options.responseStyle ?? (() => DEFAULT_RESPONSE_STYLE);
+    this.#replyLocale = options.replyLocale ?? (() => "vi");
     this.#sharedInstructions = options.sharedInstructions ?? (() => EMPTY_HOST_SHARED_INSTRUCTIONS);
     this.#memoryReview = options.memoryReview ?? (() => false);
     this.#skillRevision = options.skillRevision ?? (() => false);
@@ -1181,6 +1185,7 @@ export class ThreadLifecycle {
             agent.name,
             agent.title,
             agent.description,
+            this.#replyLocale(),
             ...(workspaceAccessEnforced(agent) ? ["workspace"] : []),
             ...(folders.length ? [["folders", ...folders]] : []),
             ...(unwritable.length ? [["unwritable-folders", ...unwritable]] : []),
@@ -1422,6 +1427,7 @@ export class ThreadLifecycle {
       computerUseInputRefused: this.#computerUseInputRefused(),
       computerUseForegroundInput: this.#computerUseForegroundInput,
       responseStyle: this.#responseStyle(),
+      replyLocale: this.#replyLocale(),
       sharedInstructions: this.#sharedInstructions(),
       memoryReview: this.#memoryReview(),
       skillRevision: this.#skillRevision(),
@@ -1442,7 +1448,7 @@ export class ThreadLifecycle {
           ? codexDeferredMcpServers(mcpServers).map((config) => config.name)
           : client.provider === "opencode"
             ? openCodeMcpServers(mcpServers).map((config) => config.name)
-            : // Antigravity 1.5 leaves the tools over its schema budget out (#7427). OpenBot runs the
+            : // Antigravity 1.5 leaves the tools over its schema budget out (#7427). BO&CO runs the
               mcpToolsByToolCall
               ? mcpServers
                   .filter((config) => mcpFallbackRunsServer(config, agent))

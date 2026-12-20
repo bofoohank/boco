@@ -10,7 +10,7 @@ import { type AppServerNotification, getRecord, getString, isRecord, type Thread
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-steer-e2e");
 const TURN_TIMEOUT_MS = 20_000;
 
 interface LogEntry {

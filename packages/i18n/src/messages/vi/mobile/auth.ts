@@ -27,9 +27,6 @@ export const messages = {
   "mobile.auth.signIn.helpStep1": "1. Mở BO&CO trên máy tính của bạn.",
   "mobile.auth.signIn.helpStep2": "2. Truy cập Cài đặt → Kết nối di động.",
   "mobile.auth.signIn.helpStep3": "3. Chọn Thêm điện thoại rồi quét mã QR ở đây. Hai thiết bị cần cùng mạng riêng.",
-  "mobile.auth.signIn.helpEmail":
-    "Nếu bạn sử dụng BO&CO trong trình duyệt hoặc trên máy chủ, hãy nhấn Tiếp tục với email. Sử dụng email của tài khoản BO&CO của bạn.",
-  "mobile.auth.signIn.emailButton": "Tiếp tục bằng email",
   "mobile.auth.done.title": "Đã kết nối",
   "mobile.auth.done.body": "Điện thoại đã kết nối với máy tính.",
   "mobile.auth.email.title": "Đăng nhập bằng email",
@@ -81,10 +78,7 @@ export const messages = {
   "mobile.auth.error.sessionEnded": "Tài khoản của bạn đã kết thúc. Vui lòng đăng nhập lại.",
   "mobile.auth.error.connectionInProgress": "Một kết nối khác đang được thực hiện. Đợi cho nó kết thúc.",
   "mobile.auth.error.invalidCode": "Mã BO&CO Mobile Connect này không hợp lệ.",
-  "mobile.auth.error.codeOutdated": "Tạo một mã Mobile Connect mới trong ứng dụng desktop cập nhật.",
   "mobile.auth.error.alreadySignedIn": "Bạn đã đăng nhập. Vui lòng đăng xuất trước khi kết nối tài khoản khác.",
-  "mobile.auth.error.desktopUnreachable":
-    "BO&CO không thể kết nối với thiết bị desktop của bạn. Đảm bảo cả hai thiết bị đang trên cùng mạng Wi-Fi và cho phép truy cập mạng cục bộ.",
   "mobile.auth.error.accountServiceUnreachable":
     "BO&CO không thể kết nối với dịch vụ tài khoản của bạn. Kiểm tra kết nối và thử lại.",
   "mobile.auth.error.codeExpired": "Mã Mobile Connect này không hợp lệ hoặc đã hết hạn.",

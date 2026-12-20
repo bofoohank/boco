@@ -41,7 +41,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OPENBOT_TOOL_DEFINITIONS } from "../src/backend/openbot-tools";
 import type { RequestId } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/email-agent-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/email-agent-tools-e2e");
 const PAGE = 2;
 const SECRET = "e2e-mailbox-secret-71f3c9d2a8";
 const AGENT = "agent-1";

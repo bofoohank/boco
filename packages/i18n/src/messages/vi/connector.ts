@@ -69,7 +69,7 @@ export const messages = {
   "connector.dangerZone": "Vùng nguy hiểm",
   "connector.statusUnknown": "Không xác định",
   "connector.readFailed": "BO&CO không thể đọc trạng thái của kết nối này.",
-  "connector.slack.title": "chùng xuống",
+  "connector.slack.title": "Slack",
   "connector.slack.description":
     "Mọi người đề cập đến @OpenBot trong Slack hoặc gửi tin nhắn trực tiếp cho nó. Người điều phối Slack hỏi tác nhân phù hợp và trả lời.",
   "connector.slack.statusConnected": "Đã kết nối",
@@ -150,7 +150,7 @@ export const messages = {
     one: "Không gian làm việc {count} · Câu trả lời của Slack Orchestrator",
     other: "Không gian làm việc {count} · Câu trả lời của Slack Orchestrator",
   },
-  "connector.discord.title": "Bất hòa",
+  "connector.discord.title": "Discord",
   "connector.discord.description":
     "Mọi người đề cập đến @OpenBot trong kênh của máy chủ Discord. Discord Orchestrator hỏi tác nhân phù hợp và trả lời.",
   "connector.discord.statusConnected": "Đã kết nối",
@@ -162,10 +162,10 @@ export const messages = {
     other: "Máy chủ Discord {count} cần được chú ý",
   },
   "connector.discord.attentionDescription": "Trạng thái bên dưới cho biết phải làm gì.",
-  "connector.discord.connect": "Kết nối bất hòa",
+  "connector.discord.connect": "Kết nối Discord",
   "connector.discord.addAgent": "Thêm tác nhân",
   "connector.discord.actionFailed": "Discord không chấp nhận thay đổi",
-  "connector.discord.workspaceTitle": "Máy chủ bất hòa",
+  "connector.discord.workspaceTitle": "Máy chủ Discord",
   "connector.discord.workspaceDescription": "Đề cập đến @OpenBot trong một kênh. Trả lời BO&CO để tiếp tục.",
   "connector.discord.disconnectWorkspace": "Ngắt kết nối",
   "connector.discord.disconnectAllTitle": "Ngắt kết nối Discord",
@@ -180,14 +180,14 @@ export const messages = {
   "connector.discord.pause": "Tạm dừng",
   "connector.discord.resume": "Tiếp tục",
   "connector.discord.rowAction": "{action}: {name}",
-  "connector.discord.orchestratorTitle": "Tác nhân điều phối bất hòa",
+  "connector.discord.orchestratorTitle": "Tác nhân điều phối Discord",
   "connector.discord.orchestratorDescription":
     "tác nhân này nhận được mọi yêu cầu từ Discord. Nó tự trả lời những câu hỏi ngắn, giao công việc khác cho tác nhân phù hợp và trả lời bằng câu trả lời trong kênh.",
   "connector.discord.orchestratorNone": "Chưa có tác nhân nào trả lời",
   "connector.discord.orchestratorNoneDescription":
     "Thêm Discord Orchestrator hoặc Discord sẽ không nhận được câu trả lời.",
   "connector.discord.channelsNote": "BO&CO xem các kênh mà vai trò của nó có thể xem.",
-  "connector.discord.stepWorkspace": "Máy chủ bất hòa",
+  "connector.discord.stepWorkspace": "Máy chủ Discord",
   "connector.discord.stepAgent": "Tác nhân",
   "connector.discord.connectTitle": "Kết nối máy chủ Discord",
   "connector.discord.connectDescription": "BO&CO thêm một bot có tên BO&CO vào máy chủ Discord.",
@@ -195,11 +195,11 @@ export const messages = {
   "connector.discord.connectStepAllow": "Chọn máy chủ, sau đó ủy quyền",
   "connector.discord.connectStepReturn": "Hộp thoại này tiếp tục khi Discord hoàn tất",
   "connector.discord.connectInDiscord": "Kết nối trong Discord",
-  "connector.discord.connectWaiting": "Chờ đợi sự bất hòa. Hoàn tất việc ủy ​​quyền trong trình duyệt của bạn.",
+  "connector.discord.connectWaiting": "Đang chờ Discord. Hoàn tất việc cấp quyền trong trình duyệt của bạn.",
   "connector.discord.agentStepTitle": "Thêm tác nhân điều phối Discord",
   "connector.discord.agentStepDescription":
     "Tác nhân mới này trả lời mọi thứ mà mọi người gửi tới @OpenBot trong {workspace}.",
-  "connector.discord.orchestratorName": "Tác nhân điều phối bất hòa",
+  "connector.discord.orchestratorName": "Tác nhân điều phối Discord",
   "connector.discord.orchestratorRole": "Câu trả lời trong Discord và hỏi nhóm",
   "connector.discord.orchestratorDoesReceive": "Nhận mọi yêu cầu Discord trước tiên",
   "connector.discord.orchestratorDoesDelegate": "Giao từng nhiệm vụ cho tác nhân phù hợp nhất",
@@ -243,7 +243,7 @@ export const messages = {
   "connector.discord.accessRoleDeleted": "{role} (đã xóa)",
   "connector.discord.accessSave": "Lưu",
   "connector.discord.accessHostUpdate": "Cập nhật BO&CO trên {host} để chọn vai trò.",
-  "connector.telegram.title": "điện tín",
+  "connector.telegram.title": "Telegram",
   "connector.telegram.description":
     "Thêm bot BO&CO vào nhóm Telegram hoặc mở cuộc trò chuyện trực tiếp với nhóm đó. Tác nhân điều phối Telegram hỏi tác nhân phù hợp và câu trả lời.",
   "connector.telegram.statusConnected": "Đã kết nối",
@@ -349,7 +349,7 @@ export const messages = {
   "connector.whatsapp.connect": "Liên kết WhatsApp",
   "connector.whatsapp.addAgent": "Thêm tác nhân",
   "connector.whatsapp.actionFailed": "WhatsApp không chấp nhận thay đổi",
-  "connector.whatsapp.numbersTitle": "số",
+  "connector.whatsapp.numbersTitle": "Số",
   "connector.whatsapp.linkNumber": "Liên kết một số",
   "connector.whatsapp.ownNumberNote":
     "Cuộc trò chuyện “Nhắn tin cho chính bạn” của bạn và những người bạn cho phép tiếp cận BO&CO.",
@@ -464,7 +464,7 @@ export const messages = {
   },
   "connector.whatsappAgent.connect": "Kết nối WhatsApp",
   "connector.whatsappAgent.addKey": "Thêm tác nhân",
-  "connector.whatsappAgent.chatsTitle": "tác nhân trong WhatsApp",
+  "connector.whatsappAgent.chatsTitle": "Tác nhân trong WhatsApp",
   "connector.whatsappAgent.rowNote": "Câu trả lời của {agent} trong cuộc trò chuyện WhatsApp của bạn.",
   "connector.whatsappAgent.rowNoAgent":
     "Không có tác nhân BO&CO nào trả lời cuộc trò chuyện này. Kết nối lại chìa khóa với một tác nhân.",
@@ -526,13 +526,13 @@ export const messages = {
   "connector.whatsapp.requestDetail": "Mã {code} · {number}",
   "connector.whatsapp.approve": "Phê duyệt",
   "connector.whatsapp.deny": "Từ chối",
-  "connector.onePassword.title": "1Mật khẩu",
+  "connector.onePassword.title": "1Password",
   "connector.onePassword.description":
     "Chia sẻ kho 1Password chuyên dụng với BO&CO thông qua tài khoản dịch vụ để các tác nhân có thể đăng nhập vào các trang web trong trình duyệt BO&CO.",
   "connector.onePassword.howItWorks":
     "Việc kết nối sẽ thiết lập một kho tiền “Shared with BO&CO” trong tài khoản 1Password của bạn và một tài khoản dịch vụ chỉ có thể đọc kho tiền đó. BO&CO điền thông tin đăng nhập đã lưu vào trình duyệt của nó trên máy tính này, vì vậy chỉ những mục bạn di chuyển vào kho tiền đó mới được chia sẻ. tác nhân không bao giờ nhìn thấy mật khẩu.",
   "connector.onePassword.connect": "Kết nối 1Password",
-  "connector.onePassword.setupTitle": "thiết lập",
+  "connector.onePassword.setupTitle": "Thiết lập",
   "connector.onePassword.stepCliTitle": "Cài đặt CLI 1Password",
   "connector.onePassword.stepCliChecking": "Đang tìm CLI 1Password trên máy tính này",
   "connector.onePassword.stepCliInstalling": "Tải xuống 1Password CLI từ 1Password",
@@ -617,7 +617,7 @@ export const messages = {
   "connector.bitwarden.clientSecret": "Khóa API client_secret",
   "connector.bitwarden.masterPassword": "Mật khẩu chính",
   "connector.bitwarden.connecting": "Đang kết nối",
-  "connector.protonPass.title": "Đèo Proton",
+  "connector.protonPass.title": "Proton Pass",
   "connector.protonPass.description":
     "Cho phép các tác nhân đăng nhập vào các trang web bằng thông tin đăng nhập trong kho Proton Pass được chia sẻ.",
   "connector.protonPass.descriptionHost":
@@ -627,7 +627,7 @@ export const messages = {
   "connector.protonPass.useKey": "Sử dụng khóa truy cập",
   "connector.protonPass.keyLabel": "Phím truy cập",
   "connector.protonPass.keyPlaceholder": "pst_…",
-  "connector.protonPass.setupTitle": "thiết lập",
+  "connector.protonPass.setupTitle": "Thiết lập",
   "connector.protonPass.setupDescription":
     "Connect sẽ mở đăng nhập Proton trong trình duyệt của bạn. Sau đó BO&CO tạo kho tiền chung và chỉ giữ khóa chỉ đọc cho nó.",
   "connector.protonPass.setupDescriptionHost":

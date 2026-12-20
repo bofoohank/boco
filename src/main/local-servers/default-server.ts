@@ -72,7 +72,7 @@ function recoveryPath(path: string, recovery: Recovery): string {
 
 function requiredFile(key: string): boolean {
   return (
-    key === "openbot.db" ||
+    key === "boco.db" ||
     key === TEAM_STORE_FILE ||
     key === LEGACY_TEAM_STORE_FILE ||
     key.startsWith("Agents/") ||
@@ -133,10 +133,10 @@ export class DefaultServer {
     const { userData, home, serverFiles } = this.#options;
     const files = new Map<string, string>();
     for (const name of [
-      "openbot.db",
-      "openbot.db-wal",
-      "openbot.db-shm",
-      "openbot.db-journal",
+      "boco.db",
+      "boco.db-wal",
+      "boco.db-shm",
+      "boco.db-journal",
       "bots.json",
       "mailbox.json",
       "legacy-backup-v1",
@@ -195,7 +195,7 @@ export class DefaultServer {
       }
       yield* remoteDecode(authorize);
       const host = serverId ? { accountId: owner.id, serverId } : null;
-      if (!identities["openbot.db"]) return yield* new RemoteWorkflowError({ cause: conflict() });
+      if (!identities["boco.db"]) return yield* new RemoteWorkflowError({ cause: conflict() });
       yield* this.#save({
         version: 1,
         host,
@@ -324,7 +324,7 @@ export class DefaultServer {
       }
       for (const [key, path] of files)
         if (
-          (key.startsWith("openbot.db") || key === TEAM_STORE_FILE || key === LEGACY_TEAM_STORE_FILE) &&
+          (key.startsWith("boco.db") || key === TEAM_STORE_FILE || key === LEGACY_TEAM_STORE_FILE) &&
           !recovery.identities[key] &&
           (await fileIdentity(path, true))
         )

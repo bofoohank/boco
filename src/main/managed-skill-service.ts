@@ -245,6 +245,7 @@ export const listManagedSkillsForChat = Effect.fn("ManagedSkill.listForChat")(fu
     yield* verifySafeDirectory(root, directory);
     for (const entry of yield* managedIO(() => readdir(directory, { withFileTypes: true }))) {
       if (!entry.isDirectory()) continue;
+      if (entry.name === MANAGED_SKILL_SLUG) continue;
       yield* Effect.gen(function* () {
         const folder = join(directory, entry.name);
         yield* verifySafeDirectory(root, folder);

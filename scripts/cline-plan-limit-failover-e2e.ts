@@ -10,7 +10,7 @@ import { CLINE_RECOMMENDED_MODELS_URL } from "../src/backend/cline-free-models";
 import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/cline-plan-limit-failover-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/cline-plan-limit-failover-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-cline-plan-limit-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

@@ -12,6 +12,7 @@ import { appPort } from "../../app-port";
 import { type AgentSkillCalls, agentSkillCalls, type SkillsPort, skillsPort } from "../../skills-port";
 
 export interface MarketplaceCalls {
+  localPlugins?: SkillsPort["localPlugins"] | undefined;
   skills: Pick<SkillsPort["skills"], "get" | "getBySlug" | "list">;
   pluginCatalog: () => Promise<PluginCatalog | null>;
   agents: Pick<SkillsPort["marketplaceAgents"], "get" | "getListing" | "list">;
@@ -57,6 +58,7 @@ export interface MarketplaceSignInRelay {
 export function desktopMarketplaceCalls(): MarketplaceCalls {
   const port = skillsPort();
   return {
+    localPlugins: port.localPlugins,
     skills: port.skills,
     pluginCatalog: () => port.skills.pluginCatalog(),
     agents: port.marketplaceAgents,

@@ -22,7 +22,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/user-answer-turn-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/user-answer-turn-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const EVENT_DEADLINE_MS = 20_000;

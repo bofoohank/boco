@@ -7,7 +7,7 @@ import { argument, connectChannelE2e, writeReport } from "./channel-e2e-support"
 import { seedMessageId as messageId, readSeed, SEED_FILE, type Seed } from "./pinned-message-e2e-seed";
 
 const NAME = "pinned-message-jump-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const MESSAGE_COUNT = 50_000;
 const THREAD_TITLE = "Pin timing 50k";
 const UI_WAIT_MS = 15_000;

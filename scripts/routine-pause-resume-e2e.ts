@@ -19,7 +19,7 @@ import { RoutineTimer } from "../src/backend/routine-timer";
 import { parseCreateRoutine, parseUpdateRoutine } from "../src/main/ipc/agent-inputs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "routine-pause-resume-e2e");
+const OUT = join(ROOT, ".boco-build", "routine-pause-resume-e2e");
 const STEP_DEADLINE_MS = 15_000;
 const DAY = "2031-03-03";
 const at = (time: string) => new Date(`${DAY}T${time}:00.000Z`);

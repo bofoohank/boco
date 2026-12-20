@@ -1,4 +1,4 @@
-import type { OpenBotIcon } from "@/shared/ui/icons";
+import type { BocoIcon } from "@/shared/ui/icons";
 
 interface GlassTiming {
   appearDelay?: number;
@@ -12,7 +12,7 @@ export interface OnboardingPrimaryButtonProps extends GlassTiming {
 }
 
 export interface OnboardingIconButtonProps extends GlassTiming {
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -22,7 +22,7 @@ export interface OnboardingIconButtonProps extends GlassTiming {
 export interface OnboardingPillButtonProps extends GlassTiming {
   label: string;
   onPress: () => void;
-  icon?: OpenBotIcon;
+  icon?: BocoIcon;
   disabled?: boolean;
   selected?: boolean;
   color?: string;

@@ -9,7 +9,7 @@ import { isRecord } from "../src/backend/protocol";
 import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/kimi-code-carry-over-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/kimi-code-carry-over-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-kimi-code-carry-over-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

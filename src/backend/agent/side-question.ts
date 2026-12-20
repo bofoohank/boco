@@ -11,8 +11,9 @@ import {
   type HostSharedInstructions,
   ROUTINE_QUIET_ANSWER_ITEM_TYPE,
 } from "@openbot/contracts/ipc";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { instructionsFileSection, sharedInstructionsSection, tagSafe } from "./developer-instructions";
-import { openBotSideQuestionPersonality } from "./openbot-personality";
+import { appReplyLanguageRule, openBotSideQuestionPersonality } from "./openbot-personality";
 import type { PromptInstructionsFile } from "./workspace-instructions";
 
 export const SIDE_QUESTION_CHAT_MESSAGES = 60;
@@ -81,6 +82,7 @@ export function sideQuestionPrompt(
   input: AskSideQuestionInput,
   instructionsFile?: PromptInstructionsFile | null,
   sharedInstructions?: HostSharedInstructions,
+  replyLocale: TranslatedLocale = "vi",
 ): string {
   const earlier = earlierTurns(input);
   return [
@@ -101,5 +103,6 @@ export function sideQuestionPrompt(
     "<side_question>",
     promptJson(input.question),
     "</side_question>",
+    appReplyLanguageRule(replyLocale),
   ].join("\n");
 }

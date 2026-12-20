@@ -14,7 +14,7 @@ import { ServerSetupPage } from "../src/main/server-setup-page";
 
 const logger = createOpenBotLogger("server-setup-page-e2e");
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/server-setup-page-e2e");
+const OUT = resolve(ROOT, ".boco-build/server-setup-page-e2e");
 const browserExecutable = process.argv.find((value) => value.startsWith("--browser-executable="))?.split("=")[1];
 const rendererRoot = resolve(
   process.argv.find((value) => value.startsWith("--renderer="))?.split("=")[1] ?? join(ROOT, "out/renderer"),

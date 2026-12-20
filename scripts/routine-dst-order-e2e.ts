@@ -159,7 +159,7 @@ const cases: ScheduleCase[] = [
   },
 ];
 
-const artifactDirectory = resolve(dirname(import.meta.filename), "../.openbot-build");
+const artifactDirectory = resolve(dirname(import.meta.filename), "../.boco-build");
 const temporaryDirectory = await mkdtemp(join(tmpdir(), "openbot-routine-dst-order-"));
 const database = new OpenBotDatabase(temporaryDirectory);
 const results: {

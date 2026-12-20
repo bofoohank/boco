@@ -5,16 +5,7 @@ import { View } from "react-native";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { RowIcon } from "@/features/settings/components/settings-row-icon";
 import { useText } from "@/shared/lib/text";
-import {
-  ArrowDown,
-  ArrowUp,
-  CreditCard,
-  Gift,
-  Hourglass,
-  type OpenBotIcon,
-  RotateCcw,
-  Sparkles,
-} from "@/shared/ui/icons";
+import { ArrowDown, ArrowUp, type BocoIcon, CreditCard, Gift, Hourglass, RotateCcw, Sparkles } from "@/shared/ui/icons";
 
 const STATUS_TEXT = {
   running: "mobile.settings.credits.activity.running",
@@ -50,7 +41,7 @@ function activityDays(entries: readonly CreditActivityEntry[]): ActivityDay[] {
   return days;
 }
 
-function activityIcon(entry: CreditActivityEntry): OpenBotIcon {
+function activityIcon(entry: CreditActivityEntry): BocoIcon {
   switch (entry.kind) {
     case "generation":
       return Sparkles;

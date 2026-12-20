@@ -19,7 +19,7 @@ import { Effect } from "effect";
 import { startAcpAuthentication } from "../src/backend/acp-sign-in";
 import { SignInRelayHost } from "../src/main/sign-in-relay-host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/devin-sign-in-relay-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/devin-sign-in-relay-e2e");
 const MEMBER = "member-1";
 
 const FAKE_AGENT = `

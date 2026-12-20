@@ -11,7 +11,7 @@ import {
 } from "../src/main/stuck-setup-restart";
 
 const logger = createOpenBotLogger("hosted-stuck-setup-restart-e2e");
-const OUT = resolve(import.meta.dirname, "../.openbot-build/hosted-stuck-setup-restart-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/hosted-stuck-setup-restart-e2e");
 const SERVICE_UNIT = resolve(import.meta.dirname, "hosting/openbot.service");
 const BOOT_ID_PATH = resolve(OUT, "boot_id");
 const DELAY_MS = 50;

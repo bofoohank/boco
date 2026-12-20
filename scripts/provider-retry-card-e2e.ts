@@ -13,7 +13,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 
 const phase = process.argv[2] === "after" ? "after" : "before";
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-retry-card");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-retry-card");
 const root = await mkdtemp(join(tmpdir(), "openbot-provider-retry-card-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

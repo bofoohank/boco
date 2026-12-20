@@ -505,7 +505,7 @@ The host sends no file bytes inline in binary frames (`inline-file-binary-v1` is
 removes most of the base64 overhead of an inline file. The direct WebSocket of `/v1/events`
 negotiates permessage-deflate (`src/main/team-api/websocket-compression.ts`: messages of 1024 bytes
 or more, level 3, 10 parallel jobs). `scripts/wire-bwr-bench.ts` measures the saved bytes and writes
-`.openbot-build/wire-bwr-bench/report.json`.
+`.boco-build/wire-bwr-bench/report.json`.
 
 ### Server safe mode
 

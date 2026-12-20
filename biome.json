@@ -31,7 +31,7 @@
       "!tools/biome/anti-slop",
       "!tools/ui-foundation/fixtures",
       "!!coverage",
-      "!!.openbot-build",
+      "!!.boco-build",
       "!!scripts/provider-live/.e2e",
       "!!Agents",
       "!!Bots",

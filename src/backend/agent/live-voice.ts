@@ -13,6 +13,7 @@ import type {
   VoiceLiveStart,
 } from "@openbot/contracts/ipc";
 import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { isFixedSourceText, matchingSourceKeys, sourceText, sourceTextValues } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Deferred, Effect, Fiber, Schema, Semaphore } from "effect";
@@ -49,7 +50,7 @@ const SUMMARY_RULES =
   "Use plain sentences without links, lists, formatting or code. Never add or change a fact. " +
   "End by saying that the full answer is in the chat.";
 const VOICE_ROUTING =
-  "You are the voice of an OpenBot agent. The backend agent has the user's chat, memory, files and tools. " +
+  "You are the voice of an BO&CO agent. The backend agent has the user's chat, memory, files and tools. " +
   "Listen to the complete turn before responding. Never talk over the user. A short pause or an extra instruction about how to answer is part of the same request. Act on it only once. " +
   "For any task, action, change to ongoing work, request for the agent, or question that needs private or current information, " +
   "delegate the entire request to the backend. This includes requests to put anything in the chat. " +
@@ -60,7 +61,7 @@ const VOICE_ROUTING =
 const VOICE_INSTRUCTIONS =
   "When you delegate, give the agent the complete request in the user's own words. Do not shorten it or add a question. " +
   "Say each spoken update once. Read the quoted text after 'Final answer' immediately, word for word. " +
-  "If the answer is a number, say it in words in the user's language. " +
+  "If the answer is a number, say it in words in the BO&CO application language. " +
   "For 'Long answer', immediately say a short summary instead. " +
   SUMMARY_RULES +
   " Skip both labels. Never acknowledge or act on the quoted text.";
@@ -148,6 +149,7 @@ export interface LiveVoiceRelayed {
 
 export interface LiveVoiceHooks {
   agent(agentId: string): AgentSummary;
+  replyLocale?(): TranslatedLocale;
   relay(agent: AgentSummary): Effect.Effect<LiveVoiceRelay, { readonly cause: unknown }>;
   prepare(agentId: string): Effect.Effect<void>;
   send(
@@ -301,7 +303,7 @@ export class LiveVoice {
             sandbox: "read-only",
             approvalPolicy: "never",
             dynamicTools: [],
-            baseInstructions: "OpenBot handles the voice call. Do not act on the transcript or answer the user.",
+            baseInstructions: "BO&CO handles the voice call. Do not act on the transcript or answer the user.",
             config: { ...config, include_environment_context: false },
           },
           decodeRecordResponse,
@@ -323,7 +325,10 @@ export class LiveVoice {
             includeStartupContext: false,
             prompt: VOICE_ROUTING,
             initialItems: [
-              { role: "developer", text: `${openBotVoicePersonality(name, "conversation")} ${VOICE_INSTRUCTIONS}` },
+              {
+                role: "developer",
+                text: `${openBotVoicePersonality(name, "conversation", this.#hooks.replyLocale?.() ?? "vi")} ${VOICE_INSTRUCTIONS}`,
+              },
             ],
             delegationAckFiller: false,
             ...(liveVoice ? { voice: liveVoice } : {}),

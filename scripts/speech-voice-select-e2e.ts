@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/speech-voice-select-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/speech-voice-select-e2e");
 const t = translateFor("en");
 
 const instances = readDevInstanceRecords().filter(

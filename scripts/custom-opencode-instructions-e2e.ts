@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type AgentProviderId, type AgentSummary, DEFAULT_AGENT_DEFAULTS } from "@openbot/contracts/ipc";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { developerInstructions } from "../src/backend/agent/developer-instructions";
 import type { AgentClient } from "../src/backend/agent-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -10,7 +11,7 @@ import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { CustomAgentStore } from "../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/custom-opencode-instructions-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/custom-opencode-instructions-e2e");
 const EXECUTE_RULE = 'run each other tool as tools.openbot.tool_call({ name: "openbot.create_agent"';
 const OWN_TOOLS_RULE = "Call OpenCode's own tools, such as websearch and shell, directly, never inside execute.";
 
@@ -24,6 +25,7 @@ interface AgentResult {
   openCodeExecute: boolean;
   sentExecuteRule: boolean;
   sentOwnToolsRule: boolean;
+  sentVietnameseReplyRule: boolean;
   turnStatus: string | null;
 }
 
@@ -44,7 +46,13 @@ const report: Report = { passed: false, agents: {} };
 const clients: AgentClient[] = [];
 const root = await mkdtemp(join(tmpdir(), "openbot-custom-opencode-instructions-e2e-"));
 
-function instructionsFor(provider: AgentProviderId, model: string, workspace: string, openCodeExecute: boolean) {
+function instructionsFor(
+  provider: AgentProviderId,
+  model: string,
+  workspace: string,
+  openCodeExecute: boolean,
+  replyLocale: TranslatedLocale = "vi",
+) {
   const agent: AgentSummary = {
     id: "agent-1",
     name: "Tester",
@@ -72,6 +80,7 @@ function instructionsFor(provider: AgentProviderId, model: string, workspace: st
     sectionTeammates: null,
     homeSkills: [],
     openCodeExecute,
+    replyLocale,
   });
 }
 
@@ -124,6 +133,8 @@ try {
       openCodeExecute,
       sentExecuteRule: sent?.instructionsText?.includes(EXECUTE_RULE) === true,
       sentOwnToolsRule: sent?.instructionsText?.includes(OWN_TOOLS_RULE) === true,
+      sentVietnameseReplyRule:
+        sent?.instructionsText?.includes("The BO&CO application language is Vietnamese (vi).") === true,
       turnStatus: turn.status,
     };
     assert.equal(turn.error, null, `The turn of ${id} failed: ${turn.error}`);
@@ -133,16 +144,21 @@ try {
   const builtIn = instructionsFor("opencode", "spark/agent-model", workspace, false);
   report.builtInExecuteRule = builtIn.includes(EXECUTE_RULE);
   report.builtInOwnToolsRule = builtIn.includes(OWN_TOOLS_RULE);
+  const english = instructionsFor("opencode", "spark/agent-model", workspace, false, "en");
 
   const opencode = report.agents["my-opencode"];
   const other = report.agents["my-coder"];
   assert.ok(opencode?.openCodeExecute, "A custom agent whose command is opencode must get the OpenCode flavor.");
   assert.ok(opencode.sentExecuteRule, "The opencode custom agent must get the execute rule.");
   assert.ok(opencode.sentOwnToolsRule, "The opencode custom agent must get the rule for OpenCode's own tools.");
+  assert.ok(opencode.sentVietnameseReplyRule, "The custom agent must receive the selected Vietnamese reply language.");
   assert.equal(other?.openCodeExecute, false, "A custom agent with another command must not get the OpenCode flavor.");
   assert.equal(other.sentExecuteRule, false, "A custom agent with another command must not get the execute rule.");
+  assert.ok(other.sentVietnameseReplyRule, "All custom agents must receive the selected reply language.");
   assert.ok(report.builtInExecuteRule, "The built-in OpenCode agent must keep the execute rule.");
   assert.equal(report.builtInOwnToolsRule, false, "The built-in OpenCode text must not change.");
+  assert.ok(english.includes("The BO&CO application language is English (en)."));
+  assert.ok(!english.includes("The BO&CO application language is Vietnamese (vi)."));
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

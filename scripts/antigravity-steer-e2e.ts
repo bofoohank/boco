@@ -8,7 +8,7 @@ import { type AppServerNotification, getRecord, getString, isRecord } from "../s
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-steer-e2e");
 const TURN_TIMEOUT_MS = 60_000;
 const EXPLANATION = "Here is the full plan for the release.";
 const COMMAND_ANSWER = "The build finished: 42 files.";

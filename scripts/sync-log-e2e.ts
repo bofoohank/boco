@@ -70,7 +70,7 @@ import type { TeamApiAgentAccess, TeamApiBrowser, TeamApiOptions } from "../src/
 import { TeamApiServer } from "../src/main/team-api-server";
 import { TeamStore } from "../src/main/team-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/sync");
+const OUT = resolve(import.meta.dirname, "../.boco-build/sync");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };

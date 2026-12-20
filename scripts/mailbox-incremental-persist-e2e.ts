@@ -10,7 +10,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-incremental-persist-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mailbox-incremental-persist-e2e");
 const AGENT = "agent-a";
 const OTHER_AGENT = "agent-b";
 const CHANNEL = "channel-1";

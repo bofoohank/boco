@@ -9,7 +9,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 const NAME = "hosted-keyring-guard-e2e";
 const ROOT = resolve(import.meta.dirname, "../..");
 const HOSTING = join(ROOT, "scripts", "hosting");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".boco-build", NAME);
 const SERVICE_USER = "openbot";
 const SERVICE_HOME = "/var/lib/openbot";
 const APP_NAME = "openbot-keyring-e2e";

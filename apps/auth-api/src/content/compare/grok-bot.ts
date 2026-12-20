@@ -201,7 +201,7 @@ export const GROK_BOT_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. With BO&CO, run it on a desktop or a server that stays on, or on a OpenBot hosted server, and connect from your laptop or phone. Only that computer must stay on. With Grok Bot, closing the app or your laptop does not stop cloud work.",
+        "Yes, with both. With BO&CO, run it on a desktop or a server that stays on, or on a BO&CO hosted server, and connect from your laptop or phone. Only that computer must stay on. With Grok Bot, closing the app or your laptop does not stop cloud work.",
     },
     {
       question: "Does BO&CO have a mobile app?",
@@ -215,7 +215,7 @@ export const GROK_BOT_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Grok Bot overview", url: `${GROK_BOT_DOCS}/overview` },
     { label: "Get started with Grok Bot", url: `${GROK_BOT_DOCS}/get-started` },
     { label: "Grok Bot computer and apps", url: `${GROK_BOT_DOCS}/computer-and-apps` },

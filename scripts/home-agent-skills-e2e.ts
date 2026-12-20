@@ -12,7 +12,7 @@ import { listHomeSkills } from "../src/backend/home-skills";
 import { listHomeFolderSkills } from "../src/main/skill-folder-discovery";
 
 const SIGN_IN_TOKEN = "e2e-sign-in-token";
-const OUT = resolve(import.meta.dirname, "../.openbot-build/home-agent-skills-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/home-agent-skills-e2e");
 const ROOT_VARIABLE = "OPENBOT_HOME_SKILLS_E2E_ROOT";
 
 if (!process.env[ROOT_VARIABLE]) {

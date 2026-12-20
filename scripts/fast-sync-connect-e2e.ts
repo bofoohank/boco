@@ -33,7 +33,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 import type { TeamApiServer as TeamApiServerType } from "../src/main/team-api-server";
 
-const REPORT_DIRECTORY = join(process.cwd(), ".openbot-build", "fast-sync-connect-e2e");
+const REPORT_DIRECTORY = join(process.cwd(), ".boco-build", "fast-sync-connect-e2e");
 const REPORT_FILE = join(REPORT_DIRECTORY, "report.json");
 const APP_VERSION = "0.0.0-e2e";
 const ROUND_TRIP_MS = 60;

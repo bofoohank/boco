@@ -10,7 +10,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const NAME = "large-chat-save-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const TARGET_EVENTS = Number(process.env.LARGE_CHAT_EVENTS ?? 300_000);
 const AGENT_ID = "large-chat-agent";
 const THREAD_ID = `openbot-thread-${AGENT_ID}`;
@@ -130,8 +130,8 @@ try {
     database = undefined;
     if (process.argv.includes("--reuse-seed")) {
       cpSync(userData, cachedSeed, { recursive: true });
-      rmSync(join(cachedSeed, "openbot.db-wal"), { force: true });
-      rmSync(join(cachedSeed, "openbot.db-shm"), { force: true });
+      rmSync(join(cachedSeed, "boco.db-wal"), { force: true });
+      rmSync(join(cachedSeed, "boco.db-shm"), { force: true });
     }
   }
 

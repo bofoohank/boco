@@ -5,12 +5,12 @@ import { useText } from "@/shared/lib/text";
 import {
   ArrowDownUp,
   ArrowLeftRight,
+  type BocoIcon,
   ClipboardList,
   Copy,
   Keyboard,
   List,
   MousePointer2,
-  type OpenBotIcon,
   SquareMousePointer,
   Undo2,
   ZoomIn,
@@ -19,7 +19,7 @@ import {
 export function BrowserHelpScreen() {
   const { t } = useText();
   const foreground = String(useThemeColor("foreground"));
-  const row = (Icon: OpenBotIcon, title: string, body: string) => (
+  const row = (Icon: BocoIcon, title: string, body: string) => (
     <SettingsRow leading={<Icon color={foreground} size={20} />} supportingText={body}>
       <Typography.Paragraph>{title}</Typography.Paragraph>
     </SettingsRow>

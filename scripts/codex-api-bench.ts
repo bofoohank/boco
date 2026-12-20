@@ -20,7 +20,7 @@ const providerSchema = z.enum(["codex", "claude", "grok", "antigravity"]);
 const models = { ...LIVE_MODELS, antigravity: "gemini-4-neon" };
 const selectedProvider = process.argv.find((arg) => arg.startsWith("--provider="))?.slice("--provider=".length);
 const provider = providerSchema.parse(selectedProvider ?? "codex");
-const out = resolve(import.meta.dirname, "../.openbot-build/codex-api-bench");
+const out = resolve(import.meta.dirname, "../.boco-build/codex-api-bench");
 const engine = await newQuickJSWASMModuleFromVariant(variant);
 type Task = (typeof tasks)[number];
 const usage = z.array(z.object({ input: z.number(), cachedInput: z.number(), output: z.number() }));

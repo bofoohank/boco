@@ -13,7 +13,7 @@ const FINGERPRINT_CASES = 21;
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-fingerprint-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-fingerprint-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/browser-fingerprint-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

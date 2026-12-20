@@ -7,7 +7,7 @@ import { resolveMobileFeatures } from "../packages/contracts/src/mobile-features
 import { isDynamicRecord, isString } from "../packages/contracts/src/runtime-values";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const REPORT = join(root, ".openbot-build", "mobile-release-announcement-e2e.json");
+const REPORT = join(root, ".boco-build", "mobile-release-announcement-e2e.json");
 const ROLE_ID = "123456789012345678";
 const REPOSITORY = "example/openbot";
 

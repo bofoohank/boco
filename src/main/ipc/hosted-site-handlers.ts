@@ -7,6 +7,7 @@ import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
 import { type BrowserWindow, dialog, type OpenDialogOptions } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { BOCO_LOCAL_ONLY } from "../account-service-access";
 import type { HostedSiteDesktopService } from "../hosted-site-service";
 import { acceptEmpty, type ResponseDecoder } from "../remote-host-decoding";
 import type { RemoteRequestInit } from "../remote-server-client";
@@ -44,7 +45,12 @@ export function hostedSiteIpcHandlers({
   getMainWindow,
   translate,
 }: HostedSiteIpcDependencies): Pick<IpcGroupHandlers, "hostedSites"> {
+  function requireSiteHosting(): void {
+    if (BOCO_LOCAL_ONLY) throw new Error(sourceText("error.team.hostedSitesUnsupported"));
+  }
+
   function requireRemoteSupport(serverId: string): void {
+    requireSiteHosting();
     if (!remoteServers.supportsCapability(serverId, HOSTED_SITES_CAPABILITY))
       throw new Error(sourceText("error.team.hostedSitesUnsupported"));
   }
@@ -52,7 +58,10 @@ export function hostedSiteIpcHandlers({
   return {
     hostedSites: {
       list: scopedQueryHandler({
-        local: () => runCauseEffect(hostedSites.list()),
+        local: () => {
+          requireSiteHosting();
+          return runCauseEffect(hostedSites.list());
+        },
         remote: (serverId) => {
           requireRemoteSupport(serverId);
           return runCauseEffect(
@@ -64,6 +73,7 @@ export function hostedSiteIpcHandlers({
         },
       }),
       chooseDirectory: handler(async () => {
+        requireSiteHosting();
         const mainWindow = getMainWindow();
         const options: OpenDialogOptions = {
           title: translate("dialog.chooseSiteDirectory"),
@@ -74,10 +84,19 @@ export function hostedSiteIpcHandlers({
           : await dialog.showOpenDialog(options);
         return result.canceled ? null : (result.filePaths[0] ?? null);
       }),
-      publish: payloadHandler(parsePublishHostedSite, (site) => runCauseEffect(hostedSites.publish(site))),
-      replace: payloadHandler(parseReplaceHostedSite, (site) => runCauseEffect(hostedSites.replace(site))),
+      publish: payloadHandler(parsePublishHostedSite, (site) => {
+        requireSiteHosting();
+        return runCauseEffect(hostedSites.publish(site));
+      }),
+      replace: payloadHandler(parseReplaceHostedSite, (site) => {
+        requireSiteHosting();
+        return runCauseEffect(hostedSites.replace(site));
+      }),
       delete: scopedHandler(parseDeleteHostedSite, {
-        local: ({ siteId }) => runCauseEffect(hostedSites.delete(siteId)),
+        local: ({ siteId }) => {
+          requireSiteHosting();
+          return runCauseEffect(hostedSites.delete(siteId));
+        },
         remote: ({ siteId }, serverId) => {
           requireRemoteSupport(serverId);
           return runCauseEffect(

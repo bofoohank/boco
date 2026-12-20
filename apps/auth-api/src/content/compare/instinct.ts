@@ -187,12 +187,12 @@ export const INSTINCT_COMPARISON: Comparison = {
     {
       question: "Does Instinct run on my computer?",
       answer:
-        "No. Instinct runs on its own service, which it operates in the United States, and you reach it by text message, WhatsApp or a phone call. BO&CO agents work on your computer, or on a OpenBot hosted server.",
+        "No. Instinct runs on its own service, which it operates in the United States, and you reach it by text message, WhatsApp or a phone call. BO&CO agents work on your computer, or on a BO&CO hosted server.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. Instinct works on its own service, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
+        "Yes, with both. Instinct works on its own service, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a BO&CO hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is Instinct open source?",
@@ -201,7 +201,7 @@ export const INSTINCT_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Instinct", url: "https://instinct.com/" },
     { label: "Instinct terms of service", url: "https://instinct.com/terms" },
     { label: "Instinct privacy policy", url: "https://instinct.com/privacy-policy" },

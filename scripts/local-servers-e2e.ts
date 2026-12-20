@@ -16,7 +16,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/local-servers-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/local-servers-e2e");
 const NAMES = ["E2E studio one", "E2E studio two"] as const;
 const START_DEADLINE_MS = 90_000;
 const STOPPED_API_URL = "http://127.0.0.1:0";
@@ -208,7 +208,7 @@ try {
     assert.ok(first && second);
     assert.notEqual(first.child.userData, second.child.userData);
     for (const { entryId, child } of created) {
-      assert.ok(existsSync(join(child.userData, "openbot.db")), `${child.userData} has no openbot.db.`);
+      assert.ok(existsSync(join(child.userData, "boco.db")), `${child.userData} has no boco.db.`);
       assert.ok(existsSync(join(homedir(), "OpenBot", "Servers", entryId)), `No agent folder for ${entryId}.`);
     }
     return created.map(({ child }) => child.userData);

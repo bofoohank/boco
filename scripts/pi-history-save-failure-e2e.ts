@@ -15,7 +15,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import { completeLines } from "./complete-lines";
 import { installFakeAgent } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-history-save-failure-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-history-save-failure-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-pi-history-save-failure-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

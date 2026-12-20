@@ -7,7 +7,7 @@ import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-
 import { ClaudeAgentClient } from "../src/backend/claude-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-windows-cmd-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-windows-cmd-e2e");
 
 interface VariantReport {
   name: string;

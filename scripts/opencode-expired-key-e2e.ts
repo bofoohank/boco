@@ -11,7 +11,7 @@ import type { CustomProviderConfig } from "../src/backend/opencode-config";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-expired-key-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-expired-key-e2e");
 
 interface LogEntry {
   event: "spawn" | "load" | "prompt";

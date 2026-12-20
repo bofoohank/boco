@@ -17,9 +17,9 @@ const SPEAKER_MODEL_FILES: readonly SpeechModelFile[] = [
 ];
 const SPEAKER_THREADS = 2;
 const VOICE_MATCH_THRESHOLD = 0.35;
-const PROFILE_KEY = "openbot.mobile.voice-profile.v2";
-const OLD_PROFILE_KEY = "openbot.mobile.voice-profile.v1";
-const CAR_PROFILE_KEY = "openbot.mobile.voice-profile.car.v1";
+const PROFILE_KEY = "boco.mobile.voice-profile.v2";
+const OLD_PROFILE_KEY = "boco.mobile.voice-profile.v1";
+const CAR_PROFILE_KEY = "boco.mobile.voice-profile.car.v1";
 
 export const speakerModelSupported =
   typeof speechNative?.loadSpeakerModel === "function" &&

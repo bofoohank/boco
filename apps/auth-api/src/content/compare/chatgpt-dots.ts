@@ -197,12 +197,12 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     {
       question: "Does a dot run on my computer?",
       answer:
-        "No. Each dot works on its own cloud computer at OpenAI. Access to your computer is off at the start; you can allow it in the ChatGPT desktop app, and revoke it there. BO&CO agents work on your computer, or on a OpenBot hosted server that you choose.",
+        "No. Each dot works on its own cloud computer at OpenAI. Access to your computer is off at the start; you can allow it in the ChatGPT desktop app, and revoke it there. BO&CO agents work on your computer, or on a BO&CO hosted server that you choose.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. A dot works on OpenAI's cloud computer, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
+        "Yes, with both. A dot works on OpenAI's cloud computer, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a BO&CO hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is ChatGPT dots open source?",
@@ -211,7 +211,7 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Introducing dots", url: "https://openai.com/index/introducing-dots/" },
     {
       label: "Safety, security and privacy in dots",

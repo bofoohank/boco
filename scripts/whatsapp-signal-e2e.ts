@@ -62,7 +62,7 @@ import pkmsgVectors from "../packages/whatsapp/test-vectors/session-pkmsg.json";
 import signatureVectors from "../packages/whatsapp/test-vectors/signatures.json";
 import x25519Vectors from "../packages/whatsapp/test-vectors/x25519.json";
 
-const REPORT = resolve(import.meta.dirname, "../.openbot-build/whatsapp-signal-e2e.json");
+const REPORT = resolve(import.meta.dirname, "../.boco-build/whatsapp-signal-e2e.json");
 const ORACLE = process.env.OPENBOT_WA_ORACLE ?? "";
 const log = createOpenBotLogger("whatsapp-signal-e2e");
 

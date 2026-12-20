@@ -303,7 +303,7 @@ export const messages = {
   "server.settings.storageTitle": "存储空间",
   "server.settings.storageDescription": "查看 BO&CO 在此服务器磁盘上保存的内容和可用空间。",
   "server.settings.hostedSitesTitle": "网站托管",
-  "server.settings.hostedSitesDescription": "此服务器上的助手发布到 openbot.site 的静态网站。",
+  "server.settings.hostedSitesDescription": "此服务器上的助手发布的静态网站。",
   "server.settings.importTitle": "数据导入",
   "server.settings.importDescription": "把你的助手从 Grok Bot 或 Hermes Agent 迁移到此服务器。",
   "server.settings.transferTitle": "传输",
@@ -725,11 +725,10 @@ export const messages = {
   "server.update.path.hosted":
     "托管服务会在后台下载更新。下载好的更新会在服务器下次启动时开始安装。停止并恢复服务器之前，请等待进行中的工作完成。如果它一直停在旧版本，请联系主机管理员。",
   "server.update.path.system":
-    "在主机上运行 sudo openbot update 来安装最新版本。该命令会停止 BO&CO，请先等待进行中的工作完成。自动下载的更新会在下次启动时安装。",
+    "请让主机管理员在当前工作完成后安装最新的 BO&CO 版本。自动下载的更新将在下次启动时安装。",
   "server.update.path.container":
     "在 Docker 主机上，拉取新的 BO&CO 镜像，并使用相同的数据卷重新创建容器。请先等待进行中的工作完成。保留现有数据卷即可保住你的数据。",
-  "server.update.path.manual":
-    "此安装无法自行更新。请让主机管理员从 github.com/openbot-hub/openbot/releases 安装兼容的版本，并保留现有的 BO&CO 数据。",
+  "server.update.path.manual": "此安装无法自行更新。请让主机管理员安装兼容的 BO&CO 版本，并保留现有数据。",
   "server.update.path.unavailable": "这是开发版本。请使用已安装的 BO&CO 正式版本来检查更新。",
   "server.update.check": "查看有无更新",
   "server.update.start": "空闲后更新",
@@ -839,7 +838,7 @@ export const messages = {
   "server.setup.online": "{name} 已在线",
   "server.setup.starting": "{name} 正在启动",
   "server.setup.openApp": "打开 BO&CO",
-  "server.setup.signOutDescription": "要使用另一个账户，请在容器的终端中运行 openbot logout。",
+  "server.setup.signOutDescription": "如需使用其他账户，请让主机管理员在容器中退出登录。",
   "server.setup.errorCompany": "此邮箱通过公司进行登录。使用另一个邮箱。",
   "server.setup.errorRefused": "BO&CO 拒绝了请求。",
   "server.setup.errorNoAnswer": "BO&CO 未响应。请刷新页面。",

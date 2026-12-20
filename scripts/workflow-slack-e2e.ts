@@ -16,7 +16,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-slack-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-slack-e2e");
 const CONNECTION = "messaging-slack-e2e";
 const CHANNEL = "C0E2E00001";
 const OTHER_CHANNEL = "C0E2E00002";

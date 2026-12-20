@@ -7,7 +7,7 @@ import type { ProbeRequest } from "./apns-provider-token-worker";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const APP = join(ROOT, "apps", "auth-api");
-const OUT = join(ROOT, ".openbot-build", "apns-provider-token-e2e");
+const OUT = join(ROOT, ".boco-build", "apns-provider-token-e2e");
 const ENTRY = join(APP, "scripts", "apns-provider-token-worker.ts");
 const KEY_ID = "APNSTOKEN1";
 const TEAM_ID = "TEAMTOKEN1";

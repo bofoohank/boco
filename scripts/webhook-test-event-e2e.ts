@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/webhook-test-event-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/webhook-test-event-e2e");
 
 interface Check {
   name: string;

@@ -9,7 +9,7 @@ import { databaseRows } from "../src/backend/database/database-rows";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-event-compaction-activities");
+const OUT = resolve(import.meta.dirname, "../.boco-build/thread-event-compaction-activities");
 const UPDATED = "conversation.snapshot-updated";
 const BASE = Date.parse("2026-05-06T12:00:00.000Z");
 const OTHER_THREADS = 200;

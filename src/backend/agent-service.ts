@@ -228,6 +228,7 @@ import {
 } from "@openbot/contracts/team-protocol/model-switch-error-v1";
 import type { ProviderAccountsPart } from "@openbot/contracts/team-protocol/provider-accounts-events-v1";
 import type { QueueEditRequest } from "@openbot/contracts/team-protocol/queue-edit-v1";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
 import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@openbot/team-client/workflow-decoding";
@@ -330,6 +331,7 @@ import {
   OpenBotToolRouter,
 } from "./agent/openbot-tool-router";
 import { PlanContinuation } from "./agent/plan-continuation";
+import { parsePluginSlash } from "./agent/plugin-slash";
 import { ProfileClients } from "./agent/profile-clients";
 import {
   GenerationUsageLimitError,
@@ -551,6 +553,10 @@ interface AgentServiceEvents {
 }
 
 export interface AgentServiceOptions {
+  pluginCommands?: (() => ReadonlySet<string>) | undefined;
+  runPluginCommand?:
+    | ((command: string, args: readonly string[], cwd: string) => Effect.Effect<string, unknown>)
+    | undefined;
   store: AgentStore;
   mailbox: MailboxStore;
   browser: AgentBrowserHost;
@@ -631,6 +637,7 @@ export interface AgentServiceOptions {
   approvalAutomation?: ApprovalAutomationPolicy | undefined;
   busyMessageMode?: () => BusyMessageMode;
   responseStyle?: () => ResponseStyle;
+  replyLocale?: () => TranslatedLocale;
   sharedInstructions?: () => HostSharedInstructions;
   agentMemoryLimit?: () => number;
   memoryReviewInterval?: () => number;
@@ -749,6 +756,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   >();
   readonly #pendingUserSends = new Map<string, Deferred.Deferred<QueuedMessageReceipt, AgentLifecycleFailed>>();
   readonly #gitSlash = new GitSlashSessions();
+  readonly #pluginCommands: (() => ReadonlySet<string>) | undefined;
+  readonly #runPluginCommand:
+    | ((command: string, args: readonly string[], cwd: string) => Effect.Effect<string, unknown>)
+    | undefined;
   readonly #pendingTaskStarts = new Map<string, Deferred.Deferred<AgentTask, AgentLifecycleFailed>>();
   readonly #pendingAgentCreates = new Map<string, Deferred.Deferred<AgentSummary, AgentLifecycleFailed>>();
   readonly #store: AgentStore;
@@ -775,6 +786,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #creditMedia: CreditMediaWorkflows | null;
   readonly #mcpAgentAccess: AgentServiceOptions["mcpAgentAccess"];
   readonly #sharedInstructions: AgentServiceOptions["sharedInstructions"];
+  readonly #replyLocale: () => TranslatedLocale;
   readonly #computerUseMcpServer: (agentId?: string) => McpServerConfig | null;
   readonly #stopComputerUse: (agentId: string) => Effect.Effect<void>;
   readonly #usageReportWorkerPath: string | null;
@@ -843,9 +855,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   constructor(options: AgentServiceOptions) {
     super();
+    this.#pluginCommands = options.pluginCommands;
+    this.#runPluginCommand = options.runPluginCommand;
     this.#clientComputer = options.clientComputer ?? null;
     this.#mcpAgentAccess = options.mcpAgentAccess;
     this.#sharedInstructions = options.sharedInstructions;
+    this.#replyLocale = options.replyLocale ?? (() => "vi");
     this.#usageReportWorkerPath = options.usageReportWorkerPath ?? null;
     this.#conversationSearch = options.conversationSearch ?? mainThreadConversationSearch(options.store.database);
     this.#hiddenModels = options.hiddenModels;
@@ -1735,6 +1750,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       ...(options.computerUseInputRefused ? { computerUseInputRefused: options.computerUseInputRefused } : {}),
       ...(options.computerUseForegroundInput ? { computerUseForegroundInput: true } : {}),
       ...(options.responseStyle ? { responseStyle: options.responseStyle } : {}),
+      replyLocale: this.#replyLocale,
       ...(options.sharedInstructions ? { sharedInstructions: options.sharedInstructions } : {}),
       memoryReview: () => this.#memoryReview.running(),
       skillRevision: () => options.skillLearning?.() === "automatic",
@@ -2287,6 +2303,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       changed: (agentId) => this.#emit({ type: "agent-session-settings-changed", agentId }),
     });
     this.#liveVoice = new LiveVoice({
+      replyLocale: this.#replyLocale,
       agent: (agentId) => {
         const agent = this.#store.get(agentId);
         if (!agent) throw new Error(sourceText("error.agent.selectedGone"));
@@ -2310,6 +2327,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ),
     });
     this.#geminiLive = new GeminiLiveVoice({
+      replyLocale: this.#replyLocale,
       agent: (agentId) => {
         const agent = this.#store.get(agentId);
         if (!agent) throw new Error(sourceText("error.agent.selectedGone"));
@@ -3643,7 +3661,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           generateTextWithoutTools(
             client,
             { ...model, defaultReasoningEffort: agent.reasoningEffort },
-            sideQuestionPrompt(agent, messages, input, instructionsFile, this.#sharedInstructions?.()),
+            sideQuestionPrompt(
+              agent,
+              messages,
+              input,
+              instructionsFile,
+              this.#sharedInstructions?.(),
+              this.#replyLocale(),
+            ),
             cancelled,
           ),
         )
@@ -8387,6 +8412,46 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     fromChrome = false,
     privileged = true,
   ): Effect.fn.Return<QueuedMessageReceipt, AgentLifecycleFailed> {
+    const plugin = yield* lifecycleStep("parse plugin command", () =>
+      parsePluginSlash(input.text, this.#pluginCommands?.() ?? new Set()),
+    );
+    if (plugin && this.#runPluginCommand) {
+      if (input.attachmentDraftIds?.length || input.replyToMessageId || input.voiceRecordingDraftId)
+        return yield* new AgentLifecycleFailed({
+          operation: "run plugin command",
+          cause: new Error(sourceText("error.plugin.textOnly")),
+        });
+      const agent = yield* this.#store
+        .getOrCreate(input.agentId)
+        .pipe(
+          Effect.mapError(
+            (failure) => new AgentLifecycleFailed({ operation: "load plugin agent", cause: failure.cause }),
+          ),
+        );
+      const pluginFolder = agent.additionalFolders?.length === 1 ? agent.additionalFolders[0] : agent.workspacePath;
+      const output = yield* this.#runPluginCommand(
+        plugin.command,
+        plugin.args,
+        pluginFolder ?? agent.workspacePath,
+      ).pipe(Effect.mapError((cause) => new AgentLifecycleFailed({ operation: "run plugin command", cause })));
+      const message: ConversationMessage = {
+        id: `plugin-${randomUUID()}`,
+        author: "assistant",
+        source: "system",
+        text: output ? redactText(this.#mcp.redact(output)) : sourceText("status.agent.pluginCompleted"),
+        createdAt: new Date().toISOString(),
+        status: "completed",
+      };
+      yield* lifecycleStep("show plugin result", () => {
+        if (!input.taskId) this.#appendSystemMessage(input.agentId, message, "thread.plugin-command");
+        else {
+          const threadId = this.#tasks.threadId(input.taskId);
+          if (!threadId) throw new Error(sourceText("error.backend.threadArchived"));
+          this.#appendSideThreadSystemMessage(input.agentId, threadId, message, "thread.plugin-command");
+        }
+      });
+      return { messageId: message.id, deliveries: [] };
+    }
     const git = yield* lifecycleStep("parse Git command", () => parseGitSlash(input.text));
     if (git) {
       if (input.attachmentDraftIds?.length || input.replyToMessageId || input.voiceRecordingDraftId)

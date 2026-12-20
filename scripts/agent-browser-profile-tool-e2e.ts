@@ -20,7 +20,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { createBrowserProfileService } from "../src/main/browser-profile-service";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-browser-profile-tool-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-browser-profile-tool-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

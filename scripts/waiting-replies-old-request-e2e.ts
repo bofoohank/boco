@@ -17,7 +17,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineTimer } from "../src/backend/routine-timer";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/waiting-replies-old-request-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/waiting-replies-old-request-e2e");
 const LATER_MESSAGES = 150;
 
 interface CaseResult {

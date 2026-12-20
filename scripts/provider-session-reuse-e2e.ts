@@ -26,7 +26,7 @@ import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 import { referenceTask, telegramPage } from "./provider-fakes/api-reference";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-session-reuse-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-session-reuse-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-session-reuse-"));
 const home = join(root, "home");
 const claudeExecutable = join(root, "claude");

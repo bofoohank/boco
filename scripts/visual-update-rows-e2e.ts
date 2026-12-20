@@ -9,7 +9,7 @@ import { AGENT_PROVIDERS, type ConversationMessage } from "@openbot/contracts/ip
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/visual-update-rows-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/visual-update-rows-e2e");
 const ROOT_VARIABLE = "OPENBOT_VISUAL_UPDATE_ROWS_ROOT";
 
 if (process.env[ROOT_VARIABLE] === undefined) {

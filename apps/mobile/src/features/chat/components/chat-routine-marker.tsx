@@ -13,6 +13,7 @@ import Animated, {
 import type { RoutineMarker, RoutineMarkerEvent, RoutineRunGroup } from "@/features/chat/model/chat-messages";
 import { useText } from "@/shared/lib/text";
 import {
+  type BocoIcon,
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
@@ -21,7 +22,6 @@ import {
   CircleX,
   Clock3,
   LoaderCircle,
-  type OpenBotIcon,
   TriangleAlert,
 } from "@/shared/ui/icons";
 import {
@@ -34,7 +34,7 @@ import {
 import { ChatMarkdown } from "./chat-markdown";
 import { Spinner } from "./chat-subagents";
 
-const ROUTINE_MARKER_ICONS: Record<RoutineMarkerEvent, OpenBotIcon> = {
+const ROUTINE_MARKER_ICONS: Record<RoutineMarkerEvent, BocoIcon> = {
   created: CalendarPlus,
   updated: CalendarClock,
   deleted: CalendarX2,

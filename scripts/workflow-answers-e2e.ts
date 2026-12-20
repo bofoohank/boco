@@ -16,7 +16,7 @@ import { handleWorkflowAnswerTool, handleWorkflowTool } from "../src/backend/wor
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-answers-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-answers-e2e");
 const WAIT_MS = 5_000;
 const AGENT = "agent-support";
 const TRIAGE = "priority: high|normal|low\ncount: number";

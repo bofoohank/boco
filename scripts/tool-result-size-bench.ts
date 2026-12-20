@@ -28,7 +28,7 @@ import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-tool-result-size-"));
-const reportPath = join(projectRoot, ".openbot-build/tool-result-size/report.json");
+const reportPath = join(projectRoot, ".boco-build/tool-result-size/report.json");
 const runId = randomUUID();
 const measurementSchema = z.union([z.number(), z.boolean(), z.string()]);
 type Measurement = z.infer<typeof measurementSchema>;

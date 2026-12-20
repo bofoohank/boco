@@ -400,7 +400,7 @@ export class RoutineScheduler implements RoutineDueSource {
     try {
       this.#routines.markPausedByRun(routineId, { scheduledFor });
     } catch (error) {
-      logger.warn("OpenBot could not keep why a run paused its routine.", {
+      logger.warn("BO&CO could not keep why a run paused its routine.", {
         error: error instanceof Error ? error.message : String(error),
       });
       return;

@@ -14,7 +14,7 @@ import { getArray, getRecord, getString, isRecord } from "../src/backend/protoco
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-instructions-once");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-instructions-once");
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const TAG = "<openbot-developer-instructions>";

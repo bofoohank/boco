@@ -16,7 +16,7 @@ import { completeLines } from "./complete-lines";
 
 const EXIT_MID = process.argv.includes("--exit-mid");
 const DROP = EXIT_MID || process.argv.includes("--drop");
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-late-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-late-steer-e2e");
 const REPORT = join(
   OUT,
   EXIT_MID ? "report-idle-release-exit-mid.json" : DROP ? "report-idle-release-exit.json" : "report-idle-release.json",

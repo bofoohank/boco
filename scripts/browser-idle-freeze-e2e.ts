@@ -13,7 +13,7 @@ const FREEZE_CASES = 19;
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-idle-freeze-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-idle-freeze-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/browser-idle-freeze-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

@@ -19,7 +19,7 @@ import { AgentSettingsRefused } from "../src/backend/agent/agent-settings-refuse
 import { AgentInstructionsRefusedError } from "../src/main/agent-instructions-files";
 import { AutomationServer, type AutomationTeammateInput, type UpdatedAgent } from "../src/main/automation-server";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/automation-cli-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/automation-cli-e2e");
 const CLI = resolve(import.meta.dirname, "../resources/cli/boco-cli.mjs");
 
 interface Check {

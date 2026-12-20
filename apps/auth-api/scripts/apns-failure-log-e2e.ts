@@ -10,7 +10,7 @@ const PROVIDER_TOKENS = {
 };
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "apns-failure-log");
+const OUT = join(ROOT, ".boco-build", "apns-failure-log");
 const SLOW_RESPONSE_MS = 6_000;
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];

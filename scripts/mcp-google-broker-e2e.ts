@@ -24,7 +24,7 @@ import { McpOAuth, type McpOAuthRecord } from "../src/backend/mcp-oauth-provider
 import { type GoogleHost, googleSignIn } from "../src/main/google-token-broker";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/mcp-google-broker-e2e");
+const OUT = resolve(ROOT, ".boco-build/mcp-google-broker-e2e");
 const SERVER_URL = "https://calendarmcp.googleapis.com/mcp/v1";
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";
 const CLIENT_ID = "123456789012-e2ebroker.apps.googleusercontent.com";

@@ -7,7 +7,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-queue-scale-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mailbox-queue-scale-e2e");
 const AGENT = "agent-a";
 const OTHER_AGENT = "agent-b";
 const SENDERS = ["sender-0", "sender-1", "sender-2", "sender-3"];

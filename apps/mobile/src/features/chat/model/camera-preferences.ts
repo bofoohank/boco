@@ -1,9 +1,9 @@
 import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
 
-const heightKey = "openbot.mobile.camera-preview-height.v1";
-const autoScanKey = "openbot.mobile.camera-auto-scan.v1";
-const retiredKeys = ["openbot.mobile.full-screen-camera.v1", "openbot.mobile.full-screen-camera-tip-seen.v1"];
+const heightKey = "boco.mobile.camera-preview-height.v1";
+const autoScanKey = "boco.mobile.camera-auto-scan.v1";
+const retiredKeys = ["boco.mobile.full-screen-camera.v1", "boco.mobile.full-screen-camera-tip-seen.v1"];
 
 export const useCameraPreferences = create<{ height: number | null; autoScan: boolean; ready: boolean }>(() => ({
   height: null,

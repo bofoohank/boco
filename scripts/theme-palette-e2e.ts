@@ -16,7 +16,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/theme-palette");
+const OUT = resolve(import.meta.dirname, "../.boco-build/theme-palette");
 const PALETTE_ID = "e2e-omarchy";
 const PALETTE_NAME = "E2E Omarchy";
 const DARK_CANVAS = "#141414";

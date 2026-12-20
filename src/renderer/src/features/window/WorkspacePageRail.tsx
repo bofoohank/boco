@@ -40,7 +40,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   const text = useText();
   const windowPage = useWindowPage();
   const wrapped = useWrapped();
-  const { openAppSettings } = useSettings();
+  const { openAppSettings, setSkillsMarketplaceOpen } = useSettings();
   const usage = useUsage();
   const updates = useUpdates();
   const layout = useLayout();
@@ -164,6 +164,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
       onCrmConnectors={crmConnectorsAction()}
       onEmail={emailRailAction()}
       onEmailWindow={emailWindowAction()}
+      onMarketplace={() => setSkillsMarketplaceOpen(true)}
       hiddenItems={layout.railHidden()}
       onHiddenChange={layout.setRailHidden}
       onSettings={(button) => (updateNotice() ? openAppSettings(button, "updates") : windowPage.openSettings(button))}

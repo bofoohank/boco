@@ -22,7 +22,7 @@ describe("conversation read-state migration", () => {
   it("baselines agent history that existed before the read-state migration", async () => {
     const root = await mkdtemp(join(tmpdir(), "openbot-conversation-read-migration-"));
     roots.push(root);
-    const legacy = legacyDatabase(join(root, "openbot.db"));
+    const legacy = legacyDatabase(join(root, "boco.db"));
     legacy
       .prepare(
         `INSERT INTO projection_threads (

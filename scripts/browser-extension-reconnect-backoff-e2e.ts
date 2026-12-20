@@ -4,7 +4,7 @@ import { HostConnectionError } from "../apps/browser-extension/src/host-connecti
 import { createReconnectLoop, type ReconnectTimers } from "../apps/browser-extension/src/reconnect-loop";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "browser-extension-reconnect-backoff-e2e");
+const OUT = join(ROOT, ".boco-build", "browser-extension-reconnect-backoff-e2e");
 const FULL_JITTER = 0.99999;
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];

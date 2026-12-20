@@ -11,7 +11,7 @@ export const OPENCLAW_COMPARISON: Comparison = {
     "You want Codex, Claude Code, Gemini, Grok CLI, Cursor CLI, GitHub Copilot CLI, Cline, Pi and Muse Code as separate agents in one team, each with its own job.",
     "You want your phone to reach your agents from anywhere, with no VPN, tunnel or public address to set up.",
     "You pay for Google AI Pro or Ultra and want your agents to use that plan.",
-    "You want your agents to work 24/7 with no VPS to set up: use a OpenBot hosted server.",
+    "You want your agents to work 24/7 with no VPS to set up: use a BO&CO hosted server.",
   ],
   rivalPlans:
     "OpenClaw signs in with ChatGPT or Codex, a Claude Code login, SuperGrok or X Premium, and GitHub Copilot, or uses API keys and local models. For new Gemini connections, OpenClaw documents a Google API key or Vertex AI.",
@@ -200,7 +200,7 @@ export const OPENCLAW_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a OpenBot hosted server, and connect from your laptop or phone. OpenClaw recommends a VPS or a home server for its Gateway.",
+        "Yes, with both, when they run on a computer that stays on. With BO&CO, run it on a desktop, a server or a BO&CO hosted server, and connect from your laptop or phone. OpenClaw recommends a VPS or a home server for its Gateway.",
     },
     {
       question: "How much do BO&CO and OpenClaw cost?",
@@ -209,7 +209,7 @@ export const OPENCLAW_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "OpenClaw on GitHub", url: "https://github.com/openclaw/openclaw" },
     { label: "OpenClaw", url: "https://openclaw.ai" },
     { label: "Introducing OpenClaw", url: "https://openclaw.ai/blog/introducing-openclaw" },

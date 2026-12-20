@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "analytics-region-default-e2e");
+const OUT = join(ROOT, ".boco-build", "analytics-region-default-e2e");
 
 type Case = [country: string | undefined, timeZone: string | undefined, expected: boolean, reason: string];
 

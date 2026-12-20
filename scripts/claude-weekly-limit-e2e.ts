@@ -5,7 +5,7 @@ import { ClaudeAgentClient } from "../src/backend/claude-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { decodeAccountRateLimitsReadResult } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-weekly-limit-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-weekly-limit-e2e");
 const HOUR = 3_600_000;
 const iso = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
 const seconds = (value: string) => Date.parse(value) / 1_000;

@@ -104,7 +104,7 @@ mac:
       to: icons/tray
       filter:
         - "*.png"
-    - from: .openbot-build/voice/runtime
+    - from: .boco-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime
@@ -135,7 +135,7 @@ mac:
 win:
   icon: build/icon-production.ico
   extraResources:
-    - from: .openbot-build/voice/runtime
+    - from: .boco-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime
@@ -160,7 +160,7 @@ linux:
       filter:
         - "**/*"
         - "!*.ts"
-    - from: .openbot-build/voice/runtime
+    - from: .boco-build/voice/runtime
       to: voice/runtime
     - from: build/remote-desktop-runtime
       to: remote-desktop-runtime

@@ -13,7 +13,7 @@ import { startProviderLog } from "../src/main/provider-log";
 import { appendRemoteDiagnosticLog } from "../src/main/remote-diagnostics";
 import { providerTurnReport, readTurnMetric, type TurnMetric } from "./provider-turn-report";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-usage-metering-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-usage-metering-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-usage-metering-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

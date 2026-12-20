@@ -10,7 +10,7 @@ import { argument, connectChannelE2e, SHORT_PROMPT, waitFor, writeReport } from 
 import { assertMutationAllowed, connectToDevApp } from "./dev-automation/cdp-client";
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/web-client-threads-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/web-client-threads-e2e");
 mkdirSync(OUT, { recursive: true });
 const UI_WAIT_MS = 30_000;
 const english = translateFor("en");

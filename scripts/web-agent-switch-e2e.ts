@@ -15,7 +15,7 @@ import {
 } from "./remote-perf-support";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/web-agent-switch-e2e");
+const OUT = resolve(ROOT, ".boco-build/web-agent-switch-e2e");
 const english = translateFor("en");
 const api = (argument("api") ?? "http://localhost:3100").replace(/\/$/, "");
 const browserExecutable = argument("browser-executable");

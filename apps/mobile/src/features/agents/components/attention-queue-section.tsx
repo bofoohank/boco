@@ -72,11 +72,11 @@ import { currentText, useText } from "@/shared/lib/text";
 import { END_X } from "@/shared/lib/text-direction";
 import { typeScale } from "@/shared/lib/type-scale";
 import {
+  type BocoIcon,
   ChevronDown,
   MessageCircle,
   MessageCircleQuestionMark,
   MousePointer2,
-  type OpenBotIcon,
   ShieldCheck,
   TriangleAlert,
 } from "@/shared/ui/icons";
@@ -97,7 +97,7 @@ const KIND_ICON = {
   approval: ShieldCheck,
   takeover: MousePointer2,
   reply: MessageCircle,
-} as const satisfies Record<AttentionQueueKind, OpenBotIcon>;
+} as const satisfies Record<AttentionQueueKind, BocoIcon>;
 
 const KIND_CHIP = {
   failed: "mobile.server.threads.state.failed",

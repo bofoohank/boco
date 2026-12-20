@@ -15,7 +15,7 @@ import { unzipSync, zipSync } from "fflate";
 import { AttachmentFiles } from "../src/backend/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
-const artifactPath = join(workspace, ".openbot-build", "zip-attachment-e2e", "report.json");
+const artifactPath = join(workspace, ".boco-build", "zip-attachment-e2e", "report.json");
 
 function digest(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");

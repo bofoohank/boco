@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/browser-dock-takeover-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/browser-dock-takeover-e2e");
 const storybook = process.argv.find((arg) => arg.startsWith("--storybook="))?.slice("--storybook=".length);
 const browserExecutable = process.argv
   .find((arg) => arg.startsWith("--browser-executable="))

@@ -65,7 +65,7 @@ The metrics endpoint reports reserved and connected pairs together in `openbot_r
 
 Run `bun run test:signal` from the repository root to check grants, encryption and revocation.
 With Chrome installed, add `--desktop-relay` to check desktop connections with working, blocked,
-failed and stalled WebRTC. The report is in `.openbot-build/signal-security-e2e/report.json`.
+failed and stalled WebRTC. The report is in `.boco-build/signal-security-e2e/report.json`.
 
 For a gradual release, update Signal first, then the hosts, then the clients. Check the number of
 relay pairs, network traffic and available sockets on each Signal server. On a phone in the affected

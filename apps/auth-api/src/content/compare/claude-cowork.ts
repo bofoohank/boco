@@ -198,7 +198,7 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     {
       question: "Do agents keep working when my laptop is closed?",
       answer:
-        "Yes, with both. Claude Cowork works in Anthropic's cloud, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a OpenBot hosted server, and connect from your laptop or phone.",
+        "Yes, with both. Claude Cowork works in Anthropic's cloud, so no computer of yours must stay on. BO&CO agents work on the computer or server that runs BO&CO: keep that computer on, or use a BO&CO hosted server, and connect from your laptop or phone.",
     },
     {
       question: "Is Claude Cowork open source?",
@@ -207,7 +207,7 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "OpenBot hosted servers", url: OPENBOT_LINKS.hostedServers },
+    { label: "BO&CO hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Claude Cowork", url: "https://claude.com/product/cowork" },
     { label: "Claude Cowork and chat are now one Claude", url: "https://claude.com/blog/cowork-is-now-claude" },
     { label: "Claude Cowork for enterprise", url: "https://claude.com/blog/cowork-for-enterprise" },

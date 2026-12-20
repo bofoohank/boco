@@ -24,7 +24,7 @@ import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
 const NAME = "start-recovery-e2e";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".boco-build", NAME);
 const POLL_MS = 250;
 const RUN_TIMEOUT_MS = 5 * 60_000;
 const logger = createOpenBotLogger(NAME);
@@ -32,7 +32,7 @@ const logger = createOpenBotLogger(NAME);
 const instanceId = `wt-${createHash("sha256").update(`openbot:${NAME}:${ROOT}`).digest("hex")}`;
 const profile = join(resolveDevelopmentAppDataRoot(), developmentUserDataName("app", instanceId));
 const attemptsPath = join(profile, START_ATTEMPTS_FILE);
-const databasePath = join(profile, "openbot.db");
+const databasePath = join(profile, "boco.db");
 const DATABASE_SUFFIXES = ["", "-wal", "-shm"] as const;
 const savedDatabase = join(OUT, "saved-database");
 const NEWER_SCHEMA_VERSION = 9999;
@@ -107,16 +107,16 @@ function removeNewerSchemaRow(): void {
 function saveDatabase(): void {
   mkdirSync(savedDatabase, { recursive: true });
   for (const suffix of DATABASE_SUFFIXES) {
-    const copy = join(savedDatabase, `openbot.db${suffix}`);
+    const copy = join(savedDatabase, `boco.db${suffix}`);
     rmSync(copy, { force: true });
     if (existsSync(`${databasePath}${suffix}`)) copyFileSync(`${databasePath}${suffix}`, copy);
   }
 }
 
 function restoreDatabase(): void {
-  if (!existsSync(join(savedDatabase, "openbot.db"))) return;
+  if (!existsSync(join(savedDatabase, "boco.db"))) return;
   for (const suffix of DATABASE_SUFFIXES) {
-    const copy = join(savedDatabase, `openbot.db${suffix}`);
+    const copy = join(savedDatabase, `boco.db${suffix}`);
     rmSync(`${databasePath}${suffix}`, { force: true });
     if (existsSync(copy)) copyFileSync(copy, `${databasePath}${suffix}`);
   }
@@ -283,7 +283,7 @@ try {
   };
 
   const capture = (name: string): string => {
-    const captured = join(ROOT, ".openbot-build", "dev-automation", `${NAME}-${name}`);
+    const captured = join(ROOT, ".boco-build", "dev-automation", `${NAME}-${name}`);
     automation(["screenshot", "--page=data:", `--out=${captured}`]);
     const screenshot = join(OUT, name);
     copyFileSync(captured, screenshot);
@@ -317,21 +317,21 @@ try {
   assert.equal(afterQuit?.attempt?.state, "quitting", "Quit in the window is a quit, not a failure");
 
   editAttempts((record) => ({ ...record, lastGoodSchemaVersion: LATEST_SCHEMA_VERSION }));
-  const previous = await windowRun(6);
-  for (const key of ["startup.recoveryPreviousVersion", "startup.recoveryHint"] as const)
-    assert.ok(previous.snapshot.includes(previous.translate(key)), `the window that offers 0.70.0 has ${key}`);
+  const recoveryRun = await windowRun(6);
+  for (const key of ["startup.recoveryLatestVersion", "startup.recoveryHintLatest"] as const)
+    assert.ok(recoveryRun.snapshot.includes(recoveryRun.translate(key)), `the BO&CO recovery window has ${key}`);
   assert.ok(
-    !previous.snapshot.includes(previous.translate("startup.recoveryLatestVersion")),
-    "it does not offer the latest version",
+    !recoveryRun.snapshot.includes(recoveryRun.translate("startup.recoveryPreviousVersion")),
+    "the old release cannot open boco.db",
   );
   recovery = {
-    locale: previous.locale,
-    snapshot: previous.snapshot,
+    locale: recoveryRun.locale,
+    snapshot: recoveryRun.snapshot,
     screenshot: capture("recovery-window.png"),
     latestSnapshot: latest.snapshot,
     latestScreenshot,
   };
-  choose(previous.translate("startup.recoveryRetry"));
+  choose(recoveryRun.translate("startup.recoveryRetry"));
   const finished = await waitFor("the start finishes after Try again", () => {
     const attempts = readAttempts();
     return attempts && attempts.attempt === null ? attempts : null;
@@ -341,7 +341,7 @@ try {
   assert.equal(finished.lastGoodSchemaVersion, LATEST_SCHEMA_VERSION);
   assert.equal(finished.loopVersion, null, "a finished start of the loop version clears it");
   stopStack();
-  const exitCode = await previous.running.exit;
+  const exitCode = await recoveryRun.running.exit;
   stack.running = null;
   const after = readAttempts();
   runs.push({ run: 6, mode: "none", exitCode, attemptsAfter: after });

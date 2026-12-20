@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/ipc-input-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/ipc-input-e2e");
 const TOO_LONG_ID = "x".repeat(INPUT_LIMITS.identifier + 1);
 
 interface Check {

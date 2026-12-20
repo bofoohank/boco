@@ -50,7 +50,7 @@ import {
 } from "../src/main/team-api/sync-collections";
 import { SyncHub } from "../src/main/team-api/sync-hub";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/queue-window-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/queue-window-e2e");
 const HISTORY_AGENT = "agent-history";
 const MIXED_AGENT = "agent-mixed";
 const HISTORY = 700;

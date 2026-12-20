@@ -268,4 +268,11 @@ export const messages = {
     "Tôi đã hoàn tất việc tiếp quản trình duyệt trong tab {tabId}. Chụp ảnh nhanh mới và tiếp tục.",
   "status.agent.takeoverLateCancelled":
     "Tôi đã hủy việc tiếp quản trình duyệt trong tab {tabId}. Đừng thử lại cho đến khi tôi yêu cầu.",
+  "status.agent.pluginCompleted": "Lệnh plugin đã hoàn tất.",
+  "status.agent.graphifyReady": "Đã tạo sơ đồ",
+  "status.agent.graphifyStats": "{nodes} nút · {edges} liên kết · {communities} nhóm",
+  "status.agent.graphifyOpenGraph": "Mở sơ đồ tương tác",
+  "status.agent.graphifyOpenReport": "Mở báo cáo",
+  "status.agent.graphifyLocalLimit":
+    "Chế độ cục bộ không dùng token model. Tài liệu, bài báo và ảnh chưa được phân tích ngữ nghĩa.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -10,7 +10,7 @@ import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { CustomAgentStore } from "../src/main/custom-agent-store";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients, xorCipher } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-throwaway-sessions-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-throwaway-sessions-e2e");
 const AGENTS = ["deletes", "keeps"] as const;
 type AgentName = (typeof AGENTS)[number];
 

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright-core";
 
-const REPORT_DIRECTORY = join(".openbot-build", "email-rename-smoke");
+const REPORT_DIRECTORY = join(".boco-build", "email-rename-smoke");
 
 interface Step {
   name: string;

@@ -77,7 +77,7 @@ const UNSUPPORTED = `On a Chrome tab, use only ${TOOLS}.`;
 const PERSON_TYPES_SECRETS =
   "On a Chrome tab, the person types passwords and other secrets. Ask the person to type it in that tab, then go on.";
 const NOT_SHARED =
-  "No Chrome tabs are shared in this turn. Use the OpenBot browser: call open without browser. Do not ask the person to install or set up anything for Chrome.";
+  "No Chrome tabs are shared in this turn. Use the BO&CO browser: call open without browser. Do not ask the person to install or set up anything for Chrome.";
 
 function onlyRequester(requesters: readonly string[]): readonly string[] {
   return requesters.length === 1 ? requesters : [];
@@ -88,7 +88,7 @@ const FAILURES: Record<ClientBrowserFailureCode, string> = {
   "not-shared": NOT_SHARED,
   "not-found": "The tab is not shared now. Call list_tabs.",
   timeout:
-    "The OpenBot extension in Chrome sent no answer in time. Call list_tabs and try once more; if it fails again, tell the person.",
+    "The BO&CO extension in Chrome sent no answer in time. Call list_tabs and try once more; if it fails again, tell the person.",
   failed: "Chrome could not do the action.",
 };
 

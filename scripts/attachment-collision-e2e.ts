@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { AttachmentFiles } from "../src/backend/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
-const artifactPath = join(workspace, ".openbot-build", "attachment-collision-e2e.json");
+const artifactPath = join(workspace, ".boco-build", "attachment-collision-e2e.json");
 
 interface AttachmentSource {
   name: string;

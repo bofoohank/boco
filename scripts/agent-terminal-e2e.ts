@@ -13,7 +13,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { AgentTerminals, type TerminalAgent } from "../src/main/agent-terminals";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-terminal-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-terminal-e2e");
 const WAIT_MS = 20_000;
 const SIZE = { cols: 80, rows: 24 };
 const BIG_OUTPUT_BYTES = 3_000_000;

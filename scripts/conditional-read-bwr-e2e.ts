@@ -40,7 +40,7 @@ import type { AgentService as AgentServiceType } from "../src/backend/agent-serv
 import type { OpenBotDatabase as OpenBotDatabaseType } from "../src/backend/openbot-database";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/conditional-read-bwr-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/conditional-read-bwr-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };

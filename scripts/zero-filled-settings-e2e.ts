@@ -9,7 +9,7 @@ import { emptyStoredRemoteServers } from "../src/main/remote-server-stored-shape
 import { TeamStore } from "../src/main/team-store";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "zero-filled-settings-e2e");
+const OUT = join(ROOT, ".boco-build", "zero-filled-settings-e2e");
 const ZEROS = "\0".repeat(4_096);
 const cipher = { encrypt: (value: string) => Buffer.from(value), decrypt: (value: Buffer) => value.toString() };
 

@@ -21,7 +21,7 @@ import { conversations, message } from "./sqlite-conversations";
 import { distribution, installSqliteProfile } from "./sqlite-profile";
 import { settings } from "./sqlite-settings";
 
-const out = resolve(".openbot-build/sqlite");
+const out = resolve(".boco-build/sqlite");
 mkdirSync(out, { recursive: true });
 const run = mkdtempSync(join(out, "run-"));
 const benchmark = process.argv.includes("--benchmark");
@@ -204,7 +204,7 @@ async function maintenance() {
   profile?.phase("upgrade");
   const root = join(run, "upgrade");
   mkdirSync(root);
-  const previous = openHarnessDatabase(join(root, "openbot.db"));
+  const previous = openHarnessDatabase(join(root, "boco.db"));
   try {
     previous.exec(
       BASELINE_V8_SCHEMA_SQL.replace(", 'grok'", "")

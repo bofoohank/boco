@@ -8,7 +8,7 @@ import { AGENT_PROVIDERS, type ChannelMessage, isChannelChangeMarker } from "@op
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-channel-manage-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-channel-manage-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-manage-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

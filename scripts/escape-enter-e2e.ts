@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-const out = resolve(import.meta.dirname, "../.openbot-build/escape-enter-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/escape-enter-e2e");
 const storybook = process.argv.find((arg) => arg.startsWith("--storybook="))?.slice("--storybook=".length);
 const executablePath = process.argv
   .find((arg) => arg.startsWith("--browser-executable="))

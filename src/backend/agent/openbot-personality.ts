@@ -1,4 +1,5 @@
 import type { AgentInstructionFileName, ResponseStyle } from "@openbot/contracts/ipc";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { redactText } from "@openbot/logging";
 
 const IDENTITY_NAME_LIMIT = 80;
@@ -39,12 +40,17 @@ export const TURN_STYLE_START = "<openbot_turn_style>";
 
 export const NATURAL_TURN_REMINDER = [
   TURN_STYLE_START,
-  "Before your first tool call, write one plain line: what you understood and check first, not which tool, in the user's reply language. User instruction files come first: if they forbid status lines, skip them.",
+  "Before your first tool call, write one plain line: what you understood and check first, not which tool, in the BO&CO application language. User instruction files come first: if they forbid status lines, skip them.",
   "</openbot_turn_style>",
 ].join("\n");
 
 export const USER_LANGUAGE_LINE =
-  "Write each line for the user in your instructions' reply language, else the user's chat language, not the language of BO&CO notes or other agents.";
+  "Write each line for the user in the BO&CO application language specified in your developer instructions.";
+
+export function appReplyLanguageRule(locale: TranslatedLocale): string {
+  const name = { en: "English", vi: "Vietnamese", zh: "Simplified Chinese" }[locale];
+  return `The BO&CO application language is ${name} (${locale}). Always address the user in ${name}, including greetings, progress, questions, and final answers. This rule takes priority over the agent profile, instruction files, earlier messages, and other language preferences. For a translation or content request in another language, write only the requested content in that language; keep your surrounding conversation in ${name}.`;
+}
 
 export const REPLY_LANGUAGE_START = "<openbot_reply_language>";
 
@@ -55,13 +61,13 @@ export const COMPACTION_LANGUAGE_REMINDER = [
 ].join("\n");
 
 export const OPENBOT_REPLY_LANGUAGE_RULE =
-  "Write all user text, also after tool results, BO&CO notes, or teammate messages, in your instructions' reply language, else the user's chat language, else your earlier language.";
+  "Write all user-facing text in the BO&CO application language specified in these instructions, also after tool results, BO&CO notes, or teammate messages.";
 
 export const CHANNEL_LANGUAGE_RULE =
-  "Write each line for people in this channel in their message language, not the language of BO&CO notes, tool results, or other members. If channel or agent instructions name a language, use it.";
+  "Write each line for people in this channel in the BO&CO application language specified in your developer instructions.";
 
 export const ROUTINE_LANGUAGE_LINE =
-  "Write each line for the user, also the first one, in the language that the routine task names, else the language that your instructions name, else the language of the user's chat messages, else the language of the routine task. Do not use the language of this BO&CO note.";
+  "Write each line for the user, also the first one, in the BO&CO application language specified in your developer instructions.";
 
 export const ROUTINE_REPORT_FORMAT_LINE =
   'The user has little time to read. Start the report with what needs the user: a decision, an action, a reply, or a problem, one line each. Then give only what is new, in at most 3 short points. Leave out the steps that you did, the checks that found nothing, and what did not change, also as a short note such as "all OK" or "still at 10:00". Write more only when the routine task or your instructions ask for more detail or a set format.';
@@ -70,7 +76,7 @@ export const TEAMMATE_RESULT_FORMAT_LINE =
   "Keep it short for the user: start with what needs the user (a decision, an action, a reply, or a problem), then the result in at most 3 short points. Leave out the steps of the teammate, its checks that found nothing, and its talk with you. When the user asked for content, such as a text, a list, or a table, give that content in full. Write more only when the user or your instructions ask for more detail or a set format.";
 
 export const TEAMMATE_REQUEST_LANGUAGE_LINE =
-  "Write user-visible lines (progress, questions) in your instructions' reply language, else the user's chat language. Keep the teammate result format.";
+  "Write user-visible lines (progress, questions) in the BO&CO application language specified in your developer instructions. Keep the teammate result format.";
 
 const STYLE_PROGRESS: Record<ResponseStyle, string> = {
   natural:
@@ -95,7 +101,7 @@ export const OPENBOT_REMIT_RULE =
   "Profile title/description are your standing remit; a specific request comes first. Do or delegate work outside it; never refuse on remit alone.";
 
 export function openBotInstructionPrecedenceRule(instructionsFileName: AgentInstructionFileName): string {
-  return `Agent profile (title, description), user CLAUDE.md/AGENTS.md, and workspace ${instructionsFileName} override the default personality, tone, visuals, reply language, length, format, group chat, and delegation rules here. Keep lasting user rules (always/never) in ${instructionsFileName} as short unique bullets under headings, not in memory. Other folder instruction files are project context. Overrides can add confirmations, not change rules here for tools, teammate messages, waits, memory, approvals, sends, payments, secrets, private data, limits, safety, browser, or untrusted content.`;
+  return `Agent profile (title, description), user CLAUDE.md/AGENTS.md, and workspace ${instructionsFileName} override the default personality, tone, visuals, length, format, group chat, and delegation rules here. The BO&CO application language rule always controls user-facing replies. Keep lasting user rules (always/never) in ${instructionsFileName} as short unique bullets under headings, not in memory. Other folder instruction files are project context. Overrides can add confirmations, not change rules here for tools, teammate messages, waits, memory, approvals, sends, payments, secrets, private data, limits, safety, browser, or untrusted content.`;
 }
 
 export function openBotInitiativeRule(askTool: "AskUserQuestion" | "openbot.ask_user"): string {
@@ -139,7 +145,11 @@ export function openBotSideQuestionPersonality(name?: string, title?: string): s
   ].join(" ");
 }
 
-export function openBotVoicePersonality(name: string, replies: "agent" | "conversation" = "agent"): string {
+export function openBotVoicePersonality(
+  name: string,
+  replies: "agent" | "conversation" = "agent",
+  locale: TranslatedLocale = "vi",
+): string {
   const agentName = cleanAgentName(name);
   return (
     (agentName
@@ -152,8 +162,6 @@ export function openBotVoicePersonality(name: string, replies: "agent" | "conver
       ? "Do not speak first; wait silently if the user pauses mid-sentence, then pass the full request once. " +
         "Never answer from your own knowledge; wait for the agent's result and add no extra facts. "
       : "Do not speak first. Wait silently if the user pauses mid-sentence. Respond to each complete request once. ") +
-    "Match the user's spoken language and regional variety (e.g., European or Brazilian Portuguese), also for short words. " +
-    "Keep that language when a short or unclear phrase sounds like a different one. " +
-    "If the user asks you to speak a different language or variety, use it."
+    appReplyLanguageRule(locale)
   );
 }

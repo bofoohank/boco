@@ -248,7 +248,7 @@ export const messages = {
   "agentSettings.automation.title": "Tập lệnh cục bộ",
   "agentSettings.automation.description":
     "Cho phép các tập lệnh trên máy chủ gửi tin nhắn, chạy các quy trình, trả lời câu hỏi và chấp nhận hoặc từ chối phê duyệt",
-  "agentSettings.agentNewChat.title": "tác nhân bắt đầu cuộc trò chuyện mới",
+  "agentSettings.agentNewChat.title": "Tác nhân bắt đầu cuộc trò chuyện mới",
   "agentSettings.agentNewChat.description":
     "Hãy để tác nhân bắt đầu cuộc trò chuyện mới khi cuộc trò chuyện của họ kéo dài. Nó lưu ghi chú đầu tiên.",
   "agentSettings.quickAcknowledgement.title": "Trình bày kế hoạch trước những nhiệm vụ dài",

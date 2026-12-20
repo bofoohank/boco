@@ -96,7 +96,7 @@ try {
   const memories = await page.evaluate((id) => window.openbot.agent.listMemories(id), agentId);
   report.wordInMemories = memories.some((memory) => JSON.stringify(memory).includes(word));
 
-  const screenshot = resolve(import.meta.dirname, "../.openbot-build/new-chat-history-e2e/chat.png");
+  const screenshot = resolve(import.meta.dirname, "../.boco-build/new-chat-history-e2e/chat.png");
   await page.screenshot({ path: screenshot });
   report.screenshot = screenshot;
 

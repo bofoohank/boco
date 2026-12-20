@@ -12,7 +12,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase, type ThreadEventCompactionBatch } from "../src/backend/openbot-database";
 import { compactThreadEvents } from "../src/backend/thread-event-compaction-run";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-event-compaction-large");
+const OUT = resolve(import.meta.dirname, "../.boco-build/thread-event-compaction-large");
 const GIB = 1024 ** 3;
 const KILL_AFTER_BATCHES = 30;
 const BASE = Date.UTC(2026, 3, 1);
@@ -124,7 +124,7 @@ mkdirSync(temp, { recursive: true });
 if (freeBytes(OUT) < targetBytes * 2.5) {
   throw new Error(`This run needs ${((targetBytes * 2.5) / GIB).toFixed(1)} GB of free disk in ${OUT}.`);
 }
-const databasePath = join(root, "openbot.db");
+const databasePath = join(root, "boco.db");
 
 const FILL = 'Lorem ipsum dolor sit amet, 界 "quoted" \\ path/to/file.ts:12 '.repeat(40);
 

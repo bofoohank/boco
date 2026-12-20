@@ -13,7 +13,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-join-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-join-e2e");
 const WAIT_MS = 5_000;
 const BOARD_ERROR = "The job board did not answer. Authorization: Bearer abcdefghijklmnop1234567890";
 const SAFE_ERROR = "The job board did not answer. Authorization: [redacted]";

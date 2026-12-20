@@ -12,7 +12,7 @@ import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/p
 import { completeLines } from "./complete-lines";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-session-files-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-session-files-e2e");
 const VERSION = "1.5.4";
 const MODEL = "gemini-fake";
 

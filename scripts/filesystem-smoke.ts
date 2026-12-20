@@ -38,7 +38,7 @@ const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-filesystem-smoke-"))
 const sharedRoot = join(temporaryRoot, "shared");
 const useImagegen = process.argv.includes("--imagegen");
 const workspaceOnly = process.argv.includes("--workspace-only");
-const reportRoot = resolve(".openbot-build/workspace-only-smoke");
+const reportRoot = resolve(".boco-build/workspace-only-smoke");
 const providers = requestedProviders();
 
 try {

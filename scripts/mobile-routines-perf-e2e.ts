@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { ControlChannel } from "./mobile-probe-control";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-routines-perf");
+const OUT = join(ROOT, ".boco-build", "mobile-routines-perf");
 const DEFAULT_LATENCIES = [0, 150, 400];
 const DEFAULT_PREFETCH_MS = 700;
 

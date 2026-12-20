@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mistral-stuck-turn-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mistral-stuck-turn-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-mistral-stuck-turn-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

@@ -25,7 +25,7 @@ import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
 const NAME = "server-start-loop-e2e";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".boco-build", NAME);
 const POLL_MS = 250;
 const RUN_TIMEOUT_MS = 5 * 60_000;
 const NEWER_DATABASE_VERSION = 999_999;
@@ -38,7 +38,7 @@ const instanceId = `wt-${createHash("sha256").update(`openbot:${NAME}:${ROOT}`).
 const profile = join(resolveDevelopmentAppDataRoot(), developmentUserDataName("app", instanceId));
 const attemptsPath = join(profile, START_ATTEMPTS_FILE);
 const haltPath = join(profile, START_HALT_FILE);
-const databasePath = join(profile, "openbot.db");
+const databasePath = join(profile, "boco.db");
 
 const AttemptsFile = Schema.Struct({
   appVersion: Schema.String,

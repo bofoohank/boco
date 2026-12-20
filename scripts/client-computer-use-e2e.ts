@@ -21,7 +21,7 @@ import { computerUseTrayItems } from "../src/main/computer-use-tray-menu";
 import { CuaDriverRuntime } from "../src/main/cua-driver-runtime";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "client-computer-use-e2e");
+const OUT = join(ROOT, ".boco-build", "client-computer-use-e2e");
 const DRIVER = join(ROOT, "build", "cua-driver", process.platform, process.arch, "cua-driver");
 const SERVER_ID = "server-vps";
 const MEMBER_ID = "member-bob";

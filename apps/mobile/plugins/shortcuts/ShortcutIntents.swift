@@ -5,11 +5,11 @@ import os
 
 private let voiceIntentLog = Logger(subsystem: "run.boco.mobile", category: "VoiceIntent")
 
-#if canImport(OpenBotShortcuts)
-  internal import OpenBotShortcuts
+#if canImport(BocoShortcuts)
+  internal import BocoShortcuts
 #endif
 
-// The shortcuts of OpenBot: List Agents, Send Message, Open Agent and Talk to Agent.
+// The shortcuts of Boco: List Agents, Send Message, Open Agent and Talk to Agent.
 //
 // They run without the JavaScript of the app. iOS runs a shortcut in the background, also when the
 // app is not in memory, and there the app has no window and React Native does not run. List Agents
@@ -288,7 +288,7 @@ struct TalkWithListedAgentIntent: VoiceStartingIntent {
 /// Opens the app: the chat of an agent, or Settings > Shortcuts. JavaScript takes the request when
 /// its screens show, so it also waits for an app that starts now.
 @available(iOS 26.0, *)
-struct OpenOpenBotIntent: AppIntent {
+struct OpenBocoIntent: AppIntent {
   static let title: LocalizedStringResource = "Open BO&CO"
   static let isDiscoverable = false
   static let supportedModes: IntentModes = .foreground(.immediate)
@@ -335,7 +335,7 @@ struct OpenOpenBotIntent: AppIntent {
 }
 
 @available(iOS 26.0, *)
-struct OpenBotAppShortcuts: AppShortcutsProvider {
+struct BocoAppShortcuts: AppShortcutsProvider {
   static let shortcutTileColor: ShortcutTileColor = .grape
 
   static var appShortcuts: [AppShortcut] {

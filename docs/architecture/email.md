@@ -670,7 +670,7 @@ The answers go through `redactMcpForAgent`, and the subject and text of a sent m
   signature, the send card for a member, a refused send, draft mode, Email off, and the folders,
   tags, rules, icons and order of `email_mailboxes` and `email_organize`, and the signatures and
   templates of `email_templates` with a template send. It writes
-  `.openbot-build/email-agent-tools-e2e/report.json`.
+  `.boco-build/email-agent-tools-e2e/report.json`.
 - `scripts/email-agent-tools-live-smoke.ts` runs the real `EmailService` and the tools against a
   real mailbox (`EMAIL_SMOKE_ADDRESS`, `EMAIL_SMOKE_PASSWORD`; optional `EMAIL_SMOKE_USERNAME` and
   `EMAIL_SMOKE_IMAP_*`/`EMAIL_SMOKE_SMTP_*`). It makes and removes a test tag, a test folder and
@@ -678,30 +678,30 @@ The answers go through `redactMcpForAgent`, and the subject and text of a sent m
   a mail from them, sends one mail to the mailbox itself, then trashes it and the draft.
   `EMAIL_SMOKE_NO_SEND=1` skips the send. It first removes what
   an earlier run left. It is not in CI because it needs a real mailbox. It records only counts,
-  sizes and times in `.openbot-build/email-agent-tools-live/report.json`. Some providers deliver a
+  sizes and times in `.boco-build/email-agent-tools-live/report.json`. Some providers deliver a
   mail to the same mailbox late or not at all; then the send step fails while SMTP accepted the mail.
 - Open a message with a PDF in the desktop dev app. Run
   `bun scripts/email-pdf-preview-e2e.ts --file=invoice.pdf --allow-mutations` with the attachment name.
   The script checks the page panel, close, Save availability and reopen. It writes
-  `.openbot-build/email-pdf-preview-e2e/report.json`.
+  `.boco-build/email-pdf-preview-e2e/report.json`.
 - `scripts/email-live-smoke.ts` drives the service against a real mailbox
   (`EMAIL_SMOKE_ADDRESS`, `EMAIL_SMOKE_PASSWORD`) and writes
-  `.openbot-build/email-live-smoke/report.json`. Its step `first-sync-progress` records the
+  `.boco-build/email-live-smoke/report.json`. Its step `first-sync-progress` records the
   progress events of the first sync, and its step `domain-rule` checks that a domain rule moves new
   mail out of the inbox.
 - `scripts/email-sync-smoke.ts` changes a smoke message and a smoke folder from a second IMAP client
   and measures when the running dev app (`CDP_PORT`) shows each change. It writes
-  `.openbot-build/email-sync-smoke/report.json`.
+  `.boco-build/email-sync-smoke/report.json`.
 - `scripts/email-optimistic-smoke.ts` drives the running dev app (`CDP_PORT`): send, undo send,
   the unread count, archive and undo archive. It measures each reaction against a 400 ms limit and
-  writes `.openbot-build/email-optimistic-smoke/report.json`.
+  writes `.boco-build/email-optimistic-smoke/report.json`.
 - `scripts/email-suggest-smoke.ts` sends a smoke mail to the smoke mailbox, opens it in the running
   dev app (`CDP_PORT`) and drives the wand chips: 3 replies, the preview, Escape, the saved replies,
   a pick, a rewrite, Undo, the instruction field, Cancel and an instruction. It uses a real model turn of the gear menu model and writes
-  `.openbot-build/email-suggest-smoke/report.json`.
+  `.boco-build/email-suggest-smoke/report.json`.
 - `scripts/email-drafts-smoke.ts` drives the running dev app (`CDP_PORT`): new email and reply
   autosave, the Drafts place, an open draft that keeps the cursor after a save, discard, undo send,
-  send, and a reload with a pending change or during the undo window. It reads each stored draft over IMAP and writes `.openbot-build/email-drafts-smoke/report.json`.
+  send, and a reload with a pending change or during the undo window. It reads each stored draft over IMAP and writes `.boco-build/email-drafts-smoke/report.json`.
 - `scripts/team-api-routes-e2e.ts` tests the host routes, also the suggest and draft routes, the
   overview `sync` field, and that `email-sync-changed` goes only to a client with `email-sync-v1`.
 - `src/main/email/email-account-store-redaction.test.ts` tests password redaction.

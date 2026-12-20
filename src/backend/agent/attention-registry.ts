@@ -422,7 +422,7 @@ const TOOL_APPROVAL_METHOD = "openbot/tool-approval";
 const MESSAGING_QUESTION_REFUSED =
   "This conversation is in an external chat, where nobody can answer a question card. Ask the question in your answer: the person replies in the conversation.";
 const MESSAGING_REQUEST_CARD_REFUSED =
-  "This request came from an external chat (Slack, Discord, Telegram or WhatsApp) through another agent, and nobody can answer a card here. Decide on your own and continue. When only the OpenBot user can unblock you, such as a sign-in, a key or a password, stop and say in your answer exactly what the OpenBot user must do in OpenBot.";
+  "This request came from an external chat (Slack, Discord, Telegram or WhatsApp) through another agent, and nobody can answer a card here. Decide on your own and continue. When only the BO&CO user can unblock you, such as a sign-in, a key or a password, stop and say in your answer exactly what the BO&CO user must do in BO&CO.";
 const MCP_TOOL_CONSENT_UNANSWERABLE = {
   action: "cancel",
   content: null,
@@ -444,7 +444,7 @@ function closedQuestionKey(agentId: string, publicThreadId: string): string {
 const TAKEOVER_ALREADY_WAITING = "A takeover of this tab already waits for the user. Wait for it to return.";
 const VAULT_UNAVAILABLE = "No Vault is available on this computer. Ask the user.";
 const ROUTINE_SAVED_LOGIN_NOT_FILLED =
-  "This is a routine run, so nobody can answer a password card. When this text says how to correct the call, correct it and call submit_secret again with the loginId. Else stop the sign-in and say in your report that the user must sign in, and why OpenBot did not fill the saved login. Do not call submit_secret without loginId or request_takeover.";
+  "This is a routine run, so nobody can answer a password card. When this text says how to correct the call, correct it and call submit_secret again with the loginId. Else stop the sign-in and say in your report that the user must sign in, and why BO&CO did not fill the saved login. Do not call submit_secret without loginId or request_takeover.";
 const NO_LOGIN_FOR_SITE =
   "No saved login is for the site of this page. A login fits only the site of a website saved in it, with its subdomains, and a sign-in page can be on a different site than the service. When the user says that a login for this account is saved, tell them what to check. In a password manager: add the address of this sign-in page as a website of the login, and keep the login where they share logins with BO&CO; the page of each password manager in Marketplace shows where. In the BO&CO Vault, a login has one website: save a second login for the address of this sign-in page in Server settings > Vault, and let this agent use the login under Agents. Until then, continue as for a site with no saved login.";
 const VAULT_LOGIN_ADD_FIELDS =
@@ -1529,7 +1529,7 @@ export class AttentionRegistry {
       if (this.#takeovers.get(input.requestId) !== pending) return;
       if (outcome === "submitted") {
         const vault = pending.vaultLoginId
-          ? `OpenBot filled saved login ${pending.vaultLoginId}; the user did not type it.`
+          ? `BO&CO filled saved login ${pending.vaultLoginId}; the user did not type it.`
           : input.saveToVault && secret.request.method === "password"
             ? yield* this.#saveTypedPassword(pending, secret.request.origin, input.secret)
             : undefined;
@@ -2075,28 +2075,28 @@ export class AttentionRegistry {
           } else if (getString(args, "loginId") && this.#routines.runsTurn(turnId)) {
             pending.resolve(
               browserTakeoverError(
-                `${pending.vaultSkipped ?? "OpenBot did not fill a saved login: no password manager is connected."} ${ROUTINE_SAVED_LOGIN_NOT_FILLED}`,
+                `${pending.vaultSkipped ?? "BO&CO did not fill a saved login: no password manager is connected."} ${ROUTINE_SAVED_LOGIN_NOT_FILLED}`,
               ),
             );
             this.#resolveBrowserTakeover(requestId, pending, "cancel");
           } else if (pending.secret?.withCode) {
             pending.resolve(
               browserTakeoverError(
-                `${pending.vaultSkipped ?? "OpenBot did not fill a saved login: no password manager is connected."} Correct the call, or use request_takeover so that the user signs in.`,
+                `${pending.vaultSkipped ?? "BO&CO did not fill a saved login: no password manager is connected."} Correct the call, or use request_takeover so that the user signs in.`,
               ),
             );
             this.#resolveBrowserTakeover(requestId, pending, "cancel");
           } else if (pending.secret && websiteUrl(pending.secret.request.origin)?.protocol === "http:") {
             pending.resolve(
               browserTakeoverError(
-                `${pending.vaultSkipped ?? "OpenBot did not fill a saved login: no password manager is connected."} On an HTTP page, OpenBot fills only a saved login. Use request_takeover so that the user signs in.`,
+                `${pending.vaultSkipped ?? "BO&CO did not fill a saved login: no password manager is connected."} On an HTTP page, BO&CO fills only a saved login. Use request_takeover so that the user signs in.`,
               ),
             );
             this.#resolveBrowserTakeover(requestId, pending, "cancel");
           } else if (pending.request.vaultSkip === "agent-script" && getString(args, "loginId")) {
             pending.resolve(
               browserTakeoverError(
-                `${pending.vaultSkipped} When OpenBot still does not fill the saved login, call submit_secret without loginId so that the user types the password, or use request_takeover.`,
+                `${pending.vaultSkipped} When BO&CO still does not fill the saved login, call submit_secret without loginId so that the user types the password, or use request_takeover.`,
               ),
             );
             this.#resolveBrowserTakeover(requestId, pending, "cancel");
@@ -2301,7 +2301,7 @@ export class AttentionRegistry {
     if (!wallet?.ready() || !agentId) return browserTakeoverError(NEAR_UNAVAILABLE);
     if (this.#messagingThread(params.threadId) || this.#messagingRequestTurn(agentId, params.turnId))
       return browserTakeoverError(
-        "request_near_payment does not work for a request from a Slack, Discord or Telegram chat. Ask the user to start the payment in the OpenBot chat.",
+        "request_near_payment does not work for a request from a Slack, Discord or Telegram chat. Ask the user to start the payment in the BO&CO chat.",
       );
     const requestId = String(request.id);
     const plan = yield* Effect.result(wallet.prepare({ agentId, threadId: params.threadId, requestId, ...call.args }));
@@ -2366,7 +2366,7 @@ export class AttentionRegistry {
           ? "Go back to the site and continue."
           : "The payment is settled. Some payments have no public NEAR transaction hash; this is normal. Do not tell the user that the payment is not confirmed. Go back to the site and continue."
         : result.status === "uncertain"
-          ? "Do not pay again. OpenBot finishes this payment; tell the user to check the wallet in Server settings > Vault > Crypto."
+          ? "Do not pay again. BO&CO finishes this payment; tell the user to check the wallet in Server settings > Vault > Crypto."
           : "Do not try again; tell the user.";
     return {
       success: result.status === "paid",
@@ -3297,7 +3297,7 @@ export class AttentionRegistry {
       { loginId, card }: { loginId?: string; card?: BrowserVaultSkipReason } = {},
     ) => {
       logger.info("Shared vault fill skipped", { origin: request.origin, method: request.method, loginId, reason });
-      pending.vaultSkipped = `OpenBot did not fill a saved login: ${note}`;
+      pending.vaultSkipped = `BO&CO did not fill a saved login: ${note}`;
       if (card) pending.request.vaultSkip = card;
       return false;
     };
@@ -3362,7 +3362,7 @@ export class AttentionRegistry {
     );
     if (Result.isFailure(found)) {
       logger.warn("Unable to fill from the shared vault", { error: toLogValue(found.failure.cause) });
-      pending.vaultSkipped = "OpenBot did not fill a saved login: the password manager could not be read.";
+      pending.vaultSkipped = "BO&CO did not fill a saved login: the password manager could not be read.";
       if (Result.isSuccess(parsed)) pending.request.vaultSkip = "vault-unreadable";
       return false;
     }

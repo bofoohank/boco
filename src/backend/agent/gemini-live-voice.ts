@@ -9,6 +9,7 @@ import {
   type GeminiLiveSession,
 } from "@openbot/contracts/ipc";
 import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
+import type { TranslatedLocale } from "@openbot/i18n";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect, Option, Result, Schema } from "effect";
@@ -69,6 +70,7 @@ export type GeminiLiveFetch = (input: string, init: RequestInit) => Promise<Resp
 
 export interface GeminiLiveVoiceHooks {
   agent(agentId: string): AgentSummary;
+  replyLocale?(): TranslatedLocale;
   apiKey(): string | null;
   send(
     agentId: string,
@@ -103,11 +105,13 @@ const requestWords = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-export function geminiLiveSetup(agentName: string) {
+export function geminiLiveSetup(agentName: string, locale: TranslatedLocale = "vi") {
   return {
     model: `models/${GEMINI_LIVE_MODEL}`,
     generationConfig: { responseModalities: ["AUDIO"] },
-    systemInstruction: { parts: [{ text: `${RELAY_INSTRUCTIONS}\n\n${openBotVoicePersonality(agentName)}` }] },
+    systemInstruction: {
+      parts: [{ text: `${RELAY_INSTRUCTIONS}\n\n${openBotVoicePersonality(agentName, "agent", locale)}` }],
+    },
     tools: [
       {
         functionDeclarations: [
@@ -170,7 +174,7 @@ export class GeminiLiveVoice {
       .redact(agent.name.replace(/["\s]+/g, " ").trim())
       .slice(0, VOICE_NAME_LIMIT)
       .trim();
-    const setup = geminiLiveSetup(name);
+    const setup = geminiLiveSetup(name, this.#hooks.replyLocale?.() ?? "vi");
     const token = yield* this.#token(key, setup, owner !== null);
     if (start !== this.#starts.get(memberId)) return yield* failure(sourceText("error.voice.live.disconnected"));
     const session: GeminiSession = { id: randomUUID(), agentId: agent.id, owner, calls: new Set() };

@@ -543,7 +543,7 @@ async function runCase(name: string, work: (fixture: Fixture, row: CaseResult) =
 const phaseArgument = process.argv.find((value) => value.startsWith("--phase="));
 const requestedPhase = phaseArgument?.slice("--phase=".length) ?? "before";
 const phase = /^[a-zA-Z0-9_-]+$/.test(requestedPhase) ? requestedPhase : "invalid-phase";
-const out = join(ROOT, ".openbot-build", "routine-cron-syntax-e2e", phase);
+const out = join(ROOT, ".boco-build", "routine-cron-syntax-e2e", phase);
 try {
   assert.notEqual(phase, "invalid-phase", "Phase must be a folder name.");
   for (const path of SOURCES) {
@@ -587,6 +587,6 @@ try {
     `${safe(JSON.stringify({ phase, passed, fatal, sources: hashes, expectedCases, cases }, null, 2))}\n`,
     { mode: 0o600 },
   );
-  process.stdout.write(`${passed ? "PASS" : "FAIL"}: .openbot-build/routine-cron-syntax-e2e/${phase}/report.json\n`);
+  process.stdout.write(`${passed ? "PASS" : "FAIL"}: .boco-build/routine-cron-syntax-e2e/${phase}/report.json\n`);
   if (!passed) process.exitCode = 1;
 }

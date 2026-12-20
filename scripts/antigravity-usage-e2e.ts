@@ -19,7 +19,7 @@ import {
 } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-usage-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-usage-e2e");
 const TOKEN_FILE = "antigravity-oauth-token";
 const FIRST = "first@example.com";
 const SECOND = "second@example.com";

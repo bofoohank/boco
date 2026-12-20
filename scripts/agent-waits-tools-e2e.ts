@@ -16,7 +16,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "agent-waits-tools-e2e");
+const OUT = join(ROOT, ".boco-build", "agent-waits-tools-e2e");
 const TURN_ID = "agent-waits-e2e-turn";
 
 interface Step {

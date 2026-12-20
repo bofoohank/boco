@@ -284,7 +284,7 @@ const validArguments =
   phaseArgument.length <= 1 &&
   (phaseArgument.length === 0 || phaseArgument[0]?.startsWith("--phase=")) &&
   /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(phase);
-const output = join(ROOT, ".openbot-build/live-activity-code-span-e2e", validArguments ? phase : "invalid-arguments");
+const output = join(ROOT, ".boco-build/live-activity-code-span-e2e", validArguments ? phase : "invalid-arguments");
 const report: Report = {
   phase: validArguments ? phase : "invalid-arguments",
   surface:

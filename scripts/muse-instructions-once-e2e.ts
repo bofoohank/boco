@@ -10,7 +10,7 @@ import { MuseAgentClient } from "../src/backend/muse-client";
 import { referenceRequest } from "./provider-fakes/api-reference";
 import { readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/muse-instructions-once-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/muse-instructions-once-e2e");
 const INSTRUCTIONS = "You are a teammate in OpenBot. Memory: the user likes short answers.";
 const CHANGED = `${INSTRUCTIONS} Memory: the user works in Kraków.`;
 

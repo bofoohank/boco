@@ -39,7 +39,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { NotificationRelayRequest } from "../src/main/push-notifications";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/computer-activity-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/computer-activity-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const AWAY_AFTER_MS = 2_000;

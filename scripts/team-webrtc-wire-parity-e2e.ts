@@ -13,7 +13,7 @@ import {
 import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "@openbot/team-client/webrtc-framing";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/team-webrtc-wire-parity-e2e");
+const OUT = join(ROOT, ".boco-build/team-webrtc-wire-parity-e2e");
 const beforeRef = process.argv.find((argument) => argument.startsWith("--before="))?.slice("--before=".length);
 
 type Outcome = { ok: unknown } | { error: string };

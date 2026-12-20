@@ -8,7 +8,7 @@ import { type Browser, chromium, type Page } from "playwright-core";
 import { argument, connectChannelE2e, WAIT_MS, waitFor, writeReport } from "./channel-e2e-support";
 
 const NAME = "remote-network-route-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const UI_WAIT_MS = 30_000;
 const DEV_HOST_EMAIL = "openbot-dev-host@example.com";
 const english = translateFor("en");

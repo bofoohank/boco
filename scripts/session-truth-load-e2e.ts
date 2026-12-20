@@ -6,7 +6,7 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import WebSocket from "ws";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/session-truth-load");
+const OUT = resolve(ROOT, ".boco-build/session-truth-load");
 const STATE = resolve(OUT, "state.json");
 const REPORT = resolve(OUT, "report.json");
 const TEST_WORKER = "openbot-auth-api-test";

@@ -21,7 +21,7 @@ import { Effect } from "effect";
 import { createEmailService } from "../src/main/email/email-service";
 import type { SecretStorageCipher } from "../src/main/secret-storage-cipher";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/email-live-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/email-live-smoke");
 const ARRIVAL_TIMEOUT_MS = 120_000;
 const ARRIVAL_POLL_MS = 3_000;
 const CACHED_LIST_MS = 100;

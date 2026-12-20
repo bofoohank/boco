@@ -9,7 +9,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-lost-steer-e2e/channel-steer-timeout");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-lost-steer-e2e/channel-steer-timeout");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-steer-timeout-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

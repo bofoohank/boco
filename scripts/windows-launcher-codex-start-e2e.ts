@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
 
 const logger = createOpenBotLogger("windows-launcher-codex-start-e2e");
-const OUTPUT = resolve(".openbot-build/windows-launcher-codex-start-e2e");
+const OUTPUT = resolve(".boco-build/windows-launcher-codex-start-e2e");
 const BUNDLE = join(OUTPUT, "bundle");
 const WORK = join(OUTPUT, "work");
 const REPORT = join(OUTPUT, "report.json");

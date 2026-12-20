@@ -13,7 +13,7 @@ const AMBIGUOUS_TARGET_CASES = 14;
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-ambiguous-targets-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-ambiguous-targets-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/browser-ambiguous-targets-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

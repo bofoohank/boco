@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-steer-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-steer-e2e");
 const STEERED_MESSAGE = "Use the other branch.";
 const root = await mkdtemp(join(tmpdir(), "openbot-opencode-late-steer-"));
 const home = join(root, "home");

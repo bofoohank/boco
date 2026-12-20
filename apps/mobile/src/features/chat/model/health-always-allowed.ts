@@ -2,7 +2,7 @@ import { createAlwaysAllowedStore } from "./always-allowed-store";
 
 export type HealthAccess = "read" | "write";
 
-const store = createAlwaysAllowedStore("openbot.mobile.health-always-allowed.v1");
+const store = createAlwaysAllowedStore("boco.mobile.health-always-allowed.v1");
 
 function agentKey(serverId: string, agentId: string, access: HealthAccess): string {
   return `${serverId}\n${agentId}\n${access}`;

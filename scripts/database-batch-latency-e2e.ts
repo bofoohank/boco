@@ -10,7 +10,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase, type ThreadEventCompactionBatch } from "../src/backend/openbot-database";
 import { compactThreadEvents } from "../src/backend/thread-event-compaction-run";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/database-batch-latency");
+const OUT = resolve(import.meta.dirname, "../.boco-build/database-batch-latency");
 const MAX_AGENTS = 100;
 const KEPT_ACTIVITIES_PER_THREAD = 500;
 const MESSAGES_PER_THREAD = 50;
@@ -140,7 +140,7 @@ mkdirSync(OUT, { recursive: true });
 const seedStarted = performance.now();
 await seed(root, threads, updates, activities);
 const seedSeconds = (performance.now() - seedStarted) / 1000;
-const databaseBytes = statSync(join(root, "openbot.db")).size;
+const databaseBytes = statSync(join(root, "boco.db")).size;
 
 const database = new OpenBotDatabase(root);
 await runCauseEffect(database.initialize());

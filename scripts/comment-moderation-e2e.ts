@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = join(dirname(SELF), "..");
 const SCRIPT = join(ROOT, "scripts", "comment-moderation.ts");
-const OUT = join(ROOT, ".openbot-build", "comment-moderation-e2e");
+const OUT = join(ROOT, ".boco-build", "comment-moderation-e2e");
 const REPOSITORY = "openbot-hub/openbot";
 const REPO_TOKEN = "repo-token";
 const BLOCK_TOKEN = "block-token";
@@ -297,7 +297,7 @@ async function main(): Promise<void> {
       status: result.status,
       stdout: result.stdout,
       stderr: result.stderr,
-      decision: readDecision(join(caseDir, ".openbot-build", "comment-moderation", "report.json")),
+      decision: readDecision(join(caseDir, ".boco-build", "comment-moderation", "report.json")),
       calls: readCalls(callsPath),
     };
   }

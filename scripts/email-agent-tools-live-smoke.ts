@@ -10,7 +10,7 @@ import { AgentEmailTools } from "../src/backend/agent/email-tool";
 import { createEmailService } from "../src/main/email/email-service";
 import type { SecretStorageCipher } from "../src/main/secret-storage-cipher";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/email-agent-tools-live");
+const OUT = resolve(import.meta.dirname, "../.boco-build/email-agent-tools-live");
 const FIRST_SYNC_MS = 300_000;
 const ARRIVAL_MS = 180_000;
 const POLL_MS = 3_000;

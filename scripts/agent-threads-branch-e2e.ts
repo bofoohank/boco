@@ -12,7 +12,7 @@ import type {
 import { translateFor } from "@openbot/i18n";
 import { argument, connectChannelE2e, LONG_PROMPT, SHORT_PROMPT, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-threads-branch-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-threads-branch-e2e");
 mkdirSync(OUT, { recursive: true });
 const UI_WAIT_MS = 15_000;
 const SECOND_PROMPT = "Reply with the single word done. Do not use tools.";

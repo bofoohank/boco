@@ -12,7 +12,7 @@ import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
 const NAME = "chat-routine-run-rest-e2e";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build", NAME);
+const OUT = resolve(ROOT, ".boco-build", NAME);
 const SEED_FILE = join(OUT, "seed.json");
 const WAIT_MS = 60_000;
 const RUNS = 150;

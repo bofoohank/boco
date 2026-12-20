@@ -13,7 +13,7 @@ import { type AppServerNotification, getString, isRecord } from "../src/backend/
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/provider-image-mime-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/provider-image-mime-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-image-mime-"));
 const consumers = ["acp", "muse", "pi"] as const;
 type Consumer = (typeof consumers)[number];

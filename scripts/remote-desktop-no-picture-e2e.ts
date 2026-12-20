@@ -21,7 +21,7 @@ declare global {
 
 const logger = createOpenBotLogger("remote-desktop-no-picture-e2e");
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/remote-desktop-no-picture-e2e");
+const OUT = resolve(ROOT, ".boco-build/remote-desktop-no-picture-e2e");
 const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const browserExecutable = option("browser-executable");
 const MARKER = "sunshine-software-encoder";

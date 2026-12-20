@@ -11,7 +11,7 @@ class FixtureProcessTimeout extends Error {}
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-http-sign-in-"));
-const reportPath = join(projectRoot, ".openbot-build/browser-http-sign-in-e2e/report.json");
+const reportPath = join(projectRoot, ".boco-build/browser-http-sign-in-e2e/report.json");
 const runId = randomUUID();
 let sourceSha: string | undefined;
 try {

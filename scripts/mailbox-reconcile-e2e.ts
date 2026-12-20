@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-reconcile-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mailbox-reconcile-e2e");
 const argument = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(`--${name}=`.length);
 const agentArgument = argument("agent");
 assert.ok(agentArgument, "Pass --agent=<agent id>.");

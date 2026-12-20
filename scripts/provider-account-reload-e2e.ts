@@ -17,7 +17,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
 export async function checkProviderAccountReload(): Promise<void> {
-  const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-update-busy-e2e");
+  const OUT = resolve(import.meta.dirname, "../.boco-build/provider-update-busy-e2e");
   const root = await mkdtemp(join(tmpdir(), "openbot-account-reload-"));
   const providersToCheck = ["codex", "claude"] as const;
   type Provider = (typeof providersToCheck)[number];

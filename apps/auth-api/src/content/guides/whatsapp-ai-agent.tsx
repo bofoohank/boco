@@ -100,7 +100,7 @@ export function WhatsAppAIAgent() {
       <p>
         WhatsApp also works when your agents run on a server, such as an{" "}
         <Link to="/guides/$slug" params={{ slug: "openbot-hosted-servers" }}>
-          OpenBot hosted server
+          BO&CO hosted server
         </Link>{" "}
         or your own VPS. An owner or an admin links the number from their own computer or from the web app. The server
         makes the QR code or the pairing code, and your screen shows it. The server then answers in WhatsApp while your

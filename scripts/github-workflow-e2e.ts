@@ -21,7 +21,7 @@ import {
 } from "../src/backend/workflows/workflows";
 import { receiveGitHubDelivery } from "../src/main/github-relay";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/github-workflow-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/github-workflow-e2e");
 const BOT = "openbotgit";
 
 interface Report {

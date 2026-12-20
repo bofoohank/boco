@@ -97,6 +97,7 @@ interface ComposerEditorProps {
   agents: ComposerAgent[];
   skills?: ComposerSkill[] | undefined;
   slashCommands?: boolean | undefined;
+  pluginSlashCommands?: readonly { command: string; description: string }[] | undefined;
   mcpServers?: ComposerMcpServer[] | undefined;
   attachments?: DraftAttachment[] | undefined;
   browserTabs?: ComposerBrowserTab[] | undefined;
@@ -385,10 +386,14 @@ export function ComposerEditor(props: ComposerEditorProps) {
         {
           id: "slash",
           title: null,
-          options: SLASH_COMMANDS.filter(({ command }) => command.slice(1).includes(query)).map((option) => ({
-            type: "slash" as const,
-            ...option,
-          })),
+          options: [
+            ...SLASH_COMMANDS.map((option) => ({ type: "slash" as const, ...option })),
+            ...(props.pluginSlashCommands ?? []).map((option) => ({
+              type: "slash" as const,
+              command: option.command,
+              description: { text: option.description },
+            })),
+          ].filter(({ command }) => command.slice(1).includes(query)),
         },
       ].filter((section) => section.options.length > 0);
     }

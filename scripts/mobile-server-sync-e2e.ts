@@ -45,7 +45,7 @@ import { TeamApiServer } from "../src/main/team-api-server";
 import { TeamStore } from "../src/main/team-store";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-server-sync-e2e");
+const OUT = join(ROOT, ".boco-build", "mobile-server-sync-e2e");
 const MOBILE_SRC = join(ROOT, "apps", "mobile", "src");
 const SYNC_DIR = join(MOBILE_SRC, "features", "workspace", "sync");
 const HOST_VERSION = "0.0.0-e2e";

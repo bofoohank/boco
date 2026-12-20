@@ -62,7 +62,7 @@ export async function connectChannelE2e(command: string, service: "app" | "test-
 }
 
 export function writeReport(name: string, report: unknown): string {
-  const out = resolve(import.meta.dirname, `../.openbot-build/${name}`);
+  const out = resolve(import.meta.dirname, `../.boco-build/${name}`);
   mkdirSync(out, { recursive: true });
   const path = resolve(out, "report.json");
   writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);

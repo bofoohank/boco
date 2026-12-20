@@ -12,7 +12,7 @@ import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecode
 import { providerSync } from "../src/backend/provider-client-effects";
 import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-background-compaction-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-background-compaction-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-pi-background-compaction-"));
 const home = join(root, "home");
 const piDirectory = join(root, "pi-agent");

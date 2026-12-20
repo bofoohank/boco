@@ -10,7 +10,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { WorkflowsHandle } from "../src/backend/workflows/workflows";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-workflow-gate-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-workflow-gate-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-workflow-gate-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

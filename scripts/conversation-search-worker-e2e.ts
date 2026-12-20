@@ -10,7 +10,7 @@ import { Effect, Exit } from "effect";
 import { build } from "esbuild";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/conversation-search-worker-e2e");
+const OUT = join(ROOT, ".boco-build/conversation-search-worker-e2e");
 const AGENTS = 8;
 const MAIN_MESSAGES = 10_000;
 const TASK_MESSAGES = 600;

@@ -16,7 +16,7 @@ import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/welcome-answer-order-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/welcome-answer-order-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-welcome-answer-order-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 
 const logger = createOpenBotLogger("leaseweb-bootstrap-e2e");
 const BOOTSTRAP = join(import.meta.dirname, "leaseweb-bootstrap.sh");
-const REPORT_DIRECTORY = join(process.cwd(), ".openbot-build", "leaseweb-bootstrap");
+const REPORT_DIRECTORY = join(process.cwd(), ".boco-build", "leaseweb-bootstrap");
 const SSH_OPTIONS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "ServerAliveInterval=15"];
 const STATE_FILE = "/etc/openbot/egress-router";
 const OPERATOR_KEYS = "/etc/ssh/openbot-operator-keys/root";

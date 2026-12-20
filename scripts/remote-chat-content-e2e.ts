@@ -9,7 +9,7 @@ import type { Locator, Page } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "./dev-automation/cdp-client";
 import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/remote-chat-content-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/remote-chat-content-e2e");
 const SEED_FILE = join(OUT, "seed.json");
 const CONTENT_PORT = 47821;
 const LINK_PORTS = { off: 47822, on: 47823 } as const;

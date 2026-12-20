@@ -18,7 +18,7 @@ import { McpServerStore } from "../src/backend/mcp-server-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUTPUT = resolve(import.meta.dirname, "../.openbot-build/mcp-proxy-elicitation-e2e");
+const OUTPUT = resolve(import.meta.dirname, "../.boco-build/mcp-proxy-elicitation-e2e");
 const CAPABILITIES_META = "io.modelcontextprotocol/clientCapabilities";
 const GOOGLE_REFUSAL =
   "Action could not be completed. This action requires user confirmation, which this client does not support. Use a client that supports form elicitation to perform this action.";

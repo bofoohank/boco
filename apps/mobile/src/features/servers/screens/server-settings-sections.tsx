@@ -51,6 +51,7 @@ import { currentText, useText } from "@/shared/lib/text";
 import {
   AppWindow,
   ArrowLeftRight,
+  type BocoIcon,
   Bot,
   Clock,
   Download,
@@ -59,7 +60,6 @@ import {
   HardDrive,
   KeyRound,
   LayoutGrid,
-  type OpenBotIcon,
   RadioTower,
   RefreshCcw,
   RefreshCw,
@@ -93,7 +93,7 @@ function LinkRow({ label, icon, pathname, serverId, trailing }: LinkRowProps) {
 
 interface LinkRowProps {
   label: string;
-  icon: OpenBotIcon;
+  icon: BocoIcon;
   pathname:
     | "/server-settings/members"
     | "/server-settings/roles"

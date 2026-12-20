@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { getString, isRecord } from "../src/backend/protocol";
 
 const REPO = resolve(import.meta.dirname, "..");
-const OUT = join(REPO, ".openbot-build/hermes-server-e2e");
+const OUT = join(REPO, ".boco-build/hermes-server-e2e");
 const REPLY = "HERMES_SERVER_E2E_OK";
 const MODEL = "mock-model";
 const BUN_VERSION = "1.4.2";

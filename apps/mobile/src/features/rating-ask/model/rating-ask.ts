@@ -7,7 +7,7 @@ import { openStorePage } from "@/features/app-update/model/app-update";
 import { devShowRatingAsk } from "@/shared/lib/dev-feature-overrides";
 import { localDay } from "@/shared/lib/local-day";
 
-const key = "openbot.mobile.ratingAsk.v1";
+const key = "boco.mobile.ratingAsk.v1";
 const MIN_USE_DAYS = 5;
 const DAY_MS = 24 * 60 * 60_000;
 const MIN_AGE_MS = 7 * DAY_MS;

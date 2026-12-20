@@ -7,7 +7,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import type { CustomProviderConfig } from "../src/backend/opencode-config";
 import { createPiCustomEndpointExtension } from "../src/backend/pi-custom-endpoints";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-custom-endpoints-subagent");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-custom-endpoints-subagent");
 const KEY = "sk-e2e-subagent-key";
 const REGISTRY_KEY = "pi-subagents.required-child-extensions.v1";
 

@@ -15,7 +15,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/section-duplicate-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/section-duplicate-e2e");
 
 interface Step {
   name: string;

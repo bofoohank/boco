@@ -15,7 +15,7 @@ import {
   requireProviderDriver,
 } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-launch-order-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-launch-order-e2e");
 
 const FAKE_PI = `#!${process.execPath}
 const fs = require("node:fs");

@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 const NAME = "pool-wait-restore-failure-e2e";
 const ROOT = resolve(import.meta.dirname, "../..");
 const HOSTING = join(ROOT, "scripts", "hosting");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".boco-build", NAME);
 const IMAGE = `openbot-${NAME}:ubuntu-24.04`;
 const CONTAINER = `openbot-${NAME}-${process.pid}`;
 const SERVER_ID = "69cc92a0-2c41-4386-ae33-28b36563a9ee";

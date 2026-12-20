@@ -55,7 +55,7 @@ bun scripts/umbrel-app.ts --version <x.y.z> [--id <app id>]
 bun scripts/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
 ```
 
-Script ghi vào `.openbot-build/umbrel/<app id>`: manifest và tệp Compose có app id, phiên bản và digest của image index trên GHCR, thư mục `data` trống, hook `pre-start` và `seccomp.json`. Sao chép thư mục này vào app store với tên thư mục bằng app id. App id mặc định là `openbot`. Trong community app store, app id phải bắt đầu bằng id của cửa hàng. Bản phát hành phải có trang thiết lập; bản 0.71.0 và cũ hơn không có.
+Script ghi vào `.boco-build/umbrel/<app id>`: manifest và tệp Compose có app id, phiên bản và digest của image index trên GHCR, thư mục `data` trống, hook `pre-start` và `seccomp.json`. Sao chép thư mục này vào app store với tên thư mục bằng app id. App id mặc định là `openbot`. Trong community app store, app id phải bắt đầu bằng id của cửa hàng. Bản phát hành phải có trang thiết lập; bản 0.71.0 và cũ hơn không có.
 
 Community app store tạo ứng dụng `openbot-server` bằng script này. Workflow `update.yml` tìm bản phát hành mới mỗi sáu giờ, chạy script của bản đó với `--id openbot-server` và commit thư mục. Nó bỏ qua bản phát hành có template không chứa app id và không trở về bản cũ. Umbrel đề nghị cập nhật khi cửa hàng có bản mới. Để tạo ứng dụng ngay, chạy workflow trong tab Actions của cửa hàng.
 
@@ -82,7 +82,7 @@ Ghi các lý do sau trong pull request theo yêu cầu của Umbrel:
 - `security_opt`: Electron sandbox trong image tạo user namespace. Seccomp profile mặc định của Docker từ chối các lệnh gọi đó và container dừng. `seccomp.json` là profile mặc định có thêm một quy tắc: `clone` và `unshare` không giới hạn flag (xem [Security](docker.md#security)). `no-new-privileges` cũng được bật.
 - `restart: unless-stopped`: OpenBot thoát với mã 0 khi chủ sở hữu khởi động lại máy chủ từ Server Settings. Với `on-failure`, ứng dụng sẽ tiếp tục dừng.
 
-`bun run test:server-setup-page` chạy trang thiết lập với dịch vụ tài khoản giả trong Chrome và ghi `.openbot-build/server-setup-page-e2e/report.json`.
+`bun run test:server-setup-page` chạy trang thiết lập với dịch vụ tài khoản giả trong Chrome và ghi `.boco-build/server-setup-page-e2e/report.json`.
 
 ## Kiểm tra trên umbrelOS
 
@@ -186,7 +186,7 @@ bun scripts/umbrel-app.ts --version <x.y.z> [--id <app id>]
 bun scripts/umbrel-app.ts --version <x.y.z> --official [--submission <pull request URL>]
 ```
 
-The script writes `.openbot-build/umbrel/<app id>`: the manifest and the Compose file with the app id,
+The script writes `.boco-build/umbrel/<app id>`: the manifest and the Compose file with the app id,
 the version and the digest of the image index on GHCR, the empty `data` folder, the `pre-start` hook
 and `seccomp.json`. Copy the folder to an app store, with the app id as its name. The app id is `openbot` by default. In a community
 app store, the app id must start with the id of the store. The release must contain the setup page:
@@ -227,7 +227,7 @@ Write these reasons in the pull request, because Umbrel asks for them:
   Settings. With `on-failure`, the app then stays stopped.
 
 `bun run test:server-setup-page` runs the setup page with a fake account service in Chrome and
-writes `.openbot-build/server-setup-page-e2e/report.json`.
+writes `.boco-build/server-setup-page-e2e/report.json`.
 
 ## Tests on umbrelOS
 

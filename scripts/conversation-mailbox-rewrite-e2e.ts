@@ -20,7 +20,7 @@ import { MAILBOX_CONVERSATION_MESSAGE_LIMIT, MailboxStore } from "../src/backend
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineTimer } from "../src/backend/routine-timer";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/conversation-mailbox-rewrite-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/conversation-mailbox-rewrite-e2e");
 const SEEDED_TURNS = 120;
 const ROUNDS = 12;
 const TIMED_QUEUE_CHANGES = 50;

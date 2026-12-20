@@ -28,7 +28,7 @@ export const GOOGLE_SLIDES_PLUGIN_GUIDE: PluginGuide = {
     {
       question: "Does the Google Slides plugin need an API key or Google Cloud setup?",
       answer:
-        "No. You click Sign in, choose your Google account, and approve the access on Google's consent page. The OpenBot account service supplies the Google sign-in app used by BO&CO, so you do not need a Google Cloud project, an API key or a client ID. BO&CO keeps the tokens in encrypted storage on the computer that runs it and adds the Authorization header itself, so agents never get a token. The exchange of the sign-in code and each token refresh go through OpenBot's Signal service, which adds the sign-in app's secret and stores nothing. Your presentations do not go through OpenBot's servers: they go directly between your computer and Google.",
+        "No. You click Sign in, choose your Google account, and approve the access on Google's consent page. The BO&CO account service supplies the Google sign-in app used by BO&CO, so you do not need a Google Cloud project, an API key or a client ID. BO&CO keeps the tokens in encrypted storage on the computer that runs it and adds the Authorization header itself, so agents never get a token. The exchange of the sign-in code and each token refresh go through BO&CO's Signal service, which adds the sign-in app's secret and stores nothing. Your presentations do not go through BO&CO's servers: they go directly between your computer and Google.",
     },
     {
       question: "What can the agent see and change in Google Slides?",

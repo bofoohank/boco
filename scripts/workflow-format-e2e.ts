@@ -30,7 +30,7 @@ import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-trigger
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 import { exportWorkflows, importWorkflows } from "../src/main/instance-transfer-workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-format-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-format-e2e");
 const APP_VERSION = String(JSON.parse(readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8")).version);
 const WAIT_MS = 10_000;
 const AGENT_A = "agent-on-host-a";

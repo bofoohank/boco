@@ -51,7 +51,7 @@ export const messages = {
   "mobile.server.remoteDesktop.help.pointer": "Con trỏ",
   "mobile.server.remoteDesktop.help.move.title": "Di chuyển con trỏ",
   "mobile.server.remoteDesktop.help.move.body": "Trượt một ngón tay, như trên bàn di chuột của máy tính xách tay.",
-  "mobile.server.remoteDesktop.help.click.title": "nhấp chuột",
+  "mobile.server.remoteDesktop.help.click.title": "Nhấp chuột",
   "mobile.server.remoteDesktop.help.click.body": "Nhấn bằng một ngón tay.",
   "mobile.server.remoteDesktop.help.drag.title": "Kéo",
   "mobile.server.remoteDesktop.help.drag.body": "Nhấn, sau đó chạm lại và trượt.",
@@ -216,7 +216,7 @@ export const messages = {
   "mobile.server.local.unsupported": "Cập nhật BO&CO trên máy tính này để tạo máy chủ tại đây.",
   "mobile.server.local.deleteOffline":
     "Chỉ có máy tính của máy chủ này mới có thể xóa nó. Mở BO&CO trên máy tính đó rồi thử lại.",
-  "mobile.server.hosted.intro.title": "tác nhân của bạn, luôn luôn có mặt",
+  "mobile.server.hosted.intro.title": "Tác nhân của bạn, luôn luôn có mặt",
   "mobile.server.hosted.intro.description":
     "Máy chủ đám mây chạy các tác nhân và quy trình của bạn khi máy tính của bạn tắt. BO&CO thiết lập và duy trì hoạt động của nó.",
   "mobile.server.hosted.computerHint":
@@ -1008,7 +1008,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.description":
     "Điền thông tin đăng nhập trình duyệt trên {host} từ Bitwarden hoặc Vaultwarden.",
   "mobile.server.connectors.bitwarden.howItWorks":
-    "{host} đăng nhập bằng Bitwarden CLI của riêng mình. Trong kho lưu trữ của bạn, hãy tạo một thư mục có tên Shared with OpenBot và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Trong web vault, mở Cài đặt > Bảo mật > Khóa và xem khóa API của bạn.",
+    "{host} đăng nhập bằng Bitwarden CLI của riêng mình. Trong kho lưu trữ của bạn, hãy tạo một thư mục có tên Shared with BO&CO và chỉ đặt thông tin đăng nhập mà các tác nhân có thể sử dụng trong đó. Trong web vault, mở Cài đặt > Bảo mật > Khóa và xem khóa API của bạn.",
   "mobile.server.connectors.bitwarden.serverUrl": "Địa chỉ máy chủ",
   "mobile.server.connectors.bitwarden.serverUrlHint":
     "Bitwarden hoặc địa chỉ máy chủ Vaultwarden của bạn. {host} phải tiếp cận nó qua HTTPS.",
@@ -1022,7 +1022,7 @@ export const messages = {
   "mobile.server.connectors.bitwarden.connectingBody":
     "{host} đang đăng nhập vào Bitwarden. Lần đăng nhập đầu tiên có thể mất vài phút.",
   "mobile.server.connectors.bitwarden.folderTitle": "Thư mục chia sẻ",
-  "mobile.server.connectors.bitwarden.folderName": "Shared with OpenBot",
+  "mobile.server.connectors.bitwarden.folderName": "Shared with BO&CO",
   "mobile.server.connectors.bitwarden.folderKind": "Thư mục trong Bitwarden",
   "mobile.server.connectors.bitwarden.folderFooter":
     "Di chuyển thông tin đăng nhập vào thư mục này trong Bitwarden để cho phép các tác nhân đăng nhập bằng nó. Loại bỏ nó để dừng lại.",
@@ -1062,7 +1062,7 @@ export const messages = {
   "mobile.server.connectors.github.disconnectTitle": "Ngắt kết nối GitHub?",
   "mobile.server.connectors.github.disconnectBody":
     "Thao tác này sẽ xóa quyền đăng nhập của @{login} khỏi {host} và mọi tác nhân đều mất các công cụ GitHub, gh và git. Sau đó GitHub mở ra, nơi bạn có thể thu hồi BO&CO.",
-  "mobile.server.connectors.onePassword.title": "1Mật khẩu",
+  "mobile.server.connectors.onePassword.title": "1Password",
   "mobile.server.connectors.onePassword.description":
     "Chia sẻ kho 1Password chuyên dụng với BO&CO trên {host} thông qua tài khoản dịch vụ, để các tác nhân trên {host} có thể đăng nhập vào các trang web trong trình duyệt của nó.",
   "mobile.server.connectors.onePassword.howItWorks":
@@ -1081,7 +1081,7 @@ export const messages = {
   "mobile.server.connectors.onePassword.disconnectTitle": "Ngắt kết nối 1Password?",
   "mobile.server.connectors.onePassword.disconnectBody":
     "{host} quên mã thông báo. Kho tiền và tài khoản dịch vụ vẫn ở 1Password; loại bỏ chúng ở đó nếu bạn không còn cần chúng nữa.",
-  "mobile.server.connectors.protonPass.title": "Đèo Proton",
+  "mobile.server.connectors.protonPass.title": "Proton Pass",
   "mobile.server.connectors.protonPass.description":
     "Chia sẻ một kho tiền Proton Pass với BO&CO trên {host}, để các tác nhân trên {host} có thể đăng nhập vào các trang web trong trình duyệt của nó.",
   "mobile.server.connectors.protonPass.keyHelp":
@@ -1127,7 +1127,7 @@ export const messages = {
   "mobile.server.connectors.passwordManager.disconnectTitle": "Ngắt kết nối {name}?",
   "mobile.server.connectors.passwordManager.disconnectBody":
     "{host} xóa khóa truy cập của nó. Kho tiền và thông tin đăng nhập của nó vẫn nằm trong tài khoản {name} của bạn.",
-  "mobile.server.connectors.slack.title": "chùng xuống",
+  "mobile.server.connectors.slack.title": "Slack",
   "mobile.server.connectors.slack.description":
     "Mọi người đề cập đến @OpenBot trong Slack hoặc gửi tin nhắn trực tiếp cho nó. Người điều phối Slack hỏi tác nhân phù hợp và trả lời.",
   "mobile.server.connectors.slack.attention": {
@@ -1174,14 +1174,14 @@ export const messages = {
   "mobile.server.connectors.slack.agentPromptBody":
     "Tác nhân mới này trả lời mọi thứ mà mọi người gửi tới @OpenBot trong {workspace}.",
   "mobile.server.connectors.slack.installFailed": "Slack chưa hoàn tất quá trình cài đặt. Hãy thử lại.",
-  "mobile.server.connectors.discord.title": "Bất hòa",
+  "mobile.server.connectors.discord.title": "Discord",
   "mobile.server.connectors.discord.description":
     "Mọi người đề cập đến @OpenBot trong kênh của máy chủ Discord. Discord Orchestrator hỏi tác nhân phù hợp và trả lời.",
   "mobile.server.connectors.discord.attention": {
     one: "Máy chủ Discord {count} cần được chú ý",
     other: "Máy chủ Discord {count} cần được chú ý",
   },
-  "mobile.server.connectors.discord.connect": "Kết nối bất hòa",
+  "mobile.server.connectors.discord.connect": "Kết nối Discord",
   "mobile.server.connectors.discord.connectFooter":
     "Discord mở trong trình duyệt. Chọn máy chủ Discord, sau đó Ủy quyền. BO&CO thêm một bot có tên BO&CO.",
   "mobile.server.connectors.discord.add": "Thêm máy chủ Discord",
@@ -1189,7 +1189,7 @@ export const messages = {
     one: "Bạn có thể kết nối tối đa máy chủ Discord {count}.",
     other: "Bạn có thể kết nối tối đa máy chủ {count} Discord.",
   },
-  "mobile.server.connectors.discord.workspaceTitle": "Máy chủ bất hòa",
+  "mobile.server.connectors.discord.workspaceTitle": "Máy chủ Discord",
   "mobile.server.connectors.discord.workspaceDescription":
     "Đề cập đến @OpenBot trong một kênh. Trả lời BO&CO để tiếp tục.",
   "mobile.server.connectors.discord.missingScopes":
@@ -1203,7 +1203,7 @@ export const messages = {
     "BO&CO trên {host} không thể nhận các sự kiện Discord. Trên {host}, đăng nhập, đặt tên cho máy chủ trong cài đặt Máy chủ và giữ BO&CO ở trạng thái mở.",
   "mobile.server.connectors.discord.helpNotLinked":
     "Máy chủ Discord này không được liên kết với {host}. Nhấn vào Kết nối lại để liên kết nó.",
-  "mobile.server.connectors.discord.orchestratorTitle": "Tác nhân điều phối bất hòa",
+  "mobile.server.connectors.discord.orchestratorTitle": "Tác nhân điều phối Discord",
   "mobile.server.connectors.discord.orchestratorDescription":
     "tác nhân này nhận được mọi yêu cầu từ Discord. Nó tự trả lời những câu hỏi ngắn, giao công việc khác cho tác nhân phù hợp và trả lời bằng câu trả lời trong kênh.",
   "mobile.server.connectors.discord.orchestratorNone":
@@ -1220,7 +1220,7 @@ export const messages = {
   "mobile.server.connectors.discord.agentPromptBody":
     "Tác nhân mới này trả lời mọi thứ mà mọi người gửi tới @OpenBot trong {workspace}.",
   "mobile.server.connectors.discord.installFailed": "Discord chưa hoàn thành việc ủy quyền. Hãy thử lại.",
-  "mobile.server.connectors.telegram.title": "điện tín",
+  "mobile.server.connectors.telegram.title": "Telegram",
   "mobile.server.connectors.telegram.description":
     "Thêm bot BO&CO vào nhóm Telegram hoặc mở cuộc trò chuyện trực tiếp với nhóm đó. Tác nhân điều phối Telegram hỏi tác nhân phù hợp và câu trả lời.",
   "mobile.server.connectors.telegram.attention": {
@@ -1269,7 +1269,7 @@ export const messages = {
     one: "Số {count} cần được chú ý",
     other: "Số {count} cần được chú ý",
   },
-  "mobile.server.connectors.whatsapp.numbersTitle": "số",
+  "mobile.server.connectors.whatsapp.numbersTitle": "Số",
   "mobile.server.connectors.whatsapp.linkNumber": "Liên kết một số",
   "mobile.server.connectors.whatsapp.ownNumberNote":
     "Cuộc trò chuyện “Nhắn tin cho chính bạn” của bạn và những người bạn cho phép tiếp cận BO&CO.",
@@ -1572,7 +1572,7 @@ export const messages = {
   "mobile.server.providers.compactWindow": "Trò chuyện nhỏ gọn tại",
   "mobile.server.providers.compactWindowHint":
     "Claude Code tổng hợp các lượt trò chuyện cũ hơn khi cuộc trò chuyện đạt đến kích thước này. Hạ giữ quay nhanh và rẻ. Cao hơn giữ nhiều chi tiết hơn. Một mô hình có cửa sổ nhỏ hơn sẽ thu gọn ở giới hạn riêng của nó.",
-  "mobile.server.providers.compactWindowOpenBotHint":
+  "mobile.server.providers.compactWindowBocoHint":
     "BO&CO tổng hợp các lượt trò chuyện cũ hơn khi cuộc trò chuyện đạt đến kích thước này. Hạ giữ quay nhanh và rẻ. Cao hơn giữ nhiều chi tiết hơn. Một mô hình có cửa sổ nhỏ hơn sẽ thu gọn ở giới hạn riêng của nó.",
   "mobile.server.providers.compactWindowDefault": "Claude Code mặc định",
   "mobile.server.providers.compactWindowModelLimit": "Giới hạn mô hình",
@@ -1961,11 +1961,11 @@ export const messages = {
   "mobile.server.update.path.hosted":
     "Dịch vụ được lưu trữ sẽ cập nhật trong nền. Một bản cập nhật được tải xuống sẽ bắt đầu khi máy chủ tiếp tục khởi động. Hãy chờ cho công việc hoạt động kết thúc trước khi dừng và khởi động lại máy chủ. Nếu vẫn ở phiên bản cũ, vui lòng liên hệ quản trị viên máy chủ.",
   "mobile.server.update.path.system":
-    "Trên máy chủ, hãy chạy lệnh sudo openbot update để cài đặt phiên bản mới nhất. Lệnh này sẽ dừng BO&CO. Hãy đảm bảo công việc hoạt động đã kết thúc trước khi thực hiện. Bản cập nhật tự động sẽ được cài đặt khi khởi động lại máy chủ.",
+    "Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản BO&CO mới nhất sau khi công việc đang chạy kết thúc. Bản cập nhật tự động sẽ được cài đặt khi khởi động lại.",
   "mobile.server.update.path.container":
     "Trên máy chủ Docker, hãy lấy hình ảnh BO&CO mới và tạo lại container với các volume dữ liệu giống như trước. Hãy đảm bảo công việc hoạt động đã kết thúc trước khi thực hiện. Giữ các volume hiện có để bảo toàn dữ liệu của bạn.",
   "mobile.server.update.path.manual":
-    "Cài đặt này không thể thay thế chính nó. Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản tương thích từ github.com/openbot-hub/openbot/releases. Giữ nguyên dữ liệu BO&CO hiện có.",
+    "Bản cài đặt này không thể tự cập nhật. Hãy yêu cầu quản trị viên máy chủ cài đặt phiên bản BO&CO tương thích và giữ dữ liệu hiện có.",
   "mobile.server.update.path.unavailable":
     "Đây là phiên bản phát triển. Sử dụng phiên bản BO&CO đã cài đặt để kiểm tra cập nhật.",
   "mobile.server.update.check": "Kiểm tra cập nhật",

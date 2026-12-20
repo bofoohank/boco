@@ -444,7 +444,7 @@ export const messages = {
   "connector.onePassword.description":
     "通过服务账户与 BO&CO 共享一个专用的 1Password 保管库，让助手可以在 BO&CO 浏览器中登录网站。",
   "connector.onePassword.howItWorks":
-    "连接后，会在你的 1Password 账户中创建一个“Shared with OpenBot”保管库，以及一个只能读取该保管库的服务账户。BO&CO 会在这台电脑上的浏览器中填写已保存的登录信息，因此只有你移入该保管库的项目才会被共享。助手永远看不到密码。",
+    "连接后，会在你的 1Password 账户中创建一个“Shared with BO&CO”保管库，以及一个只能读取该保管库的服务账户。BO&CO 会在这台电脑上的浏览器中填写已保存的登录信息，因此只有你移入该保管库的项目才会被共享。助手永远看不到密码。",
   "connector.onePassword.connect": "接入 1Password",
   "connector.onePassword.setupTitle": "开始设置",
   "connector.onePassword.stepCliTitle": "安装 1Password 命令行工具",
@@ -463,7 +463,7 @@ export const messages = {
   "connector.onePassword.checkAgain": "再检查一次",
   "connector.onePassword.stepVaultTitle": "创建共享保管库",
   "connector.onePassword.stepVaultDescription":
-    "BO&CO 会创建“Shared with OpenBot”保管库和一个只能读取它的服务账户。1Password 会请你批准。",
+    "BO&CO 会创建“Shared with BO&CO”保管库和一个只能读取它的服务账户。1Password 会请你批准。",
   "connector.onePassword.useTokenDescription": "不走这些步骤，改为粘贴 1Password.com 上的服务账号令牌。",
   "connector.onePassword.useTokenAction": "使用令牌",
   "connector.onePassword.tokenLabel": "服务账户令牌",
@@ -495,9 +495,9 @@ export const messages = {
   "connector.bitwarden.title": "Bitwarden",
   "connector.bitwarden.description": "使用 Bitwarden 填写浏览器登录信息。",
   "connector.bitwarden.setup":
-    "安装 Bitwarden CLI 并使用 bw login 登录。创建一个名为 Shared with OpenBot 的文件夹，只把允许助手使用的登录信息放进去。运行 bw unlock --raw，并将会话密钥粘贴到下方。不要粘贴你的主密码。",
+    "安装 Bitwarden CLI 并使用 bw login 登录。创建一个名为 Shared with BO&CO 的文件夹，只把允许助手使用的登录信息放进去。运行 bw unlock --raw，并将会话密钥粘贴到下方。不要粘贴你的主密码。",
   "connector.bitwarden.scope":
-    "这台电脑上的所有助手都可以使用 Shared with OpenBot 中匹配的登录信息。BO&CO 使用精确的 HTTPS 来源。它不会使用需要主密码提示或自定义 URI 匹配规则的项目。",
+    "这台电脑上的所有助手都可以使用 Shared with BO&CO 中匹配的登录信息。BO&CO 使用精确的 HTTPS 来源。它不会使用需要主密码提示或自定义 URI 匹配规则的项目。",
   "connector.bitwarden.session":
     "会话密钥仅保存在内存中。保管库 8 小时未使用或 BO&CO 退出后，请重新连接。断开连接会停止 BO&CO 的访问；不会锁定其他 Bitwarden 客户端。",
   "connector.bitwarden.sessionKey": "Bitwarden 的会话密钥",
@@ -512,15 +512,15 @@ export const messages = {
   "connector.bitwarden.actionFailed": "BO&CO 未能更改 Bitwarden 连接。",
   "connector.bitwarden.descriptionHost": "使用 Bitwarden 或 Vaultwarden 填写 {host} 上的浏览器登录信息。",
   "connector.bitwarden.setupHost":
-    "{host} 使用自己的 Bitwarden CLI 登录。请在你的保管库中创建一个名为 Shared with OpenBot 的文件夹，只把允许助手使用的登录信息放进去。在网页保管库中，打开“设置”›“安全”›“密钥”，查看你的 API 密钥。然后在下方输入服务器地址、client_id、client_secret 和你的主密码。",
+    "{host} 使用自己的 Bitwarden CLI 登录。请在你的保管库中创建一个名为 Shared with BO&CO 的文件夹，只把允许助手使用的登录信息放进去。在网页保管库中，打开“设置”›“安全”›“密钥”，查看你的 API 密钥。然后在下方输入服务器地址、client_id、client_secret 和你的主密码。",
   "connector.bitwarden.scopeHost":
-    "{host} 上的所有助手都可以使用 Shared with OpenBot 中匹配的登录信息。BO&CO 使用精确的 HTTPS 来源。它不会使用需要主密码提示或自定义 URI 匹配规则的项目。",
+    "{host} 上的所有助手都可以使用 Shared with BO&CO 中匹配的登录信息。BO&CO 使用精确的 HTTPS 来源。它不会使用需要主密码提示或自定义 URI 匹配规则的项目。",
   "connector.bitwarden.sessionHost":
     "{host} 会加密保存 API 密钥和主密码，因此重启后可以再次解锁。这台电脑不会保存它们。断开连接会将它们从 {host} 上移除。{host} 必须能通过 HTTPS 访问该服务器地址。",
   "connector.bitwarden.serverUrl": "服务器网址",
   "connector.bitwarden.folderTitle": "共享文件夹",
   "connector.bitwarden.folderDescription": "在 Bitwarden 中把登录信息移入该文件夹，助手即可用它登录。移出后即停止。",
-  "connector.bitwarden.folderName": "Shared with OpenBot",
+  "connector.bitwarden.folderName": "Shared with BO&CO",
   "connector.bitwarden.folderKind": "Bitwarden 中的文件夹",
   "connector.bitwarden.clientId": "API 密钥的 client_id",
   "connector.bitwarden.clientSecret": "API 密钥的 client_secret",
@@ -539,7 +539,7 @@ export const messages = {
     "“连接”会在浏览器中打开 Proton 登录。然后 BO&CO 创建共享保管库，并只保留它的只读密钥。",
   "connector.protonPass.setupDescriptionHost":
     "“连接”会在浏览器中打开 Proton 登录。然后 {host} 创建共享保管库，并只保留它的只读密钥。",
-  "connector.protonPass.vaultName": "Shared with OpenBot",
+  "connector.protonPass.vaultName": "Shared with BO&CO",
   "connector.protonPass.vaultSetup": "连接时 BO&CO 会创建此保管库。将登录信息移入其中即可共享。",
   "connector.protonPass.showSteps": "显示步骤",
   "connector.protonPass.stepsLabel": "连接步骤",

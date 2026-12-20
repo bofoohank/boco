@@ -9,7 +9,7 @@ import { databaseRows, requiredNumberColumn } from "../src/backend/database/data
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/conversation-update-supersede-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/conversation-update-supersede-e2e");
 const UPDATED = "conversation.snapshot-updated";
 
 interface CaseReport {

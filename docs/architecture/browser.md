@@ -136,7 +136,7 @@ Enter key. A page focus or input handler that moves focus stops it with an error
 text is already in the field. The check also reads each frame element that holds the target,
 because a frame in another process can keep its active element after the page takes focus.
 `bun run test:browser --scenario=typing-focus` covers it and writes
-`.openbot-build/browser-typing-focus.json`.
+`.boco-build/browser-typing-focus.json`.
 The browser session and service-worker fallback remove the `OpenBot/` and `Electron/` user-agent
 tokens. They keep the installed Chromium major version and host platform, and give the other version
 parts as `0.0.0` (`Chrome/156.0.0.0`), as Chrome does: some bot checks refuse the full version that
@@ -166,7 +166,7 @@ value is the one that `getHighEntropyValues()` gives the page. The record is in 
 load after a restart is as a first visit. Windows sends no platform version: the page reads a
 contract version that the host cannot compute. The focused check is
 `bun run test:browser --scenario=identity`; add `--google-live` for the Google identifier check.
-The local identity report is `.openbot-build/browser-identity.json`.
+The local identity report is `.boco-build/browser-identity.json`.
 The tab preload (`src/preload/browser-page.ts`) makes page values agree with Chrome: the outer size,
 the screen position, `window.chrome` and the passkey dialog. It also makes `window.print()` do
 nothing in each window that it installs in: the page, a frame that loads, and a blank frame that the
@@ -190,7 +190,7 @@ worker, so WebGL on an `OffscreenCanvas` in a worker still names SwiftShader. A 
 keeps its real names. The check is `bun scripts/browser-fingerprint-e2e.ts`; on Linux it uses the server GPU
 switches, so CI checks the SwiftShader case. It also builds a copy of the preload with `process.arch`
 set to `arm64` and checks the ARM64 names. Its report is
-`.openbot-build/browser-fingerprint-e2e/report.json`.
+`.boco-build/browser-fingerprint-e2e/report.json`.
 Website popups are adopted into managed `WebContentsView` tabs through Electron's window creation
 hook. Native guests retain their opener, request body, and the browser session of the opener. Local tab and
 agent tool results expose `openerTabId` while that relationship is live. Independent `noopener`
@@ -202,7 +202,7 @@ agent opens, and a popup of a tab that nobody watches, become the selected tab o
 watches a page: no shown native view and no running live view. Otherwise they stay in the
 background, so an agent does not take the page that a person uses. A popup of the watched tab still
 becomes the selected tab. The check is the `agent-tab-background` scenario of `bun run test:browser`;
-its report is `.openbot-build/browser-agent-tab-background-report.json`.
+its report is `.boco-build/browser-agent-tab-background-report.json`.
 Connected pages in a native opener group can retain references to each other's documents, including
 a document that received a secret. The browser blocks that access between sites, so a secure input
 card is available in a connected tab only when no frame in another live connected tab has the
@@ -233,7 +233,7 @@ person opened keeps its banner, and so does a secret tab. A takeover, user contr
 stops the script of the current page. The site stores the refusal in the profile of the tab, so a
 later tab on that site in the same profile shows no banner either. Banners in frames (for example
 Sourcepoint) are not handled. `bun run test:browser --scenario=cookie-banner` covers it and writes
-`.openbot-build/browser-cookie-banner.json`.
+`.boco-build/browser-cookie-banner.json`.
 
 Each snapshot also looks for a bot check (`browser-challenge.ts`). It reads the DOM of the main frame
 in an isolated world: vendor markers of the interstitial page (Cloudflare, DataDome, PerimeterX,
@@ -377,7 +377,7 @@ stay white. They stop only a document that has not arrived. The settle wait wait
 time per document (`#readyWaitTimedOutDocument`), so the next actions on a page that never gets ready
 do not each wait for their full timeout. Before, the wait ended at `did-stop-loading`, after all images,
 then waited for a new 250 ms DOM quiet, and did not wait for a fetch that a click started. A local
-fixture with a 1.2-second image and a 300 ms fetch (`.openbot-build/internal-speed/`, 5 runs,
+fixture with a 1.2-second image and a 300 ms fetch (`.boco-build/internal-speed/`, 5 runs,
 medians): `open` 1360 → 298 ms, `navigate` 1587 → 284 ms, a link click 1693 → 355 ms, typing with
 submit 1657 → 300 ms, a click that loads data 310 ms without the data → 508 ms with the data in 5 of
 5 runs. A page that changes 120, 200 or 300 ms after its data arrives was read correctly in all runs.
@@ -471,7 +471,7 @@ that the built page is equal to a `full: true` read at the end of each page. It 
 compaction of another thread keeps the diff and that a compaction of the same thread gives a full
 snapshot. These checks and the stale ref check add 5 steps that the summary leaves out
 (`measured: false`). It writes
-`.openbot-build/browser-snapshot-diff/<name>.json`. Tokens are UTF-8 bytes / 4, rounded up.
+`.boco-build/browser-snapshot-diff/<name>.json`. Tokens are UTF-8 bytes / 4, rounded up.
 
 | 2026-12-05 | First snapshot | Repeat median (27 reads) | Repeat total | Flow total |
 | --- | --- | --- | --- | --- |
@@ -571,7 +571,7 @@ codes; page exceptions do not enter the new progress result or diagnostic action
 `bun scripts/browser-fill-fields-e2e.ts` compiles only its native fixture and uses an owned hidden
 Electron process with a temporary profile and synthetic loopback forms. It must not make a window
 visible or request native focus to obtain a passing result. It is a local check, not a CI step; on
-Linux, run it under `xvfb-run -a`. The report is `.openbot-build/browser-fill-fields-e2e/report.json`.
+Linux, run it under `xvfb-run -a`. The report is `.boco-build/browser-fill-fields-e2e/report.json`.
 It includes actual runtime versions, completed cases, three warm-up pairs and twenty measured pairs,
 serialized result bytes, and observed snapshot counts. Measurements include tool execution and loopback fixture
 confirmation. They do not measure provider tokens, model speed, or billable cost.
@@ -643,7 +643,7 @@ backend bundle keeps the QuickJS packages external, so the WebAssembly file load
 
 `bun run test:browser-steps` compiles its native fixture and drives a hidden Electron process with
 loopback pages, like the fill fields check. CI runs it in the `browser` job under `xvfb-run -a`.
-The report is `.openbot-build/browser-steps-e2e/report.json`.
+The report is `.boco-build/browser-steps-e2e/report.json`.
 
 ### Browser sessions
 
@@ -813,7 +813,7 @@ stops at once with `page_crashed`, and its final snapshot loads the page again. 
 waited for its timeout. A tab with a secret, a typed card, a takeover or user control is not loaded
 again, because a reload could send a form again or lose the work of the person.
 `bun run test:browser-steps` covers the crash, the settle wait and the bot check, and writes
-`.openbot-build/browser-steps-e2e/report.json`.
+`.boco-build/browser-steps-e2e/report.json`.
 
 ### Location requests
 

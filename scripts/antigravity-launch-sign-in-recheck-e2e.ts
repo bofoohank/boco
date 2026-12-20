@@ -11,7 +11,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-launch-sign-in-recheck-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-launch-sign-in-recheck-e2e");
 const RECOVERY_WAIT_MS = 30_000;
 const PI_VERSION_DELAY_MS = 7_000;
 const SHORT_SERIES_WAIT_MS = 75_000;

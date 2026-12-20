@@ -54,7 +54,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import type { TeamWebRtcChannel } from "../src/main/team-webrtc-bridge";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/server-safe-mode-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/server-safe-mode-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const CLIENT_VERSION = "0.74.0";
 const STEP_DEADLINE_MS = 30_000;

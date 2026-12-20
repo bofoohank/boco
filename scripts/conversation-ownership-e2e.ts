@@ -6,7 +6,7 @@ import type { AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const REPORT_DIRECTORY = resolve(import.meta.dirname, "../.openbot-build/conversation-ownership-e2e");
+const REPORT_DIRECTORY = resolve(import.meta.dirname, "../.boco-build/conversation-ownership-e2e");
 const steps: { name: string; passed: boolean; error?: string }[] = [];
 
 function step(name: string, run: () => void): void {

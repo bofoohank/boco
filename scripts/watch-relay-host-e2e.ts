@@ -57,7 +57,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { SidebarPinStore } from "../src/main/sidebar-pin-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/watch-relay-host-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/watch-relay-host-e2e");
 const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const AUTH_URL = "https://auth.watch-e2e.invalid";

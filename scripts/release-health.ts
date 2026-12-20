@@ -810,7 +810,7 @@ ${verdict(report)}
 
 function buildDirectory(): string {
   const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-  return join(projectRoot, ".openbot-build", "release-health");
+  return join(projectRoot, ".boco-build", "release-health");
 }
 
 async function writeReport(report: Report): Promise<string> {

@@ -9,7 +9,7 @@ import { type AppServerNotification, getString, isRecord } from "../src/backend/
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/acp-audio-input-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/acp-audio-input-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-acp-audio-"));
 const MB = 1024 * 1024;
 

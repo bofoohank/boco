@@ -15,7 +15,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { createAgentDefaultsPreferenceStore } from "../src/main/agent-defaults-preference-store";
 
 const root = await mkdtemp(join(tmpdir(), "boco-git-slash-"));
-const out = resolve(import.meta.dirname, "../.openbot-build/git-slash-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/git-slash-e2e");
 const userData = join(root, "user-data");
 const home = join(root, "home");
 mkdirSync(userData, { recursive: true });

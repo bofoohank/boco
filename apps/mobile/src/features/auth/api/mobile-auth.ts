@@ -31,9 +31,9 @@ import { fetch } from "../../support/model/logged-fetch";
 import { companySignInReturnParams } from "../model/company-sign-in-return";
 import { fetchMobileAccount, forgetMobileAccountAccess } from "./account-fetch";
 
-const MOBILE_SESSION_KEY = "openbot.mobile.session.v1";
-const MOBILE_REVOCATIONS_KEY = "openbot.mobile.pending-revocations.v1";
-const MOBILE_DEVICE_ID_KEY = "openbot.mobile.device-id.v1";
+const MOBILE_SESSION_KEY = "boco.mobile.session.v1";
+const MOBILE_REVOCATIONS_KEY = "boco.mobile.pending-revocations.v1";
+const MOBILE_DEVICE_ID_KEY = "boco.mobile.device-id.v1";
 const MOBILE_AUTH_REQUEST_TIMEOUT_MS = 10_000;
 const MOBILE_EMAIL_CODE_REQUEST_TIMEOUT_MS = 35_000;
 const MOBILE_COMPANY_START_TIMEOUT_MS = 20_000;

@@ -11,7 +11,7 @@ export interface PickerFrame {
 }
 
 export type PickerOption =
-  | { type: "slash"; command: string; description: AppTextKey }
+  | { type: "slash"; command: string; description: AppTextKey | { text: string } }
   | { type: "agent"; agent: ComposerAgent }
   | { type: "everyone" }
   | { type: "skill"; skill: ComposerSkill; showSlug: boolean }
@@ -37,7 +37,8 @@ export function pickerOptionKey(option: PickerOption): string {
 }
 
 export function pickerOptionText(option: PickerOption, t: TextValue["t"]): string {
-  if (option.type === "slash") return `${option.command} ${t(option.description)}`;
+  if (option.type === "slash")
+    return `${option.command} ${typeof option.description === "string" ? t(option.description) : option.description.text}`;
   if (option.type === "agent") return t("composer.picker.option.agent", { name: option.agent.name });
   if (option.type === "everyone") return t("composer.picker.everyone");
   if (option.type === "skill") {
@@ -66,7 +67,8 @@ export function pickerOptionDescription(
   t: TextValue["t"],
   format: TextValue["format"],
 ): string | undefined {
-  if (option.type === "slash") return t(option.description);
+  if (option.type === "slash")
+    return typeof option.description === "string" ? t(option.description) : option.description.text;
   if (option.type === "everyone") return t("composer.picker.everyoneDescription");
   if (option.type === "attachment") return format.fileSize(option.attachment.size);
   if (option.type === "skill") return skillDescription(option.skill);

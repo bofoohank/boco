@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-instructions-undo");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-instructions-undo");
 const START_TEXT = "# Rules\n- Docs: see docs/old-place.md\n";
 const OUTSIDE_EDIT = "# Rules\n- Docs: see docs/new-place.md\n- Routines: the user's sentence\n";
 const AGENT_FIRST = "# Rules\n- Docs: see docs/old-place.md\n- Agent rule\n";

@@ -12,7 +12,7 @@ import type { CustomProviderConfig } from "../src/backend/opencode-config";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-mcp-deferred-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-mcp-deferred-e2e");
 const NL = String.fromCharCode(10);
 const TOOL = "ping_fixture";
 

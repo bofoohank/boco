@@ -18,7 +18,7 @@ const logger = createOpenBotLogger(NAME);
 
 const clients = (argument("clients") ?? "local").split(",").filter(Boolean);
 const allowMutations = process.argv.includes("--allow-mutations");
-const outDir = join(ROOT, ".openbot-build", NAME);
+const outDir = join(ROOT, ".boco-build", NAME);
 
 interface SavedEdge {
   from: string;

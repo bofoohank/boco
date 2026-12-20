@@ -335,7 +335,7 @@ async function main() {
     );
   }
   const release = await newestRelease();
-  const report = join(process.cwd(), ".openbot-build", `pool-archive-e2e-${extraGb}gb.json`);
+  const report = join(process.cwd(), ".boco-build", `pool-archive-e2e-${extraGb}gb.json`);
   const steps: Step[] = [];
   const checks: Check[] = [];
   const step = async <T>(name: string, run: () => Promise<T> | T) => {

@@ -7,7 +7,7 @@ import type { ClientBrowserCommand } from "@openbot/contracts/team-protocol/clie
 import { chromium, type Worker } from "playwright-core";
 
 const NAME = "browser-extension-frames-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const EXTENSION = resolve(OUT, "extension");
 const EXECUTOR = resolve(import.meta.dirname, "../apps/browser-extension/src/client-browser-executor.ts");
 const run = crypto.randomUUID().slice(0, 6);

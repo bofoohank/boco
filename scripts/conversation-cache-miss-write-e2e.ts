@@ -9,7 +9,7 @@ import { AgentStore } from "../src/backend/agent-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/conversation-cache-miss-write-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/conversation-cache-miss-write-e2e");
 const SEEDED_MESSAGES = 150;
 const IDLE_LATER_MS = 24 * 60 * 60 * 1000;
 

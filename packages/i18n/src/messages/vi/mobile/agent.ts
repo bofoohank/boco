@@ -25,7 +25,7 @@ export const messages = {
   "mobile.agent.appearance.style": "phong cách hình đại diện",
   "mobile.agent.appearance.stylePlush": "sang trọng",
   "mobile.agent.appearance.styleFlat": "phẳng",
-  "mobile.agent.appearance.styleHeading": "phong cách",
+  "mobile.agent.appearance.styleHeading": "Phong cách",
   "mobile.agent.appearance.shape": "hình dạng",
   "mobile.agent.appearance.shapeOption": "Hình dạng {number}",
   "mobile.agent.appearance.eyes": "Mắt",
@@ -466,7 +466,7 @@ export const messages = {
   "mobile.agent.newChat.failed": "Không thể bắt đầu cuộc trò chuyện mới",
   "mobile.agent.newChat.failedBody": "Người tổ chức không thể bắt đầu cuộc trò chuyện mới.",
   "mobile.agent.newChat.unsupported": "Máy chủ này không thể bắt đầu cuộc trò chuyện mới từ thiết bị từ xa.",
-  "mobile.agent.agentNewChat.title": "tác nhân bắt đầu cuộc trò chuyện mới",
+  "mobile.agent.agentNewChat.title": "Tác nhân bắt đầu cuộc trò chuyện mới",
   "mobile.agent.agentNewChat.footer":
     "Hãy để tác nhân bắt đầu cuộc trò chuyện mới khi cuộc trò chuyện của họ kéo dài. Nó lưu ghi chú đầu tiên.",
   "mobile.agent.tables.title": "Bàn",
@@ -586,7 +586,7 @@ export const messages = {
     one: "{count} tin nhắn chưa đọc trong một chuỗi",
     other: "{count} tin nhắn chưa đọc trong chuỗi",
   },
-  "mobile.agent.list.waiting.title": "cần bạn",
+  "mobile.agent.list.waiting.title": "Cần bạn",
   "mobile.agent.list.waiting.label": { one: "Cần bạn, tác nhân {count}", other: "Cần bạn, tác nhân {count}" },
   "mobile.agent.list.unreadGroup.title": "Chưa đọc",
   "mobile.agent.list.unreadGroup.label": {

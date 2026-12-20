@@ -13,7 +13,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-loop-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-loop-e2e");
 const WAIT_MS = 5_000;
 
 interface Report {

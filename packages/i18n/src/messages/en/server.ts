@@ -333,7 +333,7 @@ export const messages = defineMessages("server", {
   "server.settings.storageTitle": "Storage",
   "server.settings.storageDescription": "See what BO&CO keeps on this server’s disk, and free space.",
   "server.settings.hostedSitesTitle": "Sites",
-  "server.settings.hostedSitesDescription": "The static sites that agents on this server published to openbot.site.",
+  "server.settings.hostedSitesDescription": "The static sites that agents on this server published.",
   "server.settings.importTitle": "Import",
   "server.settings.importDescription": "Move your agents from Grok Bot or Hermes Agent to this server.",
   "server.settings.transferTitle": "Transfer",
@@ -783,11 +783,11 @@ export const messages = defineMessages("server", {
   "server.update.path.hosted":
     "The hosted service downloads updates in the background. A downloaded update starts when the server next starts. Wait for active work to finish before you stop and resume the server. If it stays on an old version, contact the host administrator.",
   "server.update.path.system":
-    "On the host, run sudo openbot update to install the latest release. This command stops BO&CO. Wait for active work to finish first. Automatic downloads install at the next boot.",
+    "Ask the host administrator to install the latest BO&CO release after active work finishes. Automatic downloads install at the next boot.",
   "server.update.path.container":
     "On the Docker host, pull the new BO&CO image and create the container again with the same data volumes. Wait for active work to finish first. Keep the existing volumes to preserve your data.",
   "server.update.path.manual":
-    "This installation cannot replace itself. Ask the host administrator to install the compatible release from github.com/openbot-hub/openbot/releases. Keep the existing BO&CO data.",
+    "This installation cannot replace itself. Ask the host administrator to install a compatible BO&CO release. Keep the existing BO&CO data.",
   "server.update.path.unavailable": "This is a development build. Use an installed BO&CO release to check for updates.",
   "server.update.check": "Check for updates",
   "server.update.start": "Update when idle",
@@ -899,7 +899,7 @@ export const messages = defineMessages("server", {
   "server.setup.online": "{name} is online",
   "server.setup.starting": "{name} is starting",
   "server.setup.openApp": "Open BO&CO",
-  "server.setup.signOutDescription": "To use another account, run openbot logout in a terminal of the container.",
+  "server.setup.signOutDescription": "To use another account, ask the host administrator to sign out in the container.",
   "server.setup.errorCompany": "This email signs in through your company. Use another email.",
   "server.setup.errorRefused": "BO&CO refused the request.",
   "server.setup.errorNoAnswer": "BO&CO does not answer. Reload the page.",

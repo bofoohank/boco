@@ -12,7 +12,7 @@ import {
   writeReport,
 } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-chat-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-chat-e2e");
 const UI_WAIT_MS = 15_000;
 const english = translateFor("en");
 

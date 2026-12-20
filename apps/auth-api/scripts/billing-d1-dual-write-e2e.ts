@@ -10,7 +10,7 @@ import { checkBillingD1 } from "./billing-d1-check";
 import { freePort } from "./local-ports";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "billing-d1-dual-write");
+const OUT = join(ROOT, ".boco-build", "billing-d1-dual-write");
 const KEY_ID = "billing-dual-1";
 const HOST_ID = "billing-dual-host";
 const OWNER_EMAIL = "billing-dual-owner@example.test";

@@ -90,8 +90,8 @@ private struct AgentRow: View {
   let agent: ShortcutDirectory.Agent
   let directory: ShortcutDirectory?
 
-  private var openChat: OpenOpenBotIntent {
-    OpenOpenBotIntent(screen: "chat", agentId: agent.id)
+  private var openChat: OpenBocoIntent {
+    OpenBocoIntent(screen: "chat", agentId: agent.id)
   }
 
   var body: some View {
@@ -240,13 +240,13 @@ private struct SendResultView: View {
 
   /// A message that did not go opens in the composer of the chat, where the user sends it. A
   /// message that can be in the chat does not: a second send would repeat it.
-  private var action: (label: String, intent: OpenOpenBotIntent) {
+  private var action: (label: String, intent: OpenBocoIntent) {
     outcome == .failed
       ? (
         text("mobile.settings.shortcuts.send.inApp"),
-        OpenOpenBotIntent(draft: message, for: agent)
+        OpenBocoIntent(draft: message, for: agent)
       )
-      : (text("mobile.settings.shortcuts.send.openChat"), OpenOpenBotIntent(screen: "chat", agentId: agent.id))
+      : (text("mobile.settings.shortcuts.send.openChat"), OpenBocoIntent(screen: "chat", agentId: agent.id))
   }
 
   var body: some View {
@@ -318,13 +318,13 @@ private struct NoticeView: View {
   }
 
   /// Where the button goes: the place that fixes the reason.
-  private var destination: OpenOpenBotIntent {
+  private var destination: OpenBocoIntent {
     switch notice {
-    case .noAgent: return OpenOpenBotIntent(screen: "settings")
+    case .noAgent: return OpenBocoIntent(screen: "settings")
     case .locked:
-      if let agent = directory?.agent { return OpenOpenBotIntent(screen: "chat", agentId: agent.id) }
-      return OpenOpenBotIntent(screen: "home")
-    case .setUp: return OpenOpenBotIntent(screen: "home")
+      if let agent = directory?.agent { return OpenBocoIntent(screen: "chat", agentId: agent.id) }
+      return OpenBocoIntent(screen: "home")
+    case .setUp: return OpenBocoIntent(screen: "home")
     }
   }
 

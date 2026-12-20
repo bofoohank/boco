@@ -7,7 +7,7 @@ import type { AgentProviderState } from "@openbot/contracts/ipc";
 import { Effect, Result } from "effect";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-sign-in-watch-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-sign-in-watch-e2e");
 const WAIT_MS = 15_000;
 const root = await mkdtemp(join(tmpdir(), "openbot-codex-sign-in-watch-"));
 const home = join(root, "home");

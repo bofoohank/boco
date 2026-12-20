@@ -29,7 +29,7 @@ import {
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-place-history-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/messaging-place-history-e2e");
 const REPORT = join(OUT, "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-messaging-place-history-"));
 const userData = join(root, "user-data");

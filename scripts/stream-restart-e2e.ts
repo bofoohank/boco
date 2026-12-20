@@ -142,7 +142,7 @@ async function checkWriting(directory: string, action: StreamAction): Promise<Sc
   }
 }
 
-const artifactDirectory = new URL("../.openbot-build/", import.meta.url);
+const artifactDirectory = new URL("../.boco-build/", import.meta.url);
 const report: StreamRestartReport = { status: "failed", scenarios: [] };
 const directory = await mkdtemp(join(tmpdir(), "openbot-stream-restart-"));
 try {

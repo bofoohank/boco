@@ -16,7 +16,7 @@ import { secureOAuthFetch } from "../src/backend/mcp-oauth-provider";
 import { hostAddresses, isPublicAddress, systemAddressLookup } from "../src/backend/network-address";
 import { defaultPluginCatalogPaths, loadPluginCatalog, type PluginApp } from "./build-plugin-catalog";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mcp-catalog-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mcp-catalog-smoke");
 const TIMEOUT_MS = 20_000;
 const logger = createOpenBotLogger("mcp-catalog-smoke");
 
@@ -234,7 +234,7 @@ async function main(): Promise<void> {
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   logger.info("Wrote the catalog report.", {
-    path: ".openbot-build/mcp-catalog-smoke/report.json",
+    path: ".boco-build/mcp-catalog-smoke/report.json",
     checked: checked.length,
     skipped: skipped.length,
     failed,

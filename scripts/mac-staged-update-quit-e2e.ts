@@ -17,7 +17,7 @@ import {
 } from "../src/main/update-service";
 
 const logger = createOpenBotLogger("mac-staged-update-quit-e2e");
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mac-staged-update-quit-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mac-staged-update-quit-e2e");
 const CURRENT = "1.0.0";
 const RELEASE = "1.1.0";
 const ZIP = "zip";

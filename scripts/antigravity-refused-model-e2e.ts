@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-refused-model-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/antigravity-refused-model-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-refused-model-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

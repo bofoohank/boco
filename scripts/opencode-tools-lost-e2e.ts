@@ -15,7 +15,7 @@ import { getArray, getRecord, getString, isRecord } from "../src/backend/protoco
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-tools-lost");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-tools-lost");
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const LONG_TURN_MS = 31_000;

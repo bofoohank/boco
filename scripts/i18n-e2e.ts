@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/i18n-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/i18n-e2e");
 const LOCALES = TRANSLATED_LOCALES.filter((locale) => locale !== "en");
 const KEYS = new Set(Object.keys(en));
 const PLACEHOLDER = /\{[a-zA-Z]\w*\}/g;

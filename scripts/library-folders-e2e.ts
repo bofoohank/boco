@@ -10,7 +10,7 @@ import { z } from "zod";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/library-folders-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/library-folders-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-library-folders-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

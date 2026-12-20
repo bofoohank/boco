@@ -318,7 +318,7 @@ await scenario("receipt interruption", { receiptInterrupt: true, refreshes: 0 },
 });
 
 report.status = report.cases.every((item) => item.status === "pass") ? "pass" : "fail";
-await mkdir(".openbot-build", { recursive: true });
-await writeFile(".openbot-build/skill-install-receipt-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
+await mkdir(".boco-build", { recursive: true });
+await writeFile(".boco-build/skill-install-receipt-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify(report)}\n`);
 process.exitCode = report.status === "pass" ? 0 : 1;

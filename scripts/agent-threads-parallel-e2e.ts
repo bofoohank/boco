@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-threads-parallel-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-threads-parallel-e2e");
 mkdirSync(OUT, { recursive: true });
 const UI_WAIT_MS = 15_000;
 const english = translateFor("en");

@@ -35,7 +35,7 @@ import {
 
 const NAME = "web-sync";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build", `${NAME}-e2e`);
+const OUT = resolve(ROOT, ".boco-build", `${NAME}-e2e`);
 const english = translateFor("en");
 const logger = createOpenBotLogger(NAME);
 

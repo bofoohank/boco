@@ -24,7 +24,7 @@ import {
   PushNotificationService,
 } from "../src/main/push-notifications";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/push-notification-away-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/push-notification-away-e2e");
 const STEP_DEADLINE_MS = 20_000;
 const MEMBER = "fixture-member";
 const ANDROID = "android-session";

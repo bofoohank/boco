@@ -388,6 +388,7 @@ import {
   x11OverlaysShow,
 } from "./linux-wayland-output";
 import { LocalMarketplaceCatalog } from "./local-marketplace-catalog";
+import { LocalPluginService } from "./local-plugin-service";
 import { localRoutineFeedDocument } from "./local-routine-calendar";
 import {
   formatLocalServerMembersRequest,
@@ -955,6 +956,7 @@ export interface ApplicationServices {
   serverMode: ServerMode | null;
   customProviders: CustomProviderStore;
   customProviderChanges: CustomProviderChanges;
+  localPlugins: LocalPluginService;
   customAgentChanges: CustomAgentChanges;
   acpRegistry: AcpRegistry;
   providerDetection: ProviderDetection;
@@ -1645,11 +1647,6 @@ export async function createApplicationServices({
   performance.mark("openbot:services.store");
   const closeDatabase = () => store.database.close();
   teardown.push(TEARDOWN_ORDER.database, "the database", closeDatabase, { afterAbandonedSteps: true });
-  const managedSkills = new ManagedSkillService(
-    app.isPackaged
-      ? join(process.resourcesPath, "managed-skills", "openbot-site-hosting", "SKILL.md")
-      : resolve(__dirname, "../../resources/managed-skills/openbot-site-hosting/SKILL.md"),
-  );
   const skillCreator = new ManagedSkillService(
     app.isPackaged
       ? join(process.resourcesPath, "managed-skills", "openbot-skill-creator", "SKILL.md")
@@ -1668,7 +1665,7 @@ export async function createApplicationServices({
   );
   await Effect.runPromise(
     Effect.all(
-      [managedSkills, skillCreator, dataSkill].map((skill) => skill.syncAll(store.list())),
+      [skillCreator, dataSkill].map((skill) => skill.syncAll(store.list())),
       {
         concurrency: "unbounded",
         discard: true,
@@ -1729,22 +1726,24 @@ export async function createApplicationServices({
   const dashboardService = new DashboardService({ store: dashboard, refresher: dashboardRefresher });
   await runCauseEffect(dashboardPages.initialize());
   const dashboardPagesService = new DashboardPagesService(dashboardPages);
-  const dashboardPagePublisher = new DashboardPagePublisher({
-    store: dashboardPages,
-    sites: hostedSites,
-    folder: join(workspaceData, DASHBOARD_PAGE_PUBLISH_FOLDER),
-    apiOrigin: () => new URL(centralAuth.resolveApiUrl("/")).origin,
-    signedIn: () => !BOCO_LOCAL_ONLY && centralAuth.hasSession(),
-    language,
-  });
-  dashboardPagesService.bindPublishing(dashboardPagePublisher);
-  dashboardPagePublisher.start();
-  centralAuth.on("changed", dashboardPagePublisher.resumeDeletes);
-  teardown.push(TEARDOWN_ORDER.dashboardPagePublisher, "the Dashboard page publisher", () => {
-    centralAuth.off("changed", dashboardPagePublisher.resumeDeletes);
-    dashboardPagePublisher.stop();
-    return Effect.runPromise(dashboardPagePublisher.whenIdle());
-  });
+  if (!BOCO_LOCAL_ONLY) {
+    const dashboardPagePublisher = new DashboardPagePublisher({
+      store: dashboardPages,
+      sites: hostedSites,
+      folder: join(workspaceData, DASHBOARD_PAGE_PUBLISH_FOLDER),
+      apiOrigin: () => new URL(centralAuth.resolveApiUrl("/")).origin,
+      signedIn: () => centralAuth.hasSession(),
+      language,
+    });
+    dashboardPagesService.bindPublishing(dashboardPagePublisher);
+    dashboardPagePublisher.start();
+    centralAuth.on("changed", dashboardPagePublisher.resumeDeletes);
+    teardown.push(TEARDOWN_ORDER.dashboardPagePublisher, "the Dashboard page publisher", () => {
+      centralAuth.off("changed", dashboardPagePublisher.resumeDeletes);
+      dashboardPagePublisher.stop();
+      return Effect.runPromise(dashboardPagePublisher.whenIdle());
+    });
+  }
   const workflowFolders = new WorkflowFoldersStore(join(workspaceData, WORKFLOW_FOLDERS_FILE));
   await runCauseEffect(workflowFolders.initialize());
   const mailbox = new MailboxStore(workspaceData, store.sharedRoot, store.database);
@@ -2712,7 +2711,18 @@ export async function createApplicationServices({
     cipher: secretCipher,
   });
   await runCauseEffect(geminiLiveKeys.load());
+  const localPlugins = new LocalPluginService(join(app.getPath("userData"), "local-plugins"));
+  await runCauseEffect(localPlugins.load());
   const service: AgentService = new AgentService({
+    pluginCommands: () =>
+      new Set(
+        localPlugins
+          .list()
+          .filter((plugin) => plugin.installed)
+          .flatMap((plugin) => plugin.manifest.commands.map((command) => command.name)),
+      ),
+    runPluginCommand: (command, args, cwd) => localPlugins.run(command, args, cwd, language.translate),
+    replyLocale: () => language.locale,
     store,
     mailbox,
     browser,
@@ -2836,16 +2846,17 @@ export async function createApplicationServices({
     bundledExecutables: providerRuntimes.bundledExecutables(),
     prepareAgentWorkspace: (agent) =>
       Effect.gen(function* () {
-        yield* managedSkills.syncAgent(agent);
         yield* skillCreator.syncAgent(agent);
         yield* dataSkill.syncAgent(agent);
       }),
-    hostedSites: {
-      list: () => hostedSites.list().pipe(toHostedSiteOperationFailed),
-      publish: (input, roots) => hostedSites.publish(input, roots).pipe(toHostedSiteOperationFailed),
-      replace: (input, roots) => hostedSites.replace(input, roots).pipe(toHostedSiteOperationFailed),
-      delete: (siteId) => hostedSites.delete(siteId).pipe(toHostedSiteOperationFailed),
-    },
+    hostedSites: BOCO_LOCAL_ONLY
+      ? null
+      : {
+          list: () => hostedSites.list().pipe(toHostedSiteOperationFailed),
+          publish: (input, roots) => hostedSites.publish(input, roots).pipe(toHostedSiteOperationFailed),
+          replace: (input, roots) => hostedSites.replace(input, roots).pipe(toHostedSiteOperationFailed),
+          delete: (siteId) => hostedSites.delete(siteId).pipe(toHostedSiteOperationFailed),
+        },
     sidebarLayout,
     libraryFolders: libraryFoldersService.forAgents(),
     dashboard: dashboardService.forAgents(),
@@ -4248,7 +4259,7 @@ export async function createApplicationServices({
         );
       },
     },
-    hostedSites,
+    hostedSites: BOCO_LOCAL_ONLY ? undefined : hostedSites,
     agentImport,
     hermesImport: {
       read: () => hermesImport.stage(hermesRoot()),
@@ -5196,35 +5207,35 @@ export async function createApplicationServices({
   const voiceModelFetch = (input: string | URL | Request, init?: RequestInit) =>
     net.fetch(input instanceof URL ? input.href : input, init);
   const voice = new VoiceTranscriptionService({
-    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".openbot-build/voice"),
+    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".boco-build/voice"),
     modelDirectories: {
       "parakeet-tdt-0.6b-v3": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", PARAKEET_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice/model"),
+        : resolve(".boco-build/voice/model"),
       "parakeet-unified-en-0.6b": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", PARAKEET_UNIFIED_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", PARAKEET_UNIFIED_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", PARAKEET_UNIFIED_MODEL_DIRECTORY),
       "bark-3.0-plus": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", BARK_PLUS_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", BARK_PLUS_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", BARK_PLUS_MODEL_DIRECTORY),
       "whisper-turbo": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", WHISPER_TURBO_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", WHISPER_TURBO_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", WHISPER_TURBO_MODEL_DIRECTORY),
       "cohere-transcribe-03-2026": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", COHERE_TRANSCRIBE_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", COHERE_TRANSCRIBE_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", COHERE_TRANSCRIBE_MODEL_DIRECTORY),
       "parakeet-ultra": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", PARAKEET_ULTRA_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", PARAKEET_ULTRA_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", PARAKEET_ULTRA_MODEL_DIRECTORY),
       "qwen3-asr-0.6b": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", QWEN3_ASR_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", QWEN3_ASR_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", QWEN3_ASR_MODEL_DIRECTORY),
       "sense-voice-small": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", SENSE_VOICE_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", SENSE_VOICE_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", SENSE_VOICE_MODEL_DIRECTORY),
       "zipformer-thai": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", ZIPFORMER_THAI_MODEL_DIRECTORY)
-        : resolve(".openbot-build/voice", ZIPFORMER_THAI_MODEL_DIRECTORY),
+        : resolve(".boco-build/voice", ZIPFORMER_THAI_MODEL_DIRECTORY),
     },
     preferences: voicePreferences,
     apiKeys: { elevenlabs: voiceApiKeys, groq: groqVoiceKeys },
@@ -5252,10 +5263,10 @@ export async function createApplicationServices({
   });
   await runCauseEffect(xaiSpeechKeys.load());
   const speech = new VoiceSpeechService({
-    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".openbot-build/voice"),
+    resourcesRoot: app.isPackaged ? join(process.resourcesPath, "voice") : resolve(".boco-build/voice"),
     modelDirectory: app.isPackaged
       ? join(app.getPath("userData"), "runtimes", SUPERTONIC_MODEL_DIRECTORY)
-      : resolve(".openbot-build/voice", SUPERTONIC_MODEL_DIRECTORY),
+      : resolve(".boco-build/voice", SUPERTONIC_MODEL_DIRECTORY),
     preferences: speechPreferences,
     spawnHost: spawnVoiceSpeechHost,
     apiKeys: { elevenlabs: voiceApiKeys, xai: xaiSpeechKeys },
@@ -5729,6 +5740,7 @@ export async function createApplicationServices({
     serverMode,
     customProviders,
     customProviderChanges,
+    localPlugins,
     customAgentChanges,
     acpRegistry,
     providerDetection,

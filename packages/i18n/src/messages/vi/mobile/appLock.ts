@@ -22,7 +22,7 @@ export const messages = {
   "mobile.appLock.device.turnOnPrompt": "Bật {method} cho BO&CO",
   "mobile.appLock.device.failed": "{method} chưa xác nhận. Hãy thử lại.",
   "mobile.appLock.device.unavailable": "Trước tiên hãy đặt mật mã trên điện thoại của bạn.",
-  "mobile.appLock.pinSetup.title": "mã PIN",
+  "mobile.appLock.pinSetup.title": "Mã PIN",
   "mobile.appLock.pinSetup.enter": "Nhập mã PIN mới gồm 4 chữ số",
   "mobile.appLock.pinSetup.confirm": "Nhập lại mã PIN",
   "mobile.appLock.pinSetup.mismatch": "Mã PIN không giống nhau. Hãy thử lại.",

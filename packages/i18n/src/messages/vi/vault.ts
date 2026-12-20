@@ -208,7 +208,7 @@ export const messages = {
   "vault.near.accept": "Tôi chấp nhận rủi ro này và các điều khoản.",
   "vault.near.terms": "Đọc các điều khoản",
   "vault.near.signInBrowser": "Đăng nhập trình duyệt",
-  "vault.near.agentsTitle": "tác nhân có thể thanh toán",
+  "vault.near.agentsTitle": "Tác nhân có thể thanh toán",
   "vault.near.searchAgents": "Tìm kiếm tác nhân",
   "vault.near.allAgents": { one: "Tất cả tác nhân {count}", other: "Tất cả các tác nhân {count}" },
   "vault.near.allMatches": { one: "Tất cả các trận đấu {count}", other: "Tất cả {count} phù hợp" },

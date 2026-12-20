@@ -8,7 +8,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { McpOAuth, type McpOAuthRecord } from "../src/backend/mcp-oauth-provider";
 import { testMcpServer } from "../src/backend/mcp-probe";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/mcp-sign-in-public-tools-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/mcp-sign-in-public-tools-e2e");
 const ACCESS_TOKEN = "e2e-access-token";
 const CLIENT_ID = "e2e-client";
 

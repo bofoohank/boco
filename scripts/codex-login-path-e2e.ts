@@ -11,7 +11,7 @@ import { type CodexCliInfo, resolveCodexCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-login-path-e2e");
 const ROOT_VARIABLE = "OPENBOT_CODEX_LOGIN_PATH_E2E_ROOT";
 
 if (process.env[ROOT_VARIABLE] === undefined) {

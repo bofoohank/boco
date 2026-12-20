@@ -11,7 +11,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { getString, isRecord } from "../src/backend/protocol";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-context-full-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-context-full-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-context-full-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

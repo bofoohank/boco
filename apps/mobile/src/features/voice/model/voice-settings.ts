@@ -98,9 +98,9 @@ const DEFAULT_SETTINGS: VoiceSettings = {
   gptLiveVoice: null,
 };
 
-const SETTINGS_KEY = "openbot.mobile.voice-settings.v1";
-const ELEVENLABS_KEY = "openbot.mobile.elevenlabs-key.v1";
-const GROQ_KEY = "openbot.mobile.groq-key.v1";
+const SETTINGS_KEY = "boco.mobile.voice-settings.v1";
+const ELEVENLABS_KEY = "boco.mobile.elevenlabs-key.v1";
+const GROQ_KEY = "boco.mobile.groq-key.v1";
 
 export const useVoiceSettings = create<
   VoiceSettings & { ready: boolean; hasElevenLabsKey: boolean; hasGroqKey: boolean }

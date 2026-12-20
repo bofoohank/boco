@@ -9,7 +9,7 @@ import { chromium, type Locator, type Page } from "playwright-core";
 import { argument, connectChannelE2e, waitFor, writeReport } from "./channel-e2e-support";
 
 const NAME = "browser-extension-image-paste-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.boco-build/${NAME}`);
 const EXTENSION = resolve(import.meta.dirname, "../apps/browser-extension");
 mkdirSync(OUT, { recursive: true });
 const UI_WAIT_MS = 30_000;

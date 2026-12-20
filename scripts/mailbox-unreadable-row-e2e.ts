@@ -7,7 +7,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-unreadable-row-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mailbox-unreadable-row-e2e");
 const AGENT_ID = "agent-unreadable-row";
 const RETRY_KEY = "retry-key-unreadable-row";
 const root = await mkdtemp(join(tmpdir(), "openbot-mailbox-unreadable-row-"));

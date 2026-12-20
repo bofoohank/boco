@@ -21,7 +21,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineTimer } from "../src/backend/routine-timer";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-page-read-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mailbox-page-read-e2e");
 const AGENTS = Number(process.env.PAGE_READ_AGENTS ?? 85);
 const MESSAGES = Number(process.env.PAGE_READ_MESSAGES ?? 70_000);
 const ANSWERS_PER_AGENT = 150;

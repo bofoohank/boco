@@ -99,7 +99,7 @@ async function main() {
   assert.ok(phase === "before" || phase === "after", "Pass --phase=before or --phase=after.");
   const base = new URL(storybook);
   assert.ok(base.protocol === "http:" || base.protocol === "https:", "Storybook must use HTTP or HTTPS.");
-  const out = resolve(ROOT, ".openbot-build/code-language-e2e", phase);
+  const out = resolve(ROOT, ".boco-build/code-language-e2e", phase);
   mkdirSync(out, { recursive: true });
   const report: Report = {
     phase,

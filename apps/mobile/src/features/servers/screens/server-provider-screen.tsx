@@ -68,6 +68,7 @@ import { haptics } from "@/shared/lib/haptics";
 import { showConfirmSheet } from "@/shared/lib/state-feedback";
 import { currentText, type MobileText, useText } from "@/shared/lib/text";
 import {
+  type BocoIcon,
   CircleArrowUp,
   Clock,
   Download,
@@ -77,7 +78,6 @@ import {
   LogIn,
   LogOut,
   Minimize2,
-  type OpenBotIcon,
   Package,
   Power,
   RefreshCw,
@@ -101,7 +101,7 @@ const RUNTIME_ACTION_ICONS = {
   retry: RotateCcw,
   download: Download,
   check: RefreshCw,
-} as const satisfies Record<RuntimeAction, OpenBotIcon>;
+} as const satisfies Record<RuntimeAction, BocoIcon>;
 
 const VERSION_SOURCE_KEYS = {
   system: "mobile.server.providers.versionInstalledByUser",
@@ -838,7 +838,7 @@ function CompactWindowSection({
   return (
     <ProviderSettingSection
       footer={
-        claude ? t("mobile.server.providers.compactWindowHint") : t("mobile.server.providers.compactWindowOpenBotHint")
+        claude ? t("mobile.server.providers.compactWindowHint") : t("mobile.server.providers.compactWindowBocoHint")
       }
       loadFailed={
         current.isError ? errorMessage(current.error, t("mobile.server.providers.compactWindowLoadFailed")) : null

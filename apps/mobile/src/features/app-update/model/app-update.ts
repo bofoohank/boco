@@ -32,8 +32,8 @@ export const MOBILE_CHANGELOG_URL = "https://openbot.run/changelog?platform=mobi
 const NOTES_TIMEOUT_MS = 10_000;
 const NOTES_STALE_MS = 10 * 60_000;
 
-const key = "openbot.mobile.appUpdate.dismissed.v1";
-const otaNotesKey = "openbot.mobile.appUpdate.otaNotes.v1";
+const key = "boco.mobile.appUpdate.dismissed.v1";
+const otaNotesKey = "boco.mobile.appUpdate.otaNotes.v1";
 
 const UPDATE_CHECK_INTERVAL_MS = 15 * 60_000;
 let lastUpdateCheck = Date.now();

@@ -135,7 +135,7 @@ enum ShortcutVoiceActivity {
   @MainActor
   static func keepAppRunning() {
     var task = UIBackgroundTaskIdentifier.invalid
-    task = UIApplication.shared.beginBackgroundTask(withName: "OpenBot voice launch") {
+    task = UIApplication.shared.beginBackgroundTask(withName: "Boco voice launch") {
       UIApplication.shared.endBackgroundTask(task)
       task = .invalid
     }
@@ -169,7 +169,7 @@ enum ShortcutVoiceActivity {
 @available(iOS 26.0, *)
 final class ShortcutMicrophoneHold: @unchecked Sendable {
   static let shared = ShortcutMicrophoneHold()
-  static let captureWillOpen = Notification.Name("run.openbot.voice.captureWillOpen")
+  static let captureWillOpen = Notification.Name("run.boco.voice.captureWillOpen")
   private static let holdLimit: TimeInterval = 45
 
   private let lock = NSLock()

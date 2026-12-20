@@ -9,7 +9,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MessagingStore } from "../src/backend/messaging/messaging-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-thread-roster-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/messaging-thread-roster-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-messaging-thread-roster-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

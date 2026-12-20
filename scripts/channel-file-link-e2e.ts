@@ -6,7 +6,7 @@ import { workspaceAccessEnforced } from "@openbot/contracts/ipc";
 import { translateFor } from "@openbot/i18n";
 import { ChannelClient, connectChannelE2e, WAIT_MS, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-file-link-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-file-link-e2e");
 const UI_WAIT_MS = 15_000;
 const english = translateFor("en");
 

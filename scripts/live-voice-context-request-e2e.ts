@@ -19,7 +19,7 @@ import {
   type ResponseDecoder,
 } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/live-voice-context-request-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/live-voice-context-request-e2e");
 const THREAD = "voice";
 const decodeQuotedAnswer = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.String));
 

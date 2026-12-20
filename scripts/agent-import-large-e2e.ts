@@ -13,7 +13,7 @@ import { LocalSkillLibrary } from "../src/main/local-skill-library";
 
 const run = Effect.runPromise;
 const root = await mkdtemp(join(tmpdir(), "openbot-import-large-"));
-const reportPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".openbot-build", "agent-import-large-e2e.json");
+const reportPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".boco-build", "agent-import-large-e2e.json");
 const GiB = 1024 ** 3;
 const MiB = 1024 ** 2;
 const MANY_FILES = 70_000;

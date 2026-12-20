@@ -9,7 +9,7 @@ import { type AppServerNotification, type AppServerRequest, getString, isRecord 
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/hermes-session-processes-e2e");
+const out = resolve(import.meta.dirname, "../.boco-build/hermes-session-processes-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-hermes-processes-"));
 
 const fixtureSource = String.raw`

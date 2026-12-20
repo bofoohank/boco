@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/usage-limit-idle-recheck-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/usage-limit-idle-recheck-e2e");
 const MODEL = "gpt-5.5";
 const root = await mkdtemp(join(tmpdir(), "openbot-usage-limit-idle-recheck-"));
 const home = join(root, "home");

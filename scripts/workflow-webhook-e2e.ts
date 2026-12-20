@@ -7,7 +7,7 @@ import { AGENT_PROVIDERS, type WorkflowGraph, type WorkflowNode } from "@openbot
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-webhook-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-webhook-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-workflow-webhook-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

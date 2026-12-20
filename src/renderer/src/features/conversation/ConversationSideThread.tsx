@@ -16,6 +16,7 @@ import { toAgentMessages } from "../../app-message-projection";
 import { threadAwaitingReplies } from "../../awaiting-replies";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useCompactMessageActions } from "../../compact-message-actions-preference";
+import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { usePlatform } from "../../platform";
 import { deviceQuoteShortcut } from "../../send-shortcut-preference";
 import { remoteAgentError } from "../agents/agent-error-text";
@@ -40,6 +41,12 @@ import { createTurnStreamHold } from "./turn-stream-hold";
 import { useTurnTrace } from "./turn-trace";
 
 export function ConversationSideThread(props: { threadId: string; resizer: JSX.Element }) {
+  createEffect(
+    () => true,
+    () => {
+      void refreshPluginSlashCommands();
+    },
+  );
   const {
     props: view,
     openExternalMessageUrl,
@@ -261,6 +268,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             agents={view.agents}
             messages={shownMessages()}
             skills={installedSkills()}
+            pluginSlashCommands={view.server?.kind === "remote" ? [] : pluginSlashCommands()}
             skillsLoadFailed={installedSkillsLoadFailed()}
             mcpServers={mcpServers()}
             browserTabs={taggableBrowserTabs()}

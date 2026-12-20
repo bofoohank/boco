@@ -12,7 +12,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/token-usage-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/token-usage-e2e");
 const MODEL = "claude-haiku-5-5";
 const PROMPT = "Reply with the single word OK. Do not use any tool.";
 const turnsArgument = process.argv.find((argument) => argument.startsWith("--turns="));

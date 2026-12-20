@@ -13,7 +13,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-installed-fallback-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-installed-fallback-e2e");
 const WAIT_MS = 60_000;
 const COPY = "2.3.0";
 const INSTALLED_SAME_MAJOR = "2.2.5";

@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 
 const origin = process.argv.find((arg) => arg.startsWith("--origin="))?.slice("--origin=".length);
 if (!origin) throw new Error("Pass --origin with the URL from bun run dev:api");
-const output = resolve(import.meta.dirname, "../.openbot-build/landing-machine");
+const output = resolve(import.meta.dirname, "../.boco-build/landing-machine");
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const errors: string[] = [];

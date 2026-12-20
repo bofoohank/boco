@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { chromium, type Page } from "playwright-core";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/web-client-conversation-trim-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/web-client-conversation-trim-e2e");
 const STORY = "web-workspace--long-conversation";
 const SCROLL_ROUNDS = 40;
 

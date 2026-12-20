@@ -21,7 +21,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/voice-server-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/voice-server-smoke");
 const t = translateFor("en");
 const KEY = "smoke-voice-key-7f3a";
 const TRANSCRIPTION_MODEL = "Systran/faster-whisper-small";

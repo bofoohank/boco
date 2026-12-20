@@ -21,10 +21,10 @@ import { completeLines } from "./complete-lines";
 import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build/database-check-start-e2e");
+const OUT = join(ROOT, ".boco-build/database-check-start-e2e");
 const PROFILE = join(OUT, "profile");
 const MIGRATION_PROFILE = join(OUT, "profile-migration");
-const DATABASE = join(PROFILE, "openbot.db");
+const DATABASE = join(PROFILE, "boco.db");
 const PREPARED = join(OUT, "prepared.db");
 const PREPARED_BEFORE_MIGRATION = join(OUT, "prepared-before-migration.db");
 const WINDOW_LIST = join(OUT, "window-list");
@@ -229,7 +229,7 @@ async function runApp({ name, profile, env = {} }: AppRunOptions): Promise<AppRu
       longestMainBlocks: [...blocks].sort((left, right) => right.blockedMs - left.blockedMs).slice(0, 5),
       quitSeconds,
       forcedExitLogged: mainLogHas(profile, FORCED_EXIT_LOG_LINE),
-      walAfterQuit: existsSync(`${join(profile, "openbot.db")}-wal`),
+      walAfterQuit: existsSync(`${join(profile, "boco.db")}-wal`),
       exitCode,
     };
   } finally {
@@ -348,7 +348,7 @@ try {
   save();
   rmSync(MIGRATION_PROFILE, { recursive: true, force: true });
   mkdirSync(MIGRATION_PROFILE, { recursive: true });
-  copyFileSync(PREPARED_BEFORE_MIGRATION, join(MIGRATION_PROFILE, "openbot.db"), constants.COPYFILE_FICLONE);
+  copyFileSync(PREPARED_BEFORE_MIGRATION, join(MIGRATION_PROFILE, "boco.db"), constants.COPYFILE_FICLONE);
   report.migrationStart = await runApp({ name: "migration", profile: MIGRATION_PROFILE });
   rmSync(MIGRATION_PROFILE, { recursive: true, force: true });
   save();

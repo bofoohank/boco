@@ -11,7 +11,7 @@ import { computerUseTrayItems } from "../src/main/computer-use-tray-menu";
 import { CuaDriverDaemonClient } from "../src/main/cua-driver-daemon-client";
 import { CuaDriverRuntime } from "../src/main/cua-driver-runtime";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/computer-use-stop");
+const OUT = resolve(import.meta.dirname, "../.boco-build/computer-use-stop");
 const DRIVER = resolve(import.meta.dirname, `../build/cua-driver/${process.platform}/${process.arch}/cua-driver`);
 const WAIT_LIMIT_MS = 15_000;
 const WATCH_AFTER_STOP_MS = 2_000;

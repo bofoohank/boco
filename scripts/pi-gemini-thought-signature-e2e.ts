@@ -11,7 +11,7 @@ import type { AgentClient } from "../src/backend/agent-client";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-gemini-thought-signature-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-gemini-thought-signature-e2e");
 const PI_VERSION = process.env.OPENBOT_REAL_PI_VERSION ?? "1.8.0";
 const PI =
   process.env.OPENBOT_REAL_PI_PATH ??

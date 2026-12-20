@@ -18,7 +18,7 @@ import { THREAD_TITLE_MARKER } from "../src/backend/agent/thread-title";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-empty-lead-turn-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-empty-lead-turn-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-codex-empty-lead-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
@@ -1462,8 +1462,8 @@ try {
     );
     assert.ok(outcome.errors.includes(NO_ANSWER), `The error still shows: ${JSON.stringify(outcome)}`);
     assert.ok(
-      outcome.rows.some((row) => row.author === "system" && row.text.includes("OpenBot note")),
-      `The waiting teammate gets the OpenBot note: ${JSON.stringify(outcome)}`,
+      outcome.rows.some((row) => row.author === "system" && row.text.includes("BO&CO note")),
+      `The waiting teammate gets the BO&CO note: ${JSON.stringify(outcome)}`,
     );
     return outcome;
   });

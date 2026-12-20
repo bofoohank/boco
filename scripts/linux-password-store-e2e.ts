@@ -9,7 +9,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "linux-password-store-e2e");
+const OUT = join(ROOT, ".boco-build", "linux-password-store-e2e");
 const READY_TIMEOUT_MS = 30_000;
 const electronPath = join(
   ROOT,

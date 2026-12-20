@@ -17,7 +17,7 @@ import { WorkflowStore } from "../src/backend/workflows/workflow-store";
 import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-triggers";
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/workflow-channel-output-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/workflow-channel-output-e2e");
 const CHANNEL = "channel-e2e";
 const ARCHIVED = "channel-e2e-archived";
 const OWNER = { id: "member-e2e", name: "Owner" };

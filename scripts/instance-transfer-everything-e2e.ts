@@ -33,7 +33,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { GoogleAppsState } from "../src/main/google-apps-allowance";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/instance-transfer-everything-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/instance-transfer-everything-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-transfer-everything-"));
 const fakeCodex = join(root, "codex");
 const fakeLog = join(root, "codex.jsonl");

@@ -21,7 +21,7 @@ const DIRECTION_NAMES = {
 
 const { values } = parseArgs({
   options: {
-    out: { type: "string", default: resolve(import.meta.dirname, "../../../.openbot-build/emails/kamil") },
+    out: { type: "string", default: resolve(import.meta.dirname, "../../../.boco-build/emails/kamil") },
     assets: { type: "string" },
   },
 });

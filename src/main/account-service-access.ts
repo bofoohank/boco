@@ -12,7 +12,7 @@ import {
 } from "./secret-storage-cipher";
 import { sessionFetch } from "./session-fetch";
 
-const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
+const CENTRAL_AUTH_FILE = "boco-central-auth-v1.bin";
 export const BOCO_LOCAL_ONLY = true;
 const LOCAL_OWNER: CentralAuthUser = {
   id: "boco-local-owner",

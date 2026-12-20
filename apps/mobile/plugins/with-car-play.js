@@ -7,9 +7,9 @@ const CAR_PLAY_ROLE = "CPTemplateApplicationSceneSessionRoleApplication";
 const CAR_PLAY_SCENE = {
   UISceneClassName: "CPTemplateApplicationScene",
   UISceneConfigurationName: "CarPlay",
-  UISceneDelegateClassName: "OpenBotCarPlaySceneDelegate",
+  UISceneDelegateClassName: "BocoCarPlaySceneDelegate",
 };
-const MARKER = "OpenBotHeadlessReact";
+const MARKER = "BocoHeadlessReact";
 const CLASS_LINE = "class SceneDelegate: ExpoAppSceneDelegate {";
 
 const ADOPTING_OVERRIDE = `
@@ -18,8 +18,8 @@ const ADOPTING_OVERRIDE = `
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
-    guard let windowScene = scene as? UIWindowScene, let rootView = OpenBotHeadlessReact.adopt() else {
-      OpenBotHeadlessReact.phoneStarted = true
+    guard let windowScene = scene as? UIWindowScene, let rootView = BocoHeadlessReact.adopt() else {
+      BocoHeadlessReact.phoneStarted = true
       super.scene(scene, willConnectTo: session, options: connectionOptions)
       return
     }
@@ -49,8 +49,8 @@ const ADOPTING_OVERRIDE = `
 
 const HEADLESS_REACT = `
 @MainActor
-@objc(OpenBotHeadlessReact)
-final class OpenBotHeadlessReact: NSObject {
+@objc(BocoHeadlessReact)
+final class BocoHeadlessReact: NSObject {
   static var phoneStarted = false
   private static var rootView: UIView?
 

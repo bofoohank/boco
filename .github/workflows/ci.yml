@@ -527,28 +527,28 @@ jobs:
         with:
           name: signal-security-e2e-${{ matrix.shard }}
           path: |
-            .openbot-build/signal-security-e2e/
-            .openbot-build/signal-cross-home/
-            .openbot-build/signal-host-home-check/
-            .openbot-build/client-home-watch/
-            .openbot-build/web-hidden-host-peers-e2e/
-            .openbot-build/remote-peer-signal-home-e2e/
-            .openbot-build/browser-extension-reconnect-backoff-e2e/
-            .openbot-build/host-live-client/
-            .openbot-build/account-live-presence-client/
-            .openbot-build/signal-handoff/
-            .openbot-build/signal-ingress-any-home/
-            .openbot-build/signal-worker-spread/
-            .openbot-build/signal-home-stop-gate/
-            .openbot-build/signal-ingress-resume/
-            .openbot-build/ingress-combined-tickets-e2e/
-            .openbot-build/signal-host-home-ingress/
-            .openbot-build/revocation-latency-e2e/
-            .openbot-build/auth-event-push/
-            .openbot-build/host-signal-home-follow-e2e/
-            .openbot-build/remote-protocol-e2e/
-            .openbot-build/d1-request-session-e2e/
-            .openbot-build/account-access-token/
+            .boco-build/signal-security-e2e/
+            .boco-build/signal-cross-home/
+            .boco-build/signal-host-home-check/
+            .boco-build/client-home-watch/
+            .boco-build/web-hidden-host-peers-e2e/
+            .boco-build/remote-peer-signal-home-e2e/
+            .boco-build/browser-extension-reconnect-backoff-e2e/
+            .boco-build/host-live-client/
+            .boco-build/account-live-presence-client/
+            .boco-build/signal-handoff/
+            .boco-build/signal-ingress-any-home/
+            .boco-build/signal-worker-spread/
+            .boco-build/signal-home-stop-gate/
+            .boco-build/signal-ingress-resume/
+            .boco-build/ingress-combined-tickets-e2e/
+            .boco-build/signal-host-home-ingress/
+            .boco-build/revocation-latency-e2e/
+            .boco-build/auth-event-push/
+            .boco-build/host-signal-home-follow-e2e/
+            .boco-build/remote-protocol-e2e/
+            .boco-build/d1-request-session-e2e/
+            .boco-build/account-access-token/
           if-no-files-found: ignore
 
       - name: Remember that this job passed
@@ -679,7 +679,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: automation-cli-e2e
-          path: .openbot-build/automation-cli-e2e/
+          path: .boco-build/automation-cli-e2e/
           if-no-files-found: ignore
 
       - name: Upload the Team API routes E2E report
@@ -688,20 +688,20 @@ jobs:
         with:
           name: team-api-routes-e2e
           path: |
-            .openbot-build/team-api-routes-e2e/
-            .openbot-build/agent-message-access-e2e/
-            .openbot-build/crm-team-api-e2e/
-            .openbot-build/watch-relay-host-e2e/
-            .openbot-build/live-activity-send-window-e2e/
-            .openbot-build/sync/
-            .openbot-build/mobile-server-sync-e2e/
-            .openbot-build/conditional-read-bwr-e2e/
-            .openbot-build/streaming-disk-writes-e2e/heap.json
-            .openbot-build/remote-server-sync-e2e/
-            .openbot-build/remote-server-sync-webrtc-e2e/
-            .openbot-build/release-version-comparator-e2e.json
-            .openbot-build/comment-moderation-e2e/
-            .openbot-build/webrtc-stale-download-e2e.json
+            .boco-build/team-api-routes-e2e/
+            .boco-build/agent-message-access-e2e/
+            .boco-build/crm-team-api-e2e/
+            .boco-build/watch-relay-host-e2e/
+            .boco-build/live-activity-send-window-e2e/
+            .boco-build/sync/
+            .boco-build/mobile-server-sync-e2e/
+            .boco-build/conditional-read-bwr-e2e/
+            .boco-build/streaming-disk-writes-e2e/heap.json
+            .boco-build/remote-server-sync-e2e/
+            .boco-build/remote-server-sync-webrtc-e2e/
+            .boco-build/release-version-comparator-e2e.json
+            .boco-build/comment-moderation-e2e/
+            .boco-build/webrtc-stale-download-e2e.json
           if-no-files-found: ignore
 
       - name: Remember that this job passed
@@ -1385,157 +1385,157 @@ jobs:
         with:
           name: reverse-actions-e2e-${{ matrix.shard }}
           path: |
-            .openbot-build/agent-terminal-e2e/
-            .openbot-build/team-api-legacy-clients-e2e/
-            .openbot-build/team-api-backpressure-e2e/
-            .openbot-build/team-protocol-v10-e2e/
-            .openbot-build/team-webrtc-wire-parity-e2e/
-            .openbot-build/fast-sync-connect-e2e/
-            .openbot-build/remote-viewer-proxy-e2e/
-            .openbot-build/server-safe-mode-e2e/
-            .openbot-build/team-session-revoke-e2e/
-            .openbot-build/sign-in-relay-paste-e2e/
-            .openbot-build/sign-in-relay-replay-e2e/
-            .openbot-build/mcp-member-access-e2e/
-            .openbot-build/default-server-e2e/report.json
-            .openbot-build/thread-event-compaction-e2e/report.json
-            .openbot-build/server-mute-e2e/
-            .openbot-build/desktop-notifications-e2e/
-            .openbot-build/push-notification-away-e2e/
-            .openbot-build/user-answer-turn-e2e/
-            .openbot-build/computer-activity-e2e/
-            .openbot-build/computer-use-side-thread-e2e/
-            .openbot-build/live-update-android-e2e/
-            .openbot-build/notification-summary-e2e/
-            .openbot-build/thread-notifications-e2e/
-            .openbot-build/routine-pause-resume-e2e/
-            .openbot-build/routine-timezone-move-e2e/
-            .openbot-build/routine-overnight-window-e2e/
-            .openbot-build/agent-waits-tools-e2e/
-            .openbot-build/agent-waits-side-thread-e2e/
-            .openbot-build/plan-continuation-e2e/
-            .openbot-build/browser-takeover-deadline-e2e/
-            .openbot-build/agent-hide-restore-e2e/
-            .openbot-build/agent-create-retry-e2e/
-            .openbot-build/update-host-takeover-e2e/
-            .openbot-build/mac-staged-update-quit-e2e/
-            .openbot-build/hosted-update-idle-wait-e2e/
-            .openbot-build/hosted-stuck-setup-restart-e2e/
-            .openbot-build/hosted-watchdog-e2e/
-            .openbot-build/messaging-pause-resume-e2e/
-            .openbot-build/messaging-whatsapp-reactions-e2e/
-            .openbot-build/messaging-discord-access-e2e/
-            .openbot-build/messaging-discord-embeds-e2e/
-            .openbot-build/messaging-place-history-e2e/
-            .openbot-build/messaging-telegram-mentions-e2e/
-            .openbot-build/messaging-slack-ping-reply-e2e/
-            .openbot-build/turn-input-e2e/
-            .openbot-build/zero-filled-settings-e2e/
-            .openbot-build/provider-update-busy-e2e/
-            .openbot-build/provider-update-automatic-e2e/
-            .openbot-build/provider-runtime-remove-e2e/
-            .openbot-build/provider-exit-session-e2e/
-            .openbot-build/acp-subagents-e2e/
-            .openbot-build/memory-changes-e2e/
-            .openbot-build/codex-subagent-steps-e2e/
-            .openbot-build/thinking-step-long-text-e2e/
-            .openbot-build/live-voice-context-request-e2e/
-            .openbot-build/subagent-status-e2e/
-            .openbot-build/codex-hung-app-server-e2e/
-            .openbot-build/codex-midturn-compaction-e2e/
-            .openbot-build/codex-missing-rollout-e2e/
-            .openbot-build/codex-idle-thread-release-e2e/
-            .openbot-build/codex-usage-metering-e2e/
-            .openbot-build/codex-usage-reset-e2e/
-            .openbot-build/codex-capacity-retry-e2e/
-            .openbot-build/codex-lost-steer-e2e/
-            .openbot-build/usage-read-pacing-e2e/
-            .openbot-build/routine-fresh-session-e2e/
-            .openbot-build/routine-report-failure-e2e/
-            .openbot-build/routine-skipped-runs-report-e2e/
-            .openbot-build/routine-due-revalidation-e2e/
-            .openbot-build/routine-check-script-e2e/
-            .openbot-build/agent-webhook-routine-e2e/
-            .openbot-build/agent-channel-manage-e2e/
-            .openbot-build/agent-channel-create-e2e/
-            .openbot-build/library-folders-e2e/
-            .openbot-build/workflow-folders-e2e/
-            .openbot-build/agent-workflow-gate-e2e/
-            .openbot-build/pinned-message-agent-tool-e2e/
-            .openbot-build/messaging-owner-card-e2e/
-            .openbot-build/feedback-github-e2e/
-            .openbot-build/agent-profile-accounts-e2e/
-            .openbot-build/browser-profile-agents-e2e/
-            .openbot-build/agent-browser-profile-tool-e2e/
-            .openbot-build/agent-folders-tool-e2e/
-            .openbot-build/agent-delete-tool-e2e/
-            .openbot-build/agent-commit-co-author-tool-e2e/
-            .openbot-build/claude-usage-resume-e2e/
-            .openbot-build/claude-background-hold-e2e/
-            .openbot-build/claude-background-compaction-e2e/
-            .openbot-build/claude-turn-context-e2e/
-            .openbot-build/claude-late-steer-e2e/
-            .openbot-build/claude-steer-now-e2e/
-            .openbot-build/question-steer-order-e2e/
-            .openbot-build/steer-before-turn-id-e2e/
-            .openbot-build/provider-session-reuse-e2e/
-            .openbot-build/backup-model-failover-e2e/
-            .openbot-build/codex-empty-lead-turn-e2e/
-            .openbot-build/zip-attachment-e2e/
-            .openbot-build/mp4-attachment-e2e/
-            .openbot-build/svg-attachment-e2e/
-            .openbot-build/any-file-attachment-e2e/
-            .openbot-build/agent-mcp-tools-e2e/
-            .openbot-build/mcp-server-unreadable-row-e2e/
-            .openbot-build/agent-update-agents-e2e/
-            .openbot-build/antigravity-usage-e2e/
-            .openbot-build/antigravity-accounts-e2e/
-            .openbot-build/antigravity-usage-metering-e2e/
-            .openbot-build/antigravity-quota-failover-e2e/
-            .openbot-build/antigravity-failing-session-e2e/
-            .openbot-build/antigravity-verification-link-e2e/
-            .openbot-build/workflow-model-steps-e2e/
-            .openbot-build/credit-media-workflow-e2e/
-            .openbot-build/credit-media-agent-tools-e2e/
-            .openbot-build/credit-media-analytics-e2e/
-            .openbot-build/workflow-paid-media-e2e/
-            .openbot-build/credit-media-payer-switch-e2e/
-            .openbot-build/workflow-discord-e2e/
-            .openbot-build/workflow-telegram-e2e/
-            .openbot-build/workflow-slack-e2e/
-            .openbot-build/workflow-email-e2e/
-            .openbot-build/workflow-channel-output-e2e/
-            .openbot-build/workflow-agent-tools-e2e/
-            .openbot-build/workflow-join-e2e/
-            .openbot-build/workflow-agent-step-e2e/
-            .openbot-build/workflow-answers-e2e/
-            .openbot-build/workflow-output-templates-e2e/
-            .openbot-build/workflow-trigger-fields-e2e/
-            .openbot-build/workflow-file-codec-e2e/
-            .openbot-build/workflow-format-e2e/
-            .openbot-build/provider-image-mime-e2e/
-            .openbot-build/workflow-step-settings-e2e/
-            .openbot-build/workflow-team-api-e2e/
-            .openbot-build/instance-transfer-everything-e2e/
-            .openbot-build/discord-github-files-e2e/
-            .openbot-build/opencode-usage-metering-e2e/
-            .openbot-build/claude-api-key-e2e/
-            .openbot-build/claude-key-accounts-e2e/
-            .openbot-build/claude-stored-sign-in-e2e/
-            .openbot-build/cursor-usage-e2e/
-            .openbot-build/cursor-key-accounts-e2e/
-            .openbot-build/opencode-go-usage-e2e/
-            .openbot-build/pi-sign-in-watch-e2e/
-            .openbot-build/provider-launch-order-e2e/
-            .openbot-build/agent-api-keys-e2e/
-            .openbot-build/gmail-send-draft-e2e/
-            .openbot-build/email-agent-tools-e2e/
-            .openbot-build/remote-connect-analytics-e2e/
-            .openbot-build/mobile-reconnect-e2e/
-            .openbot-build/mobile-native-team-transport-e2e/
-            .openbot-build/mobile-agent-list-e2e/
-            .openbot-build/memory-review-e2e/
-            .openbot-build/skill-revision-e2e.json
+            .boco-build/agent-terminal-e2e/
+            .boco-build/team-api-legacy-clients-e2e/
+            .boco-build/team-api-backpressure-e2e/
+            .boco-build/team-protocol-v10-e2e/
+            .boco-build/team-webrtc-wire-parity-e2e/
+            .boco-build/fast-sync-connect-e2e/
+            .boco-build/remote-viewer-proxy-e2e/
+            .boco-build/server-safe-mode-e2e/
+            .boco-build/team-session-revoke-e2e/
+            .boco-build/sign-in-relay-paste-e2e/
+            .boco-build/sign-in-relay-replay-e2e/
+            .boco-build/mcp-member-access-e2e/
+            .boco-build/default-server-e2e/report.json
+            .boco-build/thread-event-compaction-e2e/report.json
+            .boco-build/server-mute-e2e/
+            .boco-build/desktop-notifications-e2e/
+            .boco-build/push-notification-away-e2e/
+            .boco-build/user-answer-turn-e2e/
+            .boco-build/computer-activity-e2e/
+            .boco-build/computer-use-side-thread-e2e/
+            .boco-build/live-update-android-e2e/
+            .boco-build/notification-summary-e2e/
+            .boco-build/thread-notifications-e2e/
+            .boco-build/routine-pause-resume-e2e/
+            .boco-build/routine-timezone-move-e2e/
+            .boco-build/routine-overnight-window-e2e/
+            .boco-build/agent-waits-tools-e2e/
+            .boco-build/agent-waits-side-thread-e2e/
+            .boco-build/plan-continuation-e2e/
+            .boco-build/browser-takeover-deadline-e2e/
+            .boco-build/agent-hide-restore-e2e/
+            .boco-build/agent-create-retry-e2e/
+            .boco-build/update-host-takeover-e2e/
+            .boco-build/mac-staged-update-quit-e2e/
+            .boco-build/hosted-update-idle-wait-e2e/
+            .boco-build/hosted-stuck-setup-restart-e2e/
+            .boco-build/hosted-watchdog-e2e/
+            .boco-build/messaging-pause-resume-e2e/
+            .boco-build/messaging-whatsapp-reactions-e2e/
+            .boco-build/messaging-discord-access-e2e/
+            .boco-build/messaging-discord-embeds-e2e/
+            .boco-build/messaging-place-history-e2e/
+            .boco-build/messaging-telegram-mentions-e2e/
+            .boco-build/messaging-slack-ping-reply-e2e/
+            .boco-build/turn-input-e2e/
+            .boco-build/zero-filled-settings-e2e/
+            .boco-build/provider-update-busy-e2e/
+            .boco-build/provider-update-automatic-e2e/
+            .boco-build/provider-runtime-remove-e2e/
+            .boco-build/provider-exit-session-e2e/
+            .boco-build/acp-subagents-e2e/
+            .boco-build/memory-changes-e2e/
+            .boco-build/codex-subagent-steps-e2e/
+            .boco-build/thinking-step-long-text-e2e/
+            .boco-build/live-voice-context-request-e2e/
+            .boco-build/subagent-status-e2e/
+            .boco-build/codex-hung-app-server-e2e/
+            .boco-build/codex-midturn-compaction-e2e/
+            .boco-build/codex-missing-rollout-e2e/
+            .boco-build/codex-idle-thread-release-e2e/
+            .boco-build/codex-usage-metering-e2e/
+            .boco-build/codex-usage-reset-e2e/
+            .boco-build/codex-capacity-retry-e2e/
+            .boco-build/codex-lost-steer-e2e/
+            .boco-build/usage-read-pacing-e2e/
+            .boco-build/routine-fresh-session-e2e/
+            .boco-build/routine-report-failure-e2e/
+            .boco-build/routine-skipped-runs-report-e2e/
+            .boco-build/routine-due-revalidation-e2e/
+            .boco-build/routine-check-script-e2e/
+            .boco-build/agent-webhook-routine-e2e/
+            .boco-build/agent-channel-manage-e2e/
+            .boco-build/agent-channel-create-e2e/
+            .boco-build/library-folders-e2e/
+            .boco-build/workflow-folders-e2e/
+            .boco-build/agent-workflow-gate-e2e/
+            .boco-build/pinned-message-agent-tool-e2e/
+            .boco-build/messaging-owner-card-e2e/
+            .boco-build/feedback-github-e2e/
+            .boco-build/agent-profile-accounts-e2e/
+            .boco-build/browser-profile-agents-e2e/
+            .boco-build/agent-browser-profile-tool-e2e/
+            .boco-build/agent-folders-tool-e2e/
+            .boco-build/agent-delete-tool-e2e/
+            .boco-build/agent-commit-co-author-tool-e2e/
+            .boco-build/claude-usage-resume-e2e/
+            .boco-build/claude-background-hold-e2e/
+            .boco-build/claude-background-compaction-e2e/
+            .boco-build/claude-turn-context-e2e/
+            .boco-build/claude-late-steer-e2e/
+            .boco-build/claude-steer-now-e2e/
+            .boco-build/question-steer-order-e2e/
+            .boco-build/steer-before-turn-id-e2e/
+            .boco-build/provider-session-reuse-e2e/
+            .boco-build/backup-model-failover-e2e/
+            .boco-build/codex-empty-lead-turn-e2e/
+            .boco-build/zip-attachment-e2e/
+            .boco-build/mp4-attachment-e2e/
+            .boco-build/svg-attachment-e2e/
+            .boco-build/any-file-attachment-e2e/
+            .boco-build/agent-mcp-tools-e2e/
+            .boco-build/mcp-server-unreadable-row-e2e/
+            .boco-build/agent-update-agents-e2e/
+            .boco-build/antigravity-usage-e2e/
+            .boco-build/antigravity-accounts-e2e/
+            .boco-build/antigravity-usage-metering-e2e/
+            .boco-build/antigravity-quota-failover-e2e/
+            .boco-build/antigravity-failing-session-e2e/
+            .boco-build/antigravity-verification-link-e2e/
+            .boco-build/workflow-model-steps-e2e/
+            .boco-build/credit-media-workflow-e2e/
+            .boco-build/credit-media-agent-tools-e2e/
+            .boco-build/credit-media-analytics-e2e/
+            .boco-build/workflow-paid-media-e2e/
+            .boco-build/credit-media-payer-switch-e2e/
+            .boco-build/workflow-discord-e2e/
+            .boco-build/workflow-telegram-e2e/
+            .boco-build/workflow-slack-e2e/
+            .boco-build/workflow-email-e2e/
+            .boco-build/workflow-channel-output-e2e/
+            .boco-build/workflow-agent-tools-e2e/
+            .boco-build/workflow-join-e2e/
+            .boco-build/workflow-agent-step-e2e/
+            .boco-build/workflow-answers-e2e/
+            .boco-build/workflow-output-templates-e2e/
+            .boco-build/workflow-trigger-fields-e2e/
+            .boco-build/workflow-file-codec-e2e/
+            .boco-build/workflow-format-e2e/
+            .boco-build/provider-image-mime-e2e/
+            .boco-build/workflow-step-settings-e2e/
+            .boco-build/workflow-team-api-e2e/
+            .boco-build/instance-transfer-everything-e2e/
+            .boco-build/discord-github-files-e2e/
+            .boco-build/opencode-usage-metering-e2e/
+            .boco-build/claude-api-key-e2e/
+            .boco-build/claude-key-accounts-e2e/
+            .boco-build/claude-stored-sign-in-e2e/
+            .boco-build/cursor-usage-e2e/
+            .boco-build/cursor-key-accounts-e2e/
+            .boco-build/opencode-go-usage-e2e/
+            .boco-build/pi-sign-in-watch-e2e/
+            .boco-build/provider-launch-order-e2e/
+            .boco-build/agent-api-keys-e2e/
+            .boco-build/gmail-send-draft-e2e/
+            .boco-build/email-agent-tools-e2e/
+            .boco-build/remote-connect-analytics-e2e/
+            .boco-build/mobile-reconnect-e2e/
+            .boco-build/mobile-native-team-transport-e2e/
+            .boco-build/mobile-agent-list-e2e/
+            .boco-build/memory-review-e2e/
+            .boco-build/skill-revision-e2e.json
           if-no-files-found: ignore
 
       - name: Remember that this job passed
@@ -1753,49 +1753,49 @@ jobs:
         with:
           name: provider-fakes-e2e-${{ matrix.shard }}
           path: |
-            .openbot-build/custom-acp-agent-e2e/
-            .openbot-build/custom-acp-agent-login-path-e2e/
-            .openbot-build/codex-login-path-e2e/
-            .openbot-build/antigravity-login-path-e2e/
-            .openbot-build/antigravity-mcp-load-failure-e2e/
-            .openbot-build/antigravity-expired-token-e2e/
-            .openbot-build/antigravity-tool-filter-e2e/
-            .openbot-build/acp-additional-directories-e2e/
-            .openbot-build/acp-flavor-e2e/
-            .openbot-build/kimi-code-carry-over-e2e/
-            .openbot-build/acp-mcp-server-names-e2e/
-            .openbot-build/copilot-mcp-relay-e2e/
-            .openbot-build/acp-turn-stall-e2e/
-            .openbot-build/agent-database-host-start-e2e/
-            .openbot-build/versioned-json-stores-e2e/
-            .openbot-build/acp-instructions-once-e2e/
-            .openbot-build/acp-audio-input-e2e/
-            .openbot-build/antigravity-steer-e2e/
-            .openbot-build/devin-steer-e2e/
-            .openbot-build/grok-steer-e2e/
-            .openbot-build/opencode-steer-e2e/
-            .openbot-build/custom-agent-steer-e2e/
-            .openbot-build/grok-question-e2e/
-            .openbot-build/grok-partial-model-list-e2e/
-            .openbot-build/pi-steer-e2e/
-            .openbot-build/pi-step-note-e2e/
-            .openbot-build/pi-empty-answer-e2e/
-            .openbot-build/openrouter-speed-e2e/
-            .openbot-build/pi-prompt-suggestion-e2e/
-            .openbot-build/acp-prompt-suggestion-e2e/
-            .openbot-build/pi-idle-release-e2e/
-            .openbot-build/muse-instructions-once-e2e/
-            .openbot-build/provider-conformance-e2e/
-            .openbot-build/opencode-expired-key-e2e/
-            .openbot-build/opencode-downgraded-session-e2e/
-            .openbot-build/opencode-service-failure-e2e/
-            .openbot-build/opencode-thought-interleave-e2e/
-            .openbot-build/opencode-background-turn-e2e/
-            .openbot-build/cursor-stream-closed-e2e/
-            .openbot-build/cursor-model-set-e2e/
-            .openbot-build/cline-free-models-e2e/
-            .openbot-build/cline-plan-limit-failover-e2e/
-            .openbot-build/provider-transcript-replay-e2e/
+            .boco-build/custom-acp-agent-e2e/
+            .boco-build/custom-acp-agent-login-path-e2e/
+            .boco-build/codex-login-path-e2e/
+            .boco-build/antigravity-login-path-e2e/
+            .boco-build/antigravity-mcp-load-failure-e2e/
+            .boco-build/antigravity-expired-token-e2e/
+            .boco-build/antigravity-tool-filter-e2e/
+            .boco-build/acp-additional-directories-e2e/
+            .boco-build/acp-flavor-e2e/
+            .boco-build/kimi-code-carry-over-e2e/
+            .boco-build/acp-mcp-server-names-e2e/
+            .boco-build/copilot-mcp-relay-e2e/
+            .boco-build/acp-turn-stall-e2e/
+            .boco-build/agent-database-host-start-e2e/
+            .boco-build/versioned-json-stores-e2e/
+            .boco-build/acp-instructions-once-e2e/
+            .boco-build/acp-audio-input-e2e/
+            .boco-build/antigravity-steer-e2e/
+            .boco-build/devin-steer-e2e/
+            .boco-build/grok-steer-e2e/
+            .boco-build/opencode-steer-e2e/
+            .boco-build/custom-agent-steer-e2e/
+            .boco-build/grok-question-e2e/
+            .boco-build/grok-partial-model-list-e2e/
+            .boco-build/pi-steer-e2e/
+            .boco-build/pi-step-note-e2e/
+            .boco-build/pi-empty-answer-e2e/
+            .boco-build/openrouter-speed-e2e/
+            .boco-build/pi-prompt-suggestion-e2e/
+            .boco-build/acp-prompt-suggestion-e2e/
+            .boco-build/pi-idle-release-e2e/
+            .boco-build/muse-instructions-once-e2e/
+            .boco-build/provider-conformance-e2e/
+            .boco-build/opencode-expired-key-e2e/
+            .boco-build/opencode-downgraded-session-e2e/
+            .boco-build/opencode-service-failure-e2e/
+            .boco-build/opencode-thought-interleave-e2e/
+            .boco-build/opencode-background-turn-e2e/
+            .boco-build/cursor-stream-closed-e2e/
+            .boco-build/cursor-model-set-e2e/
+            .boco-build/cline-free-models-e2e/
+            .boco-build/cline-plan-limit-failover-e2e/
+            .boco-build/provider-transcript-replay-e2e/
           if-no-files-found: ignore
 
       - name: Remember that this job passed
@@ -1896,7 +1896,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: live-activity-send-window-report-surfaces
-          path: .openbot-build/live-activity-send-window-e2e/
+          path: .boco-build/live-activity-send-window-e2e/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -1909,7 +1909,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mobile-share-sender-e2e
-          path: .openbot-build/mobile-share-sender-e2e/report.json
+          path: .boco-build/mobile-share-sender-e2e/report.json
           if-no-files-found: ignore
 
       - name: Run the mobile chart view E2E test
@@ -1921,7 +1921,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mobile-chart-view-e2e
-          path: .openbot-build/mobile-chart-view-e2e/
+          path: .boco-build/mobile-chart-view-e2e/
           if-no-files-found: ignore
 
       - name: Run the long thinking step E2E test when the desktop job is off
@@ -1942,9 +1942,9 @@ jobs:
         with:
           name: mobile-stream-reconcile-e2e
           path: |
-            .openbot-build/mobile-stream-reconcile-e2e/report.json
-            .openbot-build/thinking-step-long-text-e2e/report.json
-            .openbot-build/remote-peer-signal-home-e2e/report.json
+            .boco-build/mobile-stream-reconcile-e2e/report.json
+            .boco-build/thinking-step-long-text-e2e/report.json
+            .boco-build/remote-peer-signal-home-e2e/report.json
           if-no-files-found: ignore
 
       - name: Run the mobile update server E2E test
@@ -1970,9 +1970,9 @@ jobs:
         with:
           name: mobile-ota-e2e
           path: |
-            .openbot-build/mobile-ota-e2e/report.json
-            .openbot-build/mobile-ota-release-notes-e2e.json
-            .openbot-build/mobile-release-announcement-e2e.json
+            .boco-build/mobile-ota-e2e/report.json
+            .boco-build/mobile-ota-release-notes-e2e.json
+            .boco-build/mobile-release-announcement-e2e.json
           if-no-files-found: ignore
 
       - name: Remember that this job passed
@@ -2127,7 +2127,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: revocation-latency-report
-          path: .openbot-build/revocation-latency-e2e/
+          path: .boco-build/revocation-latency-e2e/
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the auth event push E2E test
@@ -2138,7 +2138,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: auth-event-push-report
-          path: .openbot-build/auth-event-push/report.json
+          path: .boco-build/auth-event-push/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2147,7 +2147,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: worker-cost-report
-          path: .openbot-build/worker-cost/report.json
+          path: .boco-build/worker-cost/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2159,7 +2159,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-truth-shadow-report
-          path: .openbot-build/host-truth-shadow/report.json
+          path: .boco-build/host-truth-shadow/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2171,7 +2171,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ticket-truth-report
-          path: .openbot-build/ticket-truth/report.json
+          path: .boco-build/ticket-truth/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2183,7 +2183,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: signal-route-cache-report
-          path: .openbot-build/signal-route-cache/report.json
+          path: .boco-build/signal-route-cache/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2195,7 +2195,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: d1-split-state-cache-report
-          path: .openbot-build/d1-split-state-cache/report.json
+          path: .boco-build/d1-split-state-cache/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2207,7 +2207,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-truth-source-report
-          path: .openbot-build/host-truth-source/report.json
+          path: .boco-build/host-truth-source/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2219,7 +2219,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: truth-add-back-cuts-report
-          path: .openbot-build/truth-add-back-cuts/report.json
+          path: .boco-build/truth-add-back-cuts/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2231,7 +2231,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: billing-d1-dual-write-report
-          path: .openbot-build/billing-d1-dual-write/report.json
+          path: .boco-build/billing-d1-dual-write/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2243,7 +2243,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: apps-d1-dual-write-report
-          path: .openbot-build/apps-d1-dual-write/report.json
+          path: .boco-build/apps-d1-dual-write/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2255,7 +2255,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-capture-report
-          path: .openbot-build/host-d1-capture/report.json
+          path: .boco-build/host-d1-capture/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 capture writes E2E test
@@ -2266,7 +2266,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-capture-writes-report
-          path: .openbot-build/host-d1-capture-writes/report.json
+          path: .boco-build/host-d1-capture-writes/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 auth event outbox E2E test
@@ -2277,7 +2277,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-auth-event-outbox-report
-          path: .openbot-build/host-d1-auth-event-outbox/report.json
+          path: .boco-build/host-d1-auth-event-outbox/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 ordered writes E2E test
@@ -2288,7 +2288,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-ordered-writes-report
-          path: .openbot-build/host-d1-ordered-writes/report.json
+          path: .boco-build/host-d1-ordered-writes/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 truth copy order E2E test
@@ -2299,7 +2299,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-truth-copy-order-report
-          path: .openbot-build/host-d1-truth-copy-order/report.json
+          path: .boco-build/host-d1-truth-copy-order/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 mobile revoke order E2E test
@@ -2310,7 +2310,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-mobile-revoke-order-report
-          path: .openbot-build/host-d1-mobile-revoke-order/report.json
+          path: .boco-build/host-d1-mobile-revoke-order/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 main guard E2E test
@@ -2321,7 +2321,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-main-guard-report
-          path: .openbot-build/host-d1-main-guard/report.json
+          path: .boco-build/host-d1-main-guard/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 bookmarks E2E test
@@ -2332,7 +2332,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-bookmarks-report
-          path: .openbot-build/host-d1-bookmarks/report.json
+          path: .boco-build/host-d1-bookmarks/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 statements E2E test
@@ -2343,7 +2343,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-statements-report
-          path: .openbot-build/host-d1-statements/report.json
+          path: .boco-build/host-d1-statements/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write stale reads E2E test
@@ -2354,7 +2354,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-stale-reads-report
-          path: .openbot-build/host-d1-write-stale-reads/report.json
+          path: .boco-build/host-d1-write-stale-reads/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write host writes E2E test
@@ -2365,7 +2365,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-host-writes-report
-          path: .openbot-build/host-d1-write-host-writes/report.json
+          path: .boco-build/host-d1-write-host-writes/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write host reads E2E test
@@ -2376,7 +2376,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-host-reads-report
-          path: .openbot-build/host-d1-write-host-reads/report.json
+          path: .boco-build/host-d1-write-host-reads/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write outer wiring E2E test
@@ -2387,7 +2387,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-outer-wiring-report
-          path: .openbot-build/host-d1-write-outer-wiring/report.json
+          path: .boco-build/host-d1-write-outer-wiring/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write RemoteControlPlane wiring E2E test
@@ -2398,7 +2398,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-rcp-wiring-report
-          path: .openbot-build/host-d1-write-rcp-wiring/report.json
+          path: .boco-build/host-d1-write-rcp-wiring/report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Run the host D1 write company sign-in E2E test
@@ -2409,7 +2409,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: host-d1-write-company-sign-in-report
-          path: .openbot-build/host-d1-write-company-sign-in/report.json
+          path: .boco-build/host-d1-write-company-sign-in/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2423,7 +2423,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: live-activity-send-window-report-api
-          path: .openbot-build/live-activity-send-window-e2e/
+          path: .boco-build/live-activity-send-window-e2e/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2440,7 +2440,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: session-truth-shadow-report
-          path: .openbot-build/session-truth-shadow/report.json
+          path: .boco-build/session-truth-shadow/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2453,7 +2453,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: activity-truth-report
-          path: .openbot-build/activity-truth/report.json
+          path: .boco-build/activity-truth/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2466,7 +2466,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: billing-object-report
-          path: .openbot-build/billing-object/report.json
+          path: .boco-build/billing-object/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2479,7 +2479,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: billing-d1-split-report
-          path: .openbot-build/billing-d1-split/report.json
+          path: .boco-build/billing-d1-split/report.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -2492,7 +2492,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: signin-d1-report
-          path: .openbot-build/signin-d1/report.json
+          path: .boco-build/signin-d1/report.json
           if-no-files-found: ignore
           retention-days: 7
 

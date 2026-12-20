@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ImapFlow } from "imapflow";
 import { chromium, type Locator, type Page } from "playwright-core";
 
-const REPORT_DIRECTORY = join(".openbot-build", "email-optimistic-smoke");
+const REPORT_DIRECTORY = join(".boco-build", "email-optimistic-smoke");
 const INSTANT_MS = 400;
 const ARRIVAL_MS = 90_000;
 

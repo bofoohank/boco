@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-api-key-models-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-api-key-models-e2e");
 const API_KEY = "sk-openbot-e2e-models-key-0123456789";
 const API_MODELS = [
   "gpt-5.5",

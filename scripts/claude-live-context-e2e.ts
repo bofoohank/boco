@@ -14,7 +14,7 @@ import type { AppServerNotification, AppServerRequest, RequestId, ResponseDecode
 import { providerSync } from "../src/backend/provider-client-effects";
 import type { ReadProviderHistory } from "../src/backend/provider-history";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-live-context-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-live-context-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-live-context-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

@@ -21,7 +21,7 @@ assert.ok(Number.isFinite(pauseOnlineS) && pauseOnlineS >= 0, "--pause-host-onli
 const accountWaitS = Number(argument("account-wait") ?? "6");
 assert.ok(Number.isFinite(accountWaitS) && accountWaitS > 0, "--account-wait takes a number of seconds.");
 assert.match(label, /^\w[\w.-]*$/, "--label takes a folder name, not a path.");
-const OUT = resolve(ROOT, ".openbot-build", NAME, label);
+const OUT = resolve(ROOT, ".boco-build", NAME, label);
 const logger = createOpenBotLogger(NAME);
 
 interface SplashLog {

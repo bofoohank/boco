@@ -8,7 +8,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { getString, isRecord } from "../src/backend/protocol";
 import { completeLines } from "./complete-lines";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-loss-scope-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-loss-scope-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-provider-loss-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

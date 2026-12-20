@@ -38,7 +38,7 @@ export const messages = {
   "status.messaging.orchestratorTitle": "Câu trả lời trong Slack và hỏi nhóm",
   "status.messaging.discordNoAgent":
     "Chưa có tác nhân nào có thể trả lời ở đây. Thêm Trình soạn thảo Discord trong BO&CO.",
-  "status.messaging.discordOrchestratorName": "Tác nhân điều phối bất hòa",
+  "status.messaging.discordOrchestratorName": "Tác nhân điều phối Discord",
   "status.messaging.discordOrchestratorTitle": "Câu trả lời trong Discord và hỏi nhóm",
   "status.messaging.integrationsSection": "Tích hợp",
   "status.messaging.signInReceived": "BO&CO đã nhận được bản cài đặt Slack. Bạn có thể đóng tab này.",

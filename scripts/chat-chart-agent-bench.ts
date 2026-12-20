@@ -10,7 +10,7 @@ import { developerInstructions } from "../src/backend/agent/developer-instructio
 import { toolGuidance } from "../src/backend/agent/tool-guidance";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/chat-chart-agent-bench");
+const OUT = resolve(ROOT, ".boco-build/chat-chart-agent-bench");
 
 const PROMPTS: readonly Readonly<{ id: string; expect: string; text: string }>[] = [
   {

@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/voice-conversation");
+const OUT = resolve(import.meta.dirname, "../.boco-build/voice-conversation");
 const AGENT = "Chief";
 const AGENT_ID = "chief";
 const QUESTION = "What is two plus two? Answer in five words or fewer.";

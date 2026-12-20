@@ -341,8 +341,8 @@ export class AttachmentGateway {
       ),
     );
     const normalized = value.replaceAll("\\", "/");
-    const sharedReference = ["~/BoCo/Shared/", "BoCo/Shared/", "~/OpenBot/Shared/", "OpenBot/Shared/", "Shared/"].some(
-      (prefix) => normalized.startsWith(prefix),
+    const sharedReference = ["~/BoCo/Shared/", "BoCo/Shared/", "Shared/"].some((prefix) =>
+      normalized.startsWith(prefix),
     );
     const candidates = isAbsolute(value)
       ? [value, rebaseLegacyWorkspacePath(agent.workspacePath, agent.id, value)].filter((path) => path !== null)
@@ -406,8 +406,8 @@ export class AttachmentGateway {
       new Error(
         `${
           scope.allowAnyReadablePath
-            ? "Upload files must exist, be regular files, and be readable by OpenBot."
-            : "Attachment files must exist inside this agent's workspace or the OpenBot shared directory."
+            ? "Upload files must exist, be regular files, and be readable by BO&CO."
+            : "Attachment files must exist inside this agent's workspace or the BO&CO shared directory."
         } Reason: ${[...new Set(reasons)].join("; ")}.`,
       ),
     );

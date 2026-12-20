@@ -11,7 +11,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/muse-sign-in-reason-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/muse-sign-in-reason-e2e");
 const WAIT_MS = 20_000;
 const PAYMENT = "Muse Code requires a payment method — finish onboarding at https://dev.meta.ai, then log in again.";
 const SECRET = "abcdef1234567890";

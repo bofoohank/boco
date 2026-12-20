@@ -14,7 +14,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { plugin } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-workspace-cache-e2e");
+const OUT = join(ROOT, ".boco-build", "mobile-workspace-cache-e2e");
 const FILES = join(OUT, "cache-directory");
 const MOBILE_SRC = join(ROOT, "apps", "mobile", "src");
 const MODEL_DIR = join(MOBILE_SRC, "features", "workspace", "model");

@@ -13,7 +13,7 @@ import { type AppServerNotification, getString, isRecord } from "../src/backend/
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-usage-cost-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-usage-cost-e2e");
 const PROVIDER = "cost-e2e";
 const RATES = { input: 2, output: 10, cacheRead: 0.5, cacheWrite: 0 };
 

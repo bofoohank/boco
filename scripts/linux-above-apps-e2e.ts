@@ -64,7 +64,7 @@ export async function openSession(name: string): Promise<Session> {
   }
   const out = join(
     ROOT,
-    ".openbot-build",
+    ".boco-build",
     name,
     `${GNOME ? "gnome-xwayland" : "x11"}${SCALE === 1 ? "" : `-scale-${SCALE}`}`,
   );

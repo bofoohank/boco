@@ -46,7 +46,7 @@ import type {
   TeamApiProviderUsageResets,
 } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-many-accounts-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-many-accounts-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const STEP_DEADLINE_MS = 60_000;

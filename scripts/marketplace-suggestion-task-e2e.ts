@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/marketplace-suggestion-task-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/marketplace-suggestion-task-e2e");
 const WAIT_MS = 240_000;
 const TASK_APP = "notion";
 const SIDE_THREAD_APP = "zapier";

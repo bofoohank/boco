@@ -9,7 +9,7 @@ import { checkAppsD1 } from "./apps-d1-check";
 import { freePort } from "./local-ports";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "apps-d1-dual-write");
+const OUT = join(ROOT, ".boco-build", "apps-d1-dual-write");
 const KEY_ID = "apps-dual-1";
 const HOST_ID = "apps-dual-host";
 const OWNER_EMAIL = "apps-dual-owner@example.test";

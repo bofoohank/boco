@@ -9,7 +9,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "agent-pending-runtime-e2e");
+const OUT = join(ROOT, ".boco-build", "agent-pending-runtime-e2e");
 
 interface Step {
   name: string;

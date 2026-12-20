@@ -15,7 +15,7 @@ import type { LearnedSkillDraft, SkillLearner } from "../src/backend/agent/skill
 import type { LocalSkillTools } from "../src/backend/agent/skill-tools";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/memory-review-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/memory-review-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-memory-review-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

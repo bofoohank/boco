@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/voice-message-audio");
+const OUT = resolve(import.meta.dirname, "../.boco-build/voice-message-audio");
 const AGENT = "Research";
 const AGENT_ID = "research";
 const runtimeArgument = process.argv.find((argument) => argument.startsWith("--runtime="))?.slice("--runtime=".length);

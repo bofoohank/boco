@@ -1,6 +1,6 @@
 ### Fixed
 
-- Send waits for the microphone to start. If you go back while OpenBot finishes a dictated
+- Send waits for the microphone to start. If you go back while Boco finishes a dictated
   message, the chat stays open until it accepts the message. Before, going back could cancel the send.
 
 ### Changed

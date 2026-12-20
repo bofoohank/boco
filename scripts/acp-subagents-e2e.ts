@@ -13,7 +13,7 @@ import { type AppServerNotification, getString } from "../src/backend/protocol";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { installFakeAgent, readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-subagents-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/acp-subagents-e2e");
 const WAIT_MS = 20_000;
 
 interface Card {

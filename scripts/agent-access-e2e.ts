@@ -56,7 +56,7 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../src/backend/storage-usage";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-access-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-access-e2e");
 const HOST_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const MEMBER = { username: "member-user", password: "member-password-123" };
@@ -248,7 +248,7 @@ async function startHost(): Promise<Host> {
   const agents = new AgentService({ store: agentStore, mailbox, browser: agentBrowser, sidebarLayout: sidebar });
   const storageSources = {
     roots: {
-      database: join(userData, "openbot.db"),
+      database: join(userData, "boco.db"),
       downloads: join(root, "downloads"),
       caches: [join(userData, "remote-attachments")],
       logs: [join(userData, "logs")],

@@ -7,7 +7,7 @@ import { createOpenBotLogger } from "@openbot/logging";
 import WebSocket from "ws";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-screen-open");
+const OUT = join(ROOT, ".boco-build", "mobile-screen-open");
 const APP_ID = "run.boco.mobile";
 const PROBE = "__openbotScreenOpen";
 const DEFAULT_RUNS = 10;

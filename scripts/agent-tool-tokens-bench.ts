@@ -17,7 +17,7 @@ import { resolveCodexCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-tool-tokens-bench");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-tool-tokens-bench");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 
@@ -221,7 +221,7 @@ async function codexRequest(root: string) {
     assert(request, "Codex sent no model request.");
     const openbotTools = request.tools.filter((tool) => OPENBOT_NAMES.has(tool.name ?? ""));
     assert(openbotTools.length > 0, "Codex sent no openbot tools.");
-    const ownInstructions = request.developer.filter((part) => part.includes("persistent local OpenBot teammate"));
+    const ownInstructions = request.developer.filter((part) => part.includes("persistent local BO&CO teammate"));
     assert(ownInstructions.length > 0, "Codex sent no OpenBot instructions.");
     await writeFile(join(OUT, "codex-openbot-tools.json"), `${JSON.stringify(openbotTools, null, 2)}${NL}`);
     return {

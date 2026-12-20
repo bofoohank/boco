@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { migrateOpenBotDatabase } from "../src/backend/openbot-database-schema";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-threads-upgrade-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/agent-threads-upgrade-e2e");
 const THREAD_VERSION = 47;
 const TASK_COLUMNS =
   "task_id, agent_id, thread_id, origin, title, outcome, error, created_at, updated_at, closed_at, last_event_sequence";

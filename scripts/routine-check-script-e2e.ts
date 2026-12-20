@@ -20,7 +20,7 @@ import type { DynamicToolCallParams } from "../src/backend/protocol";
 import { RoutineTimer } from "../src/backend/routine-timer";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "routine-check-script-e2e");
+const OUT = join(ROOT, ".boco-build", "routine-check-script-e2e");
 const HOST_SECRET_NAME = "OPENBOT_CHECK_SCRIPT_E2E_HOST_SECRET";
 const SKIP_LINE = '{"wakeAgent": false}';
 

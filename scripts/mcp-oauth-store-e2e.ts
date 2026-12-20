@@ -18,7 +18,7 @@ import {
 import { McpOAuthStore } from "../src/main/mcp-oauth-store";
 import type { SecretCipher } from "../src/main/provider-credential-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/mcp-oauth-store-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/mcp-oauth-store-e2e");
 const NOTION = "https://mcp.notion.com/mcp";
 const VERCEL = "https://mcp.vercel.com/";
 const STRIPE = "https://mcp.stripe.com/";

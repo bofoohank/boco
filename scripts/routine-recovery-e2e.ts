@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-recovery-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/routine-recovery-e2e");
 
 interface Check {
   name: string;

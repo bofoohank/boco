@@ -17,7 +17,7 @@ import { workflowScheduleDueAt } from "../src/backend/workflows/workflow-trigger
 import { createWorkflows, type WorkflowsHandle } from "../src/backend/workflows/workflows";
 import { createGitHubRest } from "../src/main/github-rest";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/discord-github-files-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/discord-github-files-e2e");
 const CONNECTION = "messaging-discord-files-e2e";
 const CHANNEL = "110000000000000001";
 const REPOSITORY = "acme/files";

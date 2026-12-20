@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "windows-gpu-recovery-e2e");
+const OUT = join(ROOT, ".boco-build", "windows-gpu-recovery-e2e");
 const STATE_TIMEOUT_MS = 30_000;
 const SOFTWARE_SESSION_ARGUMENT = "--openbot-software-rendering-session";
 const electronPath = join(

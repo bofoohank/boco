@@ -15,7 +15,7 @@ const seconds = Number(argument("seconds") ?? "8");
 assert.ok(Number.isFinite(seconds) && seconds > 0, "--seconds takes a number of seconds.");
 const label = argument("label") ?? "current";
 assert.match(label, /^\w[\w.-]*$/, "--label takes a folder name, not a path.");
-const OUT = resolve(ROOT, ".openbot-build", NAME, label);
+const OUT = resolve(ROOT, ".boco-build", NAME, label);
 const logger = createOpenBotLogger(NAME);
 const BOTTOM_TOLERANCE_PX = 2;
 

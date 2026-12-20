@@ -18,7 +18,7 @@ import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { completeLines } from "./complete-lines";
 import { stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-agent-smoke");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-agent-smoke");
 const SEARCH_ONLY = ["request_api_key", "suggest_marketplace_app"];
 const TURN_DEADLINE_MS = 10 * 60_000;
 

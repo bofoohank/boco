@@ -17,7 +17,7 @@ import type { ReadProviderHistory } from "../src/backend/provider-history";
 import { completeLines } from "./complete-lines";
 import { readTurnMetric } from "./provider-turn-report";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-usage-resume-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/claude-usage-resume-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-claude-usage-resume-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

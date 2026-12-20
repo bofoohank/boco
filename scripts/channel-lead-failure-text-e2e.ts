@@ -9,7 +9,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-lead-failure-text-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/channel-lead-failure-text-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-channel-lead-failure-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");

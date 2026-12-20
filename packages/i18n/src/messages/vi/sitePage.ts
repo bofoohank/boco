@@ -103,7 +103,7 @@ export const messages = {
   "sitePage.humanCheck.unavailableBody": "Hãy thử lại sau vài phút.",
   "sitePage.report.pageTitle": "Báo cáo trang web được lưu trữ — BO&CO",
   "sitePage.report.title": "Báo cáo trang web được lưu trữ",
-  "sitePage.report.intro": "Gửi báo cáo về nội dung có hại hoặc bất hợp pháp trên địa chỉ openbot.site.",
+  "sitePage.report.intro": "Gửi báo cáo về nội dung có hại hoặc bất hợp pháp trên trang được lưu trữ.",
   "sitePage.report.hostnameLabel": "Địa chỉ trang web",
   "sitePage.report.hostnameMissing": "Nhập địa chỉ trang web",
   "sitePage.report.reasonLabel": "Lý do",
@@ -189,7 +189,7 @@ export const messages = {
   "sitePage.teams.setups.custom.title": "Xây dựng thiết lập toàn công ty",
   "sitePage.teams.setups.custom.description":
     "Chúng tôi giúp định cấu hình môi trường, tác nhân, quyền và tích hợp theo cách tổ chức của bạn đã hoạt động.",
-  "sitePage.teams.benefits.alwaysOn.title": "tác nhân của bạn làm việc 24/7",
+  "sitePage.teams.benefits.alwaysOn.title": "Tác nhân của bạn làm việc 24/7",
   "sitePage.teams.benefits.alwaysOn.description":
     "Chạy BO&CO trên cơ sở hạ tầng được quản lý và cung cấp cho nhóm của bạn một môi trường chung nơi mọi người, tác nhân và hệ thống tự động hóa làm việc cùng nhau.",
   "sitePage.teams.benefits.automations.title": "Tự động hóa không bao giờ dừng lại",
@@ -249,7 +249,7 @@ export const messages = {
   "sitePage.contact.sentTitle": "Đã gửi tin nhắn",
   "sitePage.contact.sentBody": "Chúng tôi sẽ trả lời tại {email}.",
   "sitePage.contact.sendAnother": "Gửi tin nhắn khác",
-  "sitePage.marketplace.agents.title": "tác nhân — Thị trường BO&CO",
+  "sitePage.marketplace.agents.title": "Tác nhân — Thị trường BO&CO",
   "sitePage.marketplace.agents.description":
     "tác nhân mà mọi người thực hiện trong BO&CO. Thêm một vào BO&CO bằng các kỹ năng và thói quen của nó.",
   "sitePage.marketplace.skills.title": "Kỹ năng — Thị trường BO&CO",
@@ -344,7 +344,7 @@ export const messages = {
   "sitePage.landing.features.title": "BO&CO làm gì",
   "sitePage.landing.features.description":
     "Một ứng dụng dành cho nhóm tác nhân AI hoạt động trên máy chủ hoặc máy tính của bạn. Chạy trên một thuê bao bạn đã có.",
-  "sitePage.landing.features.team.title": "tác nhân làm việc theo nhóm",
+  "sitePage.landing.features.team.title": "Tác nhân làm việc theo nhóm",
   "sitePage.landing.features.team.description":
     "Mỗi tác nhân có tên, hướng dẫn và không gian làm việc riêng. Các tác nhân gửi tin nhắn cho nhau, phân công nhiệm vụ và chia sẻ tập tin.",
   "sitePage.landing.features.providers.title": "Sử dụng gói AI bạn có",

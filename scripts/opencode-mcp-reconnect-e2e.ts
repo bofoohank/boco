@@ -15,7 +15,7 @@ import { getArray, getRecord, getString, isRecord } from "../src/backend/protoco
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-mcp-reconnect");
+const OUT = resolve(import.meta.dirname, "../.boco-build/opencode-mcp-reconnect");
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const SLOW_CONNECT_MS = 35_000;

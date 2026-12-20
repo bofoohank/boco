@@ -42,7 +42,7 @@ function handle(message) {
 setInterval(() => {}, 1000);
 `;
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/custom-acp-agent-login-path-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/custom-acp-agent-login-path-e2e");
 const report: { passed: boolean; check?: unknown; models?: unknown; error?: string } = { passed: false };
 
 const root = await mkdtemp(join(tmpdir(), "openbot-login-path-e2e-"));

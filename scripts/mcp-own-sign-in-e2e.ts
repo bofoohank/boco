@@ -13,7 +13,7 @@ import { McpServerStore } from "../src/backend/mcp-server-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUTPUT = resolve(import.meta.dirname, "../.openbot-build/mcp-own-sign-in-e2e");
+const OUTPUT = resolve(import.meta.dirname, "../.boco-build/mcp-own-sign-in-e2e");
 const SHARED = "https://mcp.example.com/mcp";
 const OLD_SHARED = "https://old.example.com/mcp";
 const FREE = "https://free.example.com/mcp";

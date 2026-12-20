@@ -12,7 +12,7 @@ import { getString } from "../src/backend/protocol";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
 import { startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-mcp-unavailable-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/codex-mcp-unavailable-e2e");
 const NL = String.fromCharCode(10);
 const STATUS_TIMEOUT_MS = 90_000;
 

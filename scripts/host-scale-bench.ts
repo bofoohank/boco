@@ -172,7 +172,7 @@ function parseOptions(argv: readonly string[]): Options {
   const options: Options = {
     scale: "full",
     label: "run",
-    out: resolve(process.cwd(), ".openbot-build/host-scale-bench"),
+    out: resolve(process.cwd(), ".boco-build/host-scale-bench"),
     reseed: false,
     accountReload: "parts",
   };
@@ -1146,7 +1146,7 @@ async function measure(meta: SeedMeta): Promise<void> {
   }, DEADLINE_MS);
   copyTree(seedDir, runDir);
   mkdirSync(paths.side, { recursive: true });
-  for (const file of ["openbot.db", "openbot.db-wal", "openbot.db-shm"]) {
+  for (const file of ["boco.db", "boco.db-wal", "boco.db-shm"]) {
     const from = join(paths.userData, file);
     if (existsSync(from)) copyFileSync(from, join(paths.side, file));
   }

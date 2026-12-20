@@ -11,7 +11,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-sign-in-watch-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-sign-in-watch-e2e");
 const WAIT_MS = 15_000;
 
 const FAKE_PI = `#!/usr/bin/env node

@@ -165,7 +165,7 @@ first and then the sent credit. The scenario moves `ready_at` in D1, because the
 not the Stripe test clock.
 
 The `portal` scenario prints a Customer Portal cancel page and waits until you use it. Then it checks
-that the plan change flow of an old app opens the Portal home, and that the Portal has no plan change. The report goes to `.openbot-build/stripe-flows-e2e.json`.
+that the plan change flow of an old app opens the Portal home, and that the Portal has no plan change. The report goes to `.boco-build/stripe-flows-e2e.json`.
 
 The `boat` scenario runs only when you name it. It pays for a server, waits until OpenBot in the VM
 signs in and publishes the host, restarts the service to check the stored session, and deletes the
@@ -530,7 +530,7 @@ different versions. Add a method before a page uses it. Remove a method after al
 
 The three production builds use `build:account`, `build:landing` and `build:web` in this directory.
 The local server, test deployment and pull request preview still use one route tree. The production
-builds generate their own route trees under `.openbot-build/`. Keep the page sources here so the
+builds generate their own route trees under `.boco-build/`. Keep the page sources here so the
 preview and production use the same routes. The preview and the static browser app use the same
 page component to load the renderer and the saved language. The pull request preview has no email
 password. Use it to check the signed-out screen. Use the local development server to test email sign-in.

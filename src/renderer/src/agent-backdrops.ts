@@ -5,7 +5,7 @@ import { currentText } from "@openbot/ui/text";
 import { setChatBackdrop, useChatBackdrop } from "./chat-backdrop-preference";
 import { addCustomBackdrop, readCustomBackdrop } from "./custom-backdrops";
 
-const MARK_STORAGE_KEY = "openbot:agent-backdrop-mark";
+const MARK_STORAGE_KEY = "boco:agent-backdrop-mark";
 
 let unsavedMark: number | undefined;
 

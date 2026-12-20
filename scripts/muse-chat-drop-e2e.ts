@@ -10,7 +10,7 @@ import { MuseAgentClient } from "../src/backend/muse-client";
 import { getRecord, getString } from "../src/backend/protocol";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/muse-chat-drop-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/muse-chat-drop-e2e");
 
 const fixture = `#!${process.execPath}
 const fs = require("node:fs");

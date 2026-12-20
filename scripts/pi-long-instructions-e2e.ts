@@ -7,7 +7,7 @@ import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { referenceRequest } from "./provider-fakes/api-reference";
 import { readJsonl, runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-long-instructions-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/pi-long-instructions-e2e");
 const INSTRUCTIONS = `You are a careful assistant.\n${"Rule for the assistant: prefer the smallest change that solves the problem. ".repeat(200)}`;
 
 interface LogEntry {

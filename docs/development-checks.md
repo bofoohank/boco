@@ -466,7 +466,7 @@ skills, or connected vault, so the counts measure only OpenBot's own text:
 - `guidance`: the distinct `agent/tool-guidance.ts` texts.
 - `list-models.fixture`: the `list_models` result for a synthetic catalog of 200 models.
 
-The script writes the counts to `.openbot-build/agent-context-budget/report.json`. It does not
+The script writes the counts to `.boco-build/agent-context-budget/report.json`. It does not
 measure the schemas that the Claude Agent SDK makes from the Zod shapes of Claude's visible tools.
 CI runs it in the `check` job.
 

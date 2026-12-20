@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/local-server-members-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/local-server-members-e2e");
 const NAME = "E2E members";
 const START_DEADLINE_MS = 90_000;
 const REGISTER_DEADLINE_MS = 60_000;

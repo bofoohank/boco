@@ -260,9 +260,13 @@ export function appIpcHandlers({
         runCauseEffect(appBehavior.set(parsed)),
       ),
       getAppLanguagePreference: handler(() => language.preference),
-      setAppLanguagePreference: payloadHandler(parseAppLanguagePreference, (parsed) =>
-        runCauseEffect(language.set(parsed)),
-      ),
+      setAppLanguagePreference: payloadHandler(parseAppLanguagePreference, async (parsed) => {
+        const previous = language.locale;
+        const saved = await runCauseEffect(language.set(parsed));
+        if (language.locale !== previous)
+          await runCauseEffect(service.refreshAllAgentRuntimes("after-background-work"));
+        return saved;
+      }),
       getAppLogoColorPreference: handler(() => logoColor.preference),
       setAppLogoColorPreference: payloadHandler(parseAppLogoColorPreference, (parsed) =>
         runCauseEffect(logoColor.set(parsed)),

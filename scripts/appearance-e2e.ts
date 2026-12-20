@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/appearance");
+const OUT = resolve(import.meta.dirname, "../.boco-build/appearance");
 const CANVAS = { dark: "#141414", light: "#f5f5f6" } as const;
 const LABEL = {
   system: en["settings.appearance.theme.system"],

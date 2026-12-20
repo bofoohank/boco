@@ -792,7 +792,7 @@ the guard, so `trigger` must install it. Then it damages the keyring as the serv
 service and checks that the session opens: the incident of 2026-11-25 (with a control run without the
 guard, in which the session does not open), a changed password, a removed password, a damaged
 keyring file and a `safeStorage` item deleted over D-Bus. It also checks that an item that another
-program adds stays. It writes `.openbot-build/hosted-keyring-guard-e2e/report.json` and the journal.
+program adds stays. It writes `.boco-build/hosted-keyring-guard-e2e/report.json` and the journal.
 
 OpenBot redeems the claim only when `safeStorage` works. After the first redeem the claim works
 for 10 more minutes, so a server whose response was lost can redeem it again; each redeem revokes the
@@ -959,7 +959,7 @@ The unit (`openbot.service`):
   machine without OpenBot, checks that a second run changes nothing, and runs a memory leak in a
   unit with the memory lines of `openbot.service`. `systemd-oomd` stops it, the unit starts again,
   the kernel's OOM killer does not act and SSH answers. It writes
-  `.openbot-build/memory-guard-e2e/report.json`.
+  `.boco-build/memory-guard-e2e/report.json`.
 - `provision.sh` adds compressed swap (zram, half of the memory) when the kernel has the module.
   A Starter server then has 3.9 GB of memory and 3.9 GB of swap: the 2 GB file on disk and 1.9 GB of
   zram. zram keeps its pages compressed in the same memory, about 3 to 1 for program memory, so it
@@ -1229,7 +1229,7 @@ Use the order list to check for work even if Discord did not receive a message.
 Run `bun scripts/custom-server-checkout-e2e.ts <local account service URL>` to check the
 pricing page and the order link. Run `bun apps/auth-api/scripts/configured-server-checkout-e2e.ts`
 to check payment, cancellation, a repeated webhook and assignment with local Stripe responses.
-The reports are in `.openbot-build/custom-server-checkout/`.
+The reports are in `.boco-build/custom-server-checkout/`.
 
 ## Leaseweb VPS
 
@@ -1286,7 +1286,7 @@ server that runs already, see [The plan of a custom server](#the-plan-of-a-custo
   It restarts the server when the server has no `/etc/openbot/bootstrapped` from a finished bootstrap.
   A server that an older bootstrap prepared has no mark, so its next run restarts it one time.
 - Its output has no email and no key. The report of the checks is in
-  `.openbot-build/leaseweb-bootstrap/`.
+  `.boco-build/leaseweb-bootstrap/`.
 
 The steps of the command:
 
@@ -2080,7 +2080,7 @@ Tested on 2026-11-11 on one VPS (FRA-01, 6 vCPU, 16 GiB, Ubuntu 24.04, OpenBot 0
 
 - `bun scripts/hosting/leaseweb-bootstrap-e2e.ts --host=root@<address> --restart=yes` passed its 75
   checks. It runs the bootstrap two times, connects as the service user and as root, stops the rules,
-  and restarts the server. The report is in `.openbot-build/leaseweb-bootstrap/`.
+  and restarts the server. The report is in `.boco-build/leaseweb-bootstrap/`.
 - Rescue: `attachIso` with `GRML` and then `reboot` started the GRML system. Its console gave a root
   shell with no password, and `mount -o ro,noload /dev/sda2` showed the files of the server. After
   `detachIso` and `reboot`, Ubuntu started 173 seconds after the call, and OpenBot was online 55
@@ -2334,7 +2334,7 @@ new VPS and mounted the folder again, that the program got SIGTERM before the ar
 that `/tmp` and the rclone cache moved and the other cache did not, and that the move report has the
 same file counts and crontab.
 
-The report is `.openbot-build/pool-move-e2e/report.json`. In test mode, `leaseweb-pool.ts` does not change
+The report is `.boco-build/pool-move-e2e/report.json`. In test mode, `leaseweb-pool.ts` does not change
 the reference of a `pool-test-<NN>` machine and sends no alert. The first run passed on 2026-12-02: the
 upgrade charged 19.99 EUR, the archive was 139 MB, and the server was offline for about 2.5 minutes.
 
