@@ -10,6 +10,8 @@ Các phần phụ thuộc tài khoản OpenBot như credit, máy chủ đã tham
 
 BO&CO bắt đầu từ bản phát hành ổn định OpenBot `v0.90.0` (commit `6716a8bd56`). Nhánh `main` giữ mã BO&CO đã kiểm tra; nhánh `dev` nhận các thay đổi tiếp theo. Remote `upstream` trỏ đến `openbot-hub/openbot`, còn `origin` trỏ đến `bofoohank/boco`.
 
+BO&CO dùng số phiên bản desktop riêng, bắt đầu từ `0.1.0`. Số `v0.90.0` ở trên chỉ ghi lại phiên bản OpenBot tại thời điểm fork.
+
 Những định danh nội bộ như `@openbot/*`, tên tệp và giao thức mạng cũ vẫn giữ để tương thích. Bản desktop đăng ký `boco://` với hệ điều hành; bộ đọc liên kết vẫn hiểu `openbot://` cũ nếu liên kết được chuyển trực tiếp vào BO&CO. BO&CO có app ID và thư mục dữ liệu riêng để cài song song với OpenBot. Web và mobile vẫn dùng cấu hình dịch vụ OpenBot tạm thời.
 
 Mã nguồn hiện chỉ chọn tiếng Việt, tiếng Anh và tiếng Trung giản thể; tiếng Việt là ngôn ngữ mặc định. Tài liệu hướng dẫn chính đặt tiếng Việt trước tiếng Anh. Bản dịch giao diện cần được người dùng bản ngữ rà soát thêm. BO&CO chưa phát hành gói cài đặt, ứng dụng mobile, Docker image hoặc dịch vụ tài khoản riêng. Không phát hành mobile với URL OTA OpenBot hiện tại.
@@ -37,6 +39,8 @@ Local use and an unsigned DMG do not need a domain, Apple Team ID, or account se
 OpenBot account features such as credits, joined servers, Mobile Connect, account mediated reports, the NEAR wallet, and automatic updates are off on desktop. BO&CO reads the blocked CLI version list from its own repository and uses original plugin icon URLs instead of the OpenBot image proxy. MCP OAuth can use a local callback. Flows that need OpenBot's relay or registered OAuth app do not work, and the OpenBot Google MCP broker is off. Compatibility code remains in the source to preserve existing data and protocols. Web and mobile have not yet moved to LAN connections.
 
 BO&CO starts from the stable OpenBot release `v0.90.0` (commit `6716a8bd56`). The `main` branch holds verified BO&CO source; the `dev` branch takes the next changes. The `upstream` remote points to `openbot-hub/openbot`, and `origin` points to `bofoohank/boco`.
+
+BO&CO uses its own desktop version numbers starting at `0.1.0`. The `v0.90.0` above only identifies the OpenBot release used for the fork.
 
 Internal identifiers such as `@openbot/*`, file names, and older network protocols remain for compatibility. Desktop registers `boco://` with the operating system; its parser still accepts an old `openbot://` link passed directly to BO&CO. BO&CO has separate app IDs and data directories so it can be installed beside OpenBot. Web and mobile still use temporary OpenBot service settings.
 

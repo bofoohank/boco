@@ -8,6 +8,7 @@
 
 ### Changed
 
+- Start BO&CO desktop versioning at `0.1.0`, independent of the OpenBot release number.
 - Arrange plugins like skills, with search, a create action, and separate installed and catalog lists.
 - Show plugin avatars when supplied, including an offline Graphify avatar.
 - Show BO&CO as the product name in app text, provider messages, and the macOS remote desktop connection test.

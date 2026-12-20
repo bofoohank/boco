@@ -4,6 +4,9 @@ All notable changes to BO&CO will be documented here. The project follows
 [Semantic Versioning](https://semver.org/). Notes for the next release are in
 [`changelog.d/`](changelog.d/README.md).
 
+BO&CO starts its own version history at `0.1.0`. The `0.90.0` entry below records
+the OpenBot release used as the source of the fork; it is not a BO&CO release.
+
 ## [Unreleased]
 
 ### Added
