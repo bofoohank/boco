@@ -215,6 +215,8 @@ export const messages = {
   "composer.compaction.estimated": "Tiến độ dự kiến",
   "composer.context.noAuto": "Tác nhân này không nén bối cảnh của nó.",
   "composer.context.lastCompaction": "Lần nén cuối cùng: Mã thông báo {before} → {after}",
+  "composer.context.newChatHint":
+    "Để thực hiện một nhiệm vụ mới, hãy bắt đầu một cuộc trò chuyện mới. Tác nhân sau đó sẽ bắt đầu từ đầu, không từ một tóm tắt.",
   "composer.compaction.elapsed": "{minutes}:{seconds}",
   "composer.newChat.action": "Trò chuyện mới",
   "composer.context.compact": "Nhỏ gọn ngay bây giờ",

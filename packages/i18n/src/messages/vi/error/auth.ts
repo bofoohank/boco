@@ -25,6 +25,8 @@ export const messages = {
   "error.auth.invalidAccountDeletion": "Dịch vụ tài khoản đã trả về trạng thái xóa tài khoản không hợp lệ.",
   "error.auth.codeNotSent": "BO&CO không thể gửi mã xác thực đăng nhập.",
   "error.auth.emailUndeliverable": "Email đến địa chỉ này đã bị phản hồi. Kiểm tra địa chỉ hoặc sử dụng email khác.",
+  "error.auth.hostedServerSessionProtected":
+    "Phiên làm việc của máy chủ này không thể được ngắt kết nối. Để xóa máy chủ, hãy mở Billing.",
   "error.auth.deliveryTimeout":
     "BO&CO không thể xác nhận giao hàng kịp thời. Mã có thể vẫn đến; hãy kiểm tra giao hàng trước khi gửi lại.",
   "error.auth.deliveryInterrupted":

@@ -28,6 +28,11 @@ export const messages = {
   "startup.newerDataReleases": "Xem các phiên bản",
   "startup.recoveryWindowTitle": "Khôi phục BO&CO",
   "startup.recoveryTitle": "BO&CO không thể mở",
+  "startup.windowBlockedTitle": "BO&CO không thể mở cửa sổ của nó",
+  "startup.windowBlockedBody":
+    "Phần mềm bảo mật trên máy tính này có thể đã ngăn BO&CO mở cửa sổ. Cài đặt phiên bản mới nhất của BO&CO, sau đó khởi động lại. Nếu BO&CO vẫn không mở, hãy thêm BO&CO.exe làm ứng dụng được tin cậy trong phần mềm bảo mật của bạn. Trong Windows Security, Smart App Control không có cài đặt cho trường hợp này.\n\nDữ liệu cục bộ của bạn không bị làm mới hoặc ghi đè.",
+  "startup.windowBlockedUpdatingBody":
+    "Phần mềm bảo mật trên máy tính này có thể đã ngăn BO&CO mở cửa sổ. BO&CO cài đặt phiên bản mới nhất và sau đó mở lại.\n\nDữ liệu cục bộ của bạn không bị làm mới hoặc ghi đè.",
   "startup.recoveryBody": {
     one: "BO&CO {version} dừng trước khi mở, {count} lần liên tiếp. Dữ liệu cục bộ của bạn không bị xóa hoặc ghi đè.",
     other:

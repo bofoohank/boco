@@ -216,6 +216,11 @@ export const messages = {
   "mobile.agent.webhook.secretHidden": "Ký bí mật, ẩn",
   "mobile.agent.webhook.secretOnce": "Hãy sao chép bí mật này ngay bây giờ. Nó không được hiển thị lại.",
   "mobile.agent.webhook.copySecret": "Sao chép bí mật",
+
+  "mobile.agent.webhook.secretUrl": "URL với mật khẩu",
+  "mobile.agent.webhook.copySecretUrl": "Sao chép URL với mật khẩu",
+  "mobile.agent.webhook.secretUrlHint":
+    "Cho URL này vào một người gửi không thể tạo chữ ký BO&CO, như Tally hoặc Gumroad. Nó chấp nhận bất kỳ nội dung JSON nào hoặc nội dung dạng form.",
   "mobile.agent.webhook.copyFailed": "Không thể sao chép. Hãy thử lại.",
   "mobile.agent.webhook.rotate": "Tạo lại bí mật ký",
   "mobile.agent.webhook.events": "Sự kiện",
@@ -312,6 +317,7 @@ export const messages = {
   "mobile.agent.runtime.updateToUse": "Cập nhật BO&CO để sử dụng {name}",
   "mobile.agent.runtime.hostDefault": "Máy chủ mặc định",
   "mobile.agent.runtime.provider": "nhà cung cấp",
+  "mobile.agent.runtime.customProvider": "Tùy chỉnh",
   "mobile.agent.runtime.account": "Tài khoản",
   "mobile.agent.runtime.accountNumbered": "Tài khoản {number}",
   "mobile.agent.runtime.accountApiKeyNumbered": "Khóa API {number}",
@@ -417,6 +423,9 @@ export const messages = {
   "mobile.agent.browserProfile.movedNote":
     "Các lần đăng nhập vào trang web vẫn ở trong hồ sơ cũ. tác nhân phải đăng nhập lại vào các trang web này.",
   "mobile.agent.browserProfile.saveFailed": "BO&CO không thể thay đổi hồ sơ trình duyệt của tác nhân.",
+  "mobile.agent.emailSend.label": "Gửi email mà không cần xác nhận",
+  "mobile.agent.emailSend.footer":
+    "Tác nhân gửi email từ các tài khoản của bạn mà không cần thẻ xác nhận. Bạn sẽ thấy mỗi email đã gửi trong cuộc trò chuyện.",
   "mobile.agent.planCard.label": "Trình bày kế hoạch trước những nhiệm vụ dài",
   "mobile.agent.planCard.footer":
     "Trước một nhiệm vụ dài, đặc vụ trình bày kế hoạch của mình. Nó bắt đầu sau 10 giây hoặc khi bạn nhấn Bắt đầu.",
@@ -790,8 +799,6 @@ export const messages = {
   "mobile.agent.instructionsFile.readFailed": "Không thể đọc tập tin hướng dẫn.",
   "mobile.agent.instructionsFile.loading": "Đang tải tệp hướng dẫn…",
   "mobile.agent.instructionsFile.unsupported": "Máy chủ này không thể chỉnh sửa tệp hướng dẫn từ thiết bị từ xa.",
-  "mobile.agent.edit.offlineBody":
-    "Bạn có thể thực hiện thay đổi khi máy chủ kết nối. Các chỉnh sửa của bạn vẫn được giữ nguyên cho đến khi bạn đóng trang tính này lại.",
   "mobile.agent.runtime.modelsFailed": "Không thể tải mô hình.",
   "mobile.agent.record.changeFailedTitle": "Không thể thay đổi thói quen",
   "mobile.agent.record.resultDestination.saveFailedTitle": "Không thể thay đổi nơi trả lời",

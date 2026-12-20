@@ -62,6 +62,7 @@ export interface AccountSession {
   connectedAt: number;
   lastActiveAt: number;
   hostedServer?: boolean;
+  revocable?: boolean;
 }
 
 export interface MobileConnectPayload {

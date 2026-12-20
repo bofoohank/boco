@@ -26,6 +26,11 @@ export const messages = {
   "startup.newerDataReleases": "查看版本",
   "startup.recoveryWindowTitle": "BO&CO 恢复",
   "startup.recoveryTitle": "BO&CO 未能打开",
+  "startup.windowBlockedTitle": "BO&CO 无法打开窗口",
+  "startup.windowBlockedBody":
+    "这台电脑上的安全软件可能停止了 BO&CO 窗口。请安装最新版本的 BO&CO，然后重新启动。如果 BO&CO 仍然无法打开，请在安全软件中将 BO&CO.exe 添加为受信任的应用程序。Windows 安全中心的智能应用控制没有此设置。\n\n你的本地数据未被重置或覆盖。",
+  "startup.windowBlockedUpdatingBody":
+    "这台电脑上的安全软件可能停止了 BO&CO 窗口。BO&CO 将安装最新版本，然后重新打开。\n\n你的本地数据未被重置或覆盖。",
   "startup.recoveryBody": {
     other: "BO&CO {version} 在打开前已连续 {count} 次停止。你的本地数据没有被重置或覆盖。",
   },

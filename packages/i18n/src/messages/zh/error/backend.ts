@@ -353,6 +353,12 @@ export const messages = {
     "MCP 服务器拒绝了此请求，但登录状态仍有效。可能是账户无法使用此工具，或登录未授予所有必要权限。用户可在服务中检查账户的计划和权限，或在 BO&CO 中重新登录并允许其请求的所有权限。",
   "error.backend.mcpOAuthScopeNeeded":
     "MCP 服务器需要的权限超出当前登录所授予的权限。登录状态保留用于其他工具。用户必须在 BO&CO 中重新登录并允许其请求的所有权限。",
+  "error.backend.mcpApprovalDeclined":
+    "Tác nhân không đồng ý với hành động này trong BO&CO, vì vậy ứng dụng không thực hiện. Đừng thử lại trừ khi người dùng yêu cầu.",
+  "error.backend.mcpApprovalClosed":
+    "Quyền phê duyệt cho hành động này đã đóng trước khi người dùng trả lời, vì vậy ứng dụng không thực hiện. Hãy hỏi người dùng trước khi thử lại.",
+  "error.backend.mcpApprovalNobodyAnswers":
+    "Ứng dụng này yêu cầu sự đồng ý của người dùng cho hành động này, nhưng không ai có thể trả lời phê duyệt trong cuộc trò chuyện này, ví dụ như trong cuộc trò chuyện ứng dụng chat, hoặc khi BO&CO không thể xác định được cuộc trò chuyện nào đã gọi. Ứng dụng không thực hiện. Hãy yêu cầu người dùng thực hiện trong cuộc trò chuyện BO&CO hoặc trong ứng dụng.",
   "error.backend.mcpApprovalUnavailable":
     "此应用要求用户批准此操作，但该智能体目前无法展示批准。未发生任何更改。用户可在应用自身内执行此操作，例如在网页上。",
   "error.backend.mcpServerUnreachable": "BO&CO 无法连接该服务器。请检查 URL 和你的网络。",
@@ -388,6 +394,9 @@ export const messages = {
   "error.backend.libraryFolderMoveInvalid": "无法将此文件夹移到那里。",
   "error.backend.dashboardCardLimit": "仪表板最多只能有 {limit} 张卡片。",
   "error.backend.dashboardCardGone": "卡片不存在或已被移除。",
+  "error.backend.customWidgetLimit": "此服务器最多可保存 {limit} 个主屏幕小组件。",
+  "error.backend.customWidgetGone": "该小组件不存在或已被移除。",
+  "error.backend.customWidgetPictureGone": "该小组件图片不存在或已被替换。",
   "error.backend.dashboardCardSize": "卡片不能使用这个尺寸。",
   "error.backend.dashboardChart": "卡片上的图表无效。",
   "error.backend.dashboardContent": "卡片标题或内容为空或过长。",
@@ -396,6 +405,8 @@ export const messages = {
   "error.backend.dashboardPageGone": "页面不存在或已被移除。",
   "error.backend.dashboardPagePublishUnavailable": "请登录 BO&CO 以发布页面。",
   "error.backend.dashboardPageContent": "页面标题或正文为空或过长，或者其来源或例行任务无效。",
+  "error.backend.dashboardPageMasked":
+    "BO&CO 显示页面时会隐藏密钥，该文本的一部分（例如名为 key 的字段的值）会被隐藏。请重命名该字段或删除密钥，然后重新写入页面。",
   "error.backend.workflowFolderLimit": "一台服务器最多可有 {limit} 个工作流文件夹。",
   "error.backend.workflowFolderPlacementLimit": "文件夹中的工作流过多。",
   "error.backend.sectionNameDuplicate": "分区名称不能重复。",

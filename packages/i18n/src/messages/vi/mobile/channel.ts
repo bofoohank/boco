@@ -2,6 +2,16 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/channel";
 
 export const messages = {
+  "mobile.channel.retry.when": "Không nhận được phản hồi từ tác nhân",
+  "mobile.channel.retry.wait": "Đợi tôi",
+  "mobile.channel.retry.backup": "Thử lại tối đa 3 lần, sau đó sử dụng mô hình dự phòng",
+  "mobile.channel.retry.lead": "Thử lại tối đa 3 lần, sau đó giao cho người điều hành kênh",
+  "mobile.channel.retry.now": "Thử lại ngay",
+  "mobile.channel.retry.pause": "Tạm dừng",
+  "mobile.channel.retry.all": "Tiếp tục tất cả",
+  "mobile.channel.retry.pauseAll": "Tạm dừng tất cả thử lại",
+  "mobile.channel.retry.settings": "Cài đặt thử lại",
+  "mobile.channel.retry.cost": "Sau khi chi phí vượt quá $0.25, chỉ thử lại một lần.",
   "mobile.channel.route.info": "Thông tin",
   "mobile.channel.route.memories": "Ký ức",
   "mobile.channel.route.memory": "Bộ nhớ",

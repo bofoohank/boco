@@ -27,6 +27,11 @@ export const messages = defineMessages("startup", {
   "startup.newerDataReleases": "Show releases",
   "startup.recoveryWindowTitle": "BO&CO recovery",
   "startup.recoveryTitle": "BO&CO did not open",
+  "startup.windowBlockedTitle": "BO&CO couldn’t open its window",
+  "startup.windowBlockedBody":
+    "Security software on this computer probably stopped the BO&CO window. Install the latest version of BO&CO, then start it again. If BO&CO still does not open, add BO&CO.exe as a trusted application in your security software. Smart App Control in Windows Security has no setting for this.\n\nYour local data was not reset or overwritten.",
+  "startup.windowBlockedUpdatingBody":
+    "Security software on this computer probably stopped the BO&CO window. BO&CO installs the latest version and then opens again.\n\nYour local data was not reset or overwritten.",
   "startup.recoveryBody": {
     one: "BO&CO {version} stopped before it opened, {count} time in a row. Your local data was not reset or overwritten.",
     other:

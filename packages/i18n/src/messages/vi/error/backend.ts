@@ -415,6 +415,12 @@ export const messages = {
     "Máy chủ MCP từ chối yêu cầu này, nhưng đăng nhập vào nó vẫn hoạt động. Có thể tài khoản không thể sử dụng công cụ này, hoặc đăng nhập không cung cấp đủ quyền truy cập cần thiết. Người dùng có thể kiểm tra kế hoạch và quyền truy cập của tài khoản tại dịch vụ, hoặc đăng nhập lại máy chủ trong BO&CO và cho phép tất cả quyền truy cập mà nó yêu cầu.",
   "error.backend.mcpOAuthScopeNeeded":
     "MCP server cần quyền truy cập nhiều hơn cho yêu cầu này so với quyền đăng nhập hiện có. Quyền đăng nhập này được giữ lại cho các công cụ khác. Người dùng phải đăng nhập lại vào máy chủ trong BO&CO và cho phép quyền truy cập mà nó yêu cầu.",
+  "error.backend.mcpApprovalDeclined":
+    "Người dùng không đồng ý với hành động này trong BO&CO, vì vậy ứng dụng không thực hiện hành động đó. Đừng thử lại trừ khi người dùng yêu cầu.",
+  "error.backend.mcpApprovalClosed":
+    "Phê duyệt cho hành động này đã đóng trước khi người dùng trả lời, vì vậy ứng dụng không thực hiện hành động đó. Hãy hỏi người dùng trước khi thử lại.",
+  "error.backend.mcpApprovalNobodyAnswers":
+    "Ứng dụng này yêu cầu sự đồng ý của người dùng cho hành động này, nhưng không ai có thể trả lời phê duyệt trong cuộc trò chuyện này, ví dụ như trong cuộc trò chuyện ứng dụng chat, hoặc khi BO&CO không thể xác định được cuộc trò chuyện nào đã gọi. Ứng dụng không thực hiện hành động đó. Hãy yêu cầu người dùng thực hiện trong một cuộc trò chuyện BO&CO, hoặc trong ứng dụng.",
   "error.backend.mcpApprovalUnavailable":
     "Ứng dụng này yêu cầu sự đồng ý của người dùng cho hành động này, nhưng tác nhân hiện không thể hiển thị sự đồng ý này. Không có gì thay đổi. Người dùng có thể thực hiện hành động này trong ứng dụng của mình, ví dụ như trên trang web của nó.",
   "error.backend.mcpServerUnreachable": "BO&CO không thể kết nối được với máy chủ. Kiểm tra URL và mạng của bạn.",
@@ -453,6 +459,9 @@ export const messages = {
   "error.backend.libraryFolderMoveInvalid": "Thư mục này không thể đặt ở đây.",
   "error.backend.dashboardCardLimit": "Dashboard chỉ có thể chứa {limit} thẻ.",
   "error.backend.dashboardCardGone": "Thẻ không tồn tại hoặc đã bị x hiện.",
+  "error.backend.customWidgetLimit": "Máy chủ này chỉ có thể chứa tối đa {limit} widget trên Trang chủ.",
+  "error.backend.customWidgetGone": "Widget không tồn tại hoặc đã bị xóa.",
+  "error.backend.customWidgetPictureGone": "Hình ảnh widget không tồn tại hoặc đã bị thay thế.",
   "error.backend.dashboardCardSize": "Thẻ không thể có kích thước này.",
   "error.backend.dashboardChart": "Biểu đồ trên thẻ không hợp lệ.",
   "error.backend.dashboardContent": "Tiêu đề hoặc nội dung thẻ trống hoặc quá dài.",
@@ -462,6 +471,8 @@ export const messages = {
   "error.backend.dashboardPagePublishUnavailable": "Đăng nhập vào BO&CO để xuất bản trang",
   "error.backend.dashboardPageContent":
     "Tiêu đề hoặc nội dung trang trống hoặc quá dài, hoặc nguồn/thông tin liên kết không hợp lệ",
+  "error.backend.dashboardPageMasked":
+    "BO&CO ẩn các bí mật khi hiển thị một trang, và nó sẽ ẩn một phần văn bản này, ví dụ như giá trị của trường có tên là key. Hãy đổi tên trường hoặc xóa bí mật, sau đó viết lại trang.",
   "error.backend.workflowFolderLimit": "Một máy chủ có thể có tối đa {limit} thư mục quy trình làm việc",
   "error.backend.workflowFolderPlacementLimit": "Quá nhiều quy trình làm việc trong thư mục",
   "error.backend.sectionNameDuplicate": "Tên phần phải là duy nhất",

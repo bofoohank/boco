@@ -254,6 +254,10 @@ export const messages = {
   "agentSettings.quickAcknowledgement.title": "Trình bày kế hoạch trước những nhiệm vụ dài",
   "agentSettings.quickAcknowledgement.description": "Trước một nhiệm vụ dài, đặc vụ trình bày kế hoạch của mình.",
   "agentSettings.builtinMemory.title": "Bộ nhớ BO&CO",
+  "agentSettings.emailSendWithoutAsking.title": "Gửi email mà không cần xác nhận",
+  "agentSettings.emailSendWithoutAsking.description":
+    "Tác nhân gửi email từ các tài khoản của bạn mà không cần thẻ xác nhận. Bạn sẽ thấy mỗi email đã gửi trong cuộc trò chuyện.",
+  "agentSettings.emailSendWithoutAsking.failed": "Không thể thay đổi cài đặt email. Vui lòng thử lại.",
   "agentSettings.builtinMemory.description":
     "Tác nhân lưu và đọc ký ức của chính nó. Tắt để chỉ sử dụng ứng dụng bộ nhớ, chẳng hạn như Mem0. Kỷ niệm đã lưu giữ ở lại.",
   "agentSettings.memorySource.title": "Bộ nhớ",

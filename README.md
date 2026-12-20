@@ -188,6 +188,8 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 
 ## What works
 
+- [Proactivity](docs/architecture/agents.md#personal-follow-ups) is on by default. Tell your agent about a plan in your main chat. Before the deadline, it can ask a question, check a fact or offer a draft without waiting for you to write again. If you share the chat, you get a private alert. Tell the agent when the plan changes or ends. In Settings > Proactivity, select servers and topics or pause all checks. These settings affect only you. Each server can use your plan or credits for up to 12 reviews a day. Agent replies can also use your plan or credits.
+
 - Prompt-driven agent creation and editing on desktop and mobile, with editable instructions, avatar, and section review before saving.
 - Each agent keeps its own session, conversation and local workspace. BO&CO supports the local
   [Codex App Server](https://learn.chatgpt.com/docs/app-server) and [Claude Code](https://code.claude.com/docs/en/overview),
@@ -199,6 +201,9 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - Per-agent context monitoring with automatic compaction before long threads exhaust the model window.
 - FIFO message queues with pause, resume, cancellation, and crash-safe persistence.
 - Agent-to-agent messages, replies, reactions, images, and managed file transfers.
+- An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
+  Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
+  and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
 - [Chat in Obsidian](#obsidian-plugin) with an agent. Attach a note or only the text you select.
 - Shared desktop channel chats with one task owner, explicit delegation, shared history, and Stop, Resume, Reassign, Archive, and Restore controls.
 - A persistent embedded browser that agents can open, inspect, and control.

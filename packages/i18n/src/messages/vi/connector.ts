@@ -66,6 +66,19 @@ export const messages = {
   "connector.github.disconnectEffectKeptHost": "Các cuộc trò chuyện, tập tin và bộ nhớ tác nhân vẫn còn trên {host}.",
   "connector.github.keepConnected": "Giữ kết nối",
   "connector.github.close": "Đóng",
+  "connector.github.accountsTitle": "Tài khoản",
+  "connector.github.accountsDescription":
+    "Tác nhân sử dụng tài khoản có thể tiếp cận mỗi kho lưu trữ. Tài khoản đầu tiên là mặc định.",
+  "connector.github.addAccount": "Thêm tài khoản",
+  "connector.github.addAccountHint":
+    "GitHub đã mở trong trình duyệt của bạn. Đăng nhập ở đó bằng tài khoản muốn thêm, sau đó nhập mã.",
+  "connector.github.removeAccount": "Loại bỏ",
+  "connector.github.removeAccountLabel": "Loại bỏ @{login}",
+  "connector.github.removeAccountConfirmTitle": "Loại bỏ @{login}?",
+  "connector.github.removeAccountConfirmDescription":
+    "Tác nhân sẽ mất quyền truy cập các kho chỉ @{login} mới có thể tiếp cận. Các tài khoản GitHub khác vẫn được kết nối.",
+  "connector.github.disconnectAllDescription": "Ngắt kết nối sẽ loại bỏ tất cả tài khoản GitHub khỏi máy tính này.",
+  "connector.github.disconnectAllDescriptionHost": "Ngắt kết nối sẽ loại bỏ tất cả tài khoản GitHub khỏi {host}.",
   "connector.dangerZone": "Vùng nguy hiểm",
   "connector.statusUnknown": "Không xác định",
   "connector.readFailed": "BO&CO không thể đọc trạng thái của kết nối này.",
@@ -526,6 +539,8 @@ export const messages = {
   "connector.whatsapp.requestDetail": "Mã {code} · {number}",
   "connector.whatsapp.approve": "Phê duyệt",
   "connector.whatsapp.deny": "Từ chối",
+  "connector.whatsapp.deniedToast": "Yêu cầu từ {name} bị từ chối",
+  "connector.whatsapp.deniedToastDetail": "Nếu người này viết lại, một yêu cầu mới sẽ hiển thị ở đây.",
   "connector.onePassword.title": "1Password",
   "connector.onePassword.description":
     "Chia sẻ kho 1Password chuyên dụng với BO&CO thông qua tài khoản dịch vụ để các tác nhân có thể đăng nhập vào các trang web trong trình duyệt BO&CO.",

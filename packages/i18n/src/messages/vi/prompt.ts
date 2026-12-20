@@ -25,6 +25,7 @@ export const messages = {
   "prompt.approval.agentWorkspace": "Không gian làm việc của tác nhân",
   "prompt.approval.allow": "Cho phép",
   "prompt.approval.alwaysAllow": "Luôn cho phép",
+  "prompt.approval.allowForRequest": "Cho phép yêu cầu này",
   "prompt.approval.deny": "Từ chối",
   "prompt.approval.cut":
     "Thẻ này chỉ hiển thị phần bắt đầu của yêu cầu, vì vậy nó chỉ đưa ra Từ chối. Nếu Cho phép không hiển thị sớm, hãy cập nhật BO&CO trên máy chủ.",

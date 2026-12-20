@@ -47,6 +47,13 @@ export const messages = {
     "Trong BO&CO, mở {marketplace}, sau đó là {apps}, sau đó là {name} và chọn {connect}.",
   "sitePage.connect.notOpened":
     "Bắt đầu BO&CO rồi thử lại. Nếu BO&CO không có trên máy tính này, hãy tải xuống và kết nối {name} từ ứng dụng.",
+  "sitePage.mcpReturn.sending": "Đang gửi thông tin đăng nhập đến BO&CO…",
+  "sitePage.mcpReturn.sent": "Tab BO&CO của bạn đã hoàn tất đăng nhập. Bạn có thể đóng tab này.",
+  "sitePage.mcpReturn.pasteTitle": "Hoàn tất đăng nhập trong BO&CO",
+  "sitePage.mcpReturn.pasteBody":
+    "Không có tab BO&CO nào trong trình duyệt này nhận thông tin đăng nhập này. Sao chép địa chỉ này và dán vào cửa sổ đăng nhập của BO&CO.",
+  "sitePage.mcpReturn.copy": "Sao chép địa chỉ",
+  "sitePage.mcpReturn.copied": "Địa chỉ đã được sao chép",
   "sitePage.openApp.title": "Không có gì mở ra?",
   "sitePage.openApp.dismiss": "Để sau",
   "sitePage.billing.pageTitle": "Thanh toán BO&CO",

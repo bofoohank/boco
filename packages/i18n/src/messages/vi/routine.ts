@@ -216,6 +216,9 @@ export const messages = {
   "routine.calendar.loadFailed": "Không thể tải quy trình.",
   "routine.calendar.tomorrowAt": "Ngày mai lúc {time}",
   "routine.calendar.entryMeta": "{when} · {schedule} · {status}",
+  "routine.calendar.workflowRunLabel": "Workflow {name}, {time}, {status}",
+  "routine.calendar.openWorkflow": "Mở workflow {name}",
+  "routine.calendar.workflowEntryMeta": "Workflow · {when} · {schedule} · {status}",
   "routine.calendar.openAgent": "Mở {name}",
   "routine.calendar.completed": "Đã hoàn thành",
   "routine.calendar.new": "Thói quen mới",
@@ -298,6 +301,10 @@ export const messages = {
   "routine.webhook.secretWarning": "Hãy sao chép bí mật này ngay bây giờ. Nó không được hiển thị lại.",
   "routine.webhook.secretHidden": "Ẩn",
   "routine.webhook.copySecret": "Sao chép bí mật",
+  "routine.webhook.secretUrl": "URL với bí mật",
+  "routine.webhook.copySecretUrl": "Sao chép URL với bí mật",
+  "routine.webhook.secretUrlHint":
+    "Cho URL này vào người gửi không thể tạo chữ ký BO&CO, như Tally hoặc Gumroad. Nó chấp nhận bất kỳ dữ liệu JSON nào hoặc dữ liệu dạng form.",
   "routine.webhook.regenerateSecret": "Tạo lại bí mật ký",
   "routine.webhook.regenerateTitle": "Tạo lại bí mật ký kết?",
   "routine.webhook.regenerateDescription":

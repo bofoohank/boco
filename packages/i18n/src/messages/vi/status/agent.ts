@@ -12,6 +12,8 @@ export const messages = {
   "status.agent.gitSlashApprovalRequired": "Bước Git này chưa được duyệt. Dùng /git approve kèm tên bước.",
   "status.agent.gitSlashOrderRequired": "Bước Git cần chạy trước trong kế hoạch này chưa được gửi.",
   "status.agent.gitSlashTextOnly": "Hãy gửi lệnh /git bằng văn bản, không kèm tệp hoặc trả lời một tin nhắn khác.",
+  "status.agent.followUpsFailedTitle": "Sửa các kiểm tra trên {pull}",
+  "status.agent.followUpsFailedReason": "Một kiểm tra GitHub đã thất bại trên lần commit gần nhất.",
   "status.agent.mcpSignInPage":
     "{name} yêu cầu bạn đăng nhập trên `{address}`. [Đăng nhập]({url}), sau đó chọn Tiếp tục.",
   "status.agent.mcpSignInPageDoneDetail": "Tác nhân thử lại yêu cầu.",
@@ -161,6 +163,7 @@ export const messages = {
   "status.agent.skillUsing": "Sử dụng kỹ năng {name}…",
   "status.agent.backdropSetting": "Thay đổi phông nền…",
   "status.agent.dashboardUpdating": "Đang cập nhật Trang tổng quan…",
+  "status.agent.widgetUpdating": "Đang cập nhật một tiện ích trên màn hình Trang chủ…",
   "status.agent.skillReading": "Đọc kỹ năng…",
   "status.agent.toolStepFailed":
     "Một bước công cụ không thành công; xem xét kết quả và quyết định nên thử gì tiếp theo…",
@@ -263,6 +266,8 @@ export const messages = {
   "status.agent.gmailSend.textVersion": "Các ứng dụng thư chỉ hiển thị văn bản thuần túy hiển thị phiên bản này:",
   "status.agent.gmailSend.send": "Gửi email",
   "status.agent.gmailSend.cancel": "Đừng gửi",
+  "status.agent.gmailSend.sendAlways": "Gửi, không hỏi lại",
+  "status.agent.gmailSend.automaticTitle": "Gửi email này",
   "status.agent.importedChatTitle": "Trò chuyện đã nhập",
   "status.agent.takeoverLateCompleted":
     "Tôi đã hoàn tất việc tiếp quản trình duyệt trong tab {tabId}. Chụp ảnh nhanh mới và tiếp tục.",

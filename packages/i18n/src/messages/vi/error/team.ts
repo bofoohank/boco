@@ -81,6 +81,7 @@ export const messages = {
   "error.team.agentColorsUnsupported": "Màu sắc tác nhân không được hỗ trợ bởi kết nối này.",
   "error.team.agentVoicesUnsupported": "Âm thanh tác nhân không được hỗ trợ bởi kết: này.",
   "error.team.voiceAudioUnsupported": "Kết nối này không thể gửi bản ghi giọng nói sang các mô hình.",
+  "error.team.spokenMessagesUnsupported": "Kết nối này không thể gửi tin nhắn từ cuộc gọi thoại.",
   "error.team.chatColorsUnsupported": "Màu sắc hội thoại không được hỗ trợ bởi kết nối này.",
   "error.team.routineRunPlaceUnsupported": "Kết nối này không thể thay đổi nơi mà một quy trình chạy.",
   "error.team.routinePauseReasonsUnsupported":
@@ -104,6 +105,7 @@ export const messages = {
   "error.team.sidebarFoldersUnsupported": "Thư mục trong thư mục không được hỗ trợ bởi kết nối này.",
   "error.team.libraryFoldersUnsupported": "Thư mục thư viện không được hỗ trợ bởi kết nối này.",
   "error.team.dashboardUnsupported": "Dashboard không được hỗ trợ bởi kết nối này.",
+  "error.team.customWidgetsUnsupported": "Các tiện ích trên màn hình chính không được hỗ trợ bởi kết nối này.",
   "error.team.dashboardPagesUnsupported": "Trang Dashboard không được hỗ trợ bởi kết nối này.",
   "error.team.workflowFoldersUnsupported": "Thư mục workflow không được hỗ trợ bởi kết nối này.",
   "error.team.agentNotificationLevelsUnsupported":

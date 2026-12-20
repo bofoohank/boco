@@ -79,6 +79,9 @@ export const messages = {
   "error.workflow.stepMissing": "Bước này không còn tồn tại.",
   "error.workflow.nodeMissing": "Bước này không nằm trong quy trình làm việc.",
   "error.workflow.runMissing": "Chạy này không còn tồn tại.",
+  "error.workflow.queuedMissing": "Sự kiện đã xếp hàng này không còn tồn tại nữa.",
+  "error.workflow.githubItemBusy":
+    "Một lần chạy cho vấn đề hoặc yêu cầu kéo này vẫn đang mở. Sự kiện này bắt đầu khi lần chạy đó kết thúc.",
   "error.workflow.notRetryable": "Chỉ có bước đã thất bại hoặc dừng lại mới có thể chạy lại.",
   "error.workflow.noDecision": "Bước này không chờ đợi quyết định.",
   "error.workflow.outputPlaceMissing": "Chọn nơi gửi tin nhắn cho đầu ra này.",

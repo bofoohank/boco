@@ -132,6 +132,8 @@ export const messages = {
   "error.provider.contextWindowInvalid":
     "Kích thước cửa sổ ngữ cảnh của mô hình phải là số nguyên tokens từ {min} đến {max}.",
   "error.provider.maxOutputInvalid": "Số tokens tối đa đầu ra của mô hình phải là số nguyên tokens từ {min} đến {max}.",
+  "error.provider.maxOutputAboveWindow":
+    "Mô hình của một tác nhân phải có max output nhỏ hơn kích thước cửa sổ ngữ cảnh.",
   "error.provider.reasoningEffortsInvalid": "Công suất suy luận của mô hình không hợp lệ.",
   "error.provider.inputsInvalid": "Loại đầu vào của mô hình không hợp lệ.",
   "error.provider.headersTooMany": "Có quá nhiều tiêu đề.",

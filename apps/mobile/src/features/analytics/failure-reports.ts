@@ -13,6 +13,7 @@ import { randomUUID } from "expo-crypto";
 import type { Alert } from "react-native";
 import { Platform } from "react-native";
 import { MobileSessionExpiredError } from "@/features/auth/api/mobile-auth";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { nativeApplicationVersion } from "@/shared/lib/native-application";
 import { presentFailureSheet } from "@/shared/lib/state-feedback";
 
@@ -20,7 +21,7 @@ const storage: ReportStorage = {
   read: () =>
     telemetryIO(async () => {
       const { File, Paths } = await import("expo-file-system");
-      const file = new File(Paths.document, "openbot-error-reports-v1.json");
+      const file = new File(Paths.document, "boco-error-reports-v1.json");
       if (!file.exists) return null;
       try {
         return JSON.parse(await file.text());
@@ -32,8 +33,8 @@ const storage: ReportStorage = {
   write: (value) =>
     telemetryIO(async () => {
       const { File, Paths } = await import("expo-file-system");
-      const file = new File(Paths.document, "openbot-error-reports-v1.json");
-      const temporary = new File(Paths.document, "openbot-error-reports-v1.tmp");
+      const file = new File(Paths.document, "boco-error-reports-v1.json");
+      const temporary = new File(Paths.document, "boco-error-reports-v1.tmp");
       await temporary.write(JSON.stringify(value));
       await temporary.move(file, { overwrite: true });
     }),
@@ -45,6 +46,7 @@ export function mobileReportQueue(): ReportQueue | undefined {
   const clientId = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_ID;
   const clientSecret = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET;
   if (
+    BOCO_LOCAL_ONLY ||
     __DEV__ ||
     process.env.EXPO_PUBLIC_APP_ENV !== "production" ||
     !clientId ||

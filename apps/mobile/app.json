@@ -342,6 +342,37 @@
               }
             },
             {
+              "name": "BocoCustomWidget",
+              "displayName": "Widget tùy chỉnh",
+              "description": "Hiển thị widget do tác nhân tạo cho bạn. Hãy yêu cầu tác nhân tạo widget trong cuộc trò chuyện.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "systemExtraLargePortrait"],
+                "initialLayout": "./src/features/widgets/custom-widget-layout.ios.tsx",
+                "configuration": {
+                  "title": "Widget",
+                  "description": "Chọn widget để hiển thị.",
+                  "parameters": {
+                    "widget": {
+                      "title": "Widget",
+                      "type": "enum",
+                      "dynamic": true,
+                      "values": [{ "name": "Widget mới nhất", "value": "newest" }],
+                      "default": "newest"
+                    }
+                  }
+                }
+              },
+              "android": {
+                "minWidth": 130,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/features/widgets/custom-widget-layout.android.tsx",
+                "previewImage": "./assets/widgets/custom-widget.png"
+              }
+            },
+            {
               "name": "BocoAgentActions",
               "displayName": "Hỏi tác nhân",
               "description": "Hỏi tác nhân đã chọn trong Cài đặt > Phím tắt, thêm ảnh, đọc tin nhắn hoặc bắt đầu trò chuyện bằng giọng nói.",

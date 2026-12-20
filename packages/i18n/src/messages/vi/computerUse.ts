@@ -7,6 +7,10 @@ export const messages = {
   "computerUse.permission.screenRecording.pane": "Ghi âm màn hình và hệ thống",
   "computerUse.permission.accessibility.title": "Khả năng tiếp cận",
   "computerUse.permission.accessibility.description": "Cho phép BO&CO nhấp và gõ.",
+  "computerUse.permission.screenRecording.stillMissing":
+    "Nếu công tắc đã bật, hãy xóa BO&CO khỏi Ghi màn hình & Âm thanh hệ thống với − và thêm lại. Sau đó khởi động lại BO&CO.",
+  "computerUse.permission.accessibility.stillMissing":
+    "Nếu công tắc đã bật, hãy xóa BO&CO khỏi Tính năng hỗ trợ với − và thêm lại.",
   "computerUse.permission.accessibility.pane": "Khả năng tiếp cận",
   "computerUse.error.check": "BO&CO không thể kiểm tra việc sử dụng máy tính.",
   "computerUse.error.openSettings": "BO&CO không thể mở Cài đặt hệ thống.",

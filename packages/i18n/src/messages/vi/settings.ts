@@ -23,6 +23,27 @@ export const messages = {
   "settings.codeFont.title": "Phông chữ mã",
   "settings.codeFont.description": "Phông chữ của mã, thiết bị đầu cuối và đường dẫn tệp.",
   "settings.codeFont.default": "Mặc định",
+  "settings.textWeight.title": "Độ đậm chữ",
+  "settings.textWeight.description": "Chữ in đậm như thế nào.",
+  "settings.textWeight.light": "Nhẹ",
+  "settings.textWeight.regular": "Thường",
+  "settings.textWeight.medium": "Trung bình",
+  "settings.letterSpacing.title": "Khoảng cách chữ",
+  "settings.letterSpacing.description": "Khoảng cách giữa các chữ cái trong văn bản.",
+  "settings.letterSpacing.tight": "Gần",
+  "settings.letterSpacing.regular": "Thường",
+  "settings.letterSpacing.wide": "Rộng",
+  "settings.chatTextSize.title": "Kích thước chữ trong chat",
+  "settings.chatTextSize.description": "Kích thước chữ của nội dung tin nhắn trong các cuộc trò chuyện.",
+  "settings.chatTextSize.small": "Nhỏ",
+  "settings.chatTextSize.regular": "Thường",
+  "settings.chatTextSize.large": "Lớn",
+  "settings.chatTextSize.larger": "Lớn hơn",
+  "settings.chatLineSpacing.title": "Khoảng cách dòng trong chat",
+  "settings.chatLineSpacing.description": "Khoảng cách giữa các dòng tin nhắn trong chat.",
+  "settings.chatLineSpacing.compact": "Gọn",
+  "settings.chatLineSpacing.regular": "Thường",
+  "settings.chatLineSpacing.relaxed": "Thư giãn",
   "settings.motion.title": "Chuyển động",
   "settings.backgroundBlur.title": "Làm mờ nền",
   "settings.backgroundBlur.description":
@@ -102,6 +123,9 @@ export const messages = {
   "settings.keepRunning.description": "Giữ các tác vụ đang hoạt động sau khi bạn đóng cửa sổ.",
   "settings.menuBar.title": "Hiện BO&CO trên thanh menu",
   "settings.menuBar.description": "Hỏi về màn hình hoặc mở BO&CO từ thanh menu.",
+  "settings.showInDock.title": "Hiển thị BO&CO trong Dock",
+  "settings.showInDock.description":
+    "Khi chức năng này được tắt, biểu tượng Dock chỉ hiển thị khi có một cửa sổ BO&CO đang mở.",
   "settings.keepAwake.title": "Giữ máy tính này không ngủ",
   "settings.keepAwake.description": "Việc định kỳ chạy đúng giờ khi máy tính cắm nguồn. Màn hình vẫn có thể tắt.",
   "settings.keepAwakeOnBattery.title": "Cả khi dùng pin",
@@ -229,6 +253,10 @@ export const messages = {
     "Bật từng loại thông báo mà bạn muốn. Đây là mặc định cho tất cả các máy chủ, tác nhân và kênh.",
   "settings.notificationRules.groupNeedsMe": "Khi tác nhân cần tôi",
   "settings.notificationRules.groupUpdates": "Cập nhật",
+  "settings.notificationRules.groupAgents": "Tác nhân",
+  "settings.notificationRules.onlyMyAgents": "Chỉ các tác nhân của tôi",
+  "settings.notificationRules.onlyMyAgentsDetail":
+    "Tắt thông báo cho các tác nhân mà vai trò chỉ cấp cho các thành viên khác. Điều này cũng sẽ tắt thông báo của họ và các phê duyệt của họ.",
   "settings.notificationRules.kindInput": "Câu hỏi",
   "settings.notificationRules.kindInputDetail": "Một tác nhân hỏi bạn điều gì đó và chờ đợi.",
   "settings.notificationRules.kindApproval": "Phê duyệt",
@@ -665,6 +693,7 @@ export const messages = {
   "settings.profile.sessions.kind.hostedServer": "Máy chủ được lưu trữ",
   "settings.profile.sessions.hostedServerNote":
     "Ngắt kết nối đăng xuất máy chủ. Khởi động lại máy chủ để đăng nhập lại.",
+  "settings.profile.sessions.hostedServerPoolNote": "Máy chủ này vẫn giữ đăng nhập. Để xóa nó, mở Billing.",
   "settings.profile.sessions.details": "{kind} · Đã đăng nhập {signedIn} · Hoạt động lần cuối {lastActive}",
   "settings.profile.sessions.disconnectLabel": "Ngắt kết nối phiên {name} khỏi {signedIn}",
   "settings.profile.sessions.loadFailed": "Không thể tải phiên tài khoản. Vui lòng thử lại.",
@@ -877,6 +906,7 @@ export const messages = {
   "settings.voice.speech.model.xai.description":
     "Gửi văn bản trả lời tới xAI. Sử dụng khóa API của riêng bạn và tính phí xAI cho mỗi lần sử dụng.",
   "settings.voice.speech.serverSpeaks": "Máy chủ giọng nói của bạn bây giờ sẽ đọc to các câu trả lời.",
+  "settings.voice.speech.serverVoice": "Giọng nói của máy chủ của bạn tạo ra các phản hồi bằng lời nói.",
   "settings.voice.speech.section": "Trả lời bằng giọng nói",
   "settings.voice.speech.model.description": "Đọc to các câu trả lời trên máy tính này bằng 31 ngôn ngữ.",
   "settings.voice.speech.readReplies.title": "Đọc to câu trả lời",
@@ -927,6 +957,7 @@ export const messages = {
   "settings.shortcuts.command.showShortcuts": "Hiển thị phím tắt",
   "settings.shortcuts.command.openSettings": "Mở cài đặt",
   "settings.shortcuts.command.stopAllAgents": "Dừng tất cả tác nhân",
+  "settings.shortcuts.command.switchAgent": "Chuyển tác nhân",
   "settings.shortcuts.command.switchServer": "Chuyển đổi máy chủ",
   "settings.shortcuts.command.zoom": "Thu phóng",
   "settings.shortcuts.refused.invalid": "Thêm phím bổ trợ",
@@ -1006,10 +1037,13 @@ export const messages = {
   "settings.voice.model.senseVoice.description":
     "Nhanh lên. Tiếng Trung, tiếng Quảng Đông, tiếng Nhật, tiếng Hàn và tiếng Anh.",
   "settings.voice.model.zipformerThai.description": "Nhanh lên. Chỉ có tiếng Thái. Một tải xuống nhỏ.",
+  "settings.voice.model.lomasubOpen.description": "Ít lỗi hơn Zipformer Thai. Chỉ hỗ trợ tiếng Thái. Chậm hơn.",
   "settings.voice.language.findsItself":
     "Mô hình này tự tìm ngôn ngữ nói. Để đặt ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.language.thaiOnly":
     "Zipformer Thái chỉ nhận ra tiếng Thái. Để đặt ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
+  "settings.voice.language.lomasubThaiOnly":
+    "Lomasub-open chỉ nhận diện tiếng Thái. Để thiết lập ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.languages.title": "Ngôn ngữ ưa thích",
   "settings.voice.languages.description":
     "Các mô hình biết rõ các ngôn ngữ này sẽ hiển thị đầu tiên, như được đề xuất.",

@@ -216,6 +216,10 @@ export const messages = {
   "chat.marker.marketplaceSuggestion": "Đã đề xuất ứng dụng Marketplace",
   "chat.marker.settingLink": "Hiển thị một cài đặt",
   "chat.marker.dashboardPage": "Đã hiển thị trang Bảng điều khiển",
+  "chat.marker.customWidgetCreated":
+    "Tạo thành công widget màn hình chủ {name}. Mở BO&CO trên điện thoại của bạn để thêm nó.",
+  "chat.marker.customWidgetUpdated":
+    "Đã thay đổi widget màn hình chủ {name}. Điện thoại của bạn sẽ hiển thị sự thay đổi.",
   "chat.dashboardPage.created": "Trang Bảng điều khiển mới",
   "chat.dashboardPage.updated": "Trang Bảng điều khiển được cập nhật",
   "chat.dashboardPage.shown": "Trang tổng quan",

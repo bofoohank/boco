@@ -11,7 +11,8 @@ import { causeHelpers } from "../backend/effect-boundary";
 
 const logger = createOpenBotLogger("linux-desktop-entry");
 
-const DESKTOP_FILE_NAME = "boco.desktop";
+export const LINUX_DESKTOP_APP_ID = "boco";
+const DESKTOP_FILE_NAME = `${LINUX_DESKTOP_APP_ID}.desktop`;
 const ICON_NAME = "boco";
 const THEME_ICON_PIXELS = 256;
 const WM_CLASS = "boco";

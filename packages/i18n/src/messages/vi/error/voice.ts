@@ -17,6 +17,8 @@ export const messages = {
   "error.voice.transcriptionTimedOut": "Chuyển ngữ giọng nói đã hết hạn thời gian.",
   "error.voice.prepareRequired": "Chuyển ngữ giọng: Không có sẵn. Chạy `bun run voice:prepare` và khởi động lại BO&CO.",
   "error.voice.transcriptionFailed": "BO&CO không thể chuyển đổi bản ghi này.",
+  "error.voice.runtimeLoadFailed":
+    "Phát âm bản ghi giọng nói địa phương không thể bắt đầu. Cập nhật BO&CO, hoặc chọn một mô hình dịch giọng nói đám mây hoặc máy chủ giọng nói trong Cài đặt → Giọng nói.",
   "error.voice.notUnderstood":
     "BO&CO không thể hiểu được bản ghi này. Hãy nói lại hoặc kiểm tra ngôn ngữ và mô hình nhận diện giọng nói trong Cài đặt → Giọng nói.",
   "error.voice.videoModelMissing":

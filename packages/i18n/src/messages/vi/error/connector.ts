@@ -12,6 +12,8 @@ export const messages = {
   "error.connector.githubOffline":
     "BO&CO không thể kết nối đến GitHub. Vui lòng kiểm tra kết nối internet và cài đặt DNS của máy tính hoặc máy chủ chạy BO&CO, sau đó thử lại.",
   "error.connector.githubExpired": "Kết nối GitHub đã hết hạn. Vui lòng kết nối GitHub lại.",
+  "error.connector.githubTooManyAccounts":
+    "BO&CO có thể kết nối tối đa {limit} tài khoản GitHub. Vui lòng xóa một tài khoản trước.",
   "error.connector.githubFileUnreadable": "Tệp kết nối GitHub không thể đọc được.",
   "error.connector.githubFileTooLarge": "Tệp kết nối GitHub quá lớn.",
   "error.connector.linkDenied": "Tác nhân đăng nhập bị từ chối.",

@@ -1,6 +1,7 @@
 import { ANALYTICS_GENERATIONS } from "@openbot/telemetry";
 import type { TrackHandlerPayload } from "@openpanel/react-native";
 import { Platform } from "react-native";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { nativeApplication, nativeApplicationVersion, nativeBuildVersion } from "@/shared/lib/native-application";
 import { MobileAnalytics } from "./analytics-core";
 import { MOBILE_EVENTS, type MobileEventName, sanitizeMobileEvent } from "./events";
@@ -46,6 +47,7 @@ export const mobileAnalytics = new MobileAnalytics(() => {
   const clientId = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_ID;
   const clientSecret = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET;
   if (
+    BOCO_LOCAL_ONLY ||
     __DEV__ ||
     process.env.EXPO_PUBLIC_APP_ENV !== "production" ||
     !clientId ||

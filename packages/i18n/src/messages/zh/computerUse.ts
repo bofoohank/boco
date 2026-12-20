@@ -7,6 +7,10 @@ export const messages = {
   "computerUse.permission.screenRecording.pane": "屏幕与系统音频录制",
   "computerUse.permission.accessibility.title": "辅助功能",
   "computerUse.permission.accessibility.description": "让 BO&CO 可以点击和输入。",
+  "computerUse.permission.screenRecording.stillMissing":
+    "如果开关已经打开，请用 − 从“屏幕与系统音频录制”中移除 BO&CO，然后重新添加。之后重启 BO&CO。",
+  "computerUse.permission.accessibility.stillMissing":
+    "如果开关已经打开，请用 − 从“辅助功能”中移除 BO&CO，然后重新添加。",
   "computerUse.permission.accessibility.pane": "辅助功能",
   "computerUse.error.check": "BO&CO 未能检查 Computer Use。",
   "computerUse.error.openSettings": "BO&CO 无法打开“系统设置”。",

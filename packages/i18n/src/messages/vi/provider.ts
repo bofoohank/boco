@@ -329,6 +329,8 @@ export const messages = {
   "provider.settings.removeCredentials": "BO&CO xóa thông tin đăng nhập của tài khoản này khỏi máy tính này.",
   "provider.settings.disconnectTitle": "Ngắt kết nối {name}?",
   "provider.settings.disconnectOthers": "Các tài khoản {provider} khác sẽ chờ đến khi bạn kết nối {provider} lại.",
+  "provider.settings.disconnectBackup":
+    "{agents} sẽ sử dụng một mô hình dự phòng nếu có sẵn. Nếu không, họ không thể chạy cho đến khi bạn đăng nhập lại.",
   "provider.settings.disconnectLocal":
     "BO&CO đã đăng xuất {provider} trên máy tính này. CLI {provider} trong terminal của bạn cũng đã đăng xuất.",
   "provider.settings.disconnectHost": "BO&CO đã đăng xuất {provider} trên máy chủ.",

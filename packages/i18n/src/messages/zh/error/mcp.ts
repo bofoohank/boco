@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/mcp";
 
 export const messages = {
+  "error.mcp.managementFailed": "BO&CO 无法更新 MCP 访问权限。请检查连接名称、权限和限制，然后重试。",
+  "error.mcp.linkUnavailable": "此服务器无法与其他服务器建立连接。请先将其发布到您的账户中。",
   "error.mcp.redirectByName": "无法通过名称访问此地址。",
   "error.mcp.redirectNotSignIn": "此地址不属于任何登录流程。",
   "error.mcp.redirectRefused": "登录被拒绝。请回到 BO&CO 后重试。",

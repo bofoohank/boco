@@ -100,6 +100,7 @@ export const messages = {
   "mobile.workflow.webhook.newSecret": "Tạo một bí mật mới",
   "mobile.workflow.webhook.secretTitle": "Bí mật webhook",
   "mobile.workflow.webhook.copySecret": "Sao chép",
+  "mobile.workflow.webhook.copySecretUrl": "Sao chép URL",
   "mobile.workflow.webhook.secretFailed": "Không thể tạo ra bí mật",
   "mobile.workflow.output.notify": "Thông báo",
   "mobile.workflow.output.channel": "Nơi nhắn tin",

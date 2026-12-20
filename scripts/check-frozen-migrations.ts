@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { frozenMigrationProblems, MIGRATIONS_DIR } from "./frozen-migrations";
 
+const BOCO_FORK_BASE = "6716a8bd5660619d45dc6192c56b4102296e7962";
+
 function git(...args: string[]): string {
   return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 });
 }
@@ -15,15 +17,15 @@ function newestReleaseTag(): string {
     tags = git("tag", "--list", "--sort=-v:refname", "v*");
   }
   const newest = /(?:^|\/)(v\d+\.\d+\.\d+)$/m.exec(tags)?.[1];
-  if (!newest) throw new Error("No v* release tag on origin or in this checkout.");
-  return newest;
+  return newest ?? BOCO_FORK_BASE;
 }
 
 const tagFlag = process.argv.indexOf("--tag");
 const tag = tagFlag === -1 ? newestReleaseTag() : (process.argv[tagFlag + 1] ?? "");
 try {
-  git("rev-parse", "--verify", "--quiet", `refs/tags/${tag}^{commit}`);
+  git("rev-parse", "--verify", "--quiet", `${tag}^{commit}`);
 } catch {
+  if (tag === BOCO_FORK_BASE) throw new Error("The BO&CO fork base is missing from this checkout.");
   git("fetch", "--quiet", "--no-tags", "--depth=1", "origin", `refs/tags/${tag}:refs/tags/${tag}`);
 }
 

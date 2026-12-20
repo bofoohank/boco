@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/agent";
 
 export const messages = {
+  "error.agent.followUpsChange": "Không thể thay đổi Tính chủ động. Kiểm tra quyền truy cập và thử lại.",
+  "error.agent.followUpsStale": "Tính chủ động đã được thay đổi trên thiết bị khác. Vui lòng tải lại.",
+  "error.agent.followUpsRead": "Không thể tải Tính chủ động.",
   "error.agent.historyUnavailable":
     "Lịch sử không khả dụng cho yêu cầu này. Đọc lịch sử gần đây lại, hoặc sử dụng channel_history để làm việc với kênh.",
   "error.agent.historyArgumentsInvalid":
@@ -242,6 +245,8 @@ export const messages = {
   "error.agent.screenCaptureEmptyWindows":
     "Windows trả về hình ảnh trống. Hãy yêu cầu người dùng giải khóa máy tính và đóng nội dung bảo vệ. Chính sách của tổ chức cũng có thể ngăn chặn việc ghi màn hình.",
   "error.agent.screenCaptureFailed": "Ghi màn hình đã thất bại. Hãy thử lại.",
+  "error.agent.screenCaptureDenied":
+    "Máy tính của bạn không cho phép BO&CO chụp màn hình. Cho phép chụp màn hình cho BO&CO trong cài đặt riêng tư của máy tính, sau đó thử lại.",
   "error.agent.terminalNoAgent": "Thư mục của tác nhân này không nằm trên máy tính này.",
   "error.agent.terminalFailed": "Terminal không thể khởi động.",
   "error.agent.retryUnavailable": "Lần này không thể thử lại.",

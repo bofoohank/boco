@@ -11,6 +11,8 @@ export const messages = defineMessages("error.connector", {
   "error.connector.githubOffline":
     "BO&CO cannot reach GitHub. Check the internet connection and the DNS settings of the computer or server that runs BO&CO, then try again.",
   "error.connector.githubExpired": "The GitHub connection expired. Connect GitHub again.",
+  "error.connector.githubTooManyAccounts":
+    "BO&CO can connect at most {limit} GitHub accounts. Remove an account first.",
   "error.connector.githubFileUnreadable": "The GitHub connection file is unreadable.",
   "error.connector.githubFileTooLarge": "The GitHub connection file is too large.",
   "error.connector.linkDenied": "The Link sign-in was refused.",

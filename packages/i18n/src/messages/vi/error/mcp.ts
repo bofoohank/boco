@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/mcp";
 
 export const messages = {
+  "error.mcp.managementFailed":
+    "BO&CO không thể cập nhật quyền truy cập MCP. Vui lòng kiểm tra tên kết nối, quyền hạn và giới hạn, sau đó thử lại.",
+  "error.mcp.linkUnavailable": "Máy chủ này không thể liên kết với các máy chủ khác. Vui lòng đăng xuất trước tiên.",
   "error.mcp.redirectByName": "Địa chỉ này không thể truy cập bằng tên.",
   "error.mcp.redirectNotSignIn": "Địa chỉ này không thuộc về một phiên đăng nhập.",
   "error.mcp.redirectRefused": "Phiên đăng nhập đã bị từ chối. Vui lòng quay lại BO&CO và thử lại.",

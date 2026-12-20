@@ -17,6 +17,8 @@ export const messages = defineMessages("error.voice", {
   "error.voice.prepareRequired":
     "Local voice transcription is unavailable. Run `bun run voice:prepare` and restart BO&CO.",
   "error.voice.transcriptionFailed": "BO&CO could not transcribe this recording.",
+  "error.voice.runtimeLoadFailed":
+    "Local voice transcription could not start. Update BO&CO, or choose a cloud dictation model or a voice server in Settings → Voice.",
   "error.voice.notUnderstood":
     "BO&CO could not understand this recording. Speak again, or check the language and the speech recognition model in Settings → Voice.",
   "error.voice.videoModelMissing": "No speech recognition model for recordings is set up in Settings → Voice.",
