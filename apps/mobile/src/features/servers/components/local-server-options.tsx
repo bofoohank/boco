@@ -7,7 +7,7 @@ import { useMobileWorkspace } from "@/features/workspace/context/mobile-workspac
 import { useText } from "@/shared/lib/text";
 import { Monitor } from "@/shared/ui/icons";
 
-export type LocalServerPathname = "/add-server/local" | "/hosted-server/local";
+export type LocalServerPathname = "/add-server/local";
 
 export function useLocalServerComputers() {
   const { servers, canCreateLocalServers } = useMobileWorkspace();

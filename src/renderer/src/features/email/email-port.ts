@@ -62,7 +62,6 @@ export interface EmailFeatures {
 
 export interface EmailLinkTarget {
   serverId: string;
-  webOrigin: string;
   copy(text: string): Promise<void>;
 }
 

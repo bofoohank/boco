@@ -2,6 +2,7 @@ import {
   createHash,
   generateKeyPairSync,
   randomBytes,
+  randomInt,
   randomUUID,
   scrypt as scryptCallback,
   sign,
@@ -76,6 +77,8 @@ export const LEGACY_TEAM_STORE_FILE = "openbot-team-server-v1.json";
 const INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1_000;
 const LOCAL_PAIRING_TTL_MS = 5 * 60 * 1_000;
+const LOCAL_WEB_PAIRING_TTL_MS = 2 * 60 * 1_000;
+const LOCAL_WEB_PAIRING_ATTEMPTS = 5;
 
 export class TeamStoreError extends Schema.TaggedError<TeamStoreError>()("TeamStoreError", { message: Schema.String }) {
   constructor(message = "") {
@@ -107,6 +110,7 @@ interface StoredSession {
   expiresAt: string;
   createdAt: string;
   localMobile?: true;
+  localWeb?: true;
 }
 
 interface StoredTeam {
@@ -195,6 +199,14 @@ export class TeamStore {
   #file: StoredTeamFile = { version: 2, activeAccountId: null, hosts: [] };
   #state: StoredTeam | null = null;
   #localPairing: { id: string; hostId: string; tokenHash: string; expiresAt: number } | null = null;
+  #localWebPairing: {
+    id: string;
+    hostId: string;
+    tokenHash: string;
+    codeHash: string;
+    expiresAt: number;
+    attempts: number;
+  } | null = null;
   readonly #remoteSessions = new Map<
     string,
     { member: TeamMemberSummary; sessionId: string; createdAt: string; sessionExpiresAt: string }
@@ -410,7 +422,7 @@ export class TeamStore {
     return { id, token, expiresAt };
   }
 
-  localMobileKey(kind: "pair" | "session", id: string): Uint8Array | null {
+  localMobileKey(kind: "pair" | "web" | "session", id: string): Uint8Array | null {
     const state = this.#state;
     if (!state) return null;
     if (kind === "pair") {
@@ -419,10 +431,24 @@ export class TeamStore {
         ? Uint8Array.from(Buffer.from(pairing.tokenHash, "base64url"))
         : null;
     }
+    if (kind === "web") {
+      const pairing = this.#localWebPairing;
+      return pairing?.id === id && pairing.expiresAt > Date.now() && pairing.hostId === state.serverId
+        ? Uint8Array.from(Buffer.from(pairing.tokenHash, "base64url"))
+        : null;
+    }
     const session = state.sessions.find(
       (candidate) => candidate.id === id && Date.parse(candidate.expiresAt) > Date.now(),
     );
-    return session?.localMobile ? Uint8Array.from(Buffer.from(session.tokenHash, "base64url")) : null;
+    return session?.localMobile || session?.localWeb
+      ? Uint8Array.from(Buffer.from(session.tokenHash, "base64url"))
+      : null;
+  }
+
+  isLocalWebSession(sessionId: string): boolean {
+    return (this.#state?.sessions ?? []).some(
+      (session) => session.id === sessionId && session.localWeb === true && Date.parse(session.expiresAt) > Date.now(),
+    );
   }
 
   listLocalMobileSessions() {
@@ -441,6 +467,59 @@ export class TeamStore {
   cancelLocalPairing(): void {
     this.#localPairing = null;
   }
+
+  createLocalWebPairing(): { id: string; token: string; code: string; expiresAt: number } {
+    const state = this.#requireState();
+    const id = randomUUID();
+    const token = randomBytes(32).toString("base64url");
+    const code = randomInt(1_000_000).toString().padStart(6, "0");
+    const expiresAt = Date.now() + LOCAL_WEB_PAIRING_TTL_MS;
+    this.#localWebPairing = {
+      id,
+      hostId: state.serverId,
+      tokenHash: hashToken(token),
+      codeHash: hashToken(code),
+      expiresAt,
+      attempts: 0,
+    };
+    return { id, token, code, expiresAt };
+  }
+
+  cancelLocalWebPairing(): void {
+    this.#localWebPairing = null;
+  }
+
+  readonly redeemLocalWebPairing = Effect.fn("TeamStore.redeemLocalWebPairing")(
+    function* (
+      this: TeamStore,
+      code: string,
+      token: string,
+    ): Effect.fn.Return<AuthenticatedMember, RemoteWorkflowError, TeamStoreFiles> {
+      const state = yield* remoteDecode(() => this.#requireState());
+      const pairing = this.#localWebPairing;
+      if (!pairing || pairing.hostId !== state.serverId || pairing.expiresAt <= Date.now()) {
+        this.#localWebPairing = null;
+        return yield* new RemoteWorkflowError({ cause: new TeamStoreError(sourceText("error.team.inviteInvalid")) });
+      }
+      pairing.attempts += 1;
+      if (pairing.attempts >= LOCAL_WEB_PAIRING_ATTEMPTS) this.#localWebPairing = null;
+      if (
+        !/^\d{6}$/u.test(code) ||
+        !safeTextEqual(pairing.codeHash, hashToken(code)) ||
+        !safeTextEqual(pairing.tokenHash, hashToken(token))
+      )
+        return yield* new RemoteWorkflowError({ cause: new TeamStoreError(sourceText("error.team.inviteInvalid")) });
+      this.#localWebPairing = null;
+      const owner = state.members.find((member) => member.role === "owner" && !member.disabled);
+      if (!owner)
+        return yield* new RemoteWorkflowError({ cause: new TeamStoreError(sourceText("error.team.ownerNotLinked")) });
+      const result = yield* remoteDecode(() => this.#createSession(owner, false, true));
+      yield* this.#persistEffect();
+      return result;
+    },
+    Effect.provide(TeamStoreFiles.layer),
+    Effect.uninterruptible,
+  ).bind(this);
 
   readonly redeemLocalPairing = Effect.fn("TeamStore.redeemLocalPairing")(
     function* (
@@ -1537,7 +1616,7 @@ export class TeamStore {
     return true;
   }
 
-  #createSession(member: StoredMember, localMobile = false): AuthenticatedMember {
+  #createSession(member: StoredMember, localMobile = false, localWeb = false): AuthenticatedMember {
     const state = this.#requireState();
     const memberSessions = state.sessions
       .filter((session) => session.memberId === member.id)
@@ -1556,6 +1635,7 @@ export class TeamStore {
       expiresAt: sessionExpiresAt,
       createdAt: new Date().toISOString(),
       ...(localMobile ? { localMobile: true as const } : {}),
+      ...(localWeb ? { localWeb: true as const } : {}),
     });
     return { member: publicMember(member), sessionToken, sessionExpiresAt };
   }

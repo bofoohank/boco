@@ -57,6 +57,7 @@ import {
   prefetchWorkspaceCacheKey,
 } from "@/features/workspace/model/workspace-cache";
 import { clearStateLayer } from "@/shared/components/states/state-layer-store";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { queryClient } from "@/shared/lib/query-client";
 import { untilForeground } from "@/shared/lib/until-foreground";
 import { useAppForeground } from "@/shared/lib/use-app-foreground";
@@ -164,15 +165,10 @@ export function MobileSessionProvider({ children }: PropsWithChildren) {
   }, []);
 
   const setCurrentSession = useCallback((session: MobileSession | null) => {
+    if (BOCO_LOCAL_ONLY && session && !session.local) return;
     if (sessionRef.current?.sessionToken !== session?.sessionToken || sessionRef.current?.apiUrl !== session?.apiUrl) {
       sessionScope.current += 1;
       queryClient.removeQueries({ queryKey: queryKeys.accountSessions() });
-      queryClient.removeQueries({ queryKey: queryKeys.hostedServerPlans() });
-      queryClient.removeQueries({ queryKey: queryKeys.hostedServerCatalog() });
-      queryClient.removeQueries({ queryKey: queryKeys.billing() });
-      queryClient.removeQueries({ queryKey: queryKeys.credits() });
-      queryClient.removeQueries({ queryKey: queryKeys.creditActivity() });
-      queryClient.removeQueries({ queryKey: queryKeys.referrals() });
       queryClient.removeQueries({ queryKey: queryKeys.extensionSignIn() });
       openAccountComposerDrafts(session ? `${session.apiUrl}:${session.user.id}` : null);
       deleteSideQuestions();
@@ -262,10 +258,6 @@ export function MobileSessionProvider({ children }: PropsWithChildren) {
         changed: (topics) => {
           if (!active) return;
           if (topics.has("profile")) void refreshProfileRef.current();
-          if (topics.has("credits")) {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.credits() });
-            void queryClient.invalidateQueries({ queryKey: queryKeys.creditActivity() });
-          }
           if (topics.has("servers")) notifyAccountLive("servers");
         },
         liveChanged: (next) => {

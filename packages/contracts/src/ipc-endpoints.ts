@@ -2454,6 +2454,7 @@ export const IPC_ENDPOINTS = {
     rotateIdentityKey: request<undefined, HostStatus>()("host:rotate-identity-key"),
     getPresence: request<undefined, TeamPresenceSnapshot>()("host:get-presence"),
     start: request<undefined, HostStatus>()("host:start"),
+    createWebPairing: request<undefined, { url: string; code: string; expiresAt: number }>()("host:create-web-pairing"),
     stop: request<undefined, HostStatus>()("host:stop"),
     recheckScreenRecording: request<undefined, HostStatus>()("host:recheck-screen-recording"),
     listMembers: request<undefined, TeamMemberSummary[]>()("host:list-members"),

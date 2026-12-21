@@ -42,7 +42,8 @@ const Presence = createSimpleContext({
     const readerMemberId = createMemo((): string | null => {
       const matched = currentTeamMember()?.id;
       if (matched) return matched;
-      if (!activeServer()?.thisComputer) return null;
+      const server = activeServer();
+      if (server?.kind !== "local" && !server?.thisComputer) return null;
       return teamPresence().members.find((member) => member.role === "owner")?.id ?? null;
     });
 

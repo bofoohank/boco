@@ -635,6 +635,8 @@ interface WebConnectionDependencies {
   createPeer: typeof createRemoteTeamPeer;
   acquireHostLock: typeof acquireWebHostLock;
   openHostChannel?: (accountId: string) => BroadcastChannel | null;
+  directory?: RemoteTeamDirectoryClient;
+  hiddenCapabilities?: readonly string[];
 }
 
 const USAGE_LIMIT_MOVE_FIELDS: ReadonlySet<string> = new Set([
@@ -691,20 +693,22 @@ export function createWebWorkspaceRuntime(
     openHostChannel: openWebHostChannel,
   },
 ): WebWorkspaceRuntime {
-  const directory = new RemoteTeamDirectoryClient({
-    apiUrl: window.location.origin,
-    authentication: { kind: "browser" },
-    fetch: accountFetch,
-    inviteLinks: { allowLocalDevelopmentApiUrl: import.meta.env.DEV },
-    verifyHostKeySignature: verifyEd25519Base64Url,
-    liveTicket: (sessionId, clientPublicKey) =>
-      events.liveTicket?.(sessionId, clientPublicKey) ?? Promise.resolve(null),
-    liveHosts: (bookmark) => events.liveHosts?.(bookmark) ?? Promise.resolve(null),
-    hostKeys: {
-      get: async (id) => localStorage.getItem(`openbot.web.host-key:${accountId}:${id}`),
-      set: async (id, key) => localStorage.setItem(`openbot.web.host-key:${accountId}:${id}`, key),
-    },
-  });
+  const directory =
+    dependencies.directory ??
+    new RemoteTeamDirectoryClient({
+      apiUrl: window.location.origin,
+      authentication: { kind: "browser" },
+      fetch: accountFetch,
+      inviteLinks: { allowLocalDevelopmentApiUrl: import.meta.env.DEV },
+      verifyHostKeySignature: verifyEd25519Base64Url,
+      liveTicket: (sessionId, clientPublicKey) =>
+        events.liveTicket?.(sessionId, clientPublicKey) ?? Promise.resolve(null),
+      liveHosts: (bookmark) => events.liveHosts?.(bookmark) ?? Promise.resolve(null),
+      hostKeys: {
+        get: async (id) => localStorage.getItem(`openbot.web.host-key:${accountId}:${id}`),
+        set: async (id, key) => localStorage.setItem(`openbot.web.host-key:${accountId}:${id}`, key),
+      },
+    });
   let sessionsEnded = false;
   const sessionActions = {
     getBootstrap: async (id: string, key: string, sessionId: string | null) => {
@@ -1386,8 +1390,16 @@ export function createWebWorkspaceRuntime(
       const reused = kept ? handedCompatibility : null;
       const knownProtocol = reused ? undefined : savedHostProtocol(accountId, host.hostId);
       if (knownProtocol !== undefined) early?.start();
-      const { support, negotiated } =
+      const { support: hostSupport, negotiated } =
         reused ?? (await readWebHostCompatibility(() => request("GET", TEAM_API_ROUTES.compatibility)));
+      const support = dependencies.hiddenCapabilities
+        ? {
+            ...hostSupport,
+            capabilities: hostSupport.capabilities.filter(
+              (capability) => !dependencies.hiddenCapabilities?.includes(capability),
+            ),
+          }
+        : hostSupport;
       if (knownProtocol !== undefined && negotiated.protocol !== knownProtocol) early?.drop();
       if (negotiated.update) throw new WebHostIncompatibleError(support, negotiated.update);
       if (support.capabilities.includes(SERVER_SAFE_MODE_CAPABILITY))

@@ -41,6 +41,7 @@ export interface ServersPort {
   host: Pick<
     OpenBotDesktopApi["host"],
     | "configure"
+    | "createWebPairing"
     | "getRemoteControlPolicy"
     | "getStatus"
     | "onEvent"

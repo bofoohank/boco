@@ -1,6 +1,4 @@
 import {
-  LOMASUB_OPEN_MODEL_DIRECTORY,
-  LOMASUB_OPEN_MODEL_FILES,
   PARAKEET_MODEL_DIRECTORY,
   PARAKEET_MODEL_FILES,
   PARAKEET_ULTRA_MODEL_DIRECTORY,
@@ -60,12 +58,6 @@ const zipformerThaiModel = createModelDownload({
   unload,
 });
 
-const lomasubOpenModel = createModelDownload({
-  directory: LOMASUB_OPEN_MODEL_DIRECTORY,
-  files: LOMASUB_OPEN_MODEL_FILES,
-  unload,
-});
-
 const senseVoiceModel = createModelDownload({
   directory: SENSE_VOICE_MODEL_DIRECTORY,
   files: SENSE_VOICE_MODEL_FILES,
@@ -84,7 +76,6 @@ export type LocalRecognition =
   | "whisper-turbo"
   | "parakeet-ultra"
   | "zipformer-thai"
-  | "lomasub-open"
   | "sense-voice";
 
 const MODELS: Record<LocalRecognition, ModelDownload> = {
@@ -94,7 +85,6 @@ const MODELS: Record<LocalRecognition, ModelDownload> = {
   "whisper-turbo": whisperModel,
   "parakeet-ultra": parakeetUltraModel,
   "zipformer-thai": zipformerThaiModel,
-  "lomasub-open": lomasubOpenModel,
   "sense-voice": senseVoiceModel,
 };
 
@@ -120,7 +110,6 @@ function loaderOf(engine: LocalRecognition) {
     case "qwen3-asr":
       return speechNative?.loadQwenRecognizer;
     case "whisper-turbo":
-    case "lomasub-open":
       return speechNative?.loadWhisperRecognizer;
     case "zipformer-thai":
       return speechNative?.loadZipformerRecognizer;

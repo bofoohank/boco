@@ -12,7 +12,6 @@ import type { HostLiveActivityResult } from "@openbot/contracts/account-live";
 import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@openbot/contracts/agent-providers";
 import { agentTemplateShareOrigin } from "@openbot/contracts/agent-template-links";
 import { leadingAddress } from "@openbot/contracts/chat-tag-references";
-import { emailLinkWebOrigin } from "@openbot/contracts/email-links";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { selfHostedApiOrigin } from "@openbot/contracts/invite-links";
 import type {
@@ -95,10 +94,8 @@ import {
 } from "electron";
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
-import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
-import { toToolOperationFailed } from "../backend/agent/tool-operation";
 import { AgentApiKeys } from "../backend/agent-api-keys";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../backend/agent-data/agent-tables";
@@ -287,7 +284,6 @@ import {
   openBotContextCompactionSize,
   transferredContextCompactionSizes,
 } from "./context-compaction-sizes-preference-store";
-import { createCreditMediaGateway } from "./credit-media-gateway";
 import { CreditsDesktopService } from "./credits-service";
 import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-store";
 import { CuaDriverActionTap } from "./cua-driver-action-tap";
@@ -329,7 +325,7 @@ import {
   ExternalLinkOpener,
   type ExternalLinkPreferenceStore,
 } from "./external-link-opener";
-import { feedbackFacts, feedbackSender } from "./feedback";
+import { feedbackFacts } from "./feedback";
 import { geminiLiveHost } from "./gemini-live-host";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
@@ -635,7 +631,6 @@ import { openScribeSocket } from "./voice-cloud-stream";
 import {
   BARK_PLUS_MODEL_DIRECTORY,
   COHERE_TRANSCRIBE_MODEL_DIRECTORY,
-  LOMASUB_OPEN_MODEL_DIRECTORY,
   PARAKEET_MODEL_DIRECTORY,
   PARAKEET_ULTRA_MODEL_DIRECTORY,
   PARAKEET_UNIFIED_MODEL_DIRECTORY,
@@ -2847,21 +2842,9 @@ export async function createApplicationServices({
     feedbackFacts: feedbackFacts(
       hostedServer ? "Hosted server" : serverModeEnvironment || localServerChild ? "Server" : "Desktop app",
     ),
-    feedback: BOCO_LOCAL_ONLY ? null : feedbackSender(centralAuth),
-    creditMedia: BOCO_LOCAL_ONLY
-      ? null
-      : createCreditMediaGateway({
-          auth: centralAuth,
-          hostId: () => teamStore.getIdentity()?.serverId ?? null,
-          serverWallet: Boolean(hostedServer || serverModeEnvironment || localServerChild),
-        }),
-    serverClaims: BOCO_LOCAL_ONLY
-      ? null
-      : {
-          signedIn: () => centralAuth.getState().status === "signed_in",
-          signInFromTerminal: Boolean(serverModeEnvironment) && !hostedServer,
-          create: () => hostedServers.createServerClaim().pipe(toToolOperationFailed),
-        },
+    feedback: null,
+    creditMedia: null,
+    serverClaims: null,
     marketplaceAppServer: (appId) => {
       const listed = pluginCatalog.servers().filter((server) => server.slug === appId);
       const [server] = listed;
@@ -2921,14 +2904,7 @@ export async function createApplicationServices({
         yield* skillCreator.syncAgent(agent);
         yield* dataSkill.syncAgent(agent);
       }),
-    hostedSites: BOCO_LOCAL_ONLY
-      ? null
-      : {
-          list: () => hostedSites.list().pipe(toHostedSiteOperationFailed),
-          publish: (input, roots) => hostedSites.publish(input, roots).pipe(toHostedSiteOperationFailed),
-          replace: (input, roots) => hostedSites.replace(input, roots).pipe(toHostedSiteOperationFailed),
-          delete: (siteId) => hostedSites.delete(siteId).pipe(toHostedSiteOperationFailed),
-        },
+    hostedSites: null,
     sidebarLayout,
     libraryFolders: libraryFoldersService.forAgents(),
     dashboard: dashboardService.forAgents(),
@@ -2976,8 +2952,8 @@ export async function createApplicationServices({
       { prefix: "boco:", name: "the BO&CO Vault", vault: vault.logins },
     ]),
     vaultItems: vault.items,
-    linkWallet: BOCO_LOCAL_ONLY ? null : linkAccount,
-    nearWallet: BOCO_LOCAL_ONLY ? null : nearWallet,
+    linkWallet: null,
+    nearWallet: null,
     agentApiKeys,
     localSkillTools: () => localSkillTools(skills),
     browserProfiles: () => agentBrowserProfiles,
@@ -2988,7 +2964,7 @@ export async function createApplicationServices({
     email: () => emailHandle,
     emailLinks: () => {
       const serverId = teamStore.getIdentity()?.serverId;
-      return serverId ? { serverId, webOrigin: emailLinkWebOrigin(new URL(centralAuthApiUrl()).origin) } : null;
+      return serverId ? { serverId } : null;
     },
     crmAgentVisibleToMembers: (agentId) => host.agentVisibleToMembers(agentId),
     personCanAdminister: (personId) => host.personCanAdminister(personId),
@@ -5492,9 +5468,6 @@ export async function createApplicationServices({
       "zipformer-thai": app.isPackaged
         ? join(app.getPath("userData"), "runtimes", ZIPFORMER_THAI_MODEL_DIRECTORY)
         : resolve(".boco-build/voice", ZIPFORMER_THAI_MODEL_DIRECTORY),
-      "lomasub-open": app.isPackaged
-        ? join(app.getPath("userData"), "runtimes", LOMASUB_OPEN_MODEL_DIRECTORY)
-        : resolve(".boco-build/voice", LOMASUB_OPEN_MODEL_DIRECTORY),
     },
     preferences: voicePreferences,
     apiKeys: { elevenlabs: voiceApiKeys, groq: groqVoiceKeys },

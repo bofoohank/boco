@@ -245,28 +245,47 @@ const ServerSettings = createSimpleContext({
       setServers(await serversPort().servers.list());
     }
 
-    async function setServerPublished(published: boolean): Promise<void> {
+    async function setServerPublished(
+      published: boolean,
+    ): Promise<{ url: string; code: string; expiresAt: number } | undefined> {
       if (serverSettingsTarget()?.kind !== "local")
         throw new Error(currentText().t("server.settings.publicationLocalOnly"));
-      await setLocalServerPublished(published);
+      return setLocalServerPublished(published);
     }
 
-    async function setLocalServerPublished(published: boolean): Promise<void> {
+    async function setLocalServerPublished(
+      published: boolean,
+    ): Promise<{ url: string; code: string; expiresAt: number } | undefined> {
       const server = servers().find((candidate) => candidate.kind === "local");
       if (!server) throw new Error(currentText().t("server.settings.publicationLocalOnly"));
       const analytics = desktopAnalytics.scope();
       const action = published ? ("published" as const) : ("unpublished" as const);
+      const wasOnline = hostStatus().phase === "online";
       let operationSucceeded = false;
       try {
         if (published && !hostStatus().configured)
           setHostStatus(await serversPort().host.configure({ serverName: generatedServerName(signedInAccount()) }));
         const status = published ? await serversPort().host.start() : await serversPort().host.stop();
         if (published && status.phase !== "online") throw new Error("publish_failed");
-        analytics.track("team_action", { action, result: "succeeded", server_kind: "local" });
-        operationSucceeded = true;
+        let pairing: { url: string; code: string; expiresAt: number } | null = null;
+        if (published) {
+          try {
+            pairing = await serversPort().host.createWebPairing();
+          } catch (error) {
+            setHostStatus(wasOnline ? status : await serversPort().host.stop());
+            throw error;
+          }
+        }
         setHostStatus(status);
         setServers(await serversPort().servers.list());
         if (serverSettingsTargetId() === server.id) await refreshServerSettings(server.id);
+        analytics.track("team_action", { action, result: "succeeded", server_kind: "local" });
+        operationSucceeded = true;
+        if (pairing) {
+          const url = new URL(pairing.url);
+          url.searchParams.set("lang", currentText().locale());
+          return { ...pairing, url: url.href };
+        }
       } catch (error) {
         if (!operationSucceeded) {
           analytics.track("team_action", {

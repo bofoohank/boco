@@ -20,7 +20,6 @@ import { markStartup } from "@/features/analytics/startup-timing";
 import { AppLockOverlay, useAppLockShown } from "@/features/app-lock/components/app-lock-overlay";
 import { installAppLock } from "@/features/app-lock/model/app-lock";
 import { UpdateRequiredOverlay } from "@/features/app-update/components/update-required-overlay";
-import { DevelopmentConnectLinkHandler } from "@/features/auth/components/development-connect-link-handler";
 import { MobileSessionProvider, useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { installCarPlay, onCarPlayConnected, resetCarPlay } from "@/features/car-play/car-play-native";
 import { signedOutCarSnapshot } from "@/features/car-play/model/car-snapshot";
@@ -319,7 +318,6 @@ export default function RootLayout() {
               <BloubStageProvider>
                 <MobileSessionProvider>
                   <MobileAnalyticsLifecycle />
-                  {__DEV__ ? <DevelopmentConnectLinkHandler /> : null}
                   <AppLoadingOverlayProvider>
                     <RootNavigator />
                   </AppLoadingOverlayProvider>

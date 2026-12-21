@@ -6,7 +6,6 @@ import type { ServerAgentSetting } from "@/features/servers/components/host-sett
 import { ServerCommitCoAuthorPage } from "@/features/servers/components/server-agent-defaults-sections";
 import {
   ServerBrowsingMemoryPage,
-  ServerMediaApprovalCreditsPage,
   ServerMemoryLimitPage,
   ServerMemoryReviewPage,
   ServerPersonalityPage,
@@ -93,11 +92,6 @@ const SETTING_PAGES = {
     title: "mobile.server.settings.remoteChatContent",
     permits: (checks, serverId) => checks.canManageRemoteChatContent(serverId),
     Page: ServerRemoteChatContentPage,
-  },
-  credits: {
-    title: "mobile.settings.credits.title",
-    permits: (checks, serverId) => checks.canManageMediaApprovalCredits(serverId),
-    Page: ServerMediaApprovalCreditsPage,
   },
   commitCoAuthor: {
     title: "mobile.settings.agents.commitSection",

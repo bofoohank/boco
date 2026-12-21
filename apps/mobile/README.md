@@ -2,6 +2,8 @@
 
 Ứng dụng React Native dùng Expo SDK 58, Expo Router, TypeScript 7, Biome và Bun. Ứng dụng dùng Expo Continuous Native Generation nên thư mục native `ios/` và `android/` không được commit.
 
+Bản BO&CO Mobile mới chỉ ghép đôi bằng QR qua mạng riêng. Ứng dụng không dùng đăng nhập email, dịch vụ tài khoản OpenBot, Firebase push hoặc OTA của OpenBot. Phải tạo bản native mới để áp dụng cấu hình này; hướng dẫn phát hành OpenBot cũ ở phần sau không áp dụng cho BO&CO.
+
 ## Yêu cầu
 
 - Node.js 24 trở lên (kho ghim phiên bản 24 trong `.nvmrc`)
@@ -39,7 +41,7 @@ Lần chạy Desktop đầu có thể cần thời gian chuẩn bị hồ sơ ph
 Ở đây có **hai mã QR khác nhau**:
 
 1. **QR trong Terminal Metro:** mở dự án BO&CO trong Expo Go. Dùng camera iPhone quét QR này, rồi mở liên kết bằng Expo Go. Nếu Expo Go báo cần đăng nhập, kiểm tra Expo CLI và Expo Go dùng cùng tài khoản, sau đó nhấn **Try again**. Chờ BO&CO Mobile hiện màn hình **Quét mã QR**.
-2. **QR trong BO&CO Desktop:** cấp phiên kết nối local cho điện thoại. Trên Desktop mở **Cài đặt → Kết nối di động → Thêm điện thoại → Có, kết nối**. Mã này dùng một lần và hết hạn sau 5 phút; khi hết hạn, nhấn **Mã mới**. Trong **BO&CO Mobile**, nhấn **Quét mã QR** và quét QR trên Desktop. Cho phép camera nếu iOS hỏi.
+2. **QR trong BO&CO Desktop:** cấp phiên kết nối local cho điện thoại. Trên Desktop mở **Cài đặt → Kết nối di động → Thêm điện thoại → Có, kết nối**. Mã này dùng một lần và hết hạn sau 5 phút; khi hết hạn, nhấn **Mã mới**. Mở **BO&CO Mobile** và quét QR trên Desktop. Cho phép camera nếu iOS hỏi.
 
 Chờ iPhone hiện danh sách chat và Desktop liệt kê **BO&CO Mobile** trong **Kết nối di động**. QR trong Terminal không ghép đôi với Desktop; QR trong Desktop không mở dự án Expo Go. Chức năng **Thêm máy chủ → Quét** trên iPhone quét mã lời mời máy chủ, không quét QR Mobile Connect.
 
@@ -798,8 +800,7 @@ conversation settings and GPT live voice.
   SHA-256: Parakeet v3, Parakeet Ultra (the sherpa-onnx int8 conversion
   `tpmaerk/parakeet-ultra-sherpa-onnx-int8` of `moondream/parakeet-ultra`, loaded like Parakeet v3),
   Parakeet Unified, Qwen3-ASR, Whisper large-v3 turbo, Zipformer Thai (the int8 icefall GigaSpeech2
-  files, `loadZipformerRecognizer`), Lomasub-open (the int8 files of `lomasub/lomasub-open-onnx`,
-  saved under the Whisper turbo file names and loaded with `loadWhisperRecognizer`) and SenseVoice
+  files, `loadZipformerRecognizer`) and SenseVoice
   Small (`loadSenseVoiceRecognizer`, automatic language, digits for numbers).
 - Settings > Voice shows no settings of one model. Supertonic 3 (voice and Listen) and the phone
   recognizer (its language) have a Set up link on the model page when they are ready, which opens
@@ -1259,10 +1260,8 @@ One-time setup:
    Play Console under **Test and release → Testing → Internal testing**. Until the app has a
    published release, Play accepts only draft releases: dispatch with `release_status` set to `draft`
    and roll out the release in Play Console.
-7. Commit `apps/mobile/google-services.json`, the Firebase file of the Android app
-   `run.boco.mobile`. `app.config.js` adds it when it exists. Without it the build has no Firebase,
-   and Android gets no notifications. The file has public identifiers only. The account service has
-   the key that sends (`FCM_SERVICE_ACCOUNT` in [the account service](../auth-api/README.md)).
+7. BO&CO local mode has no Firebase file or remote push registration. Do not restore the old
+   `apps/mobile/google-services.json` file when building BO&CO Mobile.
 
 After this workflow is merged into `main`, run from the repository root:
 

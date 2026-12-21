@@ -1,4 +1,4 @@
-import { createOpenBotEmailUrl, createWebAppEmailUrl } from "@openbot/contracts/email-links";
+import { createBocoEmailUrl } from "@openbot/contracts/email-links";
 import {
   EMAIL_EMPTY_TEMPLATE_LIBRARY,
   EMAIL_LIMITS,
@@ -33,7 +33,6 @@ import {
   accountById,
   EMAIL_ERROR_KEYS,
   type EmailData,
-  type EmailLinkForm,
   type EmailListItem,
   type EmailModel,
   type EmailPlace,
@@ -1374,7 +1373,7 @@ export function createEmailController(
     );
   }
 
-  async function copyLink(target: EmailListItem, form: EmailLinkForm): Promise<void> {
+  async function copyLink(target: EmailListItem): Promise<void> {
     const destination = linkTarget();
     const ref = target.refs.at(-1);
     if (!destination || !ref) return;
@@ -1386,9 +1385,7 @@ export function createEmailController(
         return;
       }
       const link = { serverId: destination.serverId, accountId: target.accountId, messageId };
-      await destination.copy(
-        form === "app" ? createOpenBotEmailUrl(link) : createWebAppEmailUrl(link, destination.webOrigin),
-      );
+      await destination.copy(createBocoEmailUrl(link));
       if (!disposed) toast.success(t("email.link.copied"));
     } catch (error) {
       if (!disposed) toast.error(errorMessage(error, t("email.link.copyFailed")));
@@ -1994,8 +1991,8 @@ export function createEmailController(
     get canLink() {
       return features().links && linkTarget() !== null;
     },
-    copyLink(target, form) {
-      void copyLink(target, form);
+    copyLink(target) {
+      void copyLink(target);
     },
     openLink,
   };

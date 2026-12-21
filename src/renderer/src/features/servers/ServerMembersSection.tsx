@@ -116,7 +116,7 @@ export function createServerMembersSection(
       email: "",
       emailError: null,
       link: "",
-      mode: "email",
+      mode: props.privateNetworkWeb ? "link" : "email",
       result: null,
       showQr: false,
       role: "member",
@@ -125,6 +125,7 @@ export function createServerMembersSection(
     offerRemoteDesktopSetup: false,
   });
   const [now, setNow] = createSignal(Date.now());
+  const [webPairing, setWebPairing] = createSignal<{ url: string; code: string; expiresAt: number } | null>(null);
   const [licenseStep, setLicenseStep] = createSignal<{ license: License; used: number; error: string | null } | null>(
     null,
   );
@@ -323,10 +324,14 @@ export function createServerMembersSection(
     const serverId = props.server.id;
     if (value && local() && !configured() && !(await options.saveIdentityDraft())) return;
     if (props.server.id !== serverId) return;
-    const succeeded = await run("publish", () => props.onSetPublished(value));
+    let pairing: { url: string; code: string; expiresAt: number } | undefined;
+    const succeeded = await run("publish", async () => {
+      pairing = await props.onSetPublished(value);
+    });
     if (!succeeded || props.server.id !== serverId) return;
+    setWebPairing(value ? (pairing ?? null) : null);
     setPanels((state) => {
-      state.offerRemoteDesktopSetup = value && local() && props.platform === "darwin";
+      state.offerRemoteDesktopSetup = false;
     });
   }
 
@@ -344,9 +349,11 @@ export function createServerMembersSection(
   }
 
   function resetForServer(): void {
+    setWebPairing(null);
     setPanels((state) => {
       state.offerRemoteDesktopSetup = false;
       state.invite.result = null;
+      state.invite.mode = props.privateNetworkWeb ? "link" : "email";
       state.invite.showQr = false;
       state.members.search = "";
       state.members.roleChange = null;
@@ -356,6 +363,11 @@ export function createServerMembersSection(
   }
 
   function startEmailInvite(): void {
+    if (props.privateNetworkWeb) {
+      if (panels.invite.mode !== "link") inviteTabsProps.onChange("link");
+      requestAnimationFrame(() => inviteLinkInput?.focus({ preventScroll: true }));
+      return;
+    }
     if (panels.invite.mode !== "email") inviteTabsProps.onChange("email");
     requestAnimationFrame(() => {
       inviteEmailInput?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
@@ -383,7 +395,7 @@ export function createServerMembersSection(
     return (
       <>
         {accessSection()}
-        <Show when={canManage()}>{inviteComposer()}</Show>
+        <Show when={canManage() && !props.privateNetworkWeb}>{inviteComposer()}</Show>
         <Show when={configured()}>
           <SettingsSection
             class="server-settings-members-section"
@@ -437,7 +449,7 @@ export function createServerMembersSection(
             </ItemGroup>
           </SettingsSection>
         </Show>
-        <Show when={canManage()}>{pendingInvites()}</Show>
+        <Show when={canManage() && (!props.privateNetworkWeb || activeInvites().length > 0)}>{pendingInvites()}</Show>
       </>
     );
   }
@@ -457,6 +469,30 @@ export function createServerMembersSection(
               description={accessDescription()}
             />
           </ItemGroup>
+          <Show when={local() && published()}>
+            <Button variant="outline" disabled={Boolean(busy())} onClick={() => void setPublished(true)}>
+              {t("server.localWeb.newCode")}
+            </Button>
+          </Show>
+          <Show when={props.privateNetworkWeb && props.onCreateWebPairing && canManage()}>
+            <Button
+              variant="outline"
+              disabled={Boolean(busy())}
+              onClick={() =>
+                void run("invite", async () => {
+                  const pairing = await props.onCreateWebPairing?.();
+                  if (pairing) setWebPairing(pairing);
+                })
+              }
+            >
+              {t("server.localWeb.newCode")}
+            </Button>
+          </Show>
+          <Show when={props.privateNetworkWeb && props.onDisconnectLocalWeb}>
+            <Button variant="outline" disabled={Boolean(busy())} onClick={() => void props.onDisconnectLocalWeb?.()}>
+              {t("server.localWeb.signOut")}
+            </Button>
+          </Show>
         </SettingsSection>
         <Show when={panels.offerRemoteDesktopSetup}>
           <ItemGroup class="settings-modal-card">
@@ -495,7 +531,9 @@ export function createServerMembersSection(
           description={t("server.invite.description")}
           actions={
             <SlidingTabs.List aria-label={t("server.invite.method")}>
-              <SlidingTabs.Trigger value="email">{t("server.invite.email")}</SlidingTabs.Trigger>
+              <Show when={!props.privateNetworkWeb}>
+                <SlidingTabs.Trigger value="email">{t("server.invite.email")}</SlidingTabs.Trigger>
+              </Show>
               <SlidingTabs.Trigger value="link">{t("server.invite.link")}</SlidingTabs.Trigger>
               <Show when={permanentSupported()}>
                 <SlidingTabs.Trigger value="perma">{t("server.invite.permaLink")}</SlidingTabs.Trigger>
@@ -845,6 +883,36 @@ export function createServerMembersSection(
   function ConfirmDialogs() {
     return (
       <>
+        <Show when={webPairing()}>
+          {(pairing) => (
+            <ConfirmDialog
+              open
+              tone="default"
+              hideCancel
+              title={t("server.settings.webPairing.title")}
+              description={
+                <div class="server-settings-web-pairing">
+                  <p>{t("server.settings.webPairing.description")}</p>
+                  <div class="server-settings-web-pairing-value">
+                    <code>{pairing().url}</code>
+                    <CopyButton value={pairing().url} />
+                  </div>
+                  <div class="server-settings-web-pairing-value">
+                    <code>{pairing().code}</code>
+                    <CopyButton value={pairing().code} />
+                  </div>
+                </div>
+              }
+              confirmLabel={t("common.done")}
+              onCancel={() => {
+                setWebPairing(null);
+              }}
+              onConfirm={() => {
+                setWebPairing(null);
+              }}
+            />
+          )}
+        </Show>
         <RemoveDialog />
         <RoleDialog />
         <RevokeInviteDialog />

@@ -45,8 +45,6 @@ export type EmailFilter = (typeof EMAIL_FILTERS)[number];
 
 export type EmailListItem = EmailThreadSummary & { key: string };
 
-export type EmailLinkForm = "web" | "app";
-
 export type EmailSenderMatch = { address: string } | { domain: string };
 
 export function emailSenderMatch(input: string): EmailSenderMatch | null {
@@ -162,7 +160,7 @@ export interface EmailModel {
   discardFiles(ids: readonly string[]): void;
   openUrl(url: string): void;
   readonly canLink: boolean;
-  copyLink(item: EmailListItem, form: EmailLinkForm): void;
+  copyLink(item: EmailListItem): void;
 }
 
 export const EMAIL_KEYS = {

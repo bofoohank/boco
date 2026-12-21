@@ -88,6 +88,24 @@
   gap: var(--openbot-space-6);
 }
 
+.server-settings-web-pairing {
+  display: grid;
+  gap: var(--openbot-space-3);
+}
+
+.server-settings-web-pairing-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--openbot-space-3);
+  min-width: 0;
+}
+
+.server-settings-web-pairing-value code {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .server-settings-readonly-value {
   min-width: 180px;
   max-width: 300px;

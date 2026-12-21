@@ -10,7 +10,6 @@ import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { confirmOwner } from "@/features/app-lock/model/app-lock";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { ServerUnavailableView } from "@/features/servers/components/server-unavailable-view";
-import { useOwnerHostedServerIds } from "@/features/servers/model/server-settings-access";
 import { useServerUnavailableCause } from "@/features/servers/model/server-unavailable-cause";
 import { useLockedMutation } from "@/features/servers/model/use-locked-action";
 import {
@@ -38,10 +37,8 @@ export function ServerOwnerTransferScreen() {
   const { serverId } = useLocalSearchParams<{ serverId: string }>();
   const { servers, canTransferOwnership } = useMobileWorkspace();
   const server = servers.find((candidate) => candidate.id === serverId);
-  const hostedServerIds = useOwnerHostedServerIds(server);
   const unavailable = useServerUnavailableCause(serverId, (checks) => checks.canTransferOwnership(serverId), "owner");
-  const hosted = server?.hosted === true || Boolean(server && hostedServerIds?.has(server.id));
-  if (server && !hosted && unavailable)
+  if (server && unavailable)
     return (
       <SettingsContent>
         <ServerUnavailableView serverId={server.id} cause={unavailable} />
@@ -49,11 +46,9 @@ export function ServerOwnerTransferScreen() {
     );
   const note = !server
     ? "mobile.server.unavailable"
-    : hosted
-      ? "mobile.server.ownerTransfer.hosted"
-      : canTransferOwnership(server.id)
-        ? null
-        : "mobile.server.ownerTransfer.unavailable";
+    : canTransferOwnership(server.id)
+      ? null
+      : "mobile.server.ownerTransfer.unavailable";
   if (!server || note)
     return (
       <SettingsContent>

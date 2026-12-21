@@ -298,7 +298,6 @@ export const messages = {
   "email.connect.taken": "{address} đã được kết nối.",
   "email.connect.connected": "Đã kết nối {address}",
   "email.action.copyLink": "Sao chép liên kết",
-  "email.action.copyAppLink": "Sao chép liên kết ứng dụng",
   "email.link.copied": "Liên kết đã được sao chép",
   "email.link.copyFailed": "Liên kết không thể được sao chép.",
   "email.link.unavailable": "Email này không có message ID, vì vậy không thể có liên kết.",

@@ -145,6 +145,9 @@ export interface ServerSettingsModalProps {
   open: boolean;
   platform: "darwin" | "win32" | "linux";
   remoteDesktopSupported?: boolean;
+  privateNetworkWeb?: boolean;
+  onCreateWebPairing?: (() => Promise<{ url: string; code: string; expiresAt: number }>) | undefined;
+  onDisconnectLocalWeb?: (() => Promise<void>) | undefined;
   server: ServerSummary;
   hostStatus?: HostStatus | null;
   members: TeamPresenceMember[];
@@ -155,7 +158,7 @@ export interface ServerSettingsModalProps {
   onRetry: () => Promise<void>;
   onSaveIdentity: (input: { serverName: string; logo?: AvatarImageInput | null }) => Promise<void>;
   onSaveAppearance?: ((appearance: ServerAppearance | null) => Promise<void>) | undefined;
-  onSetPublished: (published: boolean) => Promise<void>;
+  onSetPublished: (published: boolean) => Promise<{ url: string; code: string; expiresAt: number } | undefined>;
   onRotateHostKey?: (() => Promise<void>) | undefined;
   onCreateInvite: (input: { role: "admin" | "member"; email?: string; permanent?: boolean }) => Promise<InviteSummary>;
   license?: Pick<LicenseCalls, "getState" | "setUsers" | "changePlan"> | undefined;

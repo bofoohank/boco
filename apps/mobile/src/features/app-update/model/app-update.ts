@@ -15,6 +15,7 @@ import { useMobileSession } from "@/features/auth/context/mobile-session-context
 import { storedFields } from "@/features/settings/model/stored-fields";
 import { supportLog } from "@/features/support/model/support-log";
 import { reloadAppOnce } from "@/shared/lib/app-reload";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { devLatestAppVersion } from "@/shared/lib/dev-feature-overrides";
 import { currentAppVersion, useLatestAppVersion, useMobileFeaturesRefresh } from "@/shared/lib/mobile-features";
 import { isIOS } from "@/shared/lib/platform";
@@ -26,9 +27,9 @@ export type AppUpdate =
 const IOS_STORE_URL = "itms-apps://apps.apple.com/app/id6807024266";
 const IOS_STORE_WEB_URL = "https://apps.apple.com/app/id6807024266";
 const ANDROID_STORE_URL = "market://details?id=run.boco.mobile";
-const ANDROID_STORE_WEB_URL = "https://openbot.run/download/android";
+const ANDROID_STORE_WEB_URL = "https://github.com/bofoohank/boco/releases";
 
-export const MOBILE_CHANGELOG_URL = "https://openbot.run/changelog?platform=mobile";
+export const MOBILE_CHANGELOG_URL = "https://github.com/bofoohank/boco/releases";
 const NOTES_TIMEOUT_MS = 10_000;
 const NOTES_STALE_MS = 10 * 60_000;
 
@@ -40,6 +41,7 @@ let lastUpdateCheck = Date.now();
 let updateCheckRuns = false;
 
 async function checkForDownloadableUpdate(): Promise<void> {
+  if (BOCO_LOCAL_ONLY) return;
   if (__DEV__ || !Updates.isEnabled || updateCheckRuns) return;
   if (Date.now() - lastUpdateCheck < UPDATE_CHECK_INTERVAL_MS) return;
   lastUpdateCheck = Date.now();
@@ -124,6 +126,7 @@ export async function rememberShownOtaNotes(updateId: string, version: string): 
 let rollbackFetched = false;
 
 async function fetchRollback(): Promise<void> {
+  if (BOCO_LOCAL_ONLY) return;
   if (__DEV__ || !Updates.isEnabled || Updates.isEmbeddedLaunch || rollbackFetched) return;
   rollbackFetched = true;
   try {
@@ -165,7 +168,7 @@ export function useAppUpdate(): AppUpdate | null {
   }, [rollbackWaits]);
   useMobileFeaturesRefresh(apiUrl, { onAppActive: true });
 
-  if (dismissed === undefined) return null;
+  if (BOCO_LOCAL_ONLY || dismissed === undefined) return null;
   const current = currentAppVersion();
   const update: AppUpdate | null =
     isUpdatePending && downloadedUpdate
@@ -189,6 +192,7 @@ export async function installAppUpdate(update: AppUpdate, reloadColor: string): 
 }
 
 export async function openStorePage({ review = false }: { review?: boolean } = {}): Promise<void> {
+  if (BOCO_LOCAL_ONLY) return;
   const query = review && isIOS ? "?action=write-review" : "";
   const [url, webUrl] = isIOS ? [IOS_STORE_URL, IOS_STORE_WEB_URL] : [ANDROID_STORE_URL, ANDROID_STORE_WEB_URL];
   await Linking.openURL(`${url}${query}`).catch(() => Linking.openURL(`${webUrl}${query}`));
@@ -220,7 +224,7 @@ export function useAppUpdateNotes(enabled: boolean) {
   const after = devLatestAppVersion() ? null : currentAppVersion();
   return useQuery<MobileReleaseNotes[]>({
     queryKey: ["app-update-notes", apiUrl, after],
-    enabled: enabled && apiUrl !== null,
+    enabled: !BOCO_LOCAL_ONLY && enabled && apiUrl !== null,
     retry: false,
     staleTime: NOTES_STALE_MS,
     queryFn: ({ signal }) => fetchReleaseNotes(apiUrl ?? "", after, signal),
@@ -248,7 +252,7 @@ export function useOtaUpdateNotes(enabled: boolean) {
   }, []);
   return useQuery<MobileReleaseNotes[]>({
     queryKey: ["ota-update-notes", apiUrl, base, seen],
-    enabled: enabled && apiUrl !== null && base !== null && seen !== undefined,
+    enabled: !BOCO_LOCAL_ONLY && enabled && apiUrl !== null && base !== null && seen !== undefined,
     retry: false,
     staleTime: NOTES_STALE_MS,
     queryFn: async ({ signal }) => {

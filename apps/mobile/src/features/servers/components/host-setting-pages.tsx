@@ -20,7 +20,6 @@ export type ServerAgentSetting =
   | "skillLearning"
   | "browsingMemory"
   | "remoteChatContent"
-  | "credits"
   | "commitCoAuthor"
   | "backgroundProcesses";
 

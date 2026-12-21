@@ -7,7 +7,6 @@ import { Keyboard, View } from "react-native";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { ServerAvatar } from "@/features/servers/components/server-avatar";
 import { ServerStatusLabel } from "@/features/servers/components/server-status-label";
-import { useOwnerHostedServerIds } from "@/features/servers/model/server-settings-access";
 import { useLockedAction } from "@/features/servers/model/use-locked-action";
 import { useServerUpdate } from "@/features/servers/model/use-server-update";
 import {
@@ -54,12 +53,11 @@ export function ServerSettingsScreen() {
 }
 
 function ServerSettingsHome({ server }: { server: MobileServer }) {
-  const hostedServerIds = useOwnerHostedServerIds(server);
   const otherVisible = useMobileWorkspaceSelector((workspace) =>
     workspace.servers.some((item) => item.id !== server.id && !item.hidden),
   );
   const localKind = useMobileWorkspaceSelector((workspace) => workspace.localServerKind(server.id));
-  const exit = serverExit(server, localKind, hostedServerIds);
+  const exit = serverExit(server, localKind);
   const keyShown = useServerKeyRowShown(server.id);
   useServerListReload();
   return (
@@ -69,7 +67,7 @@ function ServerSettingsHome({ server }: { server: MobileServer }) {
       <ServerPeopleSection server={server} />
       <ServerAiSection serverId={server.id} />
       <ServerDataSections serverId={server.id} />
-      <ServerConnectionSection server={server} hostedServerIds={hostedServerIds}>
+      <ServerConnectionSection server={server}>
         {server.hidden === true || otherVisible ? <ServerVisibilityRow server={server} /> : null}
         {server.keyChangedAt === undefined ? null : <ServerKeyChangedRow keyChangedAt={server.keyChangedAt} />}
         {keyShown ? <ServerKeyRow server={server} /> : null}
@@ -101,16 +99,15 @@ function ServerStatusLine({ server }: { server: MobileServer }) {
   );
 }
 
-type ServerExit = "leave" | "delete" | "remove";
+type ServerExit = "leave" | "delete";
 
 function serverExit(
   server: MobileServer,
   localKind: ReturnType<MobileWorkspaceContextValue["localServerKind"]>,
-  hostedServerIds: ReadonlySet<string> | null,
 ): ServerExit | null {
   if (server.role !== "owner") return "leave";
   if (localKind === "onComputer") return "delete";
-  return hostedServerIds && !hostedServerIds.has(server.id) ? "remove" : null;
+  return null;
 }
 
 function ServerVisibilityRow({ server }: { server: MobileServer }) {
@@ -157,21 +154,14 @@ const SERVER_EXIT = {
     label: "mobile.server.settings.delete",
     failure: "mobile.server.drawer.deleteFailed",
   },
-  remove: {
-    icon: Trash2,
-    title: "mobile.server.settings.removeTitle",
-    body: "mobile.server.settings.removeBody",
-    label: "mobile.server.settings.remove",
-    failure: "mobile.server.drawer.removeFailed",
-  },
 } as const;
 
 function ServerExitRow({ server, exit }: { server: MobileServer; exit: ServerExit }) {
   const { t } = useText();
-  const { leaveServer, removeServer, deleteLocalServer } = useMobileWorkspaceActions();
+  const { leaveServer, deleteLocalServer } = useMobileWorkspaceActions();
   const { busy, perform } = useLockedAction();
   const text = SERVER_EXIT[exit];
-  const run = { leave: leaveServer, delete: deleteLocalServer, remove: removeServer }[exit];
+  const run = { leave: leaveServer, delete: deleteLocalServer }[exit];
   return (
     <SettingsRow
       leading={<RowIcon icon={text.icon} tone="danger" />}

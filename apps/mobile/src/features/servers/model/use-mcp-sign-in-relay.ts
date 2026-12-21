@@ -17,6 +17,7 @@ import {
 import { relayPage } from "@/features/servers/model/provider-admin";
 import { useRelayStatusRetry } from "@/features/servers/model/use-relay-status-retry";
 import { useMobileWorkspaceActions } from "@/features/workspace/context/mobile-workspace-context";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { useText } from "@/shared/lib/text";
 
 const RELAY_POLL_MS = 1_000;
@@ -123,6 +124,7 @@ export function useMcpSignInRelay(serverId: string) {
   }
 
   async function signIn(config: McpServerConfig, followUp = false): Promise<void> {
+    if (BOCO_LOCAL_ONLY) throw new Error(t("mobile.auth.error.localOnly"));
     setError(null);
     const relay = mcpSignInRelay(serverId);
     const flowId = await relay.start(config);

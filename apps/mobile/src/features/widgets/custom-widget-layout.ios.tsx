@@ -129,7 +129,7 @@ function customWidgetLayout(
       detail ? line(detail, "footnote", secondary, { lines: small ? 3 : 2, key: "detail" }) : null,
     ]);
 
-  if (!props?.kind) return root("openbot://widget", neutral, []);
+  if (!props?.kind) return root("boco://widget", neutral, []);
   if (props.notice)
     return notice(
       props.homeUrl,
@@ -730,8 +730,8 @@ const PREVIEW_PROPS: CustomWidgetProps = {
   status: "ready",
   preview: true,
   dir: "",
-  homeUrl: "openbot://widget",
-  settingsUrl: "openbot://widget/custom-widgets",
+  homeUrl: "boco://widget",
+  settingsUrl: "boco://widget/custom-widgets",
   updatedLabel: "",
   empty: { title: "", detail: "" },
   gone: { title: "", detail: "" },
@@ -760,7 +760,7 @@ const PREVIEW_PROPS: CustomWidgetProps = {
       at: 0,
       created: 0,
       updated: "",
-      url: "openbot://widget",
+      url: "boco://widget",
       refreshUrl: "",
       design: null,
     },

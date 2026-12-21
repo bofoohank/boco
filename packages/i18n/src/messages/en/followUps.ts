@@ -13,7 +13,7 @@ export const messages = defineMessages("followUps", {
   "followUps.topics": "Choose what your agents follow up on across your servers.",
   "followUps.silent": "Your agents save follow-ups without sending alerts.",
   "followUps.howReviews":
-    "On each selected server, your agent’s model provider reviews short excerpts from your messages. These checks can use your plan or credits.",
+    "On each selected server, your agent’s model reviews short excerpts from your messages. A third-party model API may charge for these checks.",
   "followUps.intro": "Your agents can message you first with a question, an update or a draft.",
   "followUps.focus": "Priorities",
   "followUps.example": "For example, help me keep promises to customers.",
@@ -31,7 +31,7 @@ export const messages = defineMessages("followUps", {
   "followUps.review": "Review recent messages",
   "followUps.reviewing": "Checking your messages…",
   "followUps.use":
-    "The model provider for each agent receives excerpts and priorities. Each server can use your plan or credits for up to 12 reviews a day. BO&CO never sends drafts.",
+    "Each agent’s model receives message excerpts and priorities. Each server runs up to 12 reviews a day. A third-party model API may charge for them; a locally hosted model has no API fee. BO&CO never sends drafts.",
   "followUps.paused": "Checks and alerts are paused.",
   "followUps.email": "Check new mail for replies I owe",
   "followUps.mailDetail": "BO&CO checks Sent and sends new mail excerpts to the model for {agent}.",

@@ -76,7 +76,7 @@ function customWidgetLayout(props: CustomWidgetProps, environment: WidgetEnviron
   const notice = (url: string, title: string, detail: string) =>
     root(url, neutral, [text(title, 15, primary, 3, true), gap(6), short ? null : text(detail, 13, secondary, 4)], []);
 
-  if (!props?.kind) return root("openbot://widget", neutral, [], []);
+  if (!props?.kind) return root("boco://widget", neutral, [], []);
   if (props.notice) return notice(props.homeUrl, props.notice.title, props.notice.detail);
   if (props.preview) return root(props.homeUrl, dark ? "#3C364E" : "#EAE6F7", [], []);
   const card = props.widgets.find((widget) => widget.key === props.chosen);
@@ -495,8 +495,8 @@ const PREVIEW_PROPS: CustomWidgetProps = {
   status: "ready",
   preview: true,
   dir: "",
-  homeUrl: "openbot://widget",
-  settingsUrl: "openbot://widget/custom-widgets",
+  homeUrl: "boco://widget",
+  settingsUrl: "boco://widget/custom-widgets",
   updatedLabel: "",
   empty: { title: "", detail: "" },
   gone: { title: "", detail: "" },

@@ -1,8 +1,8 @@
 # Quyền riêng tư của BO&CO
 
-BO&CO đang được phát triển từ OpenBot `v0.90.0`. Bản desktop chạy với danh tính local, không dùng email đăng nhập hoặc dịch vụ tài khoản OpenBot. Workspace, cuộc trò chuyện, tệp đính kèm và dữ liệu trình duyệt nằm trên máy chạy ứng dụng. Web và mobile chưa được chuyển sang chế độ local.
+BO&CO đang được phát triển từ OpenBot. Bản desktop chạy với danh tính local, không dùng email đăng nhập hoặc dịch vụ tài khoản OpenBot. Bản mobile ghép đôi với desktop bằng QR qua mạng riêng, không dùng đăng nhập email, dịch vụ tài khoản OpenBot, Firebase push hoặc OTA của OpenBot. Trang chat web local kết nối trực tiếp với desktop trong mạng riêng bằng URL có khóa ngẫu nhiên và mã 6 số dùng một lần. Trình duyệt lưu phiên truy cập trong `localStorage` cho đến khi ngắt kết nối hoặc phiên bị thu hồi. Trang web được tải qua HTTP trong mạng riêng, nên một thiết bị có khả năng can thiệp vào lưu lượng mạng có thể thay đổi mã của trang; chỉ dùng trên mạng tin cậy. Web client cũ tại `openbot.run/app` vẫn là mã tham khảo và chưa được chuyển sang chế độ local. Workspace, cuộc trò chuyện, tệp đính kèm và dữ liệu trình duyệt nằm trên máy chạy ứng dụng.
 
-Bản desktop tắt credit, máy chủ từ xa, Mobile Connect, ví NEAR, báo cáo gửi qua tài khoản và các luồng đăng nhập Google cần dịch vụ OpenBot. Tích hợp MCP hỗ trợ OAuth qua callback local vẫn có thể đăng nhập trực tiếp với dịch vụ đó. Khi bạn dùng provider, plugin hoặc duyệt web, dữ liệu cần cho yêu cầu có thể đi qua mạng tới dịch vụ tương ứng. Phần tiếng Anh bên dưới mô tả mã nguồn OpenBot còn giữ để tương thích; nó chưa mô tả chính xác mọi luồng desktop BO&CO hiện tại.
+Bản desktop tắt credit, máy chủ từ xa, ví NEAR, báo cáo gửi qua tài khoản và các luồng đăng nhập Google cần dịch vụ OpenBot. Mobile Connect dùng kết nối trực tiếp qua mạng riêng. Tích hợp MCP hỗ trợ OAuth qua callback local vẫn có thể đăng nhập trực tiếp với dịch vụ đó. Khi bạn dùng provider, plugin hoặc duyệt web, dữ liệu cần cho yêu cầu có thể đi qua mạng tới dịch vụ tương ứng. Phần tiếng Anh bên dưới mô tả mã nguồn OpenBot còn giữ để tương thích; nó chưa mô tả chính xác mọi luồng desktop BO&CO hiện tại.
 
 **Đường dẫn dữ liệu của BO&CO khác bản OpenBot trong phần tham khảo bên dưới:** dữ liệu ứng dụng ở `~/Library/Application Support/BoCo` trên macOS, `%APPDATA%\BoCo` trên Windows và `~/.config/BoCo` trên Linux; workspace tác nhân ở `~/BoCo`. Cơ sở dữ liệu mới là `boco.db`. BO&CO không đọc hoặc xóa `openbot.db` cũ khi tạo cơ sở dữ liệu mới.
 
@@ -10,7 +10,7 @@ Bản desktop tắt credit, máy chủ từ xa, Mobile Connect, ví NEAR, báo c
 
 # Privacy
 
-The text below is the upstream OpenBot implementation reference. BO&CO desktop now uses a local identity and disables OpenBot account, credit, remote server, NEAR wallet, and account mediated sign-in paths. Web and mobile have not moved to local mode. BO&CO desktop data is in `~/Library/Application Support/BoCo` on macOS, `%APPDATA%\BoCo` on Windows, and `~/.config/BoCo` on Linux. Agent workspaces are in `~/BoCo`. New BO&CO databases use `boco.db`; the app leaves an old `openbot.db` untouched.
+The text below is the upstream OpenBot implementation reference. BO&CO desktop uses a local identity. BO&CO mobile connects by private-network QR pairing without OpenBot account sign-in, Firebase push, or OpenBot OTA. The web client has not moved to local mode. BO&CO desktop data is in `~/Library/Application Support/BoCo` on macOS, `%APPDATA%\BoCo` on Windows, and `~/.config/BoCo` on Linux. Agent workspaces are in `~/BoCo`. New BO&CO databases use `boco.db`; the app leaves an old `openbot.db` untouched.
 
 OpenBot is local-first, but it is not offline-only. Agent workspaces, conversations, attachments,
 browser data, and team data stay on the computer that runs OpenBot. The one exception is the
@@ -1087,9 +1087,9 @@ recognizer chosen under **Speech recognition** in **Settings → Voice**:
   `huggingface.co`, checks the SHA-256 of each file, and keeps it in the app's storage outside the
   device backup until you remove it. The request carries no user data. The audio and the recognized
   text stay on the phone.
-- Parakeet Ultra, Whisper large-v3 turbo, Zipformer Thai, Lomasub-open and SenseVoice Small. When
+- Parakeet Ultra, Whisper large-v3 turbo, Zipformer Thai and SenseVoice Small. When
   you press Download, the phone downloads the pinned files of that model from `huggingface.co`
-  (Parakeet Ultra from a community conversion of Moondream's model, Whisper and Lomasub-open with the
+  (Parakeet Ultra from a community conversion of Moondream's model, Whisper with the
   same files as desktop), checks
   the SHA-256 of each file, and keeps them in the app's storage outside the device backup until you
   remove them. The request carries no user data. The audio and the recognized text stay on the phone.
@@ -1924,7 +1924,7 @@ Network traffic can also occur when:
   data;
 - the user dictates or starts a voice conversation for the first time, or presses Download in **Settings →
   Voice**. OpenBot downloads the speech model that it pins, Parakeet TDT, Parakeet Unified EN,
-  Underdog Bark 3.0 Plus, Whisper turbo, Cohere Transcribe or Lomasub-open, from `huggingface.co`, checks its size and SHA-256, and keeps it in `runtimes` in
+  Underdog Bark 3.0 Plus, Whisper turbo or Cohere Transcribe, from `huggingface.co`, checks its size and SHA-256, and keeps it in `runtimes` in
   the application data folder. The request carries no user data. Dictation audio from these models
   stays on the computer, and the chosen model and language are saved in `voice-preference.json` in
   the same folder;

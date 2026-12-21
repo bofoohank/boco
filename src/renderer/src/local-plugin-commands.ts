@@ -1,5 +1,4 @@
 import { createSignal } from "solid-js";
-import { skillsPort } from "./skills-port";
 
 const [pluginSlashCommands, setPluginSlashCommands] = createSignal<readonly { command: string; description: string }[]>(
   [],
@@ -8,7 +7,12 @@ const [pluginSlashCommands, setPluginSlashCommands] = createSignal<readonly { co
 export { pluginSlashCommands };
 
 export async function refreshPluginSlashCommands(): Promise<void> {
-  const plugins = await skillsPort().localPlugins.list();
+  const source = window.openbot?.localPlugins;
+  if (!source) {
+    setPluginSlashCommands([]);
+    return;
+  }
+  const plugins = await source.list();
   setPluginSlashCommands(
     plugins
       .filter((plugin) => plugin.installed)

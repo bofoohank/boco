@@ -13,7 +13,7 @@ export const messages = defineMessages("followUps", {
   "followUps.topics": "Chọn việc để tác nhân theo dõi trên các máy chủ của bạn.",
   "followUps.silent": "Tác nhân lưu việc theo dõi mà không gửi thông báo.",
   "followUps.howReviews":
-    "Trên mỗi máy chủ được chọn, nhà cung cấp model của tác nhân xem các đoạn ngắn từ tin nhắn của bạn. Việc kiểm tra này có thể dùng gói dịch vụ hoặc credit của bạn.",
+    "Trên mỗi máy chủ được chọn, model của tác nhân xem các đoạn ngắn từ tin nhắn của bạn. Nếu dùng API model bên thứ ba, nhà cung cấp đó có thể tính phí cho việc kiểm tra.",
   "followUps.intro": "Tác nhân có thể chủ động gửi câu hỏi, cập nhật hoặc bản nháp cho bạn.",
   "followUps.focus": "Ưu tiên",
   "followUps.example": "Ví dụ: giúp tôi giữ lời hứa với khách hàng.",
@@ -31,7 +31,7 @@ export const messages = defineMessages("followUps", {
   "followUps.review": "Xem tin nhắn gần đây",
   "followUps.reviewing": "Đang kiểm tra tin nhắn…",
   "followUps.use":
-    "Nhà cung cấp model của mỗi tác nhân nhận các đoạn tin nhắn và mục ưu tiên. Mỗi máy chủ có thể dùng gói dịch vụ hoặc credit của bạn cho tối đa 12 lần xem mỗi ngày. BO&CO không gửi bản nháp.",
+    "Model của mỗi tác nhân nhận các đoạn tin nhắn và mục ưu tiên. Mỗi máy chủ xem tối đa 12 lần mỗi ngày. API model bên thứ ba có thể tính phí; model chạy cục bộ không phát sinh phí API. BO&CO không gửi bản nháp.",
   "followUps.paused": "Việc kiểm tra và thông báo đã tạm dừng.",
   "followUps.email": "Kiểm tra email mới cần tôi trả lời",
   "followUps.mailDetail": "BO&CO kiểm tra thư Đã gửi và chuyển đoạn email mới cho model của {agent}.",

@@ -24,7 +24,7 @@ export const messages = {
   "onboarding.setup.localRouteDetail": "Chạy {providers} cục bộ. Giữ toàn bộ dữ liệu BO&CO ở đây.",
   "onboarding.setup.remoteIcon": "Địa chỉ máy chủ xa",
   "onboarding.setup.remoteRouteDetail": "Sử dụng các tác nhân và cuộc trò chuyện từ một máy chủ BO&CO hiện có.",
-  "onboarding.setup.defaultProvider": "Cung cấp viên mặc định",
+  "onboarding.setup.defaultProvider": "Nhà cung cấp mặc định",
   "onboarding.setup.defaultProviderHint":
     "Sử dụng cho các tác nhân cục bộ mới. Bạn có thể thay đổi nó cho từng tác nhân sau này.",
   "onboarding.setup.invitation": "Mời gọi máy chủ",

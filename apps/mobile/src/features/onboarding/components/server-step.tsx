@@ -61,7 +61,7 @@ export function ServerStep({
   connecting: MobileServer | null;
   onComputer: () => void;
   onCloud: (() => void) | null;
-  onInvitation: () => void;
+  onInvitation: (() => void) | null;
   onBack: (() => void) | null;
   onSkip: (() => void) | null;
 }) {
@@ -84,13 +84,17 @@ export function ServerStep({
     BLOUB_PRIORITY.loader,
   );
   const options: ServerOption[] = [
-    {
-      id: "invitation",
-      icon: Mail,
-      title: t("mobile.onboarding.server.invitation"),
-      description: t("mobile.onboarding.server.invitationBody"),
-      onPress: onInvitation,
-    },
+    ...(onInvitation
+      ? [
+          {
+            id: "invitation",
+            icon: Mail,
+            title: t("mobile.onboarding.server.invitation"),
+            description: t("mobile.onboarding.server.invitationBody"),
+            onPress: onInvitation,
+          },
+        ]
+      : []),
     ...(onCloud
       ? [
           {

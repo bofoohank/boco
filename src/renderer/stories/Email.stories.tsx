@@ -25,7 +25,6 @@ const MEMBER_AVATAR = `data:image/svg+xml,${encodeURIComponent(
 
 const STORY_LINK_TARGET: EmailLinkTarget = {
   serverId: "story-server",
-  webOrigin: "https://openbot.run",
   copy: async () => undefined,
 };
 

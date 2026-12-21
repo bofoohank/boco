@@ -1037,13 +1037,10 @@ export const messages = {
   "settings.voice.model.senseVoice.description":
     "Nhanh lên. Tiếng Trung, tiếng Quảng Đông, tiếng Nhật, tiếng Hàn và tiếng Anh.",
   "settings.voice.model.zipformerThai.description": "Nhanh lên. Chỉ có tiếng Thái. Một tải xuống nhỏ.",
-  "settings.voice.model.lomasubOpen.description": "Ít lỗi hơn Zipformer Thai. Chỉ hỗ trợ tiếng Thái. Chậm hơn.",
   "settings.voice.language.findsItself":
     "Mô hình này tự tìm ngôn ngữ nói. Để đặt ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.language.thaiOnly":
     "Zipformer Thái chỉ nhận ra tiếng Thái. Để đặt ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
-  "settings.voice.language.lomasubThaiOnly":
-    "Lomasub-open chỉ nhận diện tiếng Thái. Để thiết lập ngôn ngữ, hãy sử dụng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.languages.title": "Ngôn ngữ ưa thích",
   "settings.voice.languages.description":
     "Các mô hình biết rõ các ngôn ngữ này sẽ hiển thị đầu tiên, như được đề xuất.",

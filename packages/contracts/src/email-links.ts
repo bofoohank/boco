@@ -1,4 +1,4 @@
-import { agentTemplateShareOrigin, OPENBOT_AGENT_TEMPLATE_ORIGIN } from "./agent-template-links";
+import { OPENBOT_AGENT_TEMPLATE_ORIGIN } from "./agent-template-links";
 
 export const OPENBOT_EMAIL_LINK_HOST = "email";
 export const WEB_APP_EMAIL_SERVER_PARAM = "email";
@@ -37,26 +37,13 @@ export function emailLinkFromParts(serverId: string, accountId: string, messageI
 function assertedBare(link: EmailLink): string {
   const bare = bareMessageId(link.messageId);
   if (!isLinkId(link.serverId) || !isLinkId(link.accountId) || bare === null)
-    throw new Error("The OpenBot email link is invalid.");
+    throw new Error("The BO&CO email link is invalid.");
   return bare;
 }
 
-export function emailLinkWebOrigin(apiOrigin: string): string {
-  return agentTemplateShareOrigin(apiOrigin);
-}
-
-export function createWebAppEmailUrl(link: EmailLink, origin: string = OPENBOT_AGENT_TEMPLATE_ORIGIN): string {
-  const params = new URLSearchParams({
-    [WEB_APP_EMAIL_SERVER_PARAM]: link.serverId,
-    [WEB_APP_EMAIL_ACCOUNT_PARAM]: link.accountId,
-    [WEB_APP_EMAIL_MESSAGE_PARAM]: assertedBare(link),
-  });
-  return `${origin}${WEB_APP_PATH}?${params.toString()}`;
-}
-
-export function createOpenBotEmailUrl(link: EmailLink): string {
+export function createBocoEmailUrl(link: EmailLink): string {
   const params = new URLSearchParams({ [APP_MESSAGE_PARAM]: assertedBare(link) });
-  return `openbot://${OPENBOT_EMAIL_LINK_HOST}/${link.serverId}/${link.accountId}?${params.toString()}`;
+  return `boco://${OPENBOT_EMAIL_LINK_HOST}/${link.serverId}/${link.accountId}?${params.toString()}`;
 }
 
 export function emailLinkFromWebAppSearch(search: string): EmailLink | null {
@@ -99,7 +86,12 @@ export function parseOpenBotEmailUrl(value: string): EmailLink | null {
   } catch {
     return null;
   }
-  if (url.protocol !== "openbot:" || url.hostname !== OPENBOT_EMAIL_LINK_HOST || url.hash !== "") return null;
+  if (
+    (url.protocol !== "boco:" && url.protocol !== "openbot:") ||
+    url.hostname !== OPENBOT_EMAIL_LINK_HOST ||
+    url.hash !== ""
+  )
+    return null;
   const [serverId, accountId, ...extra] = url.pathname.replace(/^\//u, "").split("/");
   if (serverId === undefined || accountId === undefined || extra.length > 0) return null;
   return emailLinkOf(serverId, accountId, url.searchParams.get(APP_MESSAGE_PARAM));

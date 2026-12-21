@@ -1,8 +1,5 @@
 import { isSkillLearningMode, RESPONSE_STYLES, type ResponseStyle } from "@openbot/contracts/ipc";
-import { router } from "expo-router";
-import { Typography } from "heroui-native";
 import { useState } from "react";
-import { useUniwind } from "uniwind";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import {
   choicesWithSaved,
@@ -10,18 +7,14 @@ import {
   HostSettingLinkRow,
   HostSwitchPage,
 } from "@/features/servers/components/host-setting-pages";
-import { HostSettingSection } from "@/features/servers/components/host-setting-section";
 import { useHostSetting } from "@/features/servers/model/use-host-setting";
 import { RESPONSE_STYLE_LABEL_KEYS, useServerPersonality } from "@/features/servers/model/use-server-personality";
-import { SettingsContent, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
-import { SettingsSwitch } from "@/features/settings/components/settings-controls";
-import { RowIcon } from "@/features/settings/components/settings-row-icon";
 import { useMobileWorkspaceActions } from "@/features/workspace/context/mobile-workspace-context";
 import { queryKeys } from "@/features/workspace/model/query-keys";
 import { haptics } from "@/shared/lib/haptics";
 import type { SaveFailure } from "@/shared/lib/save-failure";
 import { type MobileText, useText } from "@/shared/lib/text";
-import { BellRing, BookOpen, Bot, Brain, BrainCog, Coins, Globe, MousePointerClick, Smile } from "@/shared/ui/icons";
+import { BookOpen, Brain, BrainCog, Globe, MousePointerClick, Smile } from "@/shared/ui/icons";
 
 function onOffLabel(t: MobileText["t"], on: boolean | undefined): string | undefined {
   if (on === undefined) return undefined;
@@ -316,91 +309,5 @@ export function ServerRemoteChatContentPage({ serverId }: { serverId: string }) 
       loadFailed={setting.loadFailed}
       onChange={(enabled) => setting.save(() => setRemoteChatContent(enabled, serverId))}
     />
-  );
-}
-
-export function useMediaApprovalCredits(serverId: string) {
-  const { t } = useText();
-  const { loadMediaApprovalCredits } = useMobileWorkspaceActions();
-  return useHostSetting(
-    queryKeys.mediaApprovalCredits(useQueryScope(), serverId),
-    () => loadMediaApprovalCredits(serverId),
-    t("mobile.server.settings.mediaApprovalCreditsLoadFailed"),
-    t("mobile.server.settings.mediaApprovalCreditsSaveFailed"),
-  );
-}
-
-export function ServerMediaApprovalCreditsRow({ serverId }: { serverId: string }) {
-  const { t } = useText();
-  const current = useMediaApprovalCredits(serverId).value;
-  return (
-    <HostSettingLinkRow
-      icon={Coins}
-      title={t("mobile.settings.credits.title")}
-      value={onOffLabel(t, current?.agents)}
-      serverId={serverId}
-      setting="credits"
-    />
-  );
-}
-
-export function ServerMediaApprovalCreditsPage({ serverId }: { serverId: string }) {
-  const { t, format } = useText();
-  const { theme } = useUniwind();
-  const { setMediaApprovalCredits } = useMobileWorkspaceActions();
-  const setting = useMediaApprovalCredits(serverId);
-  const current = setting.value;
-  return (
-    <SettingsContent>
-      <HostSettingSection failure={setting.failure} query={setting.query} loadFailed={setting.loadFailed}>
-        <SettingsRow leading={<RowIcon icon={Bot} />}>
-          <SettingsSwitch
-            value={current?.agents ?? false}
-            disabled={!current || setting.saving}
-            label={t("mobile.server.settings.mediaApprovalAgents")}
-            dark={theme === "dark"}
-            onValueChange={(agents) => {
-              if (current && agents !== current.agents)
-                setting.save(
-                  () => setMediaApprovalCredits({ agents }, serverId),
-                  t("mobile.server.settings.mediaApprovalAgentsSaveFailed"),
-                );
-            }}
-          />
-        </SettingsRow>
-      </HostSettingSection>
-      {current ? (
-        <SettingsSection>
-          {current.agents ? (
-            <SettingsRow
-              leading={<RowIcon icon={Coins} />}
-              value={t("mobile.settings.credits.amount", {
-                count: current.credits,
-                amount: format.number(current.credits),
-              })}
-              disabled={setting.saving}
-              onPress={() => router.push({ pathname: "/server-settings/agent-credit-limit", params: { serverId } })}
-            >
-              <Typography.Paragraph>{t("mobile.server.settings.mediaApprovalCredits")}</Typography.Paragraph>
-            </SettingsRow>
-          ) : null}
-          <SettingsRow leading={<RowIcon icon={BellRing} />}>
-            <SettingsSwitch
-              value={current.askWhenBlocked}
-              disabled={setting.saving}
-              label={t("mobile.server.settings.mediaApprovalAsk")}
-              dark={theme === "dark"}
-              onValueChange={(askWhenBlocked) => {
-                if (askWhenBlocked !== current.askWhenBlocked)
-                  setting.save(
-                    () => setMediaApprovalCredits({ askWhenBlocked }, serverId),
-                    t("mobile.server.settings.mediaApprovalAskSaveFailed"),
-                  );
-              }}
-            />
-          </SettingsRow>
-        </SettingsSection>
-      ) : null}
-    </SettingsContent>
   );
 }

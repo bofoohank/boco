@@ -7,6 +7,7 @@ import {
   chatMathStart,
   inlineChatMath,
 } from "@openbot/contracts/chat-math";
+import { parseOpenBotEmailUrl } from "@openbot/contracts/email-links";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { dashboardPageActionId, dashboardPageLinkId } from "@openbot/contracts/ipc";
 import { markdownImageName } from "@openbot/contracts/markdown-preview-text";
@@ -879,14 +880,18 @@ function MarkdownInline(props: {
                 </Show>
               );
             }
-            const url = safeBrowserUrl(token.href);
+            const url = safeBrowserUrl(token.href) ?? (parseOpenBotEmailUrl(token.href) ? token.href : null);
             if (url)
               return (
                 <MessageLink
                   url={url}
                   title={token.title || linkTitle(token.text, url)}
                   isolate={linkTitle(token.text, token.href) === undefined}
-                  favicon={props.content.linkFavicons !== false && props.content.remoteContent === true}
+                  favicon={
+                    props.content.linkFavicons !== false &&
+                    props.content.remoteContent === true &&
+                    url.startsWith("http")
+                  }
                   onOpenLink={props.content.onOpenLink}
                 >
                   {token.text === token.href ? (

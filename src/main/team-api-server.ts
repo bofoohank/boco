@@ -1344,6 +1344,14 @@ export class TeamApiServer {
     return this.#localMobileGateway.createPairing();
   }
 
+  createLocalWebPairing() {
+    return this.#localMobileGateway.createWebPairing();
+  }
+
+  cancelLocalWebPairing(): void {
+    this.#localMobileGateway.cancelWebPairing();
+  }
+
   cancelLocalMobilePairing(): void {
     this.#localMobileGateway.cancelPairing();
   }

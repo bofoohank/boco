@@ -7,7 +7,6 @@ import { useUniwind } from "uniwind";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { ServerLoadFailedView } from "@/features/servers/components/server-load-failed-view";
 import { SERVER_ROLE_LABEL_KEYS } from "@/features/servers/model/server-role";
-import { useOwnerHostedServerIds } from "@/features/servers/model/server-settings-access";
 import { useServerMembers } from "@/features/servers/model/use-server-members";
 import { memberRoleNames, useServerRoles } from "@/features/servers/model/use-server-roles";
 import {
@@ -37,7 +36,6 @@ export function ServerMemberScreen() {
   }>();
   const { server, teamDirectory, canManage, members, invites, action, perform } = useServerMembers(serverId);
   const roles = useServerRoles(serverId);
-  const hostedServerIds = useOwnerHostedServerIds(server);
   const canTransferOwnership = useMobileWorkspaceSelector((workspace) => workspace.canTransferOwnership(serverId));
   const [roleFailure, setRoleFailure] = useState<unknown>();
   const member = membershipId
@@ -99,8 +97,7 @@ export function ServerMemberScreen() {
     const manageable = canManage && member.role !== "owner" && !self;
     const memberRole = member.role;
     const memberRoles = memberRoleNames(roles.list, member.membershipId);
-    const transfersOwnership =
-      self && member.role === "owner" && canTransferOwnership && !hostedServerIds?.has(server.id);
+    const transfersOwnership = self && member.role === "owner" && canTransferOwnership;
     return (
       <SettingsContent>
         <Identity

@@ -311,7 +311,6 @@ export const messages = {
   "email.connect.taken": "{address} 已连接。",
   "email.connect.connected": "已连接 {address}",
   "email.action.copyLink": "复制链接",
-  "email.action.copyAppLink": "复制应用链接",
   "email.link.copied": "已复制链接",
   "email.link.copyFailed": "无法复制链接。",
   "email.link.unavailable": "这封邮件没有邮件 ID，因此无法生成链接。",

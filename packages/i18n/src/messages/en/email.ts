@@ -311,7 +311,6 @@ export const messages = defineMessages("email", {
   "email.connect.taken": "{address} is already connected.",
   "email.connect.connected": "Connected {address}",
   "email.action.copyLink": "Copy link",
-  "email.action.copyAppLink": "Copy app link",
   "email.link.copied": "Link copied",
   "email.link.copyFailed": "The link could not be copied.",
   "email.link.unavailable": "This email has no message ID, so it cannot have a link.",

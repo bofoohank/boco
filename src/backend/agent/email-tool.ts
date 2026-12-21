@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { createWebAppEmailUrl, emailLinkFromParts } from "@openbot/contracts/email-links";
+import { createBocoEmailUrl, emailLinkFromParts } from "@openbot/contracts/email-links";
 import {
   canSendFromEmailAddress,
   EMAIL_FOLDER_ROLES,
@@ -376,7 +376,6 @@ export interface EmailToolContext {
 
 export interface AgentEmailLinks {
   serverId: string;
-  webOrigin: string;
 }
 
 function threadLink(email: AgentEmail, target: AgentEmailLinks, handle: Handle) {
@@ -385,7 +384,7 @@ function threadLink(email: AgentEmail, target: AgentEmailLinks, handle: Handle) 
   return email.messageLink({ accountId: handle.accountId, ref }).pipe(
     Effect.map(({ messageId }) => {
       const link = messageId === null ? null : emailLinkFromParts(target.serverId, handle.accountId, messageId);
-      return link ? createWebAppEmailUrl(link, target.webOrigin) : null;
+      return link ? createBocoEmailUrl(link) : null;
     }),
     Effect.orElseSucceed(() => null),
   );

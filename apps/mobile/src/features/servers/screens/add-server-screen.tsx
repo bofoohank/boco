@@ -18,6 +18,7 @@ import { ErrorReference } from "@/shared/components/error-reference";
 import { SaveError } from "@/shared/components/save-error";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { SheetScrollView } from "@/shared/components/sheet-scroll-view";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { readClipboardText } from "@/shared/lib/clipboard";
 import { haptics } from "@/shared/lib/haptics";
 import { isIOS } from "@/shared/lib/platform";
@@ -25,9 +26,10 @@ import type { SaveFailure } from "@/shared/lib/save-failure";
 import { currentText, useText } from "@/shared/lib/text";
 import { CircleCheck, ClipboardPaste, ScanLine, Server } from "@/shared/ui/icons";
 
-const INVITE_PLACEHOLDER = "https://openbot.run/join?…";
+const INVITE_PLACEHOLDER = "";
 
 function normalizeInviteUrl(value: string, options: InviteLinkOptions): string | null {
+  if (BOCO_LOCAL_ONLY) return null;
   const invite = value.trim();
   if (!invite) return null;
   try {

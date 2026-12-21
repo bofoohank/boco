@@ -198,6 +198,7 @@ export function teamIpcHandlers({
       rotateIdentityKey: handler(() => runCauseEffect(host.rotateIdentityKey())),
       getPresence: handler(() => host.getPresence()),
       start: handler(() => runCauseEffect(host.start())),
+      createWebPairing: handler(() => runCauseEffect(host.createLocalWebPairing())),
       stop: handler(() => runCauseEffect(host.stop())),
       recheckScreenRecording: handler(() => runCauseEffect(host.recheckScreenRecording())),
       listMembers: handler(() => runCauseEffect(host.listMembers())),

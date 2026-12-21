@@ -1,6 +1,5 @@
 import type { EmailFolder } from "@openbot/contracts/ipc";
 import {
-  AppWindow,
   Archive,
   AtSign,
   Button,
@@ -468,13 +467,9 @@ function ThreadRowMenu(props: { view: EmailViewState; item: EmailListItem }) {
         </ContextMenu.Item>
         <ContextMenu.Separator />
         <Show when={props.view.model.canLink}>
-          <ContextMenu.Item onSelect={() => props.view.model.copyLink(props.item, "web")}>
+          <ContextMenu.Item onSelect={() => props.view.model.copyLink(props.item)}>
             <Link aria-hidden="true" />
             {t("email.action.copyLink")}
-          </ContextMenu.Item>
-          <ContextMenu.Item onSelect={() => props.view.model.copyLink(props.item, "app")}>
-            <AppWindow aria-hidden="true" />
-            {t("email.action.copyAppLink")}
           </ContextMenu.Item>
         </Show>
         <ContextMenu.Item onSelect={() => props.view.archive(props.item.key)}>

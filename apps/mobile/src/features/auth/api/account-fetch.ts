@@ -2,6 +2,8 @@ import { runTeamEffect } from "@openbot/team-client";
 import { accountAccessTokens } from "@openbot/team-client/account-access-token";
 import { accountBookmarkHeaders, rememberAccountBookmark } from "@openbot/team-client/account-bookmark";
 import { Effect } from "effect";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
+import { currentText } from "@/shared/lib/text";
 import { fetch } from "../../support/model/logged-fetch";
 
 interface MobileAccountCredential {
@@ -21,6 +23,7 @@ export function fetchMobileAccount(
   path: string,
   init: MobileAccountFetchInit = {},
 ) {
+  if (BOCO_LOCAL_ONLY) return Promise.reject(new Error(currentText().t("mobile.auth.error.localOnly")));
   const url = new URL(path, credential.apiUrl).toString();
   return runTeamEffect(
     accountAccessTokens.send(

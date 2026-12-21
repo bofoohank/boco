@@ -1,0 +1,36 @@
+@import "@openbot/brand/tokens.css";
+@import "@openbot/ui/styles.css";
+
+.local-web {
+  font-family: var(--openbot-font-sans);
+  color: var(--openbot-text-primary);
+  background: var(--openbot-bg-frame);
+  color-scheme: dark;
+  min-height: 100vh;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.local-web-connect {
+  width: min(420px, calc(100% - var(--openbot-space-8)));
+  margin: 12vh auto;
+  padding: var(--openbot-space-8);
+  border: 1px solid var(--openbot-border-grouped);
+  border-radius: var(--openbot-radius-xl);
+  background: var(--openbot-bg-canvas);
+}
+.local-web-connect h1 {
+  color: var(--openbot-warning);
+}
+.local-web-connect form {
+  display: grid;
+  gap: var(--openbot-space-3);
+}
+.local-web-connect input {
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: var(--openbot-text-3xl);
+}

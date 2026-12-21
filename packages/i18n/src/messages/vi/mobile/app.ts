@@ -28,8 +28,6 @@ export const messages = {
   "mobile.app.route.editMessage": "Sửa tin nhắn",
   "mobile.app.route.serverOptions": "Tùy chọn máy chủ",
   "mobile.app.route.members": "Thành viên",
-  "mobile.app.route.hostedServerPlans": "Máy chủ đám mây",
-  "mobile.app.route.hostedServerSetup": "Thiết lập",
   "mobile.app.route.schedule": "Lịch",
   "mobile.app.route.workflows": "Quy trình",
   "mobile.app.route.workflow": "Quy trình",

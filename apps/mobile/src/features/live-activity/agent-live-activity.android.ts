@@ -3,6 +3,7 @@ import { File, Paths } from "expo-file-system";
 import { PLUSH_STYLE, renderPlushPicture } from "@/features/agents/model/plush/plush-picture";
 import { writeKeysFile } from "@/features/push-notifications/push-notification-files";
 import { pushNotificationsNative } from "@/features/push-notifications/push-notifications-native";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import type { AgentLiveActivityLoader, AgentLiveActivityNative } from "./agent-live-activity.types";
 import { avatarNameIndex } from "./model/avatar-name-index";
 import { fittedAvatar, LIVE_ACTIVITY_AVATAR_PIXELS } from "./model/fitted-avatar";
@@ -28,6 +29,7 @@ function removeOldAvatars(): void {
 }
 
 function watchDeviceToken(receive: (token: string) => void): () => void {
+  if (BOCO_LOCAL_ONLY) return () => undefined;
   const push = pushNotificationsNative;
   if (!push) return () => undefined;
   let stopped = false;

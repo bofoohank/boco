@@ -236,7 +236,7 @@ export function SharedAgentInstallOverlay(props: {
 export function ServerSettingsOverlay(
   props: Omit<ServerSettingsModalProps, "storage" | "hostUpdate"> & {
     storage: Omit<ServerStorageOptions, "canManage">;
-    hostUpdate: ServerUpdateOptions;
+    hostUpdate?: ServerUpdateOptions;
   },
 ) {
   const modal = omit(props, "storage", "hostUpdate");
@@ -254,7 +254,7 @@ export function ServerSettingsOverlay(
             : undefined
         }
         hostUpdate={
-          remoteUpdateServer(props.server)
+          props.hostUpdate && remoteUpdateServer(props.server)
             ? {
                 ...props.hostUpdate,
                 canManage: serverRoleCanAdminister(props.server),

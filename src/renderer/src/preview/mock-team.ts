@@ -422,6 +422,11 @@ export function createMockTeam(
       emitHostStatus(hostStatus);
       return clone(hostStatus);
     },
+    createWebPairing: async () => ({
+      url: "http://192.168.1.8:24000/",
+      code: "123456",
+      expiresAt: Date.now() + 120_000,
+    }),
     stop: async () => {
       hostStatus = { ...hostStatus, phase: "idle", apiOnline: false, remoteDesktopReady: false };
       emitHostStatus(hostStatus);

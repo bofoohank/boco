@@ -1178,7 +1178,10 @@ export class HostService extends EventEmitter<HostEvents> {
     const optionalListRemoteMembers = this.#options.listRemoteMembers;
     if (!this.#options.store.configured)
       return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.host.nameBeforePublish")) });
-    if ((this.#status.phase === "online" && this.#webRtcOnline) || this.#status.phase === "starting") {
+    if (
+      (this.#status.phase === "online" && (BOCO_LOCAL_ONLY || this.#webRtcOnline)) ||
+      this.#status.phase === "starting"
+    ) {
       return this.getStatus();
     }
     if (this.#status.phase === "stopping") return this.getStatus();
@@ -1188,6 +1191,36 @@ export class HostService extends EventEmitter<HostEvents> {
     if (yield* this.#options.store.syncAccount(signedInUser, { localOwner: BOCO_LOCAL_ONLY }))
       this.#api.refreshPresence();
     this.#setStatus({ phase: "starting", message: sourceText("status.host.starting") });
+
+    if (BOCO_LOCAL_ONLY) {
+      const started = yield* Effect.gen({ self: this }, function* () {
+        const apiPort = yield* HostApiRuntime.use((api) => api.start());
+        const identity = this.#options.store.getIdentity();
+        if (!identity)
+          return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.host.nameBeforePublish")) });
+        yield* this.#options.store.setEnabledOnLaunch(identity.serverId, true);
+        this.#setStatus({
+          phase: "online",
+          apiUrl: `http://localhost:${apiPort}`,
+          apiOnline: true,
+          enabledOnLaunch: true,
+          message: sourceText("status.host.ready"),
+        });
+      }).pipe(Effect.result);
+      if (Result.isFailure(started)) {
+        yield* this.#stopRuntime();
+        this.#setStatus({
+          phase: "error",
+          apiOnline: false,
+          apiUrl: null,
+          message:
+            started.failure.cause instanceof Error
+              ? started.failure.cause.message
+              : sourceText("error.host.publishFailed"),
+        });
+      }
+      return this.getStatus();
+    }
 
     const attempt1 = yield* Effect.gen({ self: this }, function* () {
       const apiPort = yield* HostApiRuntime.use((api) => api.start());
@@ -1280,6 +1313,15 @@ export class HostService extends EventEmitter<HostEvents> {
     } else if (attempt1.success !== undefined) return attempt1.success;
     return this.getStatus();
   });
+
+  readonly createLocalWebPairing = Effect.fn("HostService.createLocalWebPairing")(
+    function* (this: HostService) {
+      if (!BOCO_LOCAL_ONLY || this.#status.phase !== "online")
+        return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.host.publishFailed")) });
+      return yield* remoteCall(() => this.#api.createLocalWebPairing());
+    },
+    (operation) => this.#provide(operation),
+  ).bind(this);
 
   readonly startLoopbackOnly = Effect.fn("HostService.startLoopbackOnly")(
     function* (this: HostService): Effect.fn.Return<HostStatus, RemoteWorkflowError, HostApiRuntime> {
@@ -1958,7 +2000,7 @@ export class HostService extends EventEmitter<HostEvents> {
   });
 
   #usesAccountDirectory(): boolean {
-    return !this.#options.localDevelopmentHost;
+    return !BOCO_LOCAL_ONLY && !this.#options.localDevelopmentHost;
   }
 
   #remoteInviteApiUrl(): string | null {

@@ -28,6 +28,7 @@ import {
 } from "@/features/settings/model/push-notifications";
 import { supportLog, supportLogValue } from "@/features/support/model/support-log";
 import type { MobileServer } from "@/features/workspace/model/workspace-types";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import { isAndroid } from "@/shared/lib/platform";
 import { usePushEnvironment } from "@/shared/lib/push-environment";
 import { currentLocale, useText } from "@/shared/lib/text";
@@ -119,7 +120,7 @@ export function usePushNotifications({
   }, []);
   const [attempt, setAttempt] = useState(0);
   const retry = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const enabled = preference.ready && preference.enabled;
+  const enabled = !BOCO_LOCAL_ONLY && preference.ready && preference.enabled;
 
   useEffect(() => {
     if (!native) return;
@@ -179,7 +180,7 @@ export function usePushNotifications({
     };
   }, [enabled, foreground, preference.ready, preference.enabled]);
 
-  useEffect(() => native?.onDeviceToken(setToken), []);
+  useEffect(() => (BOCO_LOCAL_ONLY ? undefined : native?.onDeviceToken(setToken)), []);
 
   useEffect(() => {
     if (!native || !secret || !serversReady) return;
@@ -200,6 +201,7 @@ export function usePushNotifications({
   }, [secret, servers, serversReady, unreadable]);
 
   useEffect(() => {
+    if (BOCO_LOCAL_ONLY) return;
     if (!native || !preference.ready || !liveActivities.ready || !secret || !environment) return;
     if (preference.enabled && preference.permission === null) return;
     const deliverable = preference.enabled && preference.permission === "granted";

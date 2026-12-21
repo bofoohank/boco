@@ -14,7 +14,7 @@ export const messages = {
   "followUps.topics": "选择智能体在所有服务器上跟进的事项。",
   "followUps.silent": "智能体会保存跟进事项，不发送提醒。",
   "followUps.howReviews":
-    "在所选的每台服务器上，智能体的模型提供商会查看你的消息短摘录。这些检查可能会消耗套餐额度或点数。",
+    "在所选的每台服务器上，智能体的模型会查看你的消息短摘录。使用第三方模型 API 时，这些检查可能产生服务商费用。",
   "followUps.intro": "智能体可以主动发消息向你提问、告知进展或提供草稿。",
   "followUps.focus": "优先事项",
   "followUps.example": "例如，帮我兑现对客户的承诺。",
@@ -32,7 +32,7 @@ export const messages = {
   "followUps.review": "检查近期消息",
   "followUps.reviewing": "正在检查你的消息…",
   "followUps.use":
-    "每个助手的模型服务商都会收到消息摘录和优先事项。每台服务器每天最多可使用你的套餐额度或点数进行 12 次检查。BO&CO 绝不会发送草稿。",
+    "每个智能体的模型会收到消息摘录和优先事项。每台服务器每天最多检查 12 次。第三方模型 API 可能收费；在本机运行的模型不产生 API 费用。BO&CO 不会发送草稿。",
   "followUps.paused": "检查和提醒已暂停。",
   "followUps.email": "检查哪些新邮件需要我回复",
   "followUps.mailDetail": "BO&CO 会检查已发送邮件，并将新邮件摘录发给 {agent} 的模型。",

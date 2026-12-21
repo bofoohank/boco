@@ -105,6 +105,7 @@ export default defineConfig({
           browserWindow: resolve("src/renderer/browser-window.html"),
           teamWebrtc: resolve("src/renderer/team-webrtc.html"),
           serverSetup: resolve("src/renderer/server-setup.html"),
+          localWeb: resolve("src/renderer/local-web.html"),
         },
         ...(benchBuild ? { output: benchRendererOutput } : {}),
       },

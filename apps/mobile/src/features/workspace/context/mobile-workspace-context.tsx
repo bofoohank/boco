@@ -426,6 +426,7 @@ import {
   type WorkspaceSyncCollections,
   type WorkspaceSyncHandlers,
 } from "@/features/workspace/sync/workspace-sync";
+import { BOCO_LOCAL_ONLY } from "@/shared/lib/boco-local-mode";
 import * as LockedKeychain from "@/shared/lib/locked-keychain";
 import { isAndroid } from "@/shared/lib/platform";
 import { currentText } from "@/shared/lib/text";
@@ -3026,6 +3027,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         await refreshHosts();
       },
       addRemoteServer: async ({ inviteUrl }) => {
+        if (BOCO_LOCAL_ONLY) throw new Error(currentText().t("mobile.auth.error.localOnly"));
         const host = await runTeamEffect(directory.acceptInvite(inviteUrl));
         directoryGeneration.current += 1;
         directoryRefresh.invalidate();

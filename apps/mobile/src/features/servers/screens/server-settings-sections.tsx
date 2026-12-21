@@ -1,17 +1,13 @@
 import { DEFAULT_TEAM_MEMBER_LIMIT } from "@openbot/contracts/input-limits";
-import { WAKE_RECONNECT_STATES } from "@openbot/team-client/hosted-server-wake";
 import { router } from "expo-router";
 import { Typography } from "heroui-native";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { confirmOwner } from "@/features/app-lock/model/app-lock";
-import { useMobileSession } from "@/features/auth/context/mobile-session-context";
-import { hostedServerCalls } from "@/features/servers/api/hosted-servers";
 import { ServerAgentDefaultsSections } from "@/features/servers/components/server-agent-defaults-sections";
 import {
   ServerBrowsingMemoryRow,
-  ServerMediaApprovalCreditsRow,
   ServerMemoryLimitRow,
   ServerMemoryReviewRow,
   ServerPersonalityRow,
@@ -26,9 +22,7 @@ import {
 } from "@/features/servers/components/server-turn-limits-rows";
 import { ServerVoiceModelRow } from "@/features/servers/components/server-voice-model-row";
 import { TrailingValue } from "@/features/servers/components/trailing-value";
-import { canRestartServer } from "@/features/servers/model/server-settings-access";
 import { timeZoneLabel } from "@/features/servers/model/time-zones";
-import { googleAppsMonthView, useGoogleAppsUsage } from "@/features/servers/model/use-google-apps-usage";
 import { useLockedAction } from "@/features/servers/model/use-locked-action";
 import { useServerBrowserProfiles } from "@/features/servers/model/use-server-browser-profiles";
 import { useServerProviders } from "@/features/servers/model/use-server-providers";
@@ -60,7 +54,6 @@ import {
   Fingerprint,
   HardDrive,
   KeyRound,
-  LayoutGrid,
   RadioTower,
   RefreshCcw,
   RefreshCw,
@@ -175,7 +168,6 @@ export function ServerAiSection({ serverId }: { serverId: string }) {
   return (
     <SettingsSection title={t("mobile.server.settings.aiSection")}>
       <ServerProvidersRow serverId={serverId} />
-      <ServerGoogleAppsRow serverId={serverId} />
     </SettingsSection>
   );
 }
@@ -218,27 +210,16 @@ export function ServerDataSections({ serverId }: { serverId: string }) {
   );
 }
 
-export function ServerConnectionSection({
-  server,
-  hostedServerIds,
-  children,
-}: {
-  server: MobileServer;
-  hostedServerIds: ReadonlySet<string> | null;
-  children?: ReactNode;
-}) {
+export function ServerConnectionSection({ server, children }: { server: MobileServer; children?: ReactNode }) {
   const { t } = useText();
   const serverId = server.id;
-  const { reconnectServer, hostedServerStarting, restartServerItself } = useMobileWorkspaceActions();
+  const { reconnectServer, restartServerItself } = useMobileWorkspaceActions();
   const restartsItself = useServerRowShown(serverId, "canRestartServerItself");
   const online = useServerOnline(serverId);
-  const { session } = useMobileSession();
   const action = useLockedAction();
   const { busy } = action;
   const [restarting, setRestarting] = useState(false);
   const [restarted, setRestarted] = useState<string | null>(null);
-  const hosted = canRestartServer(server, hostedServerIds);
-  const selfHosted = !hosted && restartsItself;
   function perform(operation: () => Promise<void>, failure: (error: unknown) => null) {
     setRestarted(null);
     return action.perform(operation, failure);
@@ -269,12 +250,12 @@ export function ServerConnectionSection({
           {busy && !restarting ? t("mobile.server.settings.refreshing") : t("mobile.server.settings.refresh")}
         </Typography.Paragraph>
       </SettingsRow>
-      {hosted || selfHosted ? (
+      {restartsItself ? (
         <SettingsRow
           leading={<RowIcon icon={RotateCcw} tone="accent" />}
           disclosure={false}
           description={restarted ?? undefined}
-          disabled={busy || (selfHosted && !online)}
+          disabled={busy || !online}
           onPress={() =>
             showConfirmSheet(
               t("mobile.server.settings.restartTitle", { name: server.name }),
@@ -288,12 +269,7 @@ export function ServerConnectionSection({
                       async () => {
                         setRestarting(true);
                         try {
-                          if (selfHosted) await restartServerItself(serverId);
-                          else {
-                            if (!session) throw new Error(currentText().t("mobile.server.hosted.restartFailed"));
-                            const restart = await hostedServerCalls(session).restart(serverId);
-                            if (WAKE_RECONNECT_STATES.has(restart.state)) hostedServerStarting(serverId);
-                          }
+                          await restartServerItself(serverId);
                         } finally {
                           setRestarting(false);
                         }
@@ -435,7 +411,6 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
   const skillLearning = useServerFlag(serverId, "canManageSkillLearning");
   const browsingMemory = useServerFlag(serverId, "canManageBrowsingMemory");
   const remoteChatContent = useServerFlag(serverId, "canManageRemoteChatContent");
-  const mediaApprovalCredits = useServerFlag(serverId, "canManageMediaApprovalCredits");
   const voiceModel = useServerFlag(serverId, "canManageServerVoiceModel");
   const groups = [
     [
@@ -454,10 +429,7 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
       skillLearning ? <ServerSkillLearningRow key="skillLearning" serverId={serverId} /> : null,
       browsingMemory ? <ServerBrowsingMemoryRow key="browsingMemory" serverId={serverId} /> : null,
     ],
-    [
-      remoteChatContent ? <ServerRemoteChatContentRow key="remoteChatContent" serverId={serverId} /> : null,
-      mediaApprovalCredits ? <ServerMediaApprovalCreditsRow key="credits" serverId={serverId} /> : null,
-    ],
+    [remoteChatContent ? <ServerRemoteChatContentRow key="remoteChatContent" serverId={serverId} /> : null],
   ];
   return (
     <>
@@ -612,32 +584,6 @@ function ServerProvidersRow({ serverId }: { serverId: string }) {
       onPress={() => router.push({ pathname: "/server-settings/providers", params: { serverId } })}
     >
       <Typography.Paragraph>{t("mobile.server.settings.providers")}</Typography.Paragraph>
-    </SettingsRow>
-  );
-}
-
-function ServerGoogleAppsRow({ serverId }: { serverId: string }) {
-  const shown = useServerRowShown(serverId, "canManageGoogleAppsUsage");
-  return shown ? <GoogleAppsLinkRow serverId={serverId} /> : null;
-}
-
-function GoogleAppsLinkRow({ serverId }: { serverId: string }) {
-  const online = useServerOnline(serverId);
-  const { t, format } = useText();
-  const usage = useGoogleAppsUsage(serverId).value;
-  const total = usage ? googleAppsMonthView(usage, Date.now()).total : null;
-  return (
-    <SettingsRow
-      leading={<RowIcon icon={LayoutGrid} />}
-      disabled={!online}
-      trailing={
-        total === null ? undefined : (
-          <TrailingValue value={t("mobile.server.googleApps.calls", { count: total, amount: format.number(total) })} />
-        )
-      }
-      onPress={() => router.push({ pathname: "/server-settings/google-apps", params: { serverId } })}
-    >
-      <Typography.Paragraph>{t("mobile.server.route.googleApps")}</Typography.Paragraph>
     </SettingsRow>
   );
 }

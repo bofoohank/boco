@@ -37,6 +37,7 @@ import {
   decodeHostedServer,
   decodeHostedServerLatency,
   decodeInstalledFonts,
+  decodeLocalWebPairing,
   decodeMobileConnectedDevices,
   decodeMobileConnectTicket,
   decodeNotificationOpenedEvent,
@@ -855,6 +856,27 @@ describe("app decoding", () => {
 
   it.each(malformed)("rejects %s", (_name, decode, value) => {
     expect(() => decode(value)).toThrow(/^Invalid /);
+  });
+});
+
+describe("local web pairing decoding", () => {
+  const valid = {
+    url: "http://192.168.1.8:22472/#76cf898c-68dd-4649-bf9c-66029ce10946:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    code: "042317",
+    expiresAt: 1_800_000_000_000,
+  };
+
+  it("keeps a private network link with a six-digit code", () => {
+    expect(decodeLocalWebPairing(valid)).toEqual(valid);
+  });
+
+  it.each([
+    { ...valid, code: "12345" },
+    { ...valid, url: valid.url.replace("192.168.1.8", "example.com") },
+    { ...valid, url: valid.url.replace("http:", "https:") },
+    { ...valid, url: valid.url.split("#")[0] },
+  ])("rejects an unsafe or invalid link", (value) => {
+    expect(() => decodeLocalWebPairing(value)).toThrow(/^Invalid /u);
   });
 });
 

@@ -7,6 +7,7 @@ import { openServerPlanCheckout, refreshEndedPlansOnFocus } from "../servers/Ser
 import { createWebHostedServerCalls } from "./web-hosted-servers";
 
 export interface WebHostedServersOptions {
+  enabled?: boolean;
   accountFetch: typeof fetch;
   hosts: () => readonly { hostId: string; role: string }[];
   hostingReturn: () => AddServerResume | null | undefined;
@@ -37,7 +38,7 @@ export function createWebHostedServers(options: WebHostedServersOptions) {
     setPlanDeletesAtById(serverPlanDeletionDates(list.servers));
     return list.available;
   }
-  void refresh();
+  if (options.enabled !== false) void refresh();
   onCleanup(refreshEndedPlansOnFocus(() => untrack(planDeletesAtById).size > 0, refresh));
   const readOwnedHostIds = new Set<string>();
   createEffect(
@@ -47,6 +48,7 @@ export function createWebHostedServers(options: WebHostedServersOptions) {
         .filter((host) => host.role === "owner" && !readOwnedHostIds.has(host.hostId))
         .map((host) => host.hostId),
     (hostIds) => {
+      if (options.enabled === false) return;
       if (hostIds.length === 0) return;
       for (const hostId of hostIds) readOwnedHostIds.add(hostId);
       void refresh();

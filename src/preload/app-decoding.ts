@@ -463,6 +463,33 @@ export function decodeMobileConnectTicket(value: unknown): MobileConnectTicket {
   return { qrData: requiredString(ticket, "qrData"), expiresAt: requiredNumber(ticket, "expiresAt") };
 }
 
+export function decodeLocalWebPairing(value: unknown): { url: string; code: string; expiresAt: number } {
+  const pairing = decodeRecord(value, "local web pairing");
+  const code = requiredString(pairing, "code");
+  if (!/^\d{6}$/u.test(code)) throw new Error("Invalid local web pairing code.");
+  const url = requiredString(pairing, "url");
+  const parsed = new URL(url);
+  const octets = parsed.hostname.split(".").map(Number);
+  if (
+    url.length > 512 ||
+    parsed.protocol !== "http:" ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== "/" ||
+    octets.length !== 4 ||
+    octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255) ||
+    !(
+      octets[0] === 10 ||
+      (octets[0] === 172 && (octets[1] ?? 0) >= 16 && (octets[1] ?? 0) <= 31) ||
+      (octets[0] === 192 && octets[1] === 168) ||
+      (octets[0] === 100 && (octets[1] ?? 0) >= 64 && (octets[1] ?? 0) <= 127)
+    ) ||
+    !/^#[a-f0-9-]{36}:[A-Za-z0-9_-]{43}$/u.test(parsed.hash)
+  )
+    throw new Error("Invalid local web pairing URL.");
+  return { url, code, expiresAt: requiredNumber(pairing, "expiresAt") };
+}
+
 export function decodeMobileConnectLink(value: unknown): MobileConnectLink {
   const link = decodeRecord(value, "Mobile Connect link");
   return { url: requiredString(link, "url"), createdAt: requiredNumber(link, "createdAt") };

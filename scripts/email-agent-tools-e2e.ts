@@ -813,7 +813,7 @@ try {
   });
 
   await step(
-    "email_read gives each conversation a web link that names this server, the mailbox and the message",
+    "email_read gives each conversation a local app link that names this server, the mailbox and the message",
     async () => {
       const result = await call("email_read", { ids: [orderId] });
       assert.ok(result.ok, result.text);
@@ -823,7 +823,7 @@ try {
       assert.ok(answer.note.includes("Markdown link"), answer.note);
       const entry = answer.conversations[0];
       assert.ok(entry);
-      assert.ok(entry.link.startsWith("https://openbot.run/app?"), entry.link);
+      assert.ok(entry.link.startsWith("boco://email/"), entry.link);
       const parsed = parseEmailLink(entry.link);
       assert.ok(parsed, entry.link);
       assert.equal(parsed.serverId, LINK_SERVER);
