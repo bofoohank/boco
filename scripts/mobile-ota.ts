@@ -124,7 +124,9 @@ interface AppConfig {
 function appConfig(mobileDir = MOBILE): AppConfig {
   const expo = JSON.parse(readFileSync(join(mobileDir, "app.json"), "utf8")).expo;
   const certificate = expo.updates?.codeSigningCertificate;
-  const updatesUrl = String(expo.updates?.url);
+  const updatesUrl = expo.updates?.url;
+  if (expo.updates?.enabled === false || typeof updatesUrl !== "string")
+    throw new UsageError("Mobile OTA updates are disabled for this app.");
   return {
     version: String(expo.version),
     updatesUrl,
