@@ -20,7 +20,7 @@ BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`, dùng để chạy 
 - Theo dõi ngữ cảnh của từng agent và tự rút gọn cuộc trò chuyện dài.
 - Xếp hàng tin nhắn, tạm dừng, tiếp tục, hủy và lưu hàng đợi khi ứng dụng gặp lỗi.
 - Gửi tin nhắn giữa các agent, trả lời, phản ứng, gửi ảnh và chuyển tệp.
-- [Trò chuyện trong Obsidian](#obsidian-plugin), kèm ghi chú hoặc đoạn văn bản đã chọn.
+- [Trò chuyện trong Obsidian](#legacy-obsidian-plugin), kèm ghi chú hoặc đoạn văn bản đã chọn.
 - Dùng kênh chung của nhóm với một agent phụ trách, lịch sử chung và các thao tác dừng, tiếp tục, giao lại, lưu trữ và khôi phục.
 - Dùng trình duyệt nhúng lâu dài và chức năng Computer Use tùy chọn trên macOS, Windows và Linux.
 - Hỏi về màn hình bằng `Option+Space` trên Mac hoặc `Alt+Q` trên Windows và Linux. Trong bản phát triển, dùng `Shift+Option+Space` hoặc `Shift+Alt+Q`.
@@ -204,7 +204,7 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
   Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
   and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
-- [Chat in Obsidian](#obsidian-plugin) with an agent. Attach a note or only the text you select.
+- [Chat in Obsidian](#legacy-obsidian-plugin) with an agent. Attach a note or only the text you select.
 - Shared desktop channel chats with one task owner, explicit delegation, shared history, and Stop, Resume, Reassign, Archive, and Restore controls.
 - A persistent embedded browser that agents can open, inspect, and control.
 - Ask about the screen. Press `Option+Space` on Mac or `Alt+Q` on Windows or Linux.
