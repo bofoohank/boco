@@ -684,19 +684,19 @@ async function pageChecks(worker: Worker, session: Session) {
   const check = (name: string, passed: boolean, detail?: unknown) =>
     checks.push({ name, passed, ...(detail === undefined ? {} : { detail }) });
   const english = { "Accept-Language": "en-US,en;q=0.9" };
-  const german = { "Accept-Language": "de-DE,de;q=0.9" };
+  const chinese = { "Accept-Language": "zh-CN,zh;q=0.9" };
   const signedIn = { ...english, Cookie: `__Host-openbot-web=${session.token}; op_visitor=worker-cost-visitor` };
-  const cacheUse: Record<string, { firstGermanVisit: Counts; secondGermanVisit: Counts }> = {};
+  const cacheUse: Record<string, { firstChineseVisit: Counts; secondChineseVisit: Counts }> = {};
   for (const path of PAGE_PATHS) {
     await takeCounts(worker);
-    const germanFirst = await viewPage(worker, path, german);
+    const chineseFirst = await viewPage(worker, path, chinese);
     const firstCounts = await takeCounts(worker);
-    const germanSecond = await viewPage(worker, path, german);
+    const chineseSecond = await viewPage(worker, path, chinese);
     const secondCounts = await takeCounts(worker);
     const anonymous = await viewPage(worker, path, english);
     const withCookie = await viewPage(worker, path, signedIn);
     const chosen = await viewPage(worker, path, { ...english, Cookie: "boco_lang=vi" });
-    cacheUse[path] = { firstGermanVisit: firstCounts, secondGermanVisit: secondCounts };
+    cacheUse[path] = { firstChineseVisit: firstCounts, secondChineseVisit: secondCounts };
     check(
       `${path}: the first visit in a new locale stores the page and the second reads it`,
       firstCounts.cacheHits === 0 &&
@@ -707,27 +707,27 @@ async function pageChecks(worker: Worker, session: Session) {
     );
     check(
       `${path}: a second visit gets the same page`,
-      germanFirst.status === 200 && sameRender(germanFirst, germanSecond),
+      chineseFirst.status === 200 && sameRender(chineseFirst, chineseSecond),
     );
     check(
       `${path}: a second visit gets the same response headers`,
-      JSON.stringify(germanFirst.headers) === JSON.stringify(germanSecond.headers),
-      { first: germanFirst.headers, second: germanSecond.headers },
+      JSON.stringify(chineseFirst.headers) === JSON.stringify(chineseSecond.headers),
+      { first: chineseFirst.headers, second: chineseSecond.headers },
     );
     check(`${path}: a signed-in visit gets the same page`, sameRender(anonymous, withCookie));
     check(
       `${path}: no Set-Cookie`,
-      [germanFirst, germanSecond, anonymous, withCookie].every((view) => view.headers["set-cookie"] === null),
+      [chineseFirst, chineseSecond, anonymous, withCookie].every((view) => view.headers["set-cookie"] === null),
     );
     check(
       `${path}: no internal cache header reaches the visitor`,
-      [germanFirst, germanSecond, anonymous, withCookie].every((view) => view.internalHeaders.length === 0),
+      [chineseFirst, chineseSecond, anonymous, withCookie].every((view) => view.internalHeaders.length === 0),
     );
     check(
       `${path}: Accept-Language selects the page locale`,
-      germanSecond.locale === "de" && anonymous.locale === "en",
+      chineseSecond.locale === "zh" && anonymous.locale === "en",
       {
-        german: germanSecond.locale,
+        chinese: chineseSecond.locale,
         english: anonymous.locale,
       },
     );

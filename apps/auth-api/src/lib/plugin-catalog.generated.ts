@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "55dd37e17e3f2968fb6ecc15ae7d1656dee63682ef7a5add9088816c2079e098",
+  catalogSha256: "3450fdba36526483360ab9f9a5c4c5c303188d1c82e4ae55b039787c418ea4bf",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -78,37 +78,37 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       slug: "gmail",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c33a7534b08c80fa8155586c504a27a3926ef71bcac1abfede8fcf45be393583",
+      detailSha256: "4083660f0f64ccbdc8898ae0bbfea00e1218974068151aa1f15521c302ef55c6",
     },
     {
       slug: "google-calendar",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a6a9f76794369d3ba6f4e51c219f660de8a63202ea212142335c2dddeb9f32df",
+      detailSha256: "1ce80db532b2866786232b643c718a6513a62aef8181110fafa7f831aafc6b08",
     },
     {
       slug: "google-drive",
       version: "1.0.0",
       featured: false,
-      detailSha256: "aa4de7794a572d9f02b064d1984808feafa9558b2d812cf6b9754c006a3d1a4c",
+      detailSha256: "5c8cf530fc6d4d5d574a36c004c06b083f34e70b47727fff8ea1c095ad7e0a2c",
     },
     {
       slug: "google-docs",
       version: "1.0.0",
       featured: false,
-      detailSha256: "746d682fe41757ce03fc7fdc8ca76eb4d62ccb6078ab0d414b067c6c9c89d812",
+      detailSha256: "4d9c6e771120a686a71e59b77e1037bcdaa86626c0375c51d6b8b9b1d1306634",
     },
     {
       slug: "google-sheets",
       version: "1.0.0",
       featured: false,
-      detailSha256: "31146bcf76473212704942ef421a59d132376f724c5f8f0159c0c376b6376c89",
+      detailSha256: "142e0d02081ea27ba1659b7f2ca5e31e04056926f2c97758695a96d44061b3a7",
     },
     {
       slug: "google-slides",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ab6adfbe8b8928b853e5cea948f9c2b5f5469fa44ff059505416bc97e24a3399",
+      detailSha256: "8889d698349e1e6656c350e010970c3ef1f51de3d156a44311b5896d35f4d5a0",
     },
     {
       slug: "cobrain",
