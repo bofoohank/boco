@@ -2279,6 +2279,10 @@ async function runStuckPageTakeoverScenario(browser: BrowserHost, origin: string
     await new Promise((resolve) => setTimeout(resolve, 500));
     await runCauseEffect(browser.activate(stuck.tab.id));
     const stuckReloaded = await runCauseEffect(browser.beginTakeover(stuck.tab.id));
+    await waitFor(
+      async () => (await stuck.contents.executeJavaScript("window.loadNumber", true)) === 2,
+      "reloaded stuck page",
+    );
     const stuckLoad = await stuck.contents.executeJavaScript("window.loadNumber", true);
     const stuckTyped = await typeIntoTakeover(stuck.contents);
     browser.endTakeover(stuck.tab.id);
