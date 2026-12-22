@@ -1,5 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentInstructionsFile } from "@openbot/contracts/ipc";
+import { type AgentInstructionsFile, hasFriendlyChatStyle, setFriendlyChatStyle } from "@openbot/contracts/ipc";
 import { Button, FileText, FolderOpen, IconButton, Textarea } from "@openbot/ui";
 import { SettingsPanelContent, SettingsPanelHeader } from "@openbot/ui/components/SettingsPanel";
 import type { JSX } from "@solidjs/web";
@@ -224,6 +224,22 @@ function InstructionsEditor(props: {
 
   return (
     <div class="agent-memories-editor">
+      <div class="agent-instructions-chat-style">
+        <div>
+          <strong>{t("agentSettings.instructionsFriendlyChat")}</strong>
+          <p>{t("agentSettings.instructionsFriendlyChatDescription")}</p>
+        </div>
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-pressed={hasFriendlyChatStyle(text()) ? "true" : "false"}
+          onClick={() => setText(setFriendlyChatStyle(text(), !hasFriendlyChatStyle(text())))}
+        >
+          {hasFriendlyChatStyle(text())
+            ? t("agentSettings.instructionsFriendlyChatRemove")
+            : t("agentSettings.instructionsFriendlyChatAdd")}
+        </Button>
+      </div>
       <Textarea
         ref={(element) => {
           queueMicrotask(() => element.focus());

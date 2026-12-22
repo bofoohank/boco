@@ -136,6 +136,11 @@ export const messages = {
   "agentSettings.instructionsChangedWhileEditing":
     "Tác nhân đã thay đổi hướng dẫn trong khi bạn chỉnh sửa chúng. Lưu lại để thay thế phiên bản của nó.",
   "agentSettings.instructionsPlaceholder": "Nội quy tác nhân này luôn tuân theo",
+  "agentSettings.instructionsFriendlyChat": "Trò chuyện như bạn bè",
+  "agentSettings.instructionsFriendlyChatDescription":
+    "Nhắn ngắn gọn, tự nhiên và viết tắt khi phù hợp. Lưu hướng dẫn để áp dụng.",
+  "agentSettings.instructionsFriendlyChatAdd": "Dùng kiểu này",
+  "agentSettings.instructionsFriendlyChatRemove": "Bỏ kiểu này",
   "agentSettings.avatar.edit": "Chỉnh sửa hình đại diện",
   "agentSettings.avatar.editor": "Trình chỉnh sửa hình đại diện",
   "agentSettings.avatar.attachFiles": "Đính kèm tập tin",

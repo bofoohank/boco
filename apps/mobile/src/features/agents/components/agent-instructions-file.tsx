@@ -1,7 +1,7 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentInstructionsFile } from "@openbot/contracts/ipc";
+import { type AgentInstructionsFile, hasFriendlyChatStyle, setFriendlyChatStyle } from "@openbot/contracts/ipc";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Typography } from "heroui-native";
+import { Button, Typography } from "heroui-native";
 import { useRef, useState } from "react";
 import { InstructionsLimit, instructionsTooLong } from "@/features/agents/components/instructions-limit";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
@@ -92,6 +92,25 @@ export function AgentInstructionsFileEditor({ agent, available }: { agent: Mobil
     return available ? <Typography.Paragraph>{t("mobile.agent.instructionsFile.loading")}</Typography.Paragraph> : null;
   return (
     <>
+      <Typography.Paragraph>{t("mobile.agent.instructionsFile.friendlyChat")}</Typography.Paragraph>
+      <Typography.Paragraph type="body-xs" className="text-text-secondary">
+        {t("mobile.agent.instructionsFile.friendlyChatDescription")}
+      </Typography.Paragraph>
+      <Button
+        variant="secondary"
+        isDisabled={!available || saving}
+        onPress={() => {
+          if (base === undefined) setBase(savedText);
+          setEdited(setFriendlyChatStyle(text, !hasFriendlyChatStyle(text)));
+          setFailure(null);
+        }}
+      >
+        <Button.Label>
+          {hasFriendlyChatStyle(text)
+            ? t("mobile.agent.instructionsFile.friendlyChatRemove")
+            : t("mobile.agent.instructionsFile.friendlyChatAdd")}
+        </Button.Label>
+      </Button>
       <SheetFormField
         label={file.data.fileName}
         appearance="soft"

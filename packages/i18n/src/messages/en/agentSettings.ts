@@ -133,6 +133,11 @@ export const messages = defineMessages("agentSettings", {
   "agentSettings.instructionsChangedWhileEditing":
     "The agent changed its instructions while you edited them. Save again to replace its version.",
   "agentSettings.instructionsPlaceholder": "Rules this agent always follows",
+  "agentSettings.instructionsFriendlyChat": "Chat like a friend",
+  "agentSettings.instructionsFriendlyChatDescription":
+    "Use short, natural messages and familiar abbreviations when they fit. Save the instructions to apply it.",
+  "agentSettings.instructionsFriendlyChatAdd": "Use this style",
+  "agentSettings.instructionsFriendlyChatRemove": "Remove this style",
 
   "agentSettings.avatar.edit": "Edit agent avatar",
   "agentSettings.avatar.editor": "Avatar editor",

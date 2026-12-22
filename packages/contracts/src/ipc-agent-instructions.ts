@@ -5,6 +5,18 @@ import { isDynamicRecord, isOneOf } from "./runtime-values";
 export const AGENT_INSTRUCTION_FILE_NAMES = ["AGENTS.md", "CLAUDE.md"] as const;
 export type AgentInstructionFileName = (typeof AGENT_INSTRUCTION_FILE_NAMES)[number];
 
+const FRIENDLY_CHAT_STYLE =
+  "\n\n## BO&CO friendly chat style\nIn casual conversation, reply like a close friend: use short, natural messages and common abbreviations in the user's language when they fit. Match the user's tone. Avoid stock assistant phrases, stiff openings, forced slang, excessive emojis, and lists that feel out of place. For work, instructions, or sensitive topics, write clearly and precisely. Do not claim to be human.";
+
+export function hasFriendlyChatStyle(text: string): boolean {
+  return text.includes(FRIENDLY_CHAT_STYLE);
+}
+
+export function setFriendlyChatStyle(text: string, enabled: boolean): string {
+  const withoutStyle = text.replace(FRIENDLY_CHAT_STYLE, "");
+  return enabled ? `${withoutStyle}${FRIENDLY_CHAT_STYLE}` : withoutStyle;
+}
+
 export interface AgentInstructionsFile {
   fileName: AgentInstructionFileName;
   exists: boolean;

@@ -772,6 +772,11 @@ export const messages = defineMessages("mobile.agent", {
   "mobile.agent.deleteHistory.failed": "Could not delete the history",
   "mobile.agent.deleteHistory.failedBody": "The host could not delete the history.",
   "mobile.agent.instructionsFile.title": "Instructions file",
+  "mobile.agent.instructionsFile.friendlyChat": "Chat like a friend",
+  "mobile.agent.instructionsFile.friendlyChatDescription":
+    "Use short, natural messages and familiar abbreviations when they fit. Save to apply it.",
+  "mobile.agent.instructionsFile.friendlyChatAdd": "Use this style",
+  "mobile.agent.instructionsFile.friendlyChatRemove": "Remove this style",
   "mobile.agent.instructionsFile.placeholder": "Rules this agent always follows",
   "mobile.agent.instructionsFile.footer": "The agent reads this file in each session. The agent can also change it.",
   "mobile.agent.instructionsFile.changed":
