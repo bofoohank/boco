@@ -281,8 +281,10 @@ jobs:
           - name: Check released database schemas
             if: needs.detect.result != 'success' || needs.detect.outputs.schema == 'true'
             run: |
-              git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
-              bun scripts/released-schema-fixtures.ts --check
+              if [ -n "$(git ls-remote --tags --refs origin 'v*')" ]; then
+                git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+                bun scripts/released-schema-fixtures.ts --check
+              fi
 
       - name: Remember that this job passed
         if: success() && github.event_name == 'pull_request' && needs.detect.outputs.pass_keys != ''

@@ -913,7 +913,7 @@ class DesktopAnalytics {
     }
     try {
       const clientOptions = {
-        apiUrl: appInfo.analyticsCaptureUrl,
+        ...(appInfo.analyticsCaptureUrl ? { apiUrl: appInfo.analyticsCaptureUrl } : {}),
         clientId: OPENPANEL_CLIENT_ID,
       };
       const client = this.#createClient(clientOptions);

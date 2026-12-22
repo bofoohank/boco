@@ -172,7 +172,13 @@ export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
     setFailure(null);
     synced = false;
     const port = terminalPort().terminal;
-    const input = { agentId, terminalId, cols: screen.cols, rows: screen.rows, cwd: props.folder || undefined };
+    const input = {
+      agentId,
+      terminalId,
+      cols: screen.cols,
+      rows: screen.rows,
+      ...(props.folder ? { cwd: props.folder } : {}),
+    };
     openQueue = openQueue
       .then(async () => {
         if (terminal !== screen) return;

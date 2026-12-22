@@ -58,7 +58,7 @@ export function RailHelpMenu(props: {
   return (
     <HelpMenu
       news={news()}
-      showCredits={props.showCredits}
+      {...(props.showCredits === undefined ? {} : { showCredits: props.showCredits })}
       creditModels={creditModels()}
       triggerClass="window-rail-button"
       onOpen={() => void loadNews()}
