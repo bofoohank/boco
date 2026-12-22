@@ -25,8 +25,14 @@ const tag = tagFlag === -1 ? newestReleaseTag() : (process.argv[tagFlag + 1] ?? 
 try {
   git("rev-parse", "--verify", "--quiet", `${tag}^{commit}`);
 } catch {
-  if (tag === BOCO_FORK_BASE) throw new Error("The BO&CO fork base is missing from this checkout.");
-  git("fetch", "--quiet", "--no-tags", "--depth=1", "origin", `refs/tags/${tag}:refs/tags/${tag}`);
+  git(
+    "fetch",
+    "--quiet",
+    "--no-tags",
+    "--depth=1",
+    "origin",
+    tag === BOCO_FORK_BASE ? tag : `refs/tags/${tag}:refs/tags/${tag}`,
+  );
 }
 
 const releasedFiles = new Map<string, string>();
