@@ -691,6 +691,13 @@ export const messages = defineMessages("settings", {
   "settings.updates.earlyAccess.description":
     "BO&CO receives each release while it rolls out, before most computers get it.",
   "settings.updates.version": "Version {version}",
+  "settings.updates.buildType.title": "Build type",
+  "settings.updates.buildType.production": "Official release",
+  "settings.updates.buildType.dev": "Development build",
+  "settings.updates.buildType.preview": "Preview build",
+  "settings.updates.releasePending.title": "App updates are not available yet",
+  "settings.updates.releasePending.description":
+    "Update checks and automatic updates will be available after BO&CO is released.",
   "settings.updates.versionUnknown": "Unknown",
   "settings.updates.earlyAccess.unstable": "May be unstable",
   "settings.updates.followsStable": "Updates follow the Stable track.",

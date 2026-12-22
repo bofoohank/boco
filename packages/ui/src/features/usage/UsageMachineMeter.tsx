@@ -115,6 +115,8 @@ export function MachineMetricDetail(props: {
   metric: MachineMetric;
   hostedPlan?: boolean | undefined;
   inButton?: boolean;
+  markerPercent?: number | null;
+  markerLabel?: string | null;
 }): JSX.Element {
   const { t } = useText();
   const percentText = useMetricPercentText();
@@ -128,19 +130,27 @@ export function MachineMetricDetail(props: {
           {t(MACHINE_METRIC_LABELS[props.metric])}
         </span>
         <span class="usage-machine-detail-value">
+          <Show when={props.markerLabel}>
+            <span class="usage-machine-detail-marker-label">{props.markerLabel}</span>
+          </Show>
           {percentText(props.metrics, props.metric)}
           <Show when={props.inButton}>
             <ChevronRight class="usage-machine-chevron" aria-hidden="true" />
           </Show>
         </span>
       </span>
-      <Progress
-        class="usage-machine-bar"
-        value={machineMetricPercent(props.metrics, props.metric) ?? 0}
-        aria-label={props.inButton ? undefined : t(MACHINE_METRIC_LABELS[props.metric])}
-        aria-hidden={props.inButton ? "true" : undefined}
-        getValueLabel={() => t("files.machine.used", { percent: percentText(props.metrics, props.metric) })}
-      />
+      <div class="usage-machine-bar-wrap">
+        <Progress
+          class="usage-machine-bar"
+          value={machineMetricPercent(props.metrics, props.metric) ?? 0}
+          aria-label={props.inButton ? undefined : t(MACHINE_METRIC_LABELS[props.metric])}
+          aria-hidden={props.inButton ? "true" : undefined}
+          getValueLabel={() => t("files.machine.used", { percent: percentText(props.metrics, props.metric) })}
+        />
+        <Show when={props.markerPercent !== null && props.markerPercent !== undefined}>
+          <span class="usage-machine-bar-marker" style={{ left: `${props.markerPercent ?? 0}%` }} aria-hidden="true" />
+        </Show>
+      </div>
       <span class="usage-machine-detail-size">{detail(props.metrics, props.metric, props.hostedPlan)}</span>
     </>
   );

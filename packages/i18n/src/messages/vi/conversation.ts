@@ -241,7 +241,9 @@ export const messages = {
   "conversation.tasks.state.waitingApproval": "Đang chờ bạn phê duyệt",
   "conversation.tasks.state.waitingAnswer": "Chờ bạn",
   "conversation.tasks.title": "Luồng trò chuyện",
-  "conversation.sidePanel.pane.terminal": "Màn hình cuối",
+  "conversation.sidePanel.pane.terminal": "CMD",
   "conversation.terminal.exited": "Shell đã dừng với mã {code}.",
   "conversation.terminal.restart": "Khởi động lại",
+  "conversation.terminal.tab": "CMD {number}",
+  "conversation.terminal.newTab": "Mở CMD",
 } as const satisfies PartialTranslation<typeof source>;

@@ -96,6 +96,20 @@
   height: 6px;
 }
 
+.usage-machine-popover .usage-machine-bar-wrap {
+  position: relative;
+}
+
+.usage-machine-popover .usage-machine-bar-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: var(--openbot-radius-pill);
+  background: var(--openbot-text-primary);
+  transform: translate(-50%, -50%);
+}
+
 .usage-machine-popover [data-tone="warning"] .ui-progress-fill {
   background: var(--openbot-warning);
 }

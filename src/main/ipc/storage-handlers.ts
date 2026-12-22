@@ -5,6 +5,7 @@ import {
   decodeDashboardSnapshot,
   decodeLibraryFoldersSnapshot,
   decodeMachineMetrics,
+  decodeMachineResourceBreakdown,
   decodeOptionalDashboardPageView,
   decodeStorageDisk,
   decodeStorageUsage,
@@ -30,6 +31,10 @@ import {
   LIBRARY_FOLDERS_CAPABILITY,
   LIBRARY_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/library-folders-v1";
+import {
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_ROUTES,
+} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import {
   MACHINE_RESOURCES_CAPABILITY,
   MACHINE_RESOURCES_ROUTES,
@@ -77,7 +82,7 @@ export interface StorageIpcDependencies extends Omit<OpenAttachmentDependencies,
   libraryFolders: Pick<LibraryFoldersService, "snapshot" | "change" | "removeFiles">;
   dashboard: Pick<DashboardService, "snapshot" | "change">;
   dashboardPages: Pick<DashboardPagesService, "list" | "read" | "change">;
-  machine: Pick<MachineAlertMonitor, "metrics">;
+  machine: Pick<MachineAlertMonitor, "metrics" | "breakdown">;
   providerRuntimes: Pick<ProviderRuntimeManager, "removableRuntimes" | "removeRemovableRuntimes">;
   remoteServers: StorageRemoteServers;
   agents: () => StorageAgent[];
@@ -170,6 +175,23 @@ export function storageIpcHandlers({
               method: "POST",
               body: {},
             }),
+          );
+        },
+      }),
+      getMachineResourceBreakdown: scopedQueryHandler({
+        local: () => runCauseEffect(machine.breakdown()),
+        remote: (serverId) => {
+          if (!remoteServers.supportsCapability(serverId, MACHINE_PROCESS_RESOURCES_CAPABILITY)) return null;
+          return runCauseEffect(
+            remoteServers.request(
+              serverId,
+              MACHINE_PROCESS_RESOURCES_ROUTES.breakdown,
+              decodeMachineResourceBreakdown,
+              {
+                method: "POST",
+                body: {},
+              },
+            ),
           );
         },
       }),

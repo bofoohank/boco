@@ -1,11 +1,13 @@
 import type { TranslatedLocale } from "@openbot/i18n";
 import type { WhatsNewRelease } from "@openbot/ui/features/updates/whats-new";
 import { z } from "zod";
+import viUrl from "./whats-new/vi.json?url&no-inline";
 import zhUrl from "./whats-new/zh.json?url&no-inline";
 import { releaseVersion } from "./whats-new-history";
 import notesUrl from "./whats-new-releases.json?url&no-inline";
 
 const TRANSLATED_NOTES_URLS: Partial<Record<Exclude<TranslatedLocale, "en">, string>> = {
+  vi: viUrl,
   zh: zhUrl,
 };
 
@@ -25,7 +27,7 @@ async function loadNotes(url: string, signal: AbortSignal): Promise<WhatsNewRele
 }
 
 export async function loadWhatsNewReleases(signal: AbortSignal, locale: TranslatedLocale): Promise<WhatsNewRelease[]> {
-  if (locale === "en" || locale === "vi") return loadNotes(notesUrl, signal);
+  if (locale === "en") return loadNotes(notesUrl, signal);
   const [english, translated] = await Promise.all([
     loadNotes(notesUrl, signal),
     loadNotes(TRANSLATED_NOTES_URLS[locale] ?? notesUrl, signal).catch(() => []),

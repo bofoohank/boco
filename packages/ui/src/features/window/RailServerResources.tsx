@@ -1,4 +1,9 @@
-import { type MachineMetric, type MachineMetrics, machineMetricPercent } from "@openbot/contracts/ipc";
+import {
+  type MachineMetric,
+  type MachineMetrics,
+  type MachineResourceBreakdown,
+  machineMetricPercent,
+} from "@openbot/contracts/ipc";
 import { buttonVariants, Gauge, Popover, SwitchField } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createSignal, For, onCleanup, Show } from "solid-js";
@@ -7,6 +12,10 @@ import { MachineMetricDetail } from "../usage/UsageMachineMeter";
 export interface RailServerResourcesData {
   title: string;
   metrics: MachineMetrics;
+  breakdown: MachineResourceBreakdown | null;
+  canShowContribution: boolean;
+  contribution: boolean;
+  onContributionChange: (enabled: boolean) => void;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -69,6 +78,15 @@ function RailServerResourcesGauge(props: {
 }) {
   const { t, format } = useText();
   const percent = (metric: MachineMetric) => machineMetricPercent(props.resources.metrics, metric);
+  const totalContribution = (metric: MachineMetric) => {
+    if (!props.resources.contribution) return null;
+    const breakdown = props.resources.breakdown;
+    if (!breakdown) return null;
+    if (metric === "cpu") return breakdown.appCpuPercent;
+    const total = breakdown.machine.memoryTotalBytes;
+    const app = breakdown.appMemoryBytes;
+    return total === null || app === null || total <= 0 ? null : Math.min(100, Math.max(0, (app / total) * 100));
+  };
   const percentText = (metric: MachineMetric) => {
     const value = percent(metric);
     return value === null ? t("files.machine.unknown") : format.percent(value / 100);
@@ -116,10 +134,32 @@ function RailServerResourcesGauge(props: {
           <For each={RAIL_METRICS}>
             {(metric) => (
               <div class="usage-machine-detail" data-tone={resourceTone(percent(metric))}>
-                <MachineMetricDetail metrics={props.resources.metrics} metric={metric} />
+                <MachineMetricDetail
+                  metrics={props.resources.metrics}
+                  metric={metric}
+                  markerPercent={totalContribution(metric)}
+                  markerLabel={
+                    totalContribution(metric) === null
+                      ? null
+                      : t("app.rail.serverResourcesOwnPercent", {
+                          percent: format.percent((totalContribution(metric) ?? 0) / 100, {
+                            maximumFractionDigits: 1,
+                          }),
+                        })
+                  }
+                />
               </div>
             )}
           </For>
+          <Show when={props.resources.canShowContribution}>
+            <SwitchField
+              class="rail-server-contribution"
+              size="sm"
+              checked={props.resources.contribution}
+              onChange={props.resources.onContributionChange}
+              label={t("app.rail.serverResourcesContribution")}
+            />
+          </Show>
           <Show when={props.onAlwaysChange}>
             {(onAlwaysChange) => (
               <SwitchField

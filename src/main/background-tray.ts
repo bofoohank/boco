@@ -1,5 +1,6 @@
 import type { AppTranslate } from "@openbot/i18n";
 import { Menu, type MenuItemConstructorOptions, type NativeImage, nativeImage, Tray } from "electron";
+import { BOCO_LOCAL_ONLY } from "./account-service-access";
 import { type ComputerUseTraySession, computerUseTrayItems, computerUseTrayLabels } from "./computer-use-tray-menu";
 
 export interface BackgroundTray {
@@ -49,12 +50,16 @@ function macMenuItems(
       icon: nativeImage.createMenuSymbol("gearshape"),
       click: bar.settings,
     },
-    { type: "separator" },
-    {
-      label: translate("menu.checkForUpdates"),
-      icon: nativeImage.createMenuSymbol("arrow.triangle.2.circlepath"),
-      click: bar.checkForUpdates,
-    },
+    ...(BOCO_LOCAL_ONLY
+      ? []
+      : [
+          { type: "separator" as const },
+          {
+            label: translate("menu.checkForUpdates"),
+            icon: nativeImage.createMenuSymbol("arrow.triangle.2.circlepath"),
+            click: bar.checkForUpdates,
+          },
+        ]),
     { type: "separator" },
     { label: translate("menu.trayQuit"), icon: nativeImage.createMenuSymbol("xmark.rectangle"), click: quit },
   );

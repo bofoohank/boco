@@ -23,7 +23,7 @@ export function createSettingsUpdatesStore(props: UpdatesStoreProps) {
   const presentation = createMemo(() => presentUpdateStatus(props.updateStatus));
   const earlyAccess = () => props.value?.earlyAccessUpdates === true;
   const installedVersion = () =>
-    props.updateStatus.currentVersion || props.appInfo?.version || currentText().t("settings.updates.versionUnknown");
+    props.appInfo?.version || props.updateStatus.currentVersion || currentText().t("settings.updates.versionUnknown");
   const targetUpdate = () =>
     props.updateStatus.availableVersion
       ? `BO&CO v${props.updateStatus.availableVersion}`

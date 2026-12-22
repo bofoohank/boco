@@ -37,6 +37,7 @@ type NodePty = typeof import("@lydell/node-pty");
 export interface TerminalAgent {
   id: string;
   workspacePath: string;
+  additionalFolders?: readonly string[];
 }
 
 export interface AgentTerminalsOptions {
@@ -55,6 +56,8 @@ interface Output {
 }
 
 interface Shell {
+  agentId: string;
+  terminalId?: string;
   pty: IPty;
   cwd: string;
   running: boolean;
@@ -150,6 +153,10 @@ function scrollbackTail(data: string): string {
   return line === -1 || line - start > LINE_START_SEARCH ? data.slice(start) : data.slice(line + 1);
 }
 
+function terminalKey(agentId: string, terminalId?: string): string {
+  return JSON.stringify([agentId, terminalId ?? null]);
+}
+
 export class AgentTerminals {
   readonly #options: AgentTerminalsOptions;
   readonly #shells = new Map<string, Shell>();
@@ -161,14 +168,17 @@ export class AgentTerminals {
   }
 
   readonly open = Effect.fn("AgentTerminals.open")(function* (this: AgentTerminals, input: TerminalOpenInput) {
-    const shell = this.#shells.get(input.agentId);
-    if (shell?.running) {
-      shell.pty.resize(input.cols, input.rows);
-      return this.#snapshot(input.agentId, shell);
-    }
     const agent = this.#options.agents().find((candidate) => candidate.id === input.agentId);
     if (!agent) return yield* noFolder();
-    const folder = yield* io(() => stat(agent.workspacePath)).pipe(Effect.mapError(noFolder));
+    const cwd = input.cwd ?? agent.workspacePath;
+    const key = terminalKey(input.agentId, input.terminalId);
+    const shell = this.#shells.get(key);
+    if (shell?.running && (input.terminalId !== undefined || shell.cwd === cwd)) {
+      shell.pty.resize(input.cols, input.rows);
+      return this.#snapshot(key, shell);
+    }
+    if (cwd !== agent.workspacePath && !agent.additionalFolders?.includes(cwd)) return yield* noFolder();
+    const folder = yield* io(() => stat(cwd)).pipe(Effect.mapError(noFolder));
     if (!folder.isDirectory()) return yield* noFolder();
     const nodePty = yield* io(() => this.#loadNodePty()).pipe(
       Effect.tapError(({ cause }) =>
@@ -177,43 +187,52 @@ export class AgentTerminals {
       Effect.mapError(startFailed),
     );
     const command = yield* findShell(shellCandidates(this.#options.platform, this.#options.environment));
-    const current = this.#shells.get(input.agentId);
-    if (current?.running) return this.#snapshot(input.agentId, current);
-    const started = yield* sync(() => this.#start(nodePty, command, agent, input)).pipe(
+    const current = this.#shells.get(key);
+    if (current?.running && (input.terminalId !== undefined || current.cwd === cwd))
+      return this.#snapshot(key, current);
+    if (current?.running) yield* this.close(input.agentId, input.terminalId);
+    const started = yield* sync(() => this.#start(nodePty, command, agent, input, cwd, key)).pipe(
       Effect.tapError(({ cause }) =>
         Effect.sync(() => logger.error("The terminal shell could not start:", toLogValue(cause))),
       ),
       Effect.mapError(startFailed),
     );
-    return this.#snapshot(input.agentId, started);
+    return this.#snapshot(key, started);
   });
 
-  write(agentId: string, data: string): void {
-    const shell = this.#shells.get(agentId);
+  write(agentId: string, data: string, terminalId?: string): void {
+    const shell = this.#shells.get(terminalKey(agentId, terminalId));
     if (shell?.running) shell.pty.write(data);
   }
 
-  resize(agentId: string, size: TerminalSize): void {
-    const shell = this.#shells.get(agentId);
+  resize(agentId: string, size: TerminalSize, terminalId?: string): void {
+    const shell = this.#shells.get(terminalKey(agentId, terminalId));
     if (shell?.running) shell.pty.resize(size.cols, size.rows);
   }
 
-  readonly close = Effect.fn("AgentTerminals.close")(function* (this: AgentTerminals, agentId: string) {
-    const shell = this.#shells.get(agentId);
-    this.#shells.delete(agentId);
+  readonly close = Effect.fn("AgentTerminals.close")(function* (
+    this: AgentTerminals,
+    agentId: string,
+    terminalId?: string,
+  ) {
+    const key = terminalKey(agentId, terminalId);
+    const shell = this.#shells.get(key);
+    this.#shells.delete(key);
+    this.#forgetOutput(key);
     if (shell) yield* this.#end(shell);
   });
 
   readonly agentsChanged = Effect.fn("AgentTerminals.agentsChanged")(function* (this: AgentTerminals) {
     const current = new Set(this.#options.agents().map((agent) => agent.id));
-    const removed = [...new Set([...this.#shells.keys(), ...this.#outputs.keys()])].filter((id) => !current.has(id));
-    for (const agentId of removed) this.#forgetOutput(agentId);
-    yield* Effect.forEach(removed, (agentId) => this.close(agentId), { concurrency: "unbounded", discard: true });
+    const removed = [...this.#shells.values()].filter((shell) => !current.has(shell.agentId));
+    yield* Effect.forEach(removed, (shell) => this.close(shell.agentId, shell.terminalId), {
+      concurrency: "unbounded",
+      discard: true,
+    });
   });
 
   readonly dispose = Effect.fn("AgentTerminals.dispose")(function* (this: AgentTerminals) {
-    for (const agentId of this.#outputs.keys()) this.#forgetOutput(agentId);
-    yield* Effect.forEach([...this.#shells.keys()], (agentId) => this.close(agentId), {
+    yield* Effect.forEach([...this.#shells.values()], (shell) => this.close(shell.agentId, shell.terminalId), {
       concurrency: "unbounded",
       discard: true,
     });
@@ -247,47 +266,60 @@ export class AgentTerminals {
     });
   }
 
-  #start(nodePty: NodePty, command: ShellCommand, agent: TerminalAgent, size: TerminalSize): Shell {
+  #start(
+    nodePty: NodePty,
+    command: ShellCommand,
+    agent: TerminalAgent,
+    size: TerminalOpenInput,
+    cwd: string,
+    key: string,
+  ): Shell {
     const pty = nodePty.spawn(command.file, command.args, {
       name: "xterm-256color",
       cols: size.cols,
       rows: size.rows,
-      cwd: agent.workspacePath,
+      cwd,
       env: shellEnvironment(this.#options.environment),
     });
     let markExited = () => {};
     const exited = new Promise<void>((resolve) => {
       markExited = resolve;
     });
-    const shell: Shell = { pty, cwd: agent.workspacePath, running: true, exited };
-    this.#shells.set(agent.id, shell);
+    const shell: Shell = { agentId: agent.id, terminalId: size.terminalId, pty, cwd, running: true, exited };
+    this.#shells.set(key, shell);
     pty.onData((data) => {
-      if (this.#shells.get(agent.id) === shell) this.#append(agent.id, data);
+      if (this.#shells.get(key) === shell) this.#append(key, data);
     });
     pty.onExit(({ exitCode }) => {
       shell.running = false;
       markExited();
-      if (this.#shells.get(agent.id) !== shell) return;
-      this.#flush(agent.id);
-      this.#options.sendExit({ agentId: agent.id, exitCode });
+      if (this.#shells.get(key) !== shell) return;
+      this.#flush(key);
+      this.#options.sendExit({
+        agentId: agent.id,
+        ...(size.terminalId ? { terminalId: size.terminalId } : {}),
+        exitCode,
+      });
     });
     return shell;
   }
 
-  #append(agentId: string, data: string): void {
-    let output = this.#outputs.get(agentId);
+  #append(key: string, data: string): void {
+    let output = this.#outputs.get(key);
     if (!output) {
       output = { data: "", seq: 0, pending: "", flush: null };
-      this.#outputs.set(agentId, output);
+      this.#outputs.set(key, output);
     }
     output.pending += data;
-    if (output.pending.length >= TERMINAL_OUTPUT_LIMIT) this.#flush(agentId);
-    else output.flush ??= setTimeout(() => this.#flush(agentId), OUTPUT_FLUSH_MS);
+    if (output.pending.length >= TERMINAL_OUTPUT_LIMIT) this.#flush(key);
+    else output.flush ??= setTimeout(() => this.#flush(key), OUTPUT_FLUSH_MS);
   }
 
-  #flush(agentId: string): void {
-    const output = this.#outputs.get(agentId);
+  #flush(key: string): void {
+    const output = this.#outputs.get(key);
     if (!output) return;
+    const shell = this.#shells.get(key);
+    if (!shell) return;
     if (output.flush) clearTimeout(output.flush);
     output.flush = null;
     const { pending } = output;
@@ -296,21 +328,27 @@ export class AgentTerminals {
     output.data = scrollbackTail(output.data + pending);
     for (let start = 0; start < pending.length; start += TERMINAL_OUTPUT_LIMIT) {
       output.seq += 1;
-      this.#options.sendOutput({ agentId, data: pending.slice(start, start + TERMINAL_OUTPUT_LIMIT), seq: output.seq });
+      this.#options.sendOutput({
+        agentId: shell.agentId,
+        ...(shell.terminalId ? { terminalId: shell.terminalId } : {}),
+        data: pending.slice(start, start + TERMINAL_OUTPUT_LIMIT),
+        seq: output.seq,
+      });
     }
   }
 
-  #forgetOutput(agentId: string): void {
-    const output = this.#outputs.get(agentId);
+  #forgetOutput(key: string): void {
+    const output = this.#outputs.get(key);
     if (output?.flush) clearTimeout(output.flush);
-    this.#outputs.delete(agentId);
+    this.#outputs.delete(key);
   }
 
-  #snapshot(agentId: string, shell: Shell): TerminalSnapshot {
-    this.#flush(agentId);
-    const output = this.#outputs.get(agentId);
+  #snapshot(key: string, shell: Shell): TerminalSnapshot {
+    this.#flush(key);
+    const output = this.#outputs.get(key);
     return {
-      agentId,
+      agentId: shell.agentId,
+      ...(shell.terminalId ? { terminalId: shell.terminalId } : {}),
       cwd: homeRelative(shell.cwd),
       data: output?.data ?? "",
       seq: output?.seq ?? 0,

@@ -5,7 +5,7 @@ export const messages = {
   "mobile.car.tab.agents": "Tác nhân",
   "mobile.car.tab.channels": "Kênh",
   "mobile.car.tab.workflows": "Quy trình",
-  "mobile.car.section.needsYou": "cần bạn",
+  "mobile.car.section.needsYou": "Cần bạn",
   "mobile.car.section.pinned": "Đã ghim",
   "mobile.car.section.recent": "Gần đây",
   "mobile.car.servers.title": "Máy chủ",

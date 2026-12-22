@@ -33,12 +33,16 @@ function register(mainRendererId: number | null = MAIN_ID) {
           calls.push(["open", input]);
           return { agentId: input.agentId, cwd: "~", data: "", seq: 0, running: true };
         }),
-      write: (agentId, data) => {
-        calls.push(["write", agentId, data]);
+      write: (agentId, data, terminalId) => {
+        calls.push(["write", agentId, data, terminalId]);
       },
-      resize: (agentId, size) => {
-        calls.push(["resize", agentId, size.cols, size.rows]);
+      resize: (agentId, size, terminalId) => {
+        calls.push(["resize", agentId, size.cols, size.rows, terminalId]);
       },
+      close: (agentId, terminalId) =>
+        Effect.sync(() => {
+          calls.push(["close", agentId, terminalId]);
+        }),
     },
     mainRendererId: () => mainRendererId,
   });
@@ -61,15 +65,21 @@ describe("terminal handlers", () => {
       ["open", open],
       ["write", { agentId: "agent-1", data: "ls\r" }],
       ["resize", open],
+      ["close", { agentId: "agent-1", terminalId: "tab-1" }],
     ] as const) {
       expect(() => call(name, OTHER_ID, payload)).toThrow("outside the main window");
     }
     expect(calls).toEqual([]);
   });
 
-  it("has no endpoint other than open, write and resize", () => {
+  it("has only the terminal endpoints", () => {
     register();
-    expect([...registrations.keys()].sort()).toEqual(["terminal:open", "terminal:resize", "terminal:write"]);
+    expect([...registrations.keys()].sort()).toEqual([
+      "terminal:close",
+      "terminal:open",
+      "terminal:resize",
+      "terminal:write",
+    ]);
   });
 
   it("refuses every window while the main window is closed", () => {
@@ -94,16 +104,21 @@ describe("terminal handlers", () => {
     expect(() => call("open", MAIN_ID, { agentId: "agent-1", cols: 0, rows: 24 })).toThrow(
       "Invalid terminal open input",
     );
+    expect(() => call("open", MAIN_ID, { agentId: "agent-1", cols: 80, rows: 24, cwd: "x".repeat(4_097) })).toThrow(
+      "Invalid terminal open input",
+    );
     expect(() => call("resize", MAIN_ID, { agentId: "agent-1", cols: 80, rows: 10_000 })).toThrow(
       "Invalid terminal resize input",
     );
-    await call("open", MAIN_ID, { agentId: "agent-1", cols: 80, rows: 24, cwd: "/" });
-    await call("write", MAIN_ID, { agentId: "agent-1", data: "ls\r" });
-    await call("resize", MAIN_ID, { agentId: "agent-1", cols: 100, rows: 30 });
+    await call("open", MAIN_ID, { agentId: "agent-1", terminalId: "tab-1", cols: 80, rows: 24, cwd: "/" });
+    await call("write", MAIN_ID, { agentId: "agent-1", terminalId: "tab-1", data: "ls\r" });
+    await call("resize", MAIN_ID, { agentId: "agent-1", terminalId: "tab-1", cols: 100, rows: 30 });
+    await call("close", MAIN_ID, { agentId: "agent-1", terminalId: "tab-1" });
     expect(calls).toEqual([
-      ["open", { agentId: "agent-1", cols: 80, rows: 24 }],
-      ["write", "agent-1", "ls\r"],
-      ["resize", "agent-1", 100, 30],
+      ["open", { agentId: "agent-1", terminalId: "tab-1", cols: 80, rows: 24, cwd: "/" }],
+      ["write", "agent-1", "ls\r", "tab-1"],
+      ["resize", "agent-1", 100, 30, "tab-1"],
+      ["close", "agent-1", "tab-1"],
     ]);
   });
 });

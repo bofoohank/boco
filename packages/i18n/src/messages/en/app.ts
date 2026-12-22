@@ -86,6 +86,8 @@ export const messages = defineMessages("app", {
   "app.rail.serverResourcesAlways": "Always show server use",
   "app.rail.serverResourcesWhenHigh": "Show server use only when high",
   "app.rail.serverResourcesPin": "Always show in the rail",
+  "app.rail.serverResourcesContribution": "Show BO&CO share",
+  "app.rail.serverResourcesOwnPercent": "({percent})",
   "app.rail.settingsNotice": "Settings. {notice}",
   "app.rail.more": "More",
   "app.rail.pinPage": "Pin {name} to the rail",

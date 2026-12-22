@@ -197,6 +197,7 @@ import { LIVE_VOICE_ACCOUNT_CAPABILITY } from "./live-voice-account-v1";
 import { LIVE_VOICE_CAPABILITY } from "./live-voice-v1";
 import { LOCAL_SERVERS_CAPABILITY } from "./local-servers-v1";
 import { MAC_APPS_LIMIT_CAPABILITY } from "./mac-apps-limit-v1";
+import { MACHINE_PROCESS_RESOURCES_CAPABILITY } from "./machine-process-resources-v1";
 import { MACHINE_RESOURCES_CAPABILITY } from "./machine-resources-v1";
 import { MCP_ACCESS_CAPABILITY } from "./mcp-access-v1";
 import { MCP_MANY_SERVERS_CAPABILITY } from "./mcp-many-servers-v1";
@@ -546,6 +547,7 @@ export {
   LIVE_ACTIVITY_PUSH_CAPABILITY,
   LOCAL_SERVERS_CAPABILITY,
   MAC_APPS_LIMIT_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
   MACHINE_RESOURCES_CAPABILITY,
   MCP_ACCESS_CAPABILITY,
   MCP_MANY_SERVERS_CAPABILITY,
@@ -1142,6 +1144,7 @@ const TEAM_CAPABILITY_REGISTRY = [
   [FOLLOW_UPS_CAPABILITY, V10],
   [GITHUB_ACCOUNTS_CAPABILITY, V10],
   [SIGN_IN_RELAY_RETURN_CAPABILITY, V10],
+  [MACHINE_PROCESS_RESOURCES_CAPABILITY, V10],
 ] as const satisfies readonly (readonly [string, TeamCapabilityPlacement])[];
 
 export const TEAM_CURRENT_CAPABILITIES = TEAM_CAPABILITY_REGISTRY.map(([capability]) => capability);

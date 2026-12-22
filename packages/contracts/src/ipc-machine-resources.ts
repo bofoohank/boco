@@ -19,6 +19,12 @@ export interface MachineMetrics {
   checkedAt: string;
 }
 
+export interface MachineResourceBreakdown {
+  machine: MachineMetrics;
+  appMemoryBytes: number | null;
+  appCpuPercent: number | null;
+}
+
 export interface MachineAlertSettings {
   diskPercent: number;
   memoryPercent: number;
@@ -95,6 +101,24 @@ export function decodeMachineMetrics(value: unknown): MachineMetrics {
 
 export function decodeOptionalMachineMetrics(value: unknown): MachineMetrics | null {
   return value === null ? null : decodeMachineMetrics(value);
+}
+
+export function decodeMachineResourceBreakdown(value: unknown): MachineResourceBreakdown {
+  if (
+    !isDynamicRecord(value) ||
+    !isNullableCount(value.appMemoryBytes) ||
+    !(value.appCpuPercent === null || (isCount(value.appCpuPercent) && value.appCpuPercent <= 100))
+  )
+    throw new Error("Invalid machine resource breakdown.");
+  return {
+    machine: decodeMachineMetrics(value.machine),
+    appMemoryBytes: value.appMemoryBytes,
+    appCpuPercent: value.appCpuPercent,
+  };
+}
+
+export function decodeOptionalMachineResourceBreakdown(value: unknown): MachineResourceBreakdown | null {
+  return value === null ? null : decodeMachineResourceBreakdown(value);
 }
 
 export function decodeMachineAlertSettings(value: unknown): MachineAlertSettings {

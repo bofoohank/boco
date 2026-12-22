@@ -151,7 +151,7 @@ export const messages = {
   "mobile.workflow.step.agentHint": "Tác nhân thực hiện nhiệm vụ dựa trên kết quả của bước trước đó.",
   "mobile.workflow.step.noAgents": "Server này không có tác nhân nào bạn có thể sử dụng.",
   "mobile.workflow.step.task": "Nhiệm vụ",
-  "mobile.workflow.step.model": "mô hình",
+  "mobile.workflow.step.model": "Mô hình",
   "mobile.workflow.step.defaultModel": "Máy chủ mặc định",
   "mobile.workflow.step.modelsFailed": "Không thể tải các mô hình của máy chủ.",
   "mobile.workflow.step.effort": "nỗ lực",

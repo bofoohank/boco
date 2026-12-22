@@ -9,16 +9,25 @@ import {
 
 export function decodeTerminalSnapshot(value: unknown): TerminalSnapshot {
   if (!isTerminalSnapshot(value)) throw new Error("Invalid terminal snapshot.");
-  const { agentId, cwd, data, seq, running } = value;
-  return { agentId, cwd, data, seq, running };
+  const { agentId, terminalId, cwd, data, seq, running } = value;
+  return { agentId, ...(terminalId ? { terminalId } : {}), cwd, data, seq, running };
 }
 
 export function decodeTerminalOutput(value: unknown): TerminalOutput | null {
   if (!isTerminalOutput(value)) return null;
-  return { agentId: value.agentId, data: value.data, seq: value.seq };
+  return {
+    agentId: value.agentId,
+    ...(value.terminalId ? { terminalId: value.terminalId } : {}),
+    data: value.data,
+    seq: value.seq,
+  };
 }
 
 export function decodeTerminalExit(value: unknown): TerminalExit | null {
   if (!isTerminalExit(value)) return null;
-  return { agentId: value.agentId, exitCode: value.exitCode };
+  return {
+    agentId: value.agentId,
+    ...(value.terminalId ? { terminalId: value.terminalId } : {}),
+    exitCode: value.exitCode,
+  };
 }

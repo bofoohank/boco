@@ -531,6 +531,8 @@ export function SettingsModal(props: SettingsModalProps) {
           <SettingsUpdatesTab
             store={updates}
             onOpenWhatsNew={props.onOpenWhatsNew}
+            readOnly
+            variant={props.appInfo?.variant}
             value={props.value}
             onUpdateSetting={updateSetting}
           />

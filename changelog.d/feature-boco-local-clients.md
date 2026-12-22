@@ -1,5 +1,6 @@
 ### Added
 
+- Show the installed BO&CO version, build type, and offline release notes in Settings > Updates. Keep update checks and automatic updates unavailable until BO&CO is released.
 - Add mobile widgets that agents can make for the Home Screen.
 
 ### Changed
@@ -20,3 +21,10 @@
 - Show the full workspace after pairing and remove the temporary minimal chat screen.
 - Show local owners' messages as their own messages in desktop and paired web chat.
 - Explain that proactive follow-ups can use a third-party model API without OpenBot credits.
+- Show added agent folders in the conversation Files pane. Open more CMD tabs from the side panel plus menu. Each CMD keeps its shell and folder when agent folders change.
+- Add a saved switch in the machine resource popover. It shows BO&CO's RAM and CPU use, including agent child processes, as a small percent beside the machine percent and a white marker on each meter.
+
+### Fixed
+
+- Show the BO&CO app version instead of the Electron version in Settings > Updates during development.
+- Capitalize Vietnamese section headings on desktop and mobile, including “Chính tả”.

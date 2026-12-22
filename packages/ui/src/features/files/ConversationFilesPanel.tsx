@@ -2,7 +2,7 @@ import { Button, buttonVariants, ChevronDown, Folder, X } from "@openbot/ui";
 import type { AgentProfile } from "@openbot/ui/data";
 import { useText } from "@openbot/ui/text";
 import type { JSX } from "@solidjs/web";
-import { onSettled, Show } from "solid-js";
+import { For, onSettled, Show } from "solid-js";
 import { createScrollFades } from "../../components/createScrollFades";
 import { AgentPicker, type AgentPickerAgent } from "../agents/AgentPicker";
 import { FileList } from "./FileList";
@@ -24,6 +24,8 @@ export interface ConversationFilesPanelProps {
   onFileAction: (file: StoredFileRow, action: StoredFileAction) => void | Promise<void>;
   workspaceAgents?: readonly AgentPickerAgent[];
   onOpenWorkspace?: (agentId: string) => void;
+  addedFolders?: readonly { agentId: string; path: string; name: string }[];
+  onOpenAddedFolder?: (agentId: string, path: string) => void;
   resizer?: JSX.Element;
 }
 
@@ -102,6 +104,26 @@ export function ConversationFilesPanel(props: ConversationFilesPanelProps) {
         <div ref={fades.watch}>
           <Show when={workspaceAgents().length > 0 && props.onOpenWorkspace}>
             <WorkspaceFolderEntry agents={workspaceAgents()} onOpen={(agentId) => props.onOpenWorkspace?.(agentId)} />
+          </Show>
+          <Show when={props.onOpenAddedFolder && (props.addedFolders?.length ?? 0) > 0}>
+            <ul class="file-preview-folder conversation-files-workspace">
+              <For each={props.addedFolders}>
+                {(folder) => (
+                  <li>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      class="file-preview-folder-entry"
+                      title={folder.path}
+                      onClick={() => props.onOpenAddedFolder?.(folder.agentId, folder.path)}
+                    >
+                      <Folder class="file-preview-file-icon" aria-hidden="true" />
+                      <span class="file-preview-folder-name">{folder.name}</span>
+                    </Button>
+                  </li>
+                )}
+              </For>
+            </ul>
           </Show>
           <FileList
             label={t("files.conversation.label", { title: props.conversationTitle })}

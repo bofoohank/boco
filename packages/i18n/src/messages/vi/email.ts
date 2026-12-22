@@ -219,7 +219,7 @@ export const messages = {
   "email.template.design.letter": "Thư",
   "email.template.design.editorial": "biên tập",
   "email.template.mine": "Mẫu của tôi",
-  "email.template.designs": "thiết kế",
+  "email.template.designs": "Thiết kế",
   "email.template.manage": "Quản lý mẫu…",
   "email.template.dialogTitle": "Mẫu email",
   "email.template.new": "Mẫu mới",

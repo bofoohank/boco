@@ -38,7 +38,7 @@ export const messages = {
   "mobile.marketplace.overview.mostInstalledLabel": "Tác nhân được cài đặt nhiều nhất: {name}",
   "mobile.marketplace.overview.featuredMeta": "Bởi {name} · {installs} lượt cài đặt",
   "mobile.marketplace.overview.installs": "Số lượt cài đặt {installs}",
-  "mobile.marketplace.overview.agents": "tác nhân phổ biến",
+  "mobile.marketplace.overview.agents": "Tác nhân phổ biến",
   "mobile.marketplace.overview.apps": "Ứng dụng",
   "mobile.marketplace.overview.skills": "Kỹ năng phổ biến",
   "mobile.marketplace.overview.seeAll": "Xem tất cả",

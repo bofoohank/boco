@@ -554,6 +554,10 @@ import {
   machineAlertEvent,
 } from "@openbot/contracts/team-protocol/machine-resources-v1";
 import {
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_ROUTES,
+} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
+import {
   decodeCreditsHoldResponse,
   decodeMediaApprovalReadResponse,
   MEDIA_APPROVAL_CHOICE_CAPABILITY,
@@ -3713,6 +3717,7 @@ const readMachine = () =>
 const machine = new MachineAlertMonitor({
   read: readMachine,
   display: readMachine,
+  process: () => Effect.succeed({ memoryBytes: 2 * 1024 ** 3, cpuMillicores: 500 }),
   store: machineAlertStore,
   members: () => store.listMembers(),
   onError: (message) => logged.push(message),
@@ -14579,6 +14584,33 @@ try {
         isDeepStrictEqual(metrics.body, machineMetrics) &&
         callsOf("machineMetrics").length === 1,
       summary(metrics),
+    );
+    const processCapabilities = [MACHINE_PROCESS_RESOURCES_CAPABILITY];
+    const processUnsupported = await call("POST", MACHINE_PROCESS_RESOURCES_ROUTES.breakdown, {
+      token: adaToken,
+      json: {},
+    });
+    const processMember = await call("POST", MACHINE_PROCESS_RESOURCES_ROUTES.breakdown, {
+      token: bobToken,
+      json: {},
+      capabilities: processCapabilities,
+    });
+    const processBreakdown = await call("POST", MACHINE_PROCESS_RESOURCES_ROUTES.breakdown, {
+      token: adaToken,
+      json: {},
+      capabilities: processCapabilities,
+    });
+    check(
+      "only an admin of a capable host reads BO&CO process use beside machine use",
+      errorIs(processUnsupported, 400, sourceText("error.team.machineResourcesUnsupported")) &&
+        processMember.status === 403 &&
+        processBreakdown.status === 200 &&
+        isDeepStrictEqual(processBreakdown.body, {
+          machine: machineMetrics,
+          appMemoryBytes: 2 * 1024 ** 3,
+          appCpuPercent: 5,
+        }),
+      [summary(processUnsupported), summary(processMember), summary(processBreakdown)],
     );
     const defaults = await call("POST", MACHINE_RESOURCES_ROUTES.alerts, { token: adaToken, json: {}, capabilities });
     check(

@@ -6,6 +6,7 @@ import {
   type MachineAlertSettings,
   type MachineMetric,
   type MachineMetrics,
+  type MachineResourceBreakdown,
   machineAlertLevel,
   machineMetricRatio,
   type TeamMemberSummary,
@@ -83,6 +84,7 @@ interface ActiveAlert {
 export interface MachineAlertMonitorOptions {
   read: () => Effect.Effect<MachineMetrics>;
   display: () => Effect.Effect<MachineMetrics>;
+  process: () => Effect.Effect<{ memoryBytes: number | null; cpuMillicores: number | null }>;
   store: MachineAlertPreferenceStore;
   members: () => TeamMemberSummary[];
   onError: (message: string, error: unknown) => void;
@@ -115,6 +117,22 @@ export class MachineAlertMonitor {
 
   metrics(): Effect.Effect<MachineMetrics> {
     return this.#options.display();
+  }
+
+  breakdown(): Effect.Effect<MachineResourceBreakdown> {
+    return Effect.gen({ self: this }, function* () {
+      const [machine, process] = yield* Effect.all([this.#options.display(), this.#options.process()], {
+        concurrency: "unbounded",
+      });
+      return {
+        machine,
+        appMemoryBytes: process.memoryBytes,
+        appCpuPercent:
+          process.cpuMillicores === null || machine.cpuMillicores <= 0
+            ? null
+            : Math.round(Math.min(100, (process.cpuMillicores / machine.cpuMillicores) * 100)),
+      };
+    });
   }
 
   alerts(): MachineAlertSettings {

@@ -115,7 +115,7 @@ export function isSidePanelPane(value: string): value is SidePanelPane {
 export type { PaneTabArea, PaneTabDrop, SidePanelPaneDrag };
 
 function tabPane(tab: HTMLElement): SidePanelPane | null {
-  if (tab.dataset.pageId !== undefined) return "browser";
+  if (tab.dataset.pageId !== undefined) return tab.dataset.pagePane === "terminal" ? "terminal" : "browser";
   const value = tab.dataset.value;
   return value && isSidePanelPane(value) ? value : null;
 }
@@ -242,6 +242,10 @@ function PageTabIcon(props: { page: SidePanelBrowserTab }): JSX.Element {
   );
 }
 
+function TerminalTabIcon(): JSX.Element {
+  return <SquareTerminal aria-hidden="true" />;
+}
+
 function FileTabIcon(props: { file: SidePanelFileTab }): JSX.Element {
   return (
     <Show
@@ -317,6 +321,8 @@ export interface SidePanelHeaderProps {
   threads?: SidePanelThreads | undefined;
   files?: SidePanelFiles | undefined;
   browsers?: SidePanelBrowsers | undefined;
+  terminals?: SidePanelBrowsers | undefined;
+  onNewTerminalTab?: (() => void) | undefined;
   pageTabs?: SidePanelPageTabs | undefined;
   split?: boolean | undefined;
   label?: string | undefined;
@@ -441,6 +447,9 @@ function tabAt(target: EventTarget | null): MenuTab | null {
 export function SidePanelHeader(props: SidePanelHeaderProps) {
   const { t } = useText();
   const [menuTab, setMenuTab] = createSignal<MenuTab | null>(null);
+  const pageSource = (pane: SidePanelPane) => (pane === "terminal" ? props.terminals : props.browsers);
+  const pageSourceById = (id: string) =>
+    props.terminals?.items.some((item) => item.id === id) ? props.terminals : props.browsers;
   const coverForTabMenu = coveringMenu();
   let menuReturn: { focus: Element | null; header: Element | null } | undefined;
   const pick = (event: Event) => {
@@ -463,7 +472,7 @@ export function SidePanelHeader(props: SidePanelHeaderProps) {
     if (!tab) return null;
     if ("pane" in tab) return props.panes.includes(tab.pane) ? tab : null;
     if ("thread" in tab) return props.threads?.items.some((item) => item.id === tab.thread) ? tab : null;
-    if ("page" in tab) return props.browsers?.items.some((item) => item.id === tab.page) ? tab : null;
+    if ("page" in tab) return pageSourceById(tab.page)?.items.some((item) => item.id === tab.page) ? tab : null;
     return props.files?.items.some((item) => item.key === tab.file) ? tab : null;
   };
   const menuThread = () => {
@@ -476,7 +485,8 @@ export function SidePanelHeader(props: SidePanelHeaderProps) {
   };
   const menuPane = () => {
     const tab = liveMenuTab();
-    if (tab && "page" in tab) return "browser";
+    if (tab && "page" in tab)
+      return props.terminals?.items.some((item) => item.id === tab.page) ? "terminal" : "browser";
     return tab && "pane" in tab ? tab.pane : undefined;
   };
   const hasPaneActions = (pane: SidePanelPane) =>
@@ -489,10 +499,11 @@ export function SidePanelHeader(props: SidePanelHeaderProps) {
   };
   const threadRemovable = () => props.threads?.onArchive !== undefined || props.threads?.onDelete !== undefined;
   const rowTabs = (): MenuTab[] => {
-    const pages = props.browsers?.items ?? [];
     return [
       ...props.panes.flatMap((pane): MenuTab[] =>
-        pane === "browser" && pages.length > 0 ? pages.map((page) => ({ page: page.id })) : [{ pane }],
+        (pane === "browser" || pane === "terminal") && (pageSource(pane)?.items.length ?? 0) > 0
+          ? (pageSource(pane)?.items ?? []).map((page) => ({ page: page.id }))
+          : [{ pane }],
       ),
       ...(props.threads?.items ?? []).map((thread) => ({ thread: thread.id })),
       ...(props.files?.items ?? []).map((file) => ({ file: file.key })),
@@ -502,18 +513,19 @@ export function SidePanelHeader(props: SidePanelHeaderProps) {
     if (props.threads?.selectedId) return { thread: props.threads.selectedId };
     if (props.files?.selectedKey) return { file: props.files.selectedKey };
     if (props.browsers?.selectedId) return { page: props.browsers.selectedId };
+    if (props.terminals?.selectedId) return { page: props.terminals.selectedId };
     return props.selected ? { pane: props.selected } : null;
   };
   const selectTab = (tab: MenuTab) => {
     if ("pane" in tab) props.onSelect(tab.pane);
     else if ("thread" in tab) props.threads?.onSelect(tab.thread);
-    else if ("page" in tab) props.browsers?.onSelect(tab.page);
+    else if ("page" in tab) pageSourceById(tab.page)?.onSelect(tab.page);
     else props.files?.onSelect(tab.file);
   };
   const closeTab = (tab: MenuTab) => {
     if ("pane" in tab) props.onClose(tab.pane);
     else if ("thread" in tab) props.threads?.onClose(tab.thread);
-    else if ("page" in tab) props.browsers?.onClose(tab.page);
+    else if ("page" in tab) pageSourceById(tab.page)?.onClose(tab.page);
     else props.files?.onClose(tab.file);
   };
   const menuTabIndex = () => {
@@ -533,7 +545,12 @@ export function SidePanelHeader(props: SidePanelHeaderProps) {
     const selected = selectedTab();
     if (!selected || closingKeys.has(menuTabKey(selected))) flush(() => selectTab(tab));
     const pageIds = closing.flatMap((entry) => ("page" in entry ? [entry.page] : []));
-    if (pageIds.length > 0) flush(() => props.browsers?.onCloseMany(pageIds));
+    if (pageIds.length > 0) {
+      const browserIds = pageIds.filter((id) => props.browsers?.items.some((item) => item.id === id));
+      const terminalIds = pageIds.filter((id) => props.terminals?.items.some((item) => item.id === id));
+      if (browserIds.length) flush(() => props.browsers?.onCloseMany(browserIds));
+      if (terminalIds.length) flush(() => props.terminals?.onCloseMany(terminalIds));
+    }
     for (const entry of closing) if (!("page" in entry)) flush(() => closeTab(entry));
   };
   const returnFocus = (event: Event) => {
@@ -697,11 +714,16 @@ function SidePanelTabRow(
   const closedPanes = () => inPaneOrder(props.available).filter((pane) => !props.panes.includes(pane));
   const threads = () => props.threads?.items ?? [];
   const files = () => props.files?.items ?? [];
-  const pages = () => props.browsers?.items ?? [];
-  const pageTabs = (pane: SidePanelPane) => pane === "browser" && pages().length > 0;
+  const pageSource = (pane: SidePanelPane) => (pane === "terminal" ? props.terminals : props.browsers);
+  const pageSourceById = (id: string) =>
+    props.terminals?.items.some((item) => item.id === id) ? props.terminals : props.browsers;
+  const pages = (pane: SidePanelPane) => pageSource(pane)?.items ?? [];
+  const pageTabs = (pane: SidePanelPane) => (pane === "browser" || pane === "terminal") && pages(pane).length > 0;
   const hasTabs = () => props.panes.length + threads().length + files().length > 0;
   const newBrowserTab = () =>
     props.panes.includes("browser") && props.available.includes("browser") ? props.onNewBrowserTab : undefined;
+  const newTerminalTab = () =>
+    props.panes.includes("terminal") && props.available.includes("terminal") ? props.onNewTerminalTab : undefined;
   const labelOf = (pane: SidePanelPane) => paneLabel(t, pane, props.settingsLabel);
   const actionPane = () =>
     props.threads?.selectedId == null &&
@@ -722,10 +744,12 @@ function SidePanelTabRow(
     if (file) return fileValue(file);
     const page = props.browsers?.selectedId;
     if (page) return `${PAGE_VALUE}${page}`;
+    const terminal = props.terminals?.selectedId;
+    if (terminal) return `${PAGE_VALUE}${terminal}`;
     return props.selected ?? "__none";
   };
   const tabValues = () => [
-    ...props.panes.flatMap((pane) => (pageTabs(pane) ? pages().map((page) => `${PAGE_VALUE}${page.id}`) : [pane])),
+    ...props.panes.flatMap((pane) => (pageTabs(pane) ? pages(pane).map((page) => `${PAGE_VALUE}${page.id}`) : [pane])),
     ...threads().map((thread) => `${THREAD_VALUE}${thread.id}`),
     ...files().map((file) => fileValue(file.key)),
   ];
@@ -738,7 +762,8 @@ function SidePanelTabRow(
     const next = values[Math.min(index, values.length - 1)];
     if (next) tabList?.querySelector<HTMLElement>(`[data-key="${CSS.escape(next)}"]`)?.focus();
   };
-  const showAdd = () => hasTabs() && (newBrowserTab() !== undefined || closedPanes().length > 0);
+  const showAdd = () =>
+    hasTabs() && (newBrowserTab() !== undefined || newTerminalTab() !== undefined || closedPanes().length > 0);
   const showMore = () =>
     actionPane() !== null &&
     ((props.moves?.length ?? 0) > 0 || actionWindow() !== undefined || actionPageTabs() !== undefined);
@@ -782,11 +807,11 @@ function SidePanelTabRow(
   const entries = (): TabEntry[] => [
     ...props.panes.flatMap((pane): TabEntry[] =>
       pageTabs(pane)
-        ? pages().map((page) => ({
+        ? pages(pane).map((page) => ({
             value: `${PAGE_VALUE}${page.id}`,
             label: page.title,
-            icon: () => <PageTabIcon page={page} />,
-            select: () => props.browsers?.onSelect(page.id),
+            icon: () => (pane === "terminal" ? <TerminalTabIcon /> : <PageTabIcon page={page} />),
+            select: () => pageSource(pane)?.onSelect(page.id),
           }))
         : [
             {
@@ -825,6 +850,15 @@ function SidePanelTabRow(
         <DropdownMenu.Item class="side-panel-menu-item" onSelectAfterClose={() => newBrowserTab()?.()}>
           <Plus aria-hidden="true" />
           {t("browser.newTab")}
+        </DropdownMenu.Item>
+        <Show when={closedPanes().length > 0}>
+          <DropdownMenu.Separator />
+        </Show>
+      </Show>
+      <Show when={newTerminalTab() !== undefined}>
+        <DropdownMenu.Item class="side-panel-menu-item" onSelectAfterClose={() => newTerminalTab()?.()}>
+          <SquareTerminal aria-hidden="true" />
+          {t("conversation.terminal.newTab")}
         </DropdownMenu.Item>
         <Show when={closedPanes().length > 0}>
           <DropdownMenu.Separator />
@@ -960,7 +994,7 @@ function SidePanelTabRow(
         tab.style.transform = "";
       }
       if (current.group === "thread") props.threads?.onMove(current.id, index);
-      else if (current.group === "page") props.browsers?.onMove(current.id, index);
+      else if (current.group === "page") pageSourceById(current.id)?.onMove(current.id, index);
       else if (current.group === "pane") movePaneInRow(current, index);
       else props.files?.onMove(current.id, index);
       flush();
@@ -1054,7 +1088,7 @@ function SidePanelTabRow(
       const paneValue = event.target.closest<HTMLElement>(".side-panel-pane-tab")?.dataset.value;
       const thread = threads().find((item) => item.id === threadId);
       const file = files().find((item) => item.key === fileKey);
-      const page = pages().find((item) => item.id === pageId);
+      const page = [...pages("browser"), ...pages("terminal")].find((item) => item.id === pageId);
       const pane =
         props.paneDrag && paneValue && isSidePanelPane(paneValue) && props.panes.includes(paneValue) ? paneValue : null;
       const held = thread
@@ -1124,15 +1158,16 @@ function SidePanelTabRow(
               const label = () => labelOf(pane);
               const pageTab = (page: () => SidePanelBrowserTab) => {
                 const value = () => `${PAGE_VALUE}${page().id}`;
-                const selected = () => props.browsers?.selectedId === page().id;
-                const select = () => props.browsers?.onSelect(page().id);
-                const close = () => props.browsers?.onClose(page().id);
+                const selected = () => pageSource(pane)?.selectedId === page().id;
+                const select = () => pageSource(pane)?.onSelect(page().id);
+                const close = () => pageSource(pane)?.onClose(page().id);
                 return (
                   <div
                     role="presentation"
                     class="side-panel-tab side-panel-page-tab no-drag"
                     data-value={value()}
                     data-page-id={page().id}
+                    data-page-pane={pane}
                     data-selected={selected() ? "true" : undefined}
                   >
                     <Tabs.Trigger
@@ -1162,7 +1197,9 @@ function SidePanelTabRow(
                       onClick={() => closeWithPointer(value(), close)}
                     >
                       <span class="side-panel-tab-icon">
-                        <PageTabIcon page={page()} />
+                        <Show when={pane === "terminal"} fallback={<PageTabIcon page={page()} />}>
+                          <TerminalTabIcon />
+                        </Show>
                       </span>
                       <X class="side-panel-tab-x" aria-hidden="true" />
                     </Button>
@@ -1176,7 +1213,7 @@ function SidePanelTabRow(
                 <Show
                   when={!pageTabs(pane)}
                   fallback={
-                    <For each={pages()} keyed={(page) => page.id}>
+                    <For each={pages(pane)} keyed={(page) => page.id}>
                       {pageTab}
                     </For>
                   }

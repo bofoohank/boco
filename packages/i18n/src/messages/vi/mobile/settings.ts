@@ -606,7 +606,7 @@ export const messages = {
   "mobile.settings.voice.server.connectFooter":
     "Kết nối để xem máy chủ có những gì để đọc chính tả và trả lời bằng giọng nói.",
   "mobile.settings.voice.server.probeFailed": "Không thể kết nối với máy chủ giọng nói.",
-  "mobile.settings.voice.server.dictation": "chính tả",
+  "mobile.settings.voice.server.dictation": "Chính tả",
   "mobile.settings.voice.server.speech": "Trả lời bằng giọng nói",
   "mobile.settings.voice.server.missing": "Không có trên máy chủ này",
   "mobile.settings.voice.server.saveFailed": "Không thể lưu máy chủ giọng nói.",
@@ -648,7 +648,7 @@ export const messages = {
   "mobile.settings.agents.planStart.seconds": "{seconds} s",
   "mobile.settings.agents.planStart.minutes": "{minutes} phút",
   "mobile.settings.agents.planStart.minutesSeconds": "{minutes} phút {seconds} s",
-  "mobile.settings.agents.limit.section": "giới hạn",
+  "mobile.settings.agents.limit.section": "Giới hạn",
   "mobile.settings.agents.limit.title": "Yêu cầu một giờ",
   "mobile.settings.agents.limit.option": "{limit} một giờ",
   "mobile.settings.agents.limit.footer":

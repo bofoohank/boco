@@ -55,6 +55,14 @@ import { serverCanAdminister, serverCanManageMcp, serverSupportsCapability } fro
 import { codexLiveAccess } from "../speech/codex-live-access";
 import { speechPort } from "../speech/speech-port";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
+import { terminalPort } from "../terminal/terminal-port";
+import {
+  addAgentTerminalTab,
+  agentTerminalTabs,
+  moveAgentTerminalTab,
+  removeAgentTerminalTabs,
+  selectAgentTerminalTab,
+} from "../terminal/terminal-tabs-state";
 import { openedAttachmentUrl } from "./attachment-preview";
 import { ConversationSideThread } from "./ConversationSideThread";
 import { isChatVisualAppShortcut } from "./chat-visual-shortcuts";
@@ -482,6 +490,30 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
   let browserPreviewTrigger: HTMLButtonElement | undefined;
   const terminalAvailable = () =>
     Boolean(props.agent) && !channel && props.server?.kind === "local" && !props.runtime && !platform.chatWindow;
+  const terminalFolder = () => props.agent?.additionalFolders?.[0] ?? props.agent?.workspacePath ?? "";
+  const openNewTerminalTab = () => {
+    const agentId = props.agent?.id;
+    if (!agentId || !terminalAvailable()) return;
+    addAgentTerminalTab(agentId, terminalFolder());
+    openSidePanelPane("terminal");
+  };
+  const closeTerminalTabs = (ids: readonly string[]) => {
+    const agentId = props.agent?.id;
+    if (!agentId) return;
+    for (const id of ids)
+      void terminalPort()
+        .terminal.close({ agentId, terminalId: id })
+        .catch(() => undefined);
+    const next = removeAgentTerminalTabs(agentId, ids);
+    if (next.tabs.length === 0) closeSidePanelPane("terminal");
+  };
+  createEffect(
+    () => ({ agentId: props.agent?.id, shown: activeRightPanel() === "terminal" || paneSplit("terminal") }),
+    ({ agentId, shown }) => {
+      if (shown && agentId && terminalAvailable() && agentTerminalTabs(agentId).tabs.length === 0)
+        addAgentTerminalTab(agentId, terminalFolder());
+    },
+  );
   const filesSource = (): ChatFilesSource | undefined => {
     if (channel) return { scope: "channel", channelId: channel.id };
     const threadId = props.agent?.threadId;
@@ -501,6 +533,18 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     return props.agents.filter((agent) => agentIds.has(agent.id));
   });
   const openAgentWorkspace = (agentId: string) => openWorkspaceFolder(".", agentId, "tab");
+  const addedFolders = createMemo(() =>
+    workspaceAgents().flatMap((workspaceAgent) => {
+      const agent =
+        props.agents.find((candidate) => candidate.id === workspaceAgent.id) ??
+        (props.agent?.id === workspaceAgent.id ? props.agent : undefined);
+      return (props.server && canManageStorage(props.server) ? (agent?.additionalFolders ?? []) : []).map((path) => ({
+        agentId: workspaceAgent.id,
+        path,
+        name: path.split(/[\\/]/u).filter(Boolean).at(-1) ?? path,
+      }));
+    }),
+  );
   function showFileMessage(messageId: string) {
     if (channel) void replyJump.reveal(messageId, undefined, undefined);
     else void props.onOpenSearchMessage?.(messageId);
@@ -774,6 +818,8 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 calls={props.runtime?.storageCalls}
                 workspaceAgents={workspaceAgents()}
                 onOpenWorkspace={openAgentWorkspace}
+                addedFolders={addedFolders()}
+                onOpenAddedFolder={(agentId, path) => openWorkspaceFolder(path, agentId, "tab")}
                 resizer={paneResizer(split, "conversation-files-panel")}
               />
             </Loading>
@@ -832,14 +878,44 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
   const terminalPane = (split: boolean) => (
     <Show when={terminalAvailable() && props.agent?.id} keyed>
       {(agentId) => (
-        <AgentTerminalPane
-          agentId={agentId}
-          onClosePanel={() => closeSidePanelPane("terminal")}
-          resizer={paneResizer(split, "agent-terminal-panel")}
-        />
+        <Show
+          when={agentTerminalTabs(agentId).tabs.find((tab) => tab.id === agentTerminalTabs(agentId).activeId)}
+          keyed
+        >
+          {(tab) => (
+            <aside
+              id="agent-terminal-panel"
+              class="browser-panel agent-terminal-pane"
+              aria-label={t("conversation.sidePanel.pane.terminal")}
+            >
+              {paneResizer(split, "agent-terminal-panel")}
+              <AgentTerminalPane agentId={agentId} terminalId={tab.id} folder={tab.folder} />
+            </aside>
+          )}
+        </Show>
       )}
     </Show>
   );
+  const terminalHeader = (selected: boolean): SidePanelBrowsers | undefined => {
+    const agentId = props.agent?.id;
+    if (!terminalAvailable() || !agentId) return undefined;
+    const state = agentTerminalTabs(agentId);
+    return {
+      items: state.tabs.map((tab, index) => ({
+        id: tab.id,
+        title: t("conversation.terminal.tab", { number: index + 1 }),
+        loading: false,
+      })),
+      selectedId: selected ? state.activeId : null,
+      onSelect: (id) => {
+        selectAgentTerminalTab(agentId, id);
+        openSidePanelPane("terminal");
+      },
+      onClose: (id) => closeTerminalTabs([id]),
+      onCloseMany: closeTerminalTabs,
+      onMove: (id, index) => moveAgentTerminalTab(agentId, id, index),
+    };
+  };
   const shownPages = (browserSelected: () => boolean) => (pageTabsShown() ? browserPages(browserSelected) : undefined);
   const pageTabsChoice = {
     get shown() {
@@ -1082,6 +1158,8 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               onMove: moveSidePanelFile,
             }}
             browsers={shownPages(() => selectedPane() === "browser")}
+            terminals={terminalHeader(selectedPane() === "terminal")}
+            onNewTerminalTab={openNewTerminalTab}
             pageTabs={pageTabsChoice}
             onToggleMaximized={() => setSidePanelMaximized(!sidePanel().maximized)}
             onCollapse={toggleSidePanel}
@@ -1286,6 +1364,8 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                     windows={paneWindows()}
                     onCloseGroup={() => closeSplitGroup(index)}
                     browsers={shownPages(() => group().selected === "browser")}
+                    terminals={terminalHeader(group().selected === "terminal")}
+                    onNewTerminalTab={openNewTerminalTab}
                     pageTabs={pageTabsChoice}
                   />
                   <div class="side-split-body">

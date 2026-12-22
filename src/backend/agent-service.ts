@@ -6420,9 +6420,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this: AgentService,
     agentId: string,
     inputPath: string,
+    includeAddedFolders = false,
   ) {
     const agent = yield* lifecycleStep("find workspace agent", () => this.#agentForFile(agentId));
-    return yield* listWorkspaceDirectory(agent, inputPath).pipe(
+    return yield* listWorkspaceDirectory(
+      agent,
+      inputPath,
+      includeAddedFolders ? { ...localWorkspaceAccess(agent), allowOutside: false } : {},
+    ).pipe(
       Effect.mapError(
         (failure) => new AgentLifecycleFailed({ operation: "list workspace directory", cause: failure.cause }),
       ),

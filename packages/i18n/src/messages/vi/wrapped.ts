@@ -113,7 +113,7 @@ export const messages = {
     other: "Sau đó bạn xuất hiện trong ZX: {count} tuần nữa.",
   },
   "wrapped.aiHour.chart": "Số tin nhắn theo giờ trong ngày",
-  "wrapped.aiHour.after": "đã là giờ bận rộn nhất của bạn.",
+  "wrapped.aiHour.after": "Đã là giờ bận rộn nhất của bạn.",
   "wrapped.aiHour.morning": "Sáng là thời gian bận rộn nhất trong ngày của bạn.",
   "wrapped.aiHour.afternoon": "Trưa là thời gian bận rộn nhất trong ngày của bạn.",
   "wrapped.aiHour.evening": "Thời gian tối là lúc bạn bận rộn nhất trong ngày.",

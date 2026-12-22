@@ -292,14 +292,7 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     descriptionKey: "settings.tab.updates.description",
     icon: CircleArrowDown,
     group: "settings.sections.group.thisComputer",
-    rows: [
-      { titleKey: "settings.updates.idleRestart.title" },
-      { titleKey: "settings.updates.autoDownload.title", descriptionKey: "settings.updates.autoDownload.description" },
-      { titleKey: "settings.updates.autoInstall.title", descriptionKey: "settings.updates.autoInstall.description" },
-      { titleKey: "settings.updates.earlyAccess.title", descriptionKey: "settings.updates.earlyAccess.description" },
-      { titleKey: "settings.updates.allowRemote.title", descriptionKey: "settings.updates.allowRemote.description" },
-      { titleKey: "settings.updates.managed.title", descriptionKey: "settings.updates.managed.description" },
-    ],
+    rows: [{ titleKey: "settings.updates.buildType.title" }, { titleKey: "settings.updates.releasePending.title" }],
   },
   {
     value: "hosted-servers",
@@ -320,8 +313,7 @@ export function settingsTabShown(
   tab: SettingsTab,
   window: { platform: AppInfo["platform"] | undefined; chatWindow: boolean; proactivity?: boolean },
 ): boolean {
-  if (tab === "hosted-servers" || tab === "profile" || tab === "billing" || tab === "referral" || tab === "updates")
-    return false;
+  if (tab === "hosted-servers" || tab === "profile" || tab === "billing" || tab === "referral") return false;
   if (tab === "proactivity") return window.proactivity === true;
   if (tab === "dynamic-island") return dynamicIslandSettingsShown(window.platform, window.chatWindow);
   if (tab === "agent-dock") return window.platform !== undefined && !window.chatWindow;

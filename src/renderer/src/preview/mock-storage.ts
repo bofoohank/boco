@@ -69,6 +69,20 @@ export function createMockStorage(
       cpuMillicores: 10_000,
       checkedAt: new Date().toISOString(),
     }),
+    getMachineResourceBreakdown: async () => ({
+      machine: {
+        diskUsedBytes: 812 * GB,
+        diskFreeBytes: FREE_BYTES,
+        diskTotalBytes: 994 * GB,
+        memoryAvailableBytes: Math.round(4.8 * GB),
+        memoryTotalBytes: 16 * GB,
+        cpuPercent: 42,
+        cpuMillicores: 10_000,
+        checkedAt: new Date().toISOString(),
+      },
+      appMemoryBytes: Math.round(2 * GB),
+      appCpuPercent: 8,
+    }),
     deleteFile: async ({ fileId }) => {
       if (!files.some((file) => file.id === fileId)) throw new Error("The file does not exist or is already deleted.");
       files = files.filter((file) => file.id !== fileId);

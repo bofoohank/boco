@@ -8,10 +8,8 @@ import {
   Button,
   RotateCcw,
   TriangleAlert,
-  X,
 } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
-import type { JSX } from "@solidjs/web";
 import { FitAddon } from "@xterm/addon-fit";
 import { type ITheme, Terminal } from "@xterm/xterm";
 import { createSignal, onSettled, Show } from "solid-js";
@@ -19,8 +17,8 @@ import { terminalPort } from "./terminal-port";
 
 export interface AgentTerminalPaneProps {
   agentId: string;
-  onClosePanel: () => void;
-  resizer?: JSX.Element | undefined;
+  terminalId: string;
+  folder: string;
 }
 
 const SEE_THROUGH = "rgba(0, 0, 0, 0)";
@@ -136,16 +134,19 @@ function paletteTheme(element: HTMLElement): ITheme {
 
 export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
   const { t, errorMessage } = useText();
+  const agentId = props.agentId;
+  const terminalId = props.terminalId;
   const [cwd, setCwd] = createSignal("");
   const [exitCode, setExitCode] = createSignal<number | null>(null);
   const [failure, setFailure] = createSignal<string | null>(null);
-  let pane: HTMLElement | undefined;
+  let pane: HTMLDivElement | undefined;
   let host: HTMLDivElement | undefined;
   let terminal: Terminal | undefined;
   let fit: FitAddon | undefined;
   let seq = 0;
   let synced = false;
   let replaying = false;
+  let openQueue = Promise.resolve();
 
   const fitScreen = () => {
     if (terminal?.element?.clientWidth) fit?.fit();
@@ -170,18 +171,25 @@ export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
     if (!screen) return;
     setFailure(null);
     synced = false;
-    terminalPort()
-      .terminal.open({ agentId: props.agentId, cols: screen.cols, rows: screen.rows })
-      .then((snapshot) => {
+    const port = terminalPort().terminal;
+    const input = { agentId, terminalId, cols: screen.cols, rows: screen.rows, cwd: props.folder || undefined };
+    openQueue = openQueue
+      .then(async () => {
+        if (terminal !== screen) return;
+        const snapshot = await port.open(input);
+        if (terminal !== screen) return;
         if (snapshot.running) setExitCode(null);
         show(snapshot);
         screen.focus();
       })
-      .catch((error: unknown) => setFailure(errorMessage(error, t("error.agent.terminalFailed"))));
+      .catch((error: unknown) => {
+        if (terminal === screen) setFailure(errorMessage(error, t("error.agent.terminalFailed")));
+      });
   };
 
   const restart = () => {
     terminal?.reset();
+    seq = 0;
     open();
   };
 
@@ -214,26 +222,26 @@ export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
     const input = screen.onData((data) => {
       if (replaying || exitCode() !== null) return;
       for (const part of inputParts(data)) {
-        void port.write({ agentId: props.agentId, data: part }).catch(() => undefined);
+        void port.write({ agentId, terminalId, data: part }).catch(() => undefined);
       }
     });
     const backgroundQuery = screen.parser.registerOscHandler(11, (data) => {
       if (data !== "?") return false;
       if (!replaying && exitCode() === null) {
-        void port.write({ agentId: props.agentId, data: backgroundReport(element) }).catch(() => undefined);
+        void port.write({ agentId, terminalId, data: backgroundReport(element) }).catch(() => undefined);
       }
       return true;
     });
     const resize = screen.onResize(({ cols, rows }) => {
-      if (exitCode() === null) void port.resize({ agentId: props.agentId, cols, rows }).catch(() => undefined);
+      if (exitCode() === null) void port.resize({ agentId, terminalId, cols, rows }).catch(() => undefined);
     });
     const stopOutput = port.onOutput((output: TerminalOutput) => {
-      if (!synced || output.agentId !== props.agentId || output.seq <= seq) return;
+      if (!synced || output.agentId !== agentId || output.terminalId !== terminalId || output.seq <= seq) return;
       seq = output.seq;
       screen.write(output.data);
     });
     const stopExit = port.onExit((exit) => {
-      if (exit.agentId === props.agentId) setExitCode(exit.exitCode);
+      if (exit.agentId === agentId && exit.terminalId === terminalId) setExitCode(exit.exitCode);
     });
 
     const observer = new ResizeObserver(() => fitScreen());
@@ -269,26 +277,11 @@ export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
   });
 
   return (
-    <aside
-      ref={pane}
-      id="agent-terminal-panel"
-      class="browser-panel agent-terminal-pane"
-      aria-label={t("conversation.sidePanel.pane.terminal")}
-    >
-      {props.resizer}
+    <div ref={pane} class="agent-terminal-session">
       <header class="file-preview-header side-panel-pane-header">
         <span class="agent-terminal-cwd" title={cwd()}>
           {cwd()}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          class="browser-toolbar-button side-panel-pane-close"
-          aria-label={t("conversation.sidePanel.closePanel")}
-          onClick={() => props.onClosePanel()}
-        >
-          <X class="browser-toolbar-icon" />
-        </Button>
       </header>
       <Show when={failure()}>
         {(message) => (
@@ -318,6 +311,6 @@ export default function AgentTerminalPane(props: AgentTerminalPaneProps) {
           </Button>
         </div>
       </Show>
-    </aside>
+    </div>
   );
 }

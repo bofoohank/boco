@@ -1,3 +1,4 @@
+import type { AppVariant } from "@openbot/contracts/ipc";
 import {
   Alert,
   AlertActions,
@@ -28,12 +29,54 @@ import type { SettingsUpdatesStore } from "./stores/updates-store";
 interface SettingsUpdatesTabProps {
   store: SettingsUpdatesStore;
   onOpenWhatsNew?: (() => void) | undefined;
+  readOnly?: boolean;
+  variant?: AppVariant;
   value: GeneralSettingsValue;
   onUpdateSetting: <Key extends keyof GeneralSettingsValue>(key: Key, value: GeneralSettingsValue[Key]) => void;
 }
 
 export function SettingsUpdatesTab(props: SettingsUpdatesTabProps) {
   const { t, format, errorMessage } = useText();
+  if (props.readOnly) {
+    const buildType = () => {
+      switch (props.variant) {
+        case "production":
+          return t("settings.updates.buildType.production");
+        case "preview":
+          return t("settings.updates.buildType.preview");
+        default:
+          return t("settings.updates.buildType.dev");
+      }
+    };
+    return (
+      <SettingsSection title={t("settings.updates.title")}>
+        <ItemGroup class="settings-modal-card">
+          <Item class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.updates.version", { version: props.store.installedVersion() })}</ItemTitle>
+            </ItemContent>
+          </Item>
+          <Item class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.updates.buildType.title")}</ItemTitle>
+              <ItemDescription>{buildType()}</ItemDescription>
+            </ItemContent>
+          </Item>
+          <Item class="settings-modal-row">
+            <ItemContent>
+              <ItemTitle>{t("settings.updates.releasePending.title")}</ItemTitle>
+              <ItemDescription>{t("settings.updates.releasePending.description")}</ItemDescription>
+            </ItemContent>
+          </Item>
+        </ItemGroup>
+        <Show when={props.onOpenWhatsNew}>
+          <Button type="button" variant="outline" size="sm" onClick={() => props.onOpenWhatsNew?.()}>
+            {t("update.whatsNew.title")}
+          </Button>
+        </Show>
+      </SettingsSection>
+    );
+  }
   const managed = () => props.store.presentation().managed;
   const idleRestartWaitingFor = (reasons: readonly string[]) =>
     t("update.idleRestart.waitingFor", { reasons: format.list(reasons.map((reason) => t(restartReasonKey(reason)))) });

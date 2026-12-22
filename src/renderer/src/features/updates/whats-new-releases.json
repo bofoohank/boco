@@ -1,5 +1,39 @@
 [
   {
+    "version": "0.1.0",
+    "date": "2026-12-21",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Use BO&CO without an OpenBot account. Conversations, files, and the database stay on the computer that runs BO&CO.",
+          "Pair a phone or a private-network browser with the local server. Browser pairing uses a six-digit code instead of an OpenBot sign-in.",
+          "Install and create local plugins. Graphify builds a code graph with /graphify, then shows its results and files in chat without model tokens.",
+          "Browse the built-in catalog of agents and skills without the former account service."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "BO&CO starts its own version history at 0.1.0. New desktop profiles use boco.db and do not read the old openbot.db by default.",
+          "Agents use the language selected in BO&CO for replies, greetings, and voice conversations.",
+          "The desktop Marketplace has its own page-rail button. The plugin catalog uses the same layout as Skills and shows plugin pictures when available.",
+          "The private-network web client opens the full workspace, including chats, schedules, files, email, and server settings.",
+          "Settings > Updates shows the installed version, build type, and these notes while update checks remain off."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "The local web client stays connected while you type in chat.",
+          "Messages from a local owner appear as that owner's messages in desktop and browser chats.",
+          "Graphify uses the current folder when you do not enter a path."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.92.0",
     "date": "2026-12-17",
     "notices": [

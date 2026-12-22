@@ -13,52 +13,72 @@ export interface TerminalSize {
   rows: number;
 }
 
-export interface TerminalOpenInput extends TerminalSize {
+export interface TerminalTarget {
   agentId: string;
+  terminalId?: string;
 }
 
-export interface TerminalWriteInput {
-  agentId: string;
+export interface TerminalOpenInput extends TerminalTarget, TerminalSize {
+  cwd?: string;
+}
+
+export interface TerminalWriteInput extends TerminalTarget {
   data: string;
 }
 
-export interface TerminalResizeInput extends TerminalSize {
-  agentId: string;
-}
+export interface TerminalResizeInput extends TerminalTarget, TerminalSize {}
 
-export interface TerminalSnapshot {
-  agentId: string;
+export type TerminalCloseInput = TerminalTarget;
+
+export interface TerminalSnapshot extends TerminalTarget {
   cwd: string;
   data: string;
   seq: number;
   running: boolean;
 }
 
-export interface TerminalOutput {
-  agentId: string;
+export interface TerminalOutput extends TerminalTarget {
   data: string;
   seq: number;
 }
 
-export interface TerminalExit {
-  agentId: string;
+export interface TerminalExit extends TerminalTarget {
   exitCode: number;
 }
 
-function isSize(value: { cols?: unknown; rows?: unknown }): boolean {
-  return integerInRange(value.cols, 2, COLUMNS_LIMIT) && integerInRange(value.rows, 1, ROWS_LIMIT);
+function isSize(value: unknown): boolean {
+  return (
+    isDynamicRecord(value) && integerInRange(value.cols, 2, COLUMNS_LIMIT) && integerInRange(value.rows, 1, ROWS_LIMIT)
+  );
+}
+
+function isTarget(value: unknown): value is TerminalTarget {
+  return (
+    isDynamicRecord(value) &&
+    isIdentifier(value.agentId) &&
+    (value.terminalId === undefined || isIdentifier(value.terminalId))
+  );
 }
 
 export function isTerminalOpenInput(value: unknown): value is TerminalOpenInput {
-  return isDynamicRecord(value) && isIdentifier(value.agentId) && isSize(value);
+  return (
+    isDynamicRecord(value) &&
+    isTarget(value) &&
+    isSize(value) &&
+    (value.cwd === undefined || isBoundedString(value.cwd, PATH_LIMIT))
+  );
 }
 
 export function isTerminalResizeInput(value: unknown): value is TerminalResizeInput {
-  return isTerminalOpenInput(value);
+  return isTarget(value) && isSize(value);
 }
 
 export function isTerminalWriteInput(value: unknown): value is TerminalWriteInput {
-  return isDynamicRecord(value) && isIdentifier(value.agentId) && isBoundedString(value.data, TERMINAL_INPUT_LIMIT);
+  return isDynamicRecord(value) && isTarget(value) && isBoundedString(value.data, TERMINAL_INPUT_LIMIT);
+}
+
+export function isTerminalCloseInput(value: unknown): value is TerminalCloseInput {
+  return isTarget(value);
 }
 
 function isSeq(value: unknown): value is number {
@@ -68,7 +88,7 @@ function isSeq(value: unknown): value is number {
 export function isTerminalSnapshot(value: unknown): value is TerminalSnapshot {
   return (
     isDynamicRecord(value) &&
-    isIdentifier(value.agentId) &&
+    isTarget(value) &&
     isBoundedString(value.cwd, PATH_LIMIT) &&
     isBoundedString(value.data, TERMINAL_SCROLLBACK_LIMIT) &&
     isSeq(value.seq) &&
@@ -78,17 +98,14 @@ export function isTerminalSnapshot(value: unknown): value is TerminalSnapshot {
 
 export function isTerminalOutput(value: unknown): value is TerminalOutput {
   return (
-    isDynamicRecord(value) &&
-    isIdentifier(value.agentId) &&
-    isBoundedString(value.data, TERMINAL_OUTPUT_LIMIT) &&
-    isSeq(value.seq)
+    isDynamicRecord(value) && isTarget(value) && isBoundedString(value.data, TERMINAL_OUTPUT_LIMIT) && isSeq(value.seq)
   );
 }
 
 export function isTerminalExit(value: unknown): value is TerminalExit {
   return (
     isDynamicRecord(value) &&
-    isIdentifier(value.agentId) &&
+    isTarget(value) &&
     integerInRange(value.exitCode, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)
   );
 }

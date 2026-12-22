@@ -1,7 +1,9 @@
 import {
+  isTerminalCloseInput,
   isTerminalOpenInput,
   isTerminalResizeInput,
   isTerminalWriteInput,
+  type TerminalCloseInput,
   type TerminalOpenInput,
   type TerminalResizeInput,
   type TerminalWriteInput,
@@ -14,23 +16,29 @@ import { authorizedHandler, type IpcGroupHandlers } from "./define-ipc-group";
 export interface TerminalIpcDependencies {
   terminals: Pick<AgentTerminals, "write" | "resize"> & {
     open: OmitThisParameter<AgentTerminals["open"]>;
+    close: OmitThisParameter<AgentTerminals["close"]>;
   };
   mainRendererId: () => number | null;
 }
 
 function decodeOpen(value: unknown): TerminalOpenInput {
   if (!isTerminalOpenInput(value)) throw new Error("Invalid terminal open input.");
-  return { agentId: value.agentId, cols: value.cols, rows: value.rows };
+  return { agentId: value.agentId, terminalId: value.terminalId, cols: value.cols, rows: value.rows, cwd: value.cwd };
 }
 
 function decodeResize(value: unknown): TerminalResizeInput {
   if (!isTerminalResizeInput(value)) throw new Error("Invalid terminal resize input.");
-  return { agentId: value.agentId, cols: value.cols, rows: value.rows };
+  return { agentId: value.agentId, terminalId: value.terminalId, cols: value.cols, rows: value.rows };
 }
 
 function decodeWrite(value: unknown): TerminalWriteInput {
   if (!isTerminalWriteInput(value)) throw new Error("Invalid terminal write input.");
-  return { agentId: value.agentId, data: value.data };
+  return { agentId: value.agentId, terminalId: value.terminalId, data: value.data };
+}
+
+function decodeClose(value: unknown): TerminalCloseInput {
+  if (!isTerminalCloseInput(value)) throw new Error("Invalid terminal close input.");
+  return { agentId: value.agentId, terminalId: value.terminalId };
 }
 
 export function terminalIpcHandlers({
@@ -44,10 +52,13 @@ export function terminalIpcHandlers({
     terminal: {
       open: authorizedHandler(fromMainRenderer, decodeOpen, (_event, input) => runCauseEffect(terminals.open(input))),
       write: authorizedHandler(fromMainRenderer, decodeWrite, (_event, input) =>
-        terminals.write(input.agentId, input.data),
+        terminals.write(input.agentId, input.data, input.terminalId),
       ),
       resize: authorizedHandler(fromMainRenderer, decodeResize, (_event, input) =>
-        terminals.resize(input.agentId, input),
+        terminals.resize(input.agentId, input, input.terminalId),
+      ),
+      close: authorizedHandler(fromMainRenderer, decodeClose, (_event, input) =>
+        runCauseEffect(terminals.close(input.agentId, input.terminalId)),
       ),
     },
   };

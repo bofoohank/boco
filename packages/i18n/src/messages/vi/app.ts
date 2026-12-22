@@ -87,6 +87,8 @@ export const messages = {
   "app.rail.serverResourcesAlways": "Luôn hiện mức sử dụng máy chủ",
   "app.rail.serverResourcesWhenHigh": "Chỉ hiện mức sử dụng máy chủ khi cao",
   "app.rail.serverResourcesPin": "Luôn hiện trên thanh trang",
+  "app.rail.serverResourcesContribution": "Hiện tỷ phần BO&CO",
+  "app.rail.serverResourcesOwnPercent": "({percent})",
   "app.rail.settingsNotice": "Cài đặt. {notice}",
   "app.rail.more": "Thêm",
   "app.rail.pinPage": "Ghim {name} vào thanh trang",

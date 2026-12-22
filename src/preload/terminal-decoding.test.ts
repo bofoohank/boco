@@ -21,6 +21,18 @@ describe("terminal decoding", () => {
   });
 
   it("drops an output or exit event that is not valid", () => {
+    expect(decodeTerminalOutput({ agentId: "agent-1", terminalId: "tab-1", data: "ok", seq: 1 })).toEqual({
+      agentId: "agent-1",
+      terminalId: "tab-1",
+      data: "ok",
+      seq: 1,
+    });
+    expect(decodeTerminalOutput({ agentId: "agent-1", terminalId: "", data: "ok", seq: 1 })).toBe(null);
+    expect(decodeTerminalExit({ agentId: "agent-1", terminalId: "tab-1", exitCode: 0 })).toEqual({
+      agentId: "agent-1",
+      terminalId: "tab-1",
+      exitCode: 0,
+    });
     expect(decodeTerminalOutput({ agentId: "agent-1", data: "ok", seq: 1, extra: true })).toEqual({
       agentId: "agent-1",
       data: "ok",

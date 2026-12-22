@@ -1711,19 +1711,21 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       },
     },
     terminal: {
-      open: async ({ agentId }) => ({
+      open: async ({ agentId, terminalId, cwd }) => ({
         agentId,
-        cwd: "~/OpenBot/Agents/preview",
+        terminalId,
+        cwd: cwd ?? "~/OpenBot/Agents/preview",
         data: "$ ",
         seq: terminalSeq,
         running: true,
       }),
-      write: async ({ agentId, data }) => {
+      write: async ({ agentId, terminalId, data }) => {
         terminalSeq += 1;
-        const output = { agentId, data: data.replaceAll("\r", "\r\n$ "), seq: terminalSeq };
+        const output = { agentId, terminalId, data: data.replaceAll("\r", "\r\n$ "), seq: terminalSeq };
         for (const listener of terminalOutputListeners) listener(output);
       },
       resize: async () => undefined,
+      close: async () => undefined,
       onOutput: (listener) => {
         terminalOutputListeners.add(listener);
         return () => terminalOutputListeners.delete(listener);

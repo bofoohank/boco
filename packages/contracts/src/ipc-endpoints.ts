@@ -499,7 +499,7 @@ import type {
 } from "./ipc-instance-transfer";
 import type { LibraryFolderAction, LibraryFoldersSnapshot } from "./ipc-library-folders";
 import type { LinkAccountStatus } from "./ipc-link-account";
-import type { MachineAlertSettings, MachineMetrics } from "./ipc-machine-resources";
+import type { MachineAlertSettings, MachineMetrics, MachineResourceBreakdown } from "./ipc-machine-resources";
 import type {
   AgentPublicationPreview,
   AgentSubmission,
@@ -751,6 +751,7 @@ import type {
   UpdateTeamMemberInput,
 } from "./ipc-team-host";
 import type {
+  TerminalCloseInput,
   TerminalExit,
   TerminalOpenInput,
   TerminalOutput,
@@ -1184,6 +1185,7 @@ export const IPC_ENDPOINTS = {
     open: request<TerminalOpenInput, TerminalSnapshot>()("terminal:open"),
     write: request<TerminalWriteInput, void>()("terminal:write"),
     resize: request<TerminalResizeInput, void>()("terminal:resize"),
+    close: request<TerminalCloseInput, void>()("terminal:close"),
     output: event<TerminalOutput>()("terminal:output"),
     exit: event<TerminalExit>()("terminal:exit"),
   },
@@ -2390,6 +2392,9 @@ export const IPC_ENDPOINTS = {
     getUsage: scopedRequest<GetStorageUsageInput, StorageUsage | null, "required">()("storage:get-usage"),
     getDisk: scopedQuery<StorageDisk | null, "required">()("storage:get-disk"),
     getMachineMetrics: scopedQuery<MachineMetrics | null, "required">()("storage:get-machine-metrics"),
+    getMachineResourceBreakdown: scopedQuery<MachineResourceBreakdown | null, "required">()(
+      "storage:get-machine-resource-breakdown",
+    ),
     deleteFile: scopedRequest<DeleteStoredFileInput, void, "required">()("storage:delete-file"),
     clear: scopedRequest<ClearStorageInput, void, "required">()("storage:clear"),
     openFile: scopedRequest<OpenStoredFileInput, void, "required">()("storage:open-file"),

@@ -31,7 +31,7 @@ export const messages = {
   "marketplace.agents.routineInactive": "Không hoạt động",
   "marketplace.agents.by": "bởi {name}",
   "marketplace.agents.routineCount": { one: "thói quen {count}", other: "Các thói quen {count}" },
-  "marketplace.agents.yours": "tác nhân của bạn",
+  "marketplace.agents.yours": "Tác nhân của bạn",
   "marketplace.agents.all": "Tất cả tác nhân",
   "marketplace.agents.missing": "tác nhân này không có trong Marketplace.",
   "marketplace.agents.trust.reviewed":

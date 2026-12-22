@@ -28,7 +28,7 @@ export interface WhatsNewDialogProps {
   previousVersion: string | null;
   notes: WhatsNewNotes;
   onRetry: () => void;
-  onOpenChangelog: () => void;
+  onOpenChangelog?: () => void;
 }
 
 export function WhatsNewDialog(props: WhatsNewDialogProps) {
@@ -83,10 +83,12 @@ export function WhatsNewDialog(props: WhatsNewDialogProps) {
             <WhatsNewBody notes={props.notes} releases={releases()} onRetry={retry} />
 
             <footer class="whats-new-actions">
-              <Button type="button" variant="ghost" onClick={() => props.onOpenChangelog()}>
-                {t("update.whatsNew.changelog")}
-                <ExternalLink aria-hidden="true" />
-              </Button>
+              <Show when={props.onOpenChangelog}>
+                <Button type="button" variant="ghost" onClick={() => props.onOpenChangelog?.()}>
+                  {t("update.whatsNew.changelog")}
+                  <ExternalLink aria-hidden="true" />
+                </Button>
+              </Show>
               <Button
                 ref={(element: HTMLButtonElement) => {
                   doneButton = element;

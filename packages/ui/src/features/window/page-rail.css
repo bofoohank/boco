@@ -205,6 +205,16 @@
   padding-top: var(--openbot-space-3);
 }
 
+.rail-server-contribution {
+  border-top: 1px solid var(--openbot-border);
+  padding-top: var(--openbot-space-3);
+}
+
+.usage-machine-popover .usage-machine-detail-marker-label {
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .window-rail-server .window-rail-usage-arc {
     transition: none;

@@ -425,6 +425,7 @@ import { MAC_PERMISSION_URLS } from "./mac-permission-urls";
 import { stageSquirrelUpdate } from "./mac-squirrel-stage";
 import { MACHINE_ALERTS_PREFERENCE_FILE, MachineAlertMonitor, MachineAlertPreferenceStore } from "./machine-alerts";
 import { desktopMemoryLow, MachineMetricsSampler } from "./machine-metrics";
+import { MachineProcessMetricsSampler } from "./machine-process-metrics";
 import { MainStallStackCapture } from "./main-stall-stack";
 import {
   computerUseCoveringWindowIds,
@@ -3746,9 +3747,11 @@ export async function createApplicationServices({
   await runCauseEffect(machineAlertStore.load());
   const machineMetrics = new MachineMetricsSampler(storageSources.roots.data);
   const machineAlertMetrics = new MachineMetricsSampler(storageSources.roots.data);
+  const machineProcessMetrics = new MachineProcessMetricsSampler();
   const machineAlerts = new MachineAlertMonitor({
     read: () => machineAlertMetrics.read(),
     display: () => machineMetrics.read(),
+    process: () => machineProcessMetrics.read(),
     store: machineAlertStore,
     members: () => (teamStore.configured ? teamStore.listMembers() : []),
     onError: (message, error) => logger.warn(message, toLogValue(error)),

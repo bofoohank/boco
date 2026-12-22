@@ -6,6 +6,7 @@ import {
   decodeLibraryFoldersSnapshot,
   decodeMachineAlertSettings,
   decodeMachineMetrics,
+  decodeMachineResourceBreakdown,
   decodeStorageDisk,
   type MachineAlertSettings,
   type OpenBotDesktopApi,
@@ -19,6 +20,10 @@ import {
   LIBRARY_FOLDERS_CAPABILITY,
   LIBRARY_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/library-folders-v1";
+import {
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_ROUTES,
+} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import {
   MACHINE_RESOURCES_CAPABILITY,
   MACHINE_RESOURCES_ROUTES,
@@ -49,6 +54,7 @@ export function webMachineCalls(
     | "getLibraryFolders"
     | "changeLibraryFolders"
     | "getDashboard"
+    | "getMachineResourceBreakdown"
     | "changeDashboard"
     | "listDashboardPages"
     | "getDashboardPage"
@@ -79,6 +85,10 @@ export function webMachineCalls(
       getMachineMetrics: async (serverId) =>
         hasCapability(MACHINE_RESOURCES_CAPABILITY)
           ? request(serverId)("POST", MACHINE_RESOURCES_ROUTES.metrics, decodeMachineMetrics, {})
+          : null,
+      getMachineResourceBreakdown: async (serverId) =>
+        hasCapability(MACHINE_PROCESS_RESOURCES_CAPABILITY)
+          ? request(serverId)("POST", MACHINE_PROCESS_RESOURCES_ROUTES.breakdown, decodeMachineResourceBreakdown, {})
           : null,
       getLibraryFolders: async (serverId) =>
         hasCapability(LIBRARY_FOLDERS_CAPABILITY)

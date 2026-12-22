@@ -373,7 +373,7 @@ export type TeamApiCustomWidgets = Pick<CustomWidgetStore, "snapshot" | "find" |
 export type TeamApiWorkflowFolders = Pick<WorkflowFoldersService, "read" | "change">;
 export type TeamApiMachine = Pick<
   MachineAlertMonitor,
-  "metrics" | "alerts" | "setAlerts" | "canBeResponsible" | "pending" | "subscribe"
+  "metrics" | "breakdown" | "alerts" | "setAlerts" | "canBeResponsible" | "pending" | "subscribe"
 >;
 export interface TeamApiBackgroundProcesses {
   list(): ReturnType<typeof listBackgroundProcesses>;

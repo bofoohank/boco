@@ -1,5 +1,9 @@
 import { decodeMachineAlertSettings } from "@openbot/contracts/ipc";
 import {
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_ROUTES,
+} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
+import {
   MACHINE_RESOURCES_CAPABILITY,
   MACHINE_RESOURCES_ROUTES,
 } from "@openbot/contracts/team-protocol/machine-resources-v1";
@@ -20,9 +24,17 @@ export async function routeMachineResources(
     method !== "POST" ||
     (path !== MACHINE_RESOURCES_ROUTES.metrics &&
       path !== MACHINE_RESOURCES_ROUTES.alerts &&
-      path !== MACHINE_RESOURCES_ROUTES.updateAlerts)
+      path !== MACHINE_RESOURCES_ROUTES.updateAlerts &&
+      path !== MACHINE_PROCESS_RESOURCES_ROUTES.breakdown)
   )
     return "unmatched";
+  if (path === MACHINE_PROCESS_RESOURCES_ROUTES.breakdown) {
+    if (!machine || !capabilities.has(MACHINE_PROCESS_RESOURCES_CAPABILITY))
+      throw new HttpError(400, sourceText("error.team.machineResourcesUnsupported"));
+    requireAdmin(member);
+    await readJson(request);
+    return json(200, await runCauseEffect(machine.breakdown()));
+  }
   if (!machine || !capabilities.has(MACHINE_RESOURCES_CAPABILITY))
     throw new HttpError(400, sourceText("error.team.machineResourcesUnsupported"));
   requireAdmin(member);

@@ -1,6 +1,7 @@
 import { isUpdateActivePhase } from "@openbot/contracts/ipc";
 import { AGENT_TASKS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
+import { MACHINE_PROCESS_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import { MACHINE_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-resources-v1";
 import { ServerMenu } from "@openbot/ui/features/servers/ServerMenu";
 import { PageRail, type PageRailPage } from "@openbot/ui/features/window/PageRail";
@@ -74,6 +75,11 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
     },
     title: () => activeServer()?.name ?? text.t("sidebar.topbar.localServer"),
     read: (serverId) => window.openbot.storage.getMachineMetrics(serverId),
+    readBreakdown: (serverId) => window.openbot.storage.getMachineResourceBreakdown(serverId),
+    canReadBreakdown: () => {
+      const server = activeServer();
+      return !!server && (server.kind === "local" || serverCanAdminister(server, MACHINE_PROCESS_RESOURCES_CAPABILITY));
+    },
   });
   const scheduleSource = desktopScheduleSource(() => true);
   createEffect(

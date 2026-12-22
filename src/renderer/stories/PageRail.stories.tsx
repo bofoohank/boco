@@ -191,6 +191,7 @@ function RailPreview(props: {
   hiddenItems?: readonly PageRailHideableItem[];
   crm?: boolean;
   serverLoad?: ServerLoad;
+  serverContribution?: boolean;
 }) {
   const { t } = useText();
   const [current, setCurrent] = createSignal<PageRailPage | null>("agents");
@@ -199,6 +200,7 @@ function RailPreview(props: {
   const [creditAsk, setCreditAsk] = createSignal(props.creditAsk);
   const [hidden, setHidden] = createSignal<readonly PageRailHideableItem[]>(props.hiddenItems ?? []);
   const [paceShown, setPaceShown] = createSignal<readonly string[]>([]);
+  const [contribution, setContribution] = createSignal(props.serverContribution ?? false);
   function crmAction(): (() => void) | undefined {
     if (!props.crm) return undefined;
     return () => setCurrent("crm");
@@ -235,7 +237,19 @@ function RailPreview(props: {
           customAgentUsage={props.customAgentUsage}
           serverResources={
             props.serverLoad
-              ? { title: "Hetzner VPS", metrics: serverMetrics(props.serverLoad), onOpenChange: fn() }
+              ? {
+                  title: "Hetzner VPS",
+                  metrics: serverMetrics(props.serverLoad),
+                  breakdown: {
+                    machine: serverMetrics(props.serverLoad),
+                    appMemoryBytes: 2 * GB,
+                    appCpuPercent: 8,
+                  },
+                  canShowContribution: true,
+                  contribution: contribution(),
+                  onContributionChange: setContribution,
+                  onOpenChange: fn(),
+                }
               : undefined
           }
           mediaCredits={props.mediaCredits}
@@ -427,6 +441,10 @@ export const CrmMenu: Story = {
 
 export const ServerResources: Story = {
   args: { serverLoad: "normal", hiddenItems: [] },
+};
+
+export const ServerResourcesContribution: Story = {
+  args: { serverLoad: "normal", serverContribution: true, hiddenItems: [] },
 };
 
 export const ServerResourcesHiddenUntilHigh: Story = {

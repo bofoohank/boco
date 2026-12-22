@@ -4,7 +4,7 @@ import type { messages as source } from "../../en/mobile/search";
 export const messages = {
   "mobile.search.clear": "Xóa tìm kiếm",
   "mobile.search.close": "Đóng tìm kiếm",
-  "mobile.search.goTo": "đi tới",
+  "mobile.search.goTo": "Đi tới",
   "mobile.search.placeholder": "Tìm kiếm hoặc gõ @ để bắt đầu một chủ đề",
   "mobile.search.thread.giveTo": "Bắt đầu một chủ đề với",
   "mobile.search.thread.placeholder": "Mô tả công việc",

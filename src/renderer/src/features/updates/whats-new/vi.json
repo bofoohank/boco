@@ -1,0 +1,36 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-21",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dùng BO&CO mà không cần tài khoản OpenBot. Cuộc trò chuyện, tệp và cơ sở dữ liệu nằm trên máy chạy BO&CO.",
+          "Ghép nối điện thoại hoặc trình duyệt trong mạng riêng với máy chủ local. Trình duyệt dùng mã 6 số, không cần đăng nhập OpenBot.",
+          "Cài đặt và tạo plugin local. Graphify dùng /graphify để tạo đồ thị mã nguồn, rồi hiện kết quả và tệp ngay trong chat mà không dùng token model.",
+          "Duyệt danh mục tác nhân và kỹ năng có sẵn mà không cần dịch vụ tài khoản cũ."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "BO&CO bắt đầu lịch sử phiên bản riêng từ 0.1.0. Hồ sơ desktop mới dùng boco.db và mặc định không đọc openbot.db cũ.",
+          "Tác nhân trả lời, chào hỏi và trò chuyện bằng giọng nói theo ngôn ngữ đã chọn trong BO&CO.",
+          "Kho ứng dụng có nút riêng trên thanh bên desktop. Danh mục plugin dùng bố cục như Kỹ năng và hiện ảnh plugin khi có.",
+          "Web client trong mạng riêng mở được toàn bộ không gian làm việc, gồm chat, lịch, tệp, email và cài đặt máy chủ.",
+          "Cài đặt > Cập nhật hiện phiên bản, loại bản dựng và các ghi chú này trong khi chức năng kiểm tra cập nhật còn tắt."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Web client local giữ kết nối khi bạn gõ tin nhắn.",
+          "Tin nhắn của chủ sở hữu local hiện đúng là tin nhắn của họ trong chat desktop và trình duyệt.",
+          "Graphify dùng thư mục hiện tại khi bạn không nhập đường dẫn."
+        ]
+      }
+    ]
+  }
+]

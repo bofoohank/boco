@@ -45,6 +45,7 @@ import {
   isToggleDevToolsShortcut,
 } from "../backend/browser-shortcuts";
 import { allowPinchZoom } from "../backend/pinch-zoom";
+import { BOCO_LOCAL_ONLY } from "./account-service-access";
 import type { HighlightDisplay } from "./computer-use-highlight-window";
 import type { PermissionGuide } from "./computer-use-permission-help-window";
 import { shouldShowDevelopmentWindow } from "./development-profile";
@@ -1380,19 +1381,23 @@ export function configureApplicationMenu(
               Effect.runFork(service.interruptAll());
             },
           },
-          { type: "separator" },
-          {
-            label: translate("menu.checkForUpdates"),
-            click: (_item, focusedWindow) => {
-              const focused = focusedWindow ?? BrowserWindow.getFocusedWindow();
-              const target = focused instanceof BrowserWindow ? focused : getMainWindow();
-              if (target && !target.isDestroyed()) {
-                if (target !== focused) showMainWindow(target);
-                sendToRenderer(target, IPC_ENDPOINTS.app.openUpdateSettings);
-              }
-              Effect.runFork(updater.checkForUpdates());
-            },
-          },
+          ...(BOCO_LOCAL_ONLY
+            ? []
+            : ([
+                { type: "separator" },
+                {
+                  label: translate("menu.checkForUpdates"),
+                  click: (_item, focusedWindow) => {
+                    const focused = focusedWindow ?? BrowserWindow.getFocusedWindow();
+                    const target = focused instanceof BrowserWindow ? focused : getMainWindow();
+                    if (target && !target.isDestroyed()) {
+                      if (target !== focused) showMainWindow(target);
+                      sendToRenderer(target, IPC_ENDPOINTS.app.openUpdateSettings);
+                    }
+                    Effect.runFork(updater.checkForUpdates());
+                  },
+                },
+              ] satisfies MenuItemConstructorOptions[])),
           { type: "separator" },
           {
             label: translate("menu.preferences"),

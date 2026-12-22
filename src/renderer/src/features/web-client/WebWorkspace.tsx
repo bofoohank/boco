@@ -114,6 +114,7 @@ import { INSTANCE_TRANSFER_CHUNKS_CAPABILITY } from "@openbot/contracts/team-pro
 import { INSTANCE_TRANSFER_FULL_COPY_CAPABILITY } from "@openbot/contracts/team-protocol/instance-transfer-full-copy-v1";
 import { INSTANCE_TRANSFER_LARGE_CAPABILITY } from "@openbot/contracts/team-protocol/instance-transfer-large-v1";
 import { INSTANCE_TRANSFER_CAPABILITY } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import { MACHINE_PROCESS_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import { MACHINE_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-resources-v1";
 import { MCP_SIGN_IN_CAPABILITY } from "@openbot/contracts/team-protocol/mcp-sign-in-v1";
 import {
@@ -1993,6 +1994,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         : null,
     title: () => workspace.state.host?.name ?? server()?.name ?? "",
     read: machineCalls.storage.getMachineMetrics,
+    readBreakdown: machineCalls.storage.getMachineResourceBreakdown,
+    canReadBreakdown: () => workspace.state.capabilities.includes(MACHINE_PROCESS_RESOURCES_CAPABILITY),
   });
   const storageCalls: FilesPort = {
     agent: { listAgents: () => workspace.listShownAgents() },

@@ -20,6 +20,8 @@ export default function ChatFilesPanel(props: {
   calls?: FilesPort | undefined;
   workspaceAgents: readonly AgentPickerAgent[];
   onOpenWorkspace: (agentId: string) => void;
+  addedFolders: readonly { agentId: string; path: string; name: string }[];
+  onOpenAddedFolder: (agentId: string, path: string) => void;
   resizer?: JSX.Element;
 }) {
   const storage = createStorageUsage(
@@ -58,6 +60,8 @@ export default function ChatFilesPanel(props: {
       onFileAction={(file, action) => storage.fileAction(file, action, showInChat)}
       workspaceAgents={props.workspaceAgents}
       onOpenWorkspace={props.onOpenWorkspace}
+      addedFolders={props.addedFolders}
+      onOpenAddedFolder={props.onOpenAddedFolder}
       resizer={props.resizer}
     />
   );

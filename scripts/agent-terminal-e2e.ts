@@ -33,8 +33,9 @@ const report: { passed: boolean; platform: string; steps: Step[]; error?: string
 const root = await mkdtemp(join(tmpdir(), "openbot-agent-terminal-e2e-"));
 const home = join(root, "home");
 const workspace = join(root, "workspace");
+const addedFolder = join(root, "added-folder");
 let agents: TerminalAgent[] = [
-  { id: "agent-main", workspacePath: workspace },
+  { id: "agent-main", workspacePath: workspace, additionalFolders: [addedFolder] },
   { id: "agent-deleted", workspacePath: workspace },
 ];
 const outputs: TerminalOutput[] = [];
@@ -125,6 +126,58 @@ try {
   if (process.platform === "win32") throw new Error("This E2E drives a POSIX shell. Run it on macOS or Linux.");
   await mkdir(home, { recursive: true });
   await mkdir(workspace, { recursive: true });
+  await mkdir(addedFolder, { recursive: true });
+
+  await step("an unlisted terminal folder is refused", async () => {
+    await assert.rejects(() => Effect.runPromise(terminals.open({ agentId: "agent-main", ...SIZE, cwd: home })));
+    return { refused: home };
+  });
+
+  await step("open starts in an added agent folder", async () => {
+    const snapshot = await Effect.runPromise(terminals.open({ agentId: "agent-main", ...SIZE, cwd: addedFolder }));
+    const [, cwd] = await run("agent-main", "echo ADDED-$((40+2))=$(pwd -P)", /ADDED-42=(\S+)/);
+    const expected = spawnSync("pwd", ["-P"], { cwd: addedFolder, encoding: "utf8" }).stdout.trim();
+    assert.equal(cwd, expected);
+    assert.equal(snapshot.cwd, addedFolder);
+    await Effect.runPromise(terminals.close("agent-main"));
+    return { cwd };
+  });
+
+  await step("CMD tabs keep separate shells and folders", async () => {
+    const firstId = "tab-workspace";
+    const secondId = "tab-added";
+    const tabOutput = (id: string) =>
+      outputs
+        .filter((entry) => entry.terminalId === id)
+        .map((entry) => entry.data)
+        .join("");
+    const runTab = async (id: string, command: string, pattern: RegExp) => {
+      const start = tabOutput(id).length;
+      terminals.write("agent-main", `${command}\r`, id);
+      await until(() => pattern.test(tabOutput(id).slice(start)), `${id}: ${pattern.source}`);
+      const match = pattern.exec(tabOutput(id).slice(start));
+      if (!match) throw new Error(`No output for ${id}`);
+      return match;
+    };
+    await Effect.runPromise(terminals.open({ agentId: "agent-main", terminalId: firstId, ...SIZE, cwd: workspace }));
+    const [, firstPid, firstCwd] = await runTab(firstId, "echo TAB1-$$-$(pwd -P)", /TAB1-(\d+)-(\S+)/);
+    await Effect.runPromise(terminals.open({ agentId: "agent-main", terminalId: secondId, ...SIZE, cwd: addedFolder }));
+    const [, secondPid, secondCwd] = await runTab(secondId, "echo TAB2-$$-$(pwd -P)", /TAB2-(\d+)-(\S+)/);
+    assert.notEqual(firstPid, secondPid);
+    assert.equal(firstCwd, spawnSync("pwd", ["-P"], { cwd: workspace, encoding: "utf8" }).stdout.trim());
+    assert.equal(secondCwd, spawnSync("pwd", ["-P"], { cwd: addedFolder, encoding: "utf8" }).stdout.trim());
+    const retained = await Effect.runPromise(
+      terminals.open({ agentId: "agent-main", terminalId: firstId, ...SIZE, cwd: addedFolder }),
+    );
+    assert.equal(retained.cwd, workspace);
+    const [, samePid] = await runTab(firstId, "echo TAB1-$$", /TAB1-(\d+)/);
+    assert.equal(samePid, firstPid);
+    await Effect.runPromise(terminals.close("agent-main", secondId));
+    const [, stillRunning] = await runTab(firstId, "echo TAB1-$$", /TAB1-(\d+)/);
+    assert.equal(stillRunning, firstPid);
+    await Effect.runPromise(terminals.close("agent-main", firstId));
+    return { firstPid, secondPid, firstCwd, secondCwd };
+  });
 
   await step("open starts a shell in the agent folder", async () => {
     const snapshot = await Effect.runPromise(terminals.open({ agentId: "agent-main", ...SIZE }));
@@ -135,13 +188,27 @@ try {
     return { cwd: snapshot.cwd, running: snapshot.running };
   });
 
+  await step("changing the open folder moves a running shell", async () => {
+    const [, before] = await run("agent-main", "echo BEFORE-$((40+2))-$$", /BEFORE-42-(\d+)/);
+    const snapshot = await Effect.runPromise(terminals.open({ agentId: "agent-main", ...SIZE, cwd: addedFolder }));
+    const [, after] = await run("agent-main", "echo AFTER-$((40+2))-$$", /AFTER-42-(\d+)/);
+    const [, cwd] = await run("agent-main", "echo MOVED-$((40+2))=$(pwd -P)", /MOVED-42=(\S+)/);
+    assert.notEqual(after, before);
+    assert.equal(snapshot.cwd, addedFolder);
+    assert.equal(cwd, spawnSync("pwd", ["-P"], { cwd: addedFolder, encoding: "utf8" }).stdout.trim());
+    agents = agents.map((agent) => (agent.id === "agent-main" ? { ...agent, additionalFolders: [] } : agent));
+    const fallback = await Effect.runPromise(terminals.open({ agentId: "agent-main", ...SIZE }));
+    assert.equal(fallback.cwd, workspace);
+    return { before, after, cwd };
+  });
+
   await step("the shell environment drops host and dev variables", async () => {
     const [line] = await run(
       "agent-main",
       "echo ENV-$((40+2)):$TMUX:$ELECTRON_RUN_AS_NODE:$OPENBOT_DEV_INSTANCE:$PORT:$TERM:$TERM_PROGRAM:END",
       /ENV-42:[^\r\n]*:END/,
     );
-    assert.equal(line, "ENV-42:::::xterm-256color:OpenBot:END");
+    assert.equal(line, "ENV-42:::::xterm-256color:BoCo:END");
     return { line };
   });
 

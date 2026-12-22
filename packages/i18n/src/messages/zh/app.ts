@@ -84,6 +84,8 @@ export const messages = {
   "app.rail.serverResourcesAlways": "始终显示服务器用量",
   "app.rail.serverResourcesWhenHigh": "仅在服务器用量高时显示",
   "app.rail.serverResourcesPin": "始终在侧栏显示",
+  "app.rail.serverResourcesContribution": "显示 BO&CO 占比",
+  "app.rail.serverResourcesOwnPercent": "（{percent}）",
   "app.rail.settingsNotice": "设置，{notice}",
   "app.rail.more": "更多",
   "app.rail.pinPage": "将{name}固定到侧栏",

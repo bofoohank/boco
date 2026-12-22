@@ -112,7 +112,7 @@ export const messages = {
   "vault.unreadableDescription":
     "Tệp Vault có trên máy tính này nhưng BO&CO không thể giải mã nó. Điều này có thể xảy ra khi móc khóa hệ thống thay đổi. Đặt lại Vault để bắt đầu lại mà không có vật phẩm nào.",
   "vault.link.group": "Tài khoản thanh toán",
-  "vault.link.name": "liên kết",
+  "vault.link.name": "Liên kết",
   "vault.link.connect": "Kết nối",
   "vault.link.cancel": "Hủy",
   "vault.link.waiting": "Đang chờ liên kết trong trình duyệt của bạn…",
@@ -155,7 +155,7 @@ export const messages = {
     other: "Mã thay đổi mỗi {count} giây. Trang web cũng chấp nhận cái trước đó.",
   },
   "vault.twoStep.theSite": "trang web",
-  "vault.near.tab": "tiền điện tử",
+  "vault.near.tab": "Tiền điện tử",
   "vault.near.name": "Ví tiền điện tử",
   "vault.near.open": "Mở ví tiền điện tử",
   "vault.near.connect": "Kết nối",

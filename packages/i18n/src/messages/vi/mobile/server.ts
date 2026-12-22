@@ -179,7 +179,7 @@ export const messages = {
   "mobile.server.remoteDesktop.help.display.title": "Hiển thị và chất lượng",
   "mobile.server.remoteDesktop.help.display.body":
     "Chọn một màn hình khác của máy tính hoặc chất lượng trong trình đơn •··. Nhanh chỉ giúp ích khi màn hình máy tính hiển thị 120 khung hình một giây. Sử dụng Trình tiết kiệm dữ liệu trên mạng di động.",
-  "mobile.server.remoteDesktop.help.typing": "đánh máy",
+  "mobile.server.remoteDesktop.help.typing": "Đánh máy",
   "mobile.server.remoteDesktop.help.type.title": "Loại",
   "mobile.server.remoteDesktop.help.type.body":
     "Nhấn vào nút bàn phím. Các phím phía trên bàn phím thêm Esc, Tab và các mũi tên.",
@@ -337,7 +337,7 @@ export const messages = {
   "mobile.server.routines.status.completed": "Đã hoàn thành",
   "mobile.server.threads.unsupported": "Máy chủ này không hỗ trợ chủ đề. Cập nhật BO&CO trên máy chủ.",
   "mobile.server.threads.agentLabel": "Bắt đầu chủ đề với {name}",
-  "mobile.server.threads.section.needsYou": "cần bạn",
+  "mobile.server.threads.section.needsYou": "Cần bạn",
   "mobile.server.threads.section.closed": "Đã lưu trữ",
   "mobile.server.threads.showAll": { one: "Hiển thị tất cả ({count})", other: "Hiển thị tất cả ({count})" },
   "mobile.server.drawer.threadsUnread": { one: "{count} chưa đọc", other: "{count} chưa đọc" },
@@ -432,7 +432,7 @@ export const messages = {
   "mobile.server.settings.identityUnsupported": "Cập nhật BO&CO trên máy chủ này để thay đổi tên và logo tại đây.",
   "mobile.server.settings.identityOffline": "Kết nối với máy chủ này để thay đổi tên và logo của nó.",
   "mobile.server.settings.appearance": "Hình dạng và màu sắc",
-  "mobile.server.settings.appearanceShape": "hình dạng",
+  "mobile.server.settings.appearanceShape": "Hình dạng",
   "mobile.server.settings.appearanceShapeOption": "Hình dạng {number}",
   "mobile.server.settings.appearanceColor": "Màu máy chủ",
   "mobile.server.settings.appearanceAutomatic": "tự động",
@@ -588,8 +588,8 @@ export const messages = {
   "mobile.server.members.revokeInvitation": "Thu hồi lời mời",
   "mobile.server.settings.memberCount": { other: "{count} của {limit}" },
   "mobile.server.settings.aiSection": "AI và công cụ",
-  "mobile.server.settings.dataSection": "dữ liệu",
-  "mobile.server.settings.peopleSection": "mọi người",
+  "mobile.server.settings.dataSection": "Dữ liệu",
+  "mobile.server.settings.peopleSection": "Mọi người",
   "mobile.server.settings.moveSection": "Nhập khẩu và chuyển giao",
   "mobile.server.settings.manageSection": "Manage",
   "mobile.server.settings.serverSection": "Máy chủ",
@@ -671,7 +671,7 @@ export const messages = {
   "mobile.server.settings.agentTaskLimitDescription":
     "Có bao nhiêu luồng mà mỗi tác nhân có thể chạy cùng lúc khi tác nhân không có giới hạn riêng.",
   "mobile.server.settings.agentTaskLimitDefault": "Mặc định ({count})",
-  "mobile.server.settings.agentLimit": "tác nhân trên máy chủ này",
+  "mobile.server.settings.agentLimit": "Tác nhân trên máy chủ này",
   "mobile.server.settings.agentLimitDescription": {
     one: "Máy chủ này có thể có bao nhiêu tác nhân. Hiện tại nó đã có tác nhân {count}.",
     other: "Máy chủ này có thể có bao nhiêu tác nhân. Hiện tại nó có tác nhân {count}.",
@@ -1657,7 +1657,7 @@ export const messages = {
     "Hoặc đăng nhập bằng khóa API OpenAI. OpenAI gửi hóa đơn cho từng yêu cầu đối với khóa.",
   "mobile.server.providers.museKeyInUse":
     "Muse sử dụng khóa này chứ không phải thông tin đăng nhập của bạn. Để sử dụng thông tin đăng nhập của bạn, hãy xóa khóa.",
-  "mobile.server.providers.sectionUse": "sử dụng",
+  "mobile.server.providers.sectionUse": "Sử dụng",
   "mobile.server.providers.useProvider": "Sử dụng {name}",
   "mobile.server.providers.turnOnToUse": "Hãy bật {name} để sử dụng.",
   "mobile.server.providers.unused": "Không có tác nhân nào sử dụng nó",
