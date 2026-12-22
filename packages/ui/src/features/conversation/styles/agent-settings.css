@@ -888,13 +888,34 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--openbot-space-2);
+  gap: var(--openbot-space-4);
+  border: 1px solid var(--openbot-border);
+  border-radius: var(--openbot-radius-lg);
+  padding: var(--openbot-space-3);
+}
+
+.agent-instructions-chat-style > div {
+  min-width: 0;
+}
+
+.agent-instructions-chat-style strong {
+  display: block;
+  color: var(--openbot-text-primary);
+  font-size: var(--openbot-text-md);
 }
 
 .agent-instructions-chat-style p {
-  margin: 0;
+  margin: var(--openbot-space-1) 0 0;
   color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-sm);
+}
+
+.agent-instructions-chat-style-summary {
+  margin-bottom: var(--openbot-space-3);
+}
+
+.agent-instructions-custom-label {
+  margin-top: var(--openbot-space-2);
   font-size: var(--openbot-text-sm);
 }
 

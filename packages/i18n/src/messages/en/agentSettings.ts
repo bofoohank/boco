@@ -136,8 +136,6 @@ export const messages = defineMessages("agentSettings", {
   "agentSettings.instructionsFriendlyChat": "Chat like a friend",
   "agentSettings.instructionsFriendlyChatDescription":
     "Use short, natural messages and familiar abbreviations when they fit. Save the instructions to apply it.",
-  "agentSettings.instructionsFriendlyChatAdd": "Use this style",
-  "agentSettings.instructionsFriendlyChatRemove": "Remove this style",
 
   "agentSettings.avatar.edit": "Edit agent avatar",
   "agentSettings.avatar.editor": "Avatar editor",

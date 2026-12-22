@@ -1,6 +1,6 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { type AgentInstructionsFile, hasFriendlyChatStyle, setFriendlyChatStyle } from "@openbot/contracts/ipc";
-import { Button, FileText, FolderOpen, IconButton, Textarea } from "@openbot/ui";
+import { Button, FileText, FolderOpen, IconButton, Switch, Textarea } from "@openbot/ui";
 import { SettingsPanelContent, SettingsPanelHeader } from "@openbot/ui/components/SettingsPanel";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
@@ -132,9 +132,18 @@ export function AgentInstructionsView(props: {
                         {t("common.edit")}
                       </Button>
                     </div>
+                    <Show when={hasFriendlyChatStyle(current().text)}>
+                      <div class="agent-instructions-chat-style agent-instructions-chat-style-summary">
+                        <strong>{t("agentSettings.instructionsFriendlyChat")}</strong>
+                      </div>
+                    </Show>
                     <Show
-                      when={current().text.trim()}
-                      fallback={<p class="agent-instructions-empty">{t("agentSettings.instructionsPlaceholder")}</p>}
+                      when={setFriendlyChatStyle(current().text, false).trim()}
+                      fallback={
+                        <Show when={!hasFriendlyChatStyle(current().text)}>
+                          <p class="agent-instructions-empty">{t("agentSettings.instructionsPlaceholder")}</p>
+                        </Show>
+                      }
                     >
                       {(body) => (
                         <div class="agent-instructions-text message-markdown">
@@ -187,7 +196,9 @@ function InstructionsEditor(props: {
   onCancel: () => void;
 }): JSX.Element {
   const { t, errorMessage } = useText();
-  const [text, setText] = createSignal(untrack(() => props.initial));
+  const [text, setText] = createSignal(untrack(() => setFriendlyChatStyle(props.initial, false)));
+  const [friendlyChat, setFriendlyChat] = createSignal(untrack(() => hasFriendlyChatStyle(props.initial)));
+  const fullText = () => setFriendlyChatStyle(text(), friendlyChat());
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   let base = untrack(() => props.initial);
@@ -198,7 +209,7 @@ function InstructionsEditor(props: {
   });
 
   async function save(): Promise<void> {
-    const value = text();
+    const value = fullText();
     if (busy() || instructionsTooLong(value, LIMIT)) return;
     setBusy(true);
     setError(null);
@@ -229,17 +240,14 @@ function InstructionsEditor(props: {
           <strong>{t("agentSettings.instructionsFriendlyChat")}</strong>
           <p>{t("agentSettings.instructionsFriendlyChatDescription")}</p>
         </div>
-        <Button
+        <Switch
           size="sm"
-          variant="secondary"
-          aria-pressed={hasFriendlyChatStyle(text()) ? "true" : "false"}
-          onClick={() => setText(setFriendlyChatStyle(text(), !hasFriendlyChatStyle(text())))}
-        >
-          {hasFriendlyChatStyle(text())
-            ? t("agentSettings.instructionsFriendlyChatRemove")
-            : t("agentSettings.instructionsFriendlyChatAdd")}
-        </Button>
+          aria-label={t("agentSettings.instructionsFriendlyChat")}
+          checked={friendlyChat()}
+          onChange={setFriendlyChat}
+        />
       </div>
+      <strong class="agent-instructions-custom-label">{t("agentSettings.instructionsLabel")}</strong>
       <Textarea
         ref={(element) => {
           queueMicrotask(() => element.focus());
@@ -248,7 +256,7 @@ function InstructionsEditor(props: {
         value={text()}
         aria-label={t("agentSettings.instructionsLabel")}
         placeholder={t("agentSettings.instructionsPlaceholder")}
-        invalid={instructionsTooLong(text(), LIMIT)}
+        invalid={instructionsTooLong(fullText(), LIMIT)}
         onValueChange={setText}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
@@ -262,7 +270,7 @@ function InstructionsEditor(props: {
           }
         }}
       />
-      <InstructionsLimit text={text()} limit={LIMIT} />
+      <InstructionsLimit text={fullText()} limit={LIMIT} />
       <Show when={error()}>
         {(message) => (
           <span class="ui-field-error" role="alert">
@@ -274,7 +282,12 @@ function InstructionsEditor(props: {
         <Button size="sm" variant="ghost" onClick={props.onCancel}>
           {t("common.cancel")}
         </Button>
-        <Button size="sm" disabled={instructionsTooLong(text(), LIMIT)} loading={busy()} onClick={() => void save()}>
+        <Button
+          size="sm"
+          disabled={instructionsTooLong(fullText(), LIMIT)}
+          loading={busy()}
+          onClick={() => void save()}
+        >
           {t("common.save")}
         </Button>
       </div>

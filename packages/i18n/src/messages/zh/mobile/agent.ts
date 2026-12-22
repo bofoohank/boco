@@ -759,8 +759,6 @@ export const messages = {
   "mobile.agent.instructionsFile.title": "指令文件",
   "mobile.agent.instructionsFile.friendlyChat": "像朋友一样聊天",
   "mobile.agent.instructionsFile.friendlyChatDescription": "适合时使用简短、自然的消息和常见缩写。保存后生效。",
-  "mobile.agent.instructionsFile.friendlyChatAdd": "使用此风格",
-  "mobile.agent.instructionsFile.friendlyChatRemove": "移除此风格",
   "mobile.agent.instructionsFile.placeholder": "此智能体始终遵循的规则",
   "mobile.agent.instructionsFile.footer": "智能体在每次会话中读取此文件。智能体也可以更改它。",
   "mobile.agent.instructionsFile.changed": "你编辑时智能体更改了它的指令。再次保存即可替换它的版本。",

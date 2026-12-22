@@ -794,8 +794,6 @@ export const messages = {
   "mobile.agent.instructionsFile.friendlyChat": "Trò chuyện như bạn bè",
   "mobile.agent.instructionsFile.friendlyChatDescription":
     "Nhắn ngắn gọn, tự nhiên và viết tắt khi phù hợp. Lưu để áp dụng.",
-  "mobile.agent.instructionsFile.friendlyChatAdd": "Dùng kiểu này",
-  "mobile.agent.instructionsFile.friendlyChatRemove": "Bỏ kiểu này",
   "mobile.agent.instructionsFile.placeholder": "Nội quy tác nhân này luôn tuân theo",
   "mobile.agent.instructionsFile.footer": "Tác nhân đọc tệp này trong mỗi phiên. Các tác nhân cũng có thể thay đổi nó.",
   "mobile.agent.instructionsFile.changed":

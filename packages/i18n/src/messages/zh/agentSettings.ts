@@ -129,8 +129,6 @@ export const messages = {
   "agentSettings.instructionsPlaceholder": "此助手始终遵循的规则",
   "agentSettings.instructionsFriendlyChat": "像朋友一样聊天",
   "agentSettings.instructionsFriendlyChatDescription": "适合时使用简短、自然的消息和常见缩写。保存指令后生效。",
-  "agentSettings.instructionsFriendlyChatAdd": "使用此风格",
-  "agentSettings.instructionsFriendlyChatRemove": "移除此风格",
   "agentSettings.avatar.edit": "修改助手头像",
   "agentSettings.avatar.editor": "头像编辑",
   "agentSettings.avatar.attachFiles": "添加文件",

@@ -1,17 +1,22 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { type AgentInstructionsFile, hasFriendlyChatStyle, setFriendlyChatStyle } from "@openbot/contracts/ipc";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Typography } from "heroui-native";
+import { Typography } from "heroui-native";
 import { useRef, useState } from "react";
+import { useUniwind } from "uniwind";
 import { InstructionsLimit, instructionsTooLong } from "@/features/agents/components/instructions-limit";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
+import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { type MobileAgent, useMobileWorkspaceActions } from "@/features/workspace/context/mobile-workspace-context";
 import { queryKeys } from "@/features/workspace/model/query-keys";
+import { AppSwitch } from "@/shared/components/app-switch";
 import { SaveError } from "@/shared/components/save-error";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { SheetSaveAction } from "@/shared/components/sheet-save-action";
 import { LoadFailedView } from "@/shared/components/states/state-views";
+import { SwitchHost } from "@/shared/components/switch-host";
 import { haptics } from "@/shared/lib/haptics";
+import { useNativeLabelFont } from "@/shared/lib/native-label-font";
 import { useText } from "@/shared/lib/text";
 import { useDiscardGuard } from "@/shared/lib/use-discard-guard";
 import { FileText } from "@/shared/ui/icons";
@@ -20,6 +25,8 @@ const LIMIT = INPUT_LIMITS.agentInstructionsFile;
 
 export function AgentInstructionsFileEditor({ agent, available }: { agent: MobileAgent; available: boolean }) {
   const { t, errorMessage } = useText();
+  const { theme } = useUniwind();
+  const nativeLabelFont = useNativeLabelFont();
   const workspace = useMobileWorkspaceActions();
   const queryScope = useQueryScope();
   const queryClient = useQueryClient();
@@ -92,25 +99,28 @@ export function AgentInstructionsFileEditor({ agent, available }: { agent: Mobil
     return available ? <Typography.Paragraph>{t("mobile.agent.instructionsFile.loading")}</Typography.Paragraph> : null;
   return (
     <>
-      <Typography.Paragraph>{t("mobile.agent.instructionsFile.friendlyChat")}</Typography.Paragraph>
-      <Typography.Paragraph type="body-xs" className="text-text-secondary">
-        {t("mobile.agent.instructionsFile.friendlyChatDescription")}
-      </Typography.Paragraph>
-      <Button
-        variant="secondary"
-        isDisabled={!available || saving}
-        onPress={() => {
-          if (base === undefined) setBase(savedText);
-          setEdited(setFriendlyChatStyle(text, !hasFriendlyChatStyle(text)));
-          setFailure(null);
-        }}
-      >
-        <Button.Label>
-          {hasFriendlyChatStyle(text)
-            ? t("mobile.agent.instructionsFile.friendlyChatRemove")
-            : t("mobile.agent.instructionsFile.friendlyChatAdd")}
-        </Button.Label>
-      </Button>
+      <SettingsSection>
+        <SettingsRow
+          supportingText={t("mobile.agent.instructionsFile.friendlyChatDescription")}
+          trailing={
+            <SwitchHost matchContents colorScheme={theme === "dark" ? "dark" : "light"}>
+              <AppSwitch
+                label={t("mobile.agent.instructionsFile.friendlyChat")}
+                value={hasFriendlyChatStyle(text)}
+                disabled={!available || saving}
+                modifiers={nativeLabelFont}
+                onValueChange={(enabled) => {
+                  if (base === undefined) setBase(savedText);
+                  setEdited(setFriendlyChatStyle(text, enabled));
+                  setFailure(null);
+                }}
+              />
+            </SwitchHost>
+          }
+        >
+          <Typography.Paragraph>{t("mobile.agent.instructionsFile.friendlyChat")}</Typography.Paragraph>
+        </SettingsRow>
+      </SettingsSection>
       <SheetFormField
         label={file.data.fileName}
         appearance="soft"
@@ -118,11 +128,11 @@ export function AgentInstructionsFileEditor({ agent, available }: { agent: Mobil
         multiline
         tall
         autoCapitalize="sentences"
-        value={text}
+        value={setFriendlyChatStyle(text, false)}
         editable={available && !saving}
         onChangeText={(value) => {
           if (base === undefined) setBase(savedText);
-          setEdited(value);
+          setEdited(setFriendlyChatStyle(value, hasFriendlyChatStyle(text)));
           setFailure(null);
         }}
       />
