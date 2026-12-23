@@ -68,7 +68,6 @@ export const messages = {
   "update.whatsNew.empty.body":
     "Phiên bản này không có thông báo nào để hiển thị ở đây. Thông báo thay đổi đầy đủ sẽ hiển thị tất cả các thay đổi.",
   "update.whatsNew.changelog": "Nhật ký thay đổi đầy đủ",
-  "update.whatsNew.changelogFailed": "BO&CO không thể mở lịch sử cập nhật.",
   "update.whatsNew.done": "Đã hiểu",
   "update.required.title": "Cần cập nhật",
   "update.required.description":

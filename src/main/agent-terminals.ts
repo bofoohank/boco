@@ -285,7 +285,14 @@ export class AgentTerminals {
     const exited = new Promise<void>((resolve) => {
       markExited = resolve;
     });
-    const shell: Shell = { agentId: agent.id, terminalId: size.terminalId, pty, cwd, running: true, exited };
+    const shell: Shell = {
+      agentId: agent.id,
+      ...(size.terminalId ? { terminalId: size.terminalId } : {}),
+      pty,
+      cwd,
+      running: true,
+      exited,
+    };
     this.#shells.set(key, shell);
     pty.onData((data) => {
       if (this.#shells.get(key) === shell) this.#append(key, data);

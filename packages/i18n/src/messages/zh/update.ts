@@ -70,7 +70,6 @@ export const messages = {
   "update.whatsNew.empty.title": "此版本没有新功能",
   "update.whatsNew.empty.body": "此版本没有可在这里显示的说明。完整更新日志会列出所有更改。",
   "update.whatsNew.changelog": "全部更新日志",
-  "update.whatsNew.changelogFailed": "BO&CO 打不开更新日志。",
   "update.whatsNew.done": "明白了",
 
   "update.required.title": "需要更新",

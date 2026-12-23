@@ -106,12 +106,12 @@ export interface SettingsModalProps {
   onSetChatColor: (color: AvatarColor | null) => Promise<void>;
   onCreateMobileConnect?: () => Promise<MobileConnectTicket>;
   onCancelMobileConnect?: () => Promise<void>;
-  onGetMobileConnectLink?: () => Promise<MobileConnectLink | null>;
+  onGetMobileConnectLink?: (() => Promise<MobileConnectLink | null>) | undefined;
   onCreateMobileConnectLink?: () => Promise<MobileConnectLink>;
   onRevokeMobileConnectLink?: () => Promise<void>;
   onListMobileConnectedDevices?: () => Promise<MobileConnectedDevice[]>;
   onRevokeMobileConnectedDevice?: (sessionId: string) => Promise<void>;
-  onGetRemoteNetworkRoute?: () => Promise<RemoteNetworkRouteState>;
+  onGetRemoteNetworkRoute?: (() => Promise<RemoteNetworkRouteState>) | undefined;
   onSetRemoteNetworkRoute?: (route: RemoteNetworkRoute) => Promise<RemoteNetworkRouteState>;
   onListAccountSessions?: () => Promise<AccountSession[]>;
   onRevokeAccountSession?: (sessionId: string) => Promise<void>;
@@ -532,7 +532,7 @@ export function SettingsModal(props: SettingsModalProps) {
             store={updates}
             onOpenWhatsNew={props.onOpenWhatsNew}
             readOnly
-            variant={props.appInfo?.variant}
+            {...(props.appInfo?.variant ? { variant: props.appInfo.variant } : {})}
             value={props.value}
             onUpdateSetting={updateSetting}
           />

@@ -23,22 +23,33 @@ export interface TerminalIpcDependencies {
 
 function decodeOpen(value: unknown): TerminalOpenInput {
   if (!isTerminalOpenInput(value)) throw new Error("Invalid terminal open input.");
-  return { agentId: value.agentId, terminalId: value.terminalId, cols: value.cols, rows: value.rows, cwd: value.cwd };
+  return {
+    agentId: value.agentId,
+    ...(value.terminalId ? { terminalId: value.terminalId } : {}),
+    cols: value.cols,
+    rows: value.rows,
+    ...(value.cwd ? { cwd: value.cwd } : {}),
+  };
 }
 
 function decodeResize(value: unknown): TerminalResizeInput {
   if (!isTerminalResizeInput(value)) throw new Error("Invalid terminal resize input.");
-  return { agentId: value.agentId, terminalId: value.terminalId, cols: value.cols, rows: value.rows };
+  return {
+    agentId: value.agentId,
+    ...(value.terminalId ? { terminalId: value.terminalId } : {}),
+    cols: value.cols,
+    rows: value.rows,
+  };
 }
 
 function decodeWrite(value: unknown): TerminalWriteInput {
   if (!isTerminalWriteInput(value)) throw new Error("Invalid terminal write input.");
-  return { agentId: value.agentId, terminalId: value.terminalId, data: value.data };
+  return { agentId: value.agentId, ...(value.terminalId ? { terminalId: value.terminalId } : {}), data: value.data };
 }
 
 function decodeClose(value: unknown): TerminalCloseInput {
   if (!isTerminalCloseInput(value)) throw new Error("Invalid terminal close input.");
-  return { agentId: value.agentId, terminalId: value.terminalId };
+  return { agentId: value.agentId, ...(value.terminalId ? { terminalId: value.terminalId } : {}) };
 }
 
 export function terminalIpcHandlers({
