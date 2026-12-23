@@ -160,11 +160,10 @@ if a step fails. The steps have separate logs. The groups run in this order:
   in its own step. Mobile generation stays inside `mobile:typecheck`. Compose validation starts
   after all groups succeed.
 
-The API checks, artifact uploads, and production
-deployment dependencies keep their existing order. Local commands do not change. Compare job
-times on GitHub before claiming a time reduction; parallel steps share the runner's resources.
+The API checks and other artifact uploads keep their existing order. Local commands do not change.
+Compare job times on GitHub before claiming a time reduction; parallel steps share the runner's resources.
 
-All CI jobs except `deploy-production`, and the Changelog and Vulnerability scan workflows, can
+All CI jobs, and the Changelog and Vulnerability scan workflows, can
 run on the self-hosted `openbot-ci` runners instead of `ubuntu-latest`. The repository variable `CI_SELF_HOSTED` turns this on. Pull requests from forks
 and Dependabot always use `ubuntu-latest`. See [CI runners](ci-runners.md).
 
@@ -190,17 +189,8 @@ when a status changed, on Monday, or on a manual run. It runs only on `main`, wi
 `analytics` environment, and its log shows no data. A regression does not fail the run; only a broken
 run fails. See the `openpanel` skill.
 
-`check:api` ends with `api:build:check`, which is the preview build of the Worker, so the API job
-uploads that build as the `cloudflare-preview` artifact. The job has no secrets. After the CI run completes, the trusted
-[cloudflare-preview.yml](../.github/workflows/cloudflare-preview.yml) workflow runs its `main`
-version with the preview deploy token. It skips a closed pull request, a newer commit, and a fork. It
-builds the `main` Worker config, and `scripts/check-preview-worker-config.ts` stops the upload when
-the pull request's generated `wrangler.json` differs from it in anything but the code entry and the
-compatibility settings. Thus a pull request that changes the preview Worker name, bindings, vars, or
-routes gets no preview. A change to `cloudflare-preview.yml` takes effect only after it merges.
-
-All of these jobs gate Cloudflare production deployment on `main`. Surfaces was previously missing from
-that dependency list, which allowed deployment despite a failed mobile or remote check.
+`check:api` ends with `api:build:check`, which builds the Worker for validation. BO&CO local does not
+upload or deploy that build to Cloudflare.
 These long suites belong in CI; local desktop runs can reach their time limits under load.
 
 The `Detect changed areas` job lets a pull request skip the lanes it cannot affect. It compares the
@@ -224,8 +214,7 @@ A path every workspace reads (`package.json`, `bun.lock`, `bunfig.toml`, `.nvmrc
 mobile-only pull request: the desktop test run holds a mobile test, and lint and knip cover every
 workspace. The API Worker bundles the
 renderer preview and web client and imports `apps/site-router/src`, so `api` reads them. A push to
-`main` and a manual run always run every lane, because a skipped need would skip
-`deploy-production`. When a lane reads another directory, add it to that lane's pattern in the
+`main` and a manual run always run every lane. When a lane reads another directory, add it to that lane's pattern in the
 `detect` job. When in doubt, let the lane run.
 
 `All required checks pass` needs every other check job and fails when one of them failed or was
