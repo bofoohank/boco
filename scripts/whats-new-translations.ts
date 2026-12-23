@@ -58,8 +58,9 @@ export function whatsNewTranslationProblems(version?: string): string[] {
   if (typeof english === "string") return [english];
   const englishByVersion = new Map(english.map((release) => [release.version, release]));
   const problems: string[] = [];
+  if (version && !englishByVersion.has(version)) problems.push(`${ENGLISH_FILE} does not include ${version}`);
   for (const locale of TRANSLATED_LOCALES) {
-    if (locale === "en" || locale === "vi") continue;
+    if (locale === "en" || (locale === "vi" && !version)) continue;
     const file = translationFile(locale);
     const releases = readReleases(file);
     if (typeof releases === "string") {

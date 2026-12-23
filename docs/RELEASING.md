@@ -503,6 +503,15 @@ plugin tags and downloads there. The OpenBot desktop updater uses this repositor
 
 ## Release notes
 
+Before a child branch merges into `dev`, write each visible desktop change in English in
+`changelog.d/<branch>.md` and in Vietnamese in `changelog.d/vi/<branch>.md`. Keep the Added,
+Changed, and Fixed groups and item order the same. Keep the current version on each child branch.
+After the selected branches merge into `dev`, choose one new version on `dev`. Move the English
+items into that version's `CHANGELOG.md` section, add matching English and Vietnamese What's New
+entries for the new version, and then build BO&CO Dev. The dialog reads versioned entries; it does
+not read pending branch fragments. Keep earlier version entries for users who skip a version.
+Remove the Vietnamese branch fragments after their items appear in the versioned dialog.
+
 `CHANGELOG.md` is the text of the `/changelog` page on the public site. Each pull request writes its
 notes in its own file, `changelog.d/<branch>.md` with `-` for `/`, so two pull requests never change
 the same lines. The version bump moves the items of every file into `CHANGELOG.md`, in the order
@@ -566,13 +575,15 @@ group, a placeholder such as `TODO`, or a heading with no real date. These steps
 
 ### Post-update notes
 
-The desktop dialog uses edited excerpts of the published `CHANGELOG.md` in
-`src/renderer/src/features/updates/whats-new-releases.json`. Before publishing a desktop release,
-add its version, date, and selected notes there. Keep earlier entries for users who skip releases.
-Use short, plain sentences that explain what the user can do. Put required upgrade steps in
-`notices`. Use `added`, `changed`, and `fixed` for the other entries. Do not copy commit messages,
-developer setup, internal paths, credentials, or unpublished plans. Review this text with the
-release notes before tagging. A release can have no dialog entry when it has nothing to show.
+The desktop dialog uses the published `CHANGELOG.md` as its content source. Before publishing a
+desktop release, add its version, date, and one item for every changelog item to
+`src/renderer/src/features/updates/whats-new-releases.json`. Keep the same group and item order.
+You can shorten each item, but keep its meaning and any action the user must take. Keep earlier
+entries for users who skip releases. Put required upgrade steps in `notices`. Use `added`,
+`changed`, and `fixed` for the other entries. If a release uses another changelog group, add
+support for that group in the dialog before publishing. Do not copy commit messages, developer
+setup, internal paths, credentials, or unpublished plans. Review every item against the release
+notes before tagging. A release can have no dialog entry when it has no user-facing changes.
 
 The dialog shows the notes in the app language. Each translated language has
 `src/renderer/src/features/updates/whats-new/<locale>.json` in the shape of the English file. When

@@ -9,12 +9,17 @@ import { SIGNAL_TEAM_RELAY_PATH } from "@openbot/contracts/signal-protocol/messa
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { TEAM_CURRENT_CAPABILITIES, teamCapabilityHeaders } from "@openbot/contracts/team-protocol/current";
 import { teamHttpCodec } from "@openbot/contracts/team-protocol/http-codecs";
+import { OUTLOOK_MCP_CAPABILITY } from "@openbot/contracts/team-protocol/outlook-mcp-v1";
 import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
 import { TeamRelay } from "@openbot/team-client/team-relay";
 import * as Ws from "ws";
 import { runCauseEffect } from "../backend/effect-boundary";
+import { microsoftSignIn } from "../backend/microsoft-mcp-sign-in";
 import { LocalMobileTransfers } from "./local-mobile-transfer";
 import type { TeamStore } from "./team-store";
+
+const localMobileCapabilities = () =>
+  TEAM_CURRENT_CAPABILITIES.filter((capability) => capability !== OUTLOOK_MCP_CAPABILITY || microsoftSignIn() !== null);
 
 type LocalRequest =
   | { id: string; type: "pair"; token: string; code?: string }
@@ -356,7 +361,7 @@ export class LocalMobileGateway {
         JSON.stringify({
           type: "agent-event-scope",
           includeConversations: true,
-          capabilities: TEAM_CURRENT_CAPABILITIES,
+          capabilities: localMobileCapabilities(),
         }),
       );
     });
@@ -386,7 +391,7 @@ export class LocalMobileGateway {
       "OpenBot-Protocol-Version": "10",
       "OpenBot-App-Version": "1.4.17",
       "OpenBot-Client-Kind": "phone",
-      ...teamCapabilityHeaders(10, TEAM_CURRENT_CAPABILITIES),
+      ...teamCapabilityHeaders(10, localMobileCapabilities()),
     };
     if (request.action === "upload-open") {
       if (route(request.path).pathname !== TEAM_API_ROUTES.attachments) throw new Error("Invalid upload route.");
@@ -542,7 +547,7 @@ export class LocalMobileGateway {
           "OpenBot-Protocol-Version": "10",
           "OpenBot-App-Version": "1.4.17",
           "OpenBot-Client-Kind": "phone",
-          ...teamCapabilityHeaders(10, TEAM_CURRENT_CAPABILITIES),
+          ...teamCapabilityHeaders(10, localMobileCapabilities()),
         },
         ...(request.method === "GET"
           ? {}

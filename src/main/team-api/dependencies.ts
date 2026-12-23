@@ -165,6 +165,9 @@ type TeamApiAgentMethods = Pick<
   | "updateMemory"
   | "deleteMemory"
   | "clearMemories"
+  | "listArchivedMemories"
+  | "archiveMemory"
+  | "restoreMemory"
   | "listRoutines"
   | "createRoutine"
   | "updateRoutine"
@@ -238,9 +241,12 @@ type TeamApiAgentMethods = Pick<
 >;
 
 export type TeamApiAgents = TeamApiAgentMethods & {
+  meetEnabled?: AgentService["meetEnabled"];
+  meetModelSettings?: AgentService["meetModelSettings"];
+  routineCalendarRows?: AgentService["routineCalendarRows"];
   followUps?: Pick<
     AgentService["followUps"],
-    "status" | "serverStatus" | "list" | "change" | "subscribe" | "reconcile" | "forget"
+    "status" | "serverStatus" | "list" | "change" | "assistance" | "subscribe" | "reconcile" | "forget"
   >;
   on: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
   off: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
@@ -307,8 +313,10 @@ export interface TeamApiConnectors {
     | "removeWhatsAppSender"
     | "answerWhatsAppRequest"
     | "setWhatsAppOwnNumber"
+    | "statusMessages"
     | "setWhatsAppWorkingMessage"
     | "setWhatsAppStatusReactions"
+    | "setWhatsAppFailureNotices"
     | "setWhatsAppSenderReadOnly"
     | "setWhatsAppGroupEveryMessage"
     | "whatsappAgentOverview"
@@ -364,7 +372,7 @@ export type TeamApiLibraryFolders = Pick<
   LibraryFoldersService,
   "snapshot" | "change" | "removeAgent" | "removeFiles" | "workflowFiles"
 >;
-export type TeamApiDashboard = Pick<DashboardService, "snapshot" | "cardCount" | "change" | "removeAgent">;
+export type TeamApiDashboard = Pick<DashboardService, "snapshot" | "cardCount" | "change" | "refresh" | "removeAgent">;
 export type TeamApiDashboardPages = Pick<
   DashboardPagesService,
   "list" | "read" | "change" | "removeAgent" | "canPublish"

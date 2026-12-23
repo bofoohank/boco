@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, parse, resolve } from "node:path";
 import { AGENT_FOLDER_LIMIT, AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
@@ -343,9 +343,19 @@ try {
     folders: [root],
   });
   pass(
-    "A folder that holds OpenBot data is refused",
-    !withProtected.success && withProtected.text.includes("OpenBot data"),
+    "A folder that holds BO&CO data is refused",
+    !withProtected.success && withProtected.text.includes("BO&CO data"),
     withProtected.text,
+  );
+  const withDrive = await callFromChat("add a whole drive", chief.id, {
+    __tool: "add_agent_folders",
+    agentId: editor.id,
+    folders: [parse(root).root],
+  });
+  pass(
+    "A refused drive root tells the user to choose a folder in it",
+    !withDrive.success && withDrive.text.includes("It is a whole drive. Choose a folder in it."),
+    withDrive.text,
   );
   const covered = await callFromChat("add a shared folder", chief.id, {
     __tool: "add_agent_folders",

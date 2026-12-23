@@ -142,6 +142,8 @@ export const messages = {
   "error.backend.memoryGone": "这条记忆已不存在。",
   "error.backend.routineGone": "这个自动化任务已不存在。",
   "error.backend.routineCheckScriptInvalid": "检查脚本必须是智能体 scripts 文件夹中的文件名。",
+  "error.backend.routineEndTimeInvalid": "结束时间必须是有效的日期和时间。",
+  "error.backend.routineEndTimePassed": "结束时间必须在将来。",
   "error.backend.routineRunGone": "该自动化任务的此次运行已不存在。",
   "error.backend.routineRunFailedNoReason": "运行因错误而停止，但没有收到原因。打开这次运行，查看智能体做了什么。",
   "error.backend.turnNotStarted": "服务商没有开始这一轮。",
@@ -156,6 +158,9 @@ export const messages = {
   "error.backend.agentMemoryLimit": "一个助手最多可以有 {limit} 条记忆。",
   "error.backend.agentMemoryLimitReached":
     "你已有 {saved} 条记忆，上限为 {limit} 条。要腾出空间，请按 memoryId 把两条相关记忆的合并文本更新到其中一条，再忘掉另一条，或忘掉一条已不再正确的记忆。然后重试。",
+  "error.backend.agentMemoryArchivesLeastUsed":
+    "你已有 {saved} 条记忆，上限为 {limit} 条。保存这条记忆后，最久未使用的记忆会移入归档。search_memories 也能找到已归档的记忆并恢复它们。",
+  "error.backend.agentMemoryArchiveFull": "此助手有 {limit} 条记忆，都无法移入归档。请先删除或归档一条记忆。",
   "error.backend.agentMemoryLimitExceeded":
     "你已有 {saved} 条记忆，上限为 {limit} 条。用户把上限设得低于已保存的记忆数量。不要为了腾出空间而忘掉记忆。请告诉用户这条记忆没有保存。",
   "error.backend.channelHistoryArriving": "有一条共享消息仍在传入。请在它完成后再继续。",
@@ -200,6 +205,8 @@ export const messages = {
   "error.backend.grokVideoNoQuota": "你的 Grok 账号无法生成视频。请改用积分生成视频。",
   "error.backend.attachmentNotRegularFile": "仅支持附加常规文件：{name}",
   "error.backend.attachmentCopyFailed": "BO&CO 没能复制 {name}。",
+  "error.backend.attachmentOutsideFolders":
+    "附件文件必须位于此智能体的工作区、BO&CO 共享目录，或用户在智能体设置的“文件夹”中添加的目录。原因：{reason}。",
   "error.backend.routineNameRequired": "需要自动化任务的名称。",
   "error.backend.routineNameTooLong": "自动化任务的名称太长。",
   "error.backend.routineInstructionRequired": "需要自动化任务的指令。",
@@ -244,6 +251,9 @@ export const messages = {
   "error.backend.agentWaitNoRequest": "等待需要一条消息才能继续。这一轮没有消息。",
   "error.backend.agentWaitOwnChatOnly": "请在自己的对话或侧边线程中开启等待。频道或消息对话无法等待。",
   "error.backend.agentWaitNoteRequired": "请写一条简短的备注，说明该等待的用途。",
+  "error.backend.agentWaitUnknownFields":
+    "openbot.await_event 不支持以下字段：{fields}。只填写 note，需要时再填写 routineId。BO&CO 会创建 waitId 并在结果中返回。",
+  "error.backend.agentWaitInvalidRoutine": "请填写有效的 routineId 或省略此字段。",
   "error.backend.agentWaitRoutineGone": "该助手没有这个 ID 的自动化任务。",
   "error.backend.agentWaitNoRoutine":
     "只有你的某个自动化任务的运行才能唤醒等待，而你没有自动化任务。请先用 openbot.create_routine 创建一个，再开启等待。",
@@ -416,6 +426,9 @@ export const messages = {
   "error.backend.readBoundaryUnavailable": "读取范围限制已失效。",
   "error.backend.sharedFileOutside": "共享文件必须放在共享目录里。",
   "error.backend.sharedPathIsFolder": "这个共享路径指向文件夹，而不是文件。",
+  "error.backend.spreadsheetTooLarge": "此工作簿太大，无法在此编辑。请用其他应用打开。",
+  "error.backend.spreadsheetSheetMissing": "此工作表已不在工作簿中。请重新打开文件。",
+  "error.backend.spreadsheetEditFailed": "BO&CO 无法修改此工作簿。",
   "error.backend.pathIsFolder": "此链接指向文件夹，而不是文件。请让助手提供文件夹中某个文件的链接。",
   "error.backend.sharedPathNotFile": "这个共享路径指向的不是文件。",
   "error.backend.workspaceFileOutside": "工作区文件必须位于助手的工作区内。",
@@ -550,7 +563,9 @@ export const messages = {
   "error.backend.uiBlockActionRunning": "BO&CO 仍在执行此操作。请等待完成。",
   "error.backend.gmailDraftChanged": "BO&CO 显示草稿后草稿已更改，因此未发送。请让智能体再次显示。",
   "error.backend.gmailSendFailed": "Gmail 未发送草稿：{reason}",
+  "error.backend.outlookSendFailed": "Outlook 未发送草稿：{reason}",
   "error.backend.memorySourceSignedOut": "此助手尚未登录 {name}。请让用户在你的设置中重新登录。",
+  "error.backend.memorySourceUnavailable": "此助手无法使用 {name}。请让用户在你的设置中重新连接。",
   "error.backend.webhookDomainInvalid": "请输入域名，例如 hooks.example.com。",
   "error.backend.webhookDomainUnreachable": "BO&CO 无法访问 https://{domain}。请检查 DNS 记录和 TLS 证书，然后重试。",
   "error.backend.webhookDomainNotForwarded":

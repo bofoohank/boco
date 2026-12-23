@@ -439,7 +439,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.hermesVersionUnreadable": "Unable to read the Hermes Agent version.",
   "error.provider.hermesSignIn": "Sign in with Nous Portal, or run `hermes setup` in a terminal, to use Hermes.",
   "error.provider.hermesTurnFailed":
-    "Hermes could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
+    "Hermes could not finish this turn. If its reply above gives a reason, do what it says. If not, send your message again, or select a different model for this agent.",
   "error.provider.hermesProviderFailed":
     "Hermes could not finish this turn because its model provider returned an error. Do what the provider's message below says, or select a different model for this agent, then send your message again.\n{detail}",
   "error.provider.hermesRefused":
@@ -473,6 +473,8 @@ export const messages = defineMessages("error.provider", {
     "{provider} did not accept the earlier reasoning in this chat, because a different account or API key received it. BO&CO started a new {provider} session with the chat history. Try again.",
   "error.provider.blankHistoryText":
     "The model did not accept this chat, because its saved history has an empty message. BO&CO started a new {provider} session with the chat history. Try again.",
+  "error.provider.duplicateToolResult":
+    "The model rejected this chat because its history has two results for one tool call. BO&CO started a new {provider} session with the chat history. Try again.",
   "error.provider.codexHistoryItemMissing":
     "Codex could not continue this chat, because an item in its saved history is missing. BO&CO started a new Codex session with the chat history. Try again.",
   "error.provider.codexRequestRefused":

@@ -20,6 +20,9 @@ export const messages = {
   "computerUse.unavailable.title": "Sử dụng máy tính chưa có sẵn",
   "computerUse.permissions.title": "Quyền hệ thống",
   "computerUse.permissions.description": "Quyền được quản lý bởi macOS.",
+  "computerUse.browserProfileAccess.title": "Dùng hồ sơ trình duyệt đã đăng nhập",
+  "computerUse.browserProfileAccess.description":
+    "Các tác nhân được phép Sử dụng Máy tính này có thể truy cập tài khoản của bạn trong Chrome và trình duyệt được hỗ trợ qua gỡ lỗi từ xa. Đổi lựa chọn này sẽ khởi động lại Sử dụng Máy tính.",
   "computerUse.ready.title": "Sử dụng máy tính đã sẵn sàng",
   "computerUse.ready.description":
     "BO&CO có thể xem và tương tác với các ứng dụng trên máy tính này. Hệ thống này không yêu cầu thêm sự cho phép.",

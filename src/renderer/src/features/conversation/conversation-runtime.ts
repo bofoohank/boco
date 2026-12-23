@@ -54,7 +54,8 @@ export interface ConversationRuntime {
     Partial<Pick<OpenBotDesktopApi["agent"], "openMessageLink" | "pasteMessageLink" | "cancelMessageLink">> &
     Partial<Pick<OpenBotDesktopApi["agent"], "stopAttachmentDownload" | "onAttachmentDownload">> &
     Partial<Pick<OpenBotDesktopApi["agent"], "retryAttachmentImport" | "discardAttachmentImport">> &
-    Partial<Pick<OpenBotDesktopApi["agent"], "testMcpServer">>;
+    Partial<Pick<OpenBotDesktopApi["agent"], "testMcpServer">> &
+    Partial<Pick<OpenBotDesktopApi["agent"], "readSpreadsheetCell" | "editSpreadsheetCell">>;
   browser: Pick<
     OpenBotDesktopApi["browser"],
     | "capturePreview"
@@ -130,6 +131,7 @@ export interface ConversationRuntime {
         eventRoutines?: EventRoutinesApi | undefined;
         memorySource?: AgentMemorySourceApi | undefined;
         emailSend?: AgentEmailSendCalls | undefined;
+        meetModelSettings?: OpenBotDesktopApi["agent"]["meetModelSettings"] | undefined;
         sessionSettings?:
           | {
               read(agentId: string): Promise<AgentSessionSettings>;

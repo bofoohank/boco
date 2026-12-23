@@ -11,6 +11,8 @@ export const messages = {
     "Tham số lịch sử không chính xác: {detail}. Đúng tham số và thử lại. openbot.tool_describe cung cấp schema.",
   "error.agent.toolRequestInvalid":
     "Tham số phát hiện công cụ không hợp lệ. Sử dụng schema đã khai báo và tên công cụ được định danh nguyên bản.",
+  "error.agent.mcpTaskToolsOff":
+    "Công cụ không chạy. Các công cụ BO&CO bị tắt trong tác vụ do máy chủ hoặc ứng dụng khác gửi đến. Chỉ được chuyển tác vụ tiếp khi quyền của người gửi cho phép. Không thử các công cụ BO&CO khác trong tác vụ này. Hãy trả lời bằng văn bản. Nếu công cụ của máy chủ gửi tác vụ nhận tệp, bạn có thể gửi tệp qua công cụ đó.",
   "error.agent.toolCallArgumentsNotObject":
     "Công cụ không chạy. Trong tool_call, tham số phải là một đối tượng JSON, không phải văn bản. Gửi lại cuộc gọi với tham số là một đối tượng.",
   "error.agent.toolCallDiscoveryTool":

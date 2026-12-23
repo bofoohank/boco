@@ -333,9 +333,16 @@ export const AgentWithPictures: Story = {
 
 export const Agent: Story = {
   render: () => (
-    <NodeGallery selected="result" results={{ result: [{ id: "agent-result", at: todayAt(9, 14), value: RESULT }] }}>
+    <NodeGallery
+      selected="result"
+      results={{
+        result: [{ id: "agent-result", at: todayAt(9, 14), value: RESULT }],
+        silent: [{ id: "agent-silent", at: todayAt(9, 15), value: "" }],
+      }}
+    >
       <AgentNode id="empty" agentId={AGENT} />
       <AgentNode id="result" agentId={AGENT} task={TASK} />
+      <AgentNode id="silent" agentId={AGENT} task={TASK} />
     </NodeGallery>
   ),
 };

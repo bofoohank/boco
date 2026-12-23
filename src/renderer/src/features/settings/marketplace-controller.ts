@@ -42,6 +42,7 @@ import {
   withOwnMcpAccount,
 } from "@openbot/contracts/mcp-accounts";
 import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@openbot/contracts/mcp-connect-flows";
+import { OUTLOOK_CALENDAR_SLUG, OUTLOOK_MAIL_SLUG } from "@openbot/contracts/outlook-mcp";
 import { TOAST_DURATION, toast } from "@openbot/ui";
 import type { BrowserViewRuntime } from "@openbot/ui/features/browser/BrowserLiveView";
 import { connectorSummary } from "@openbot/ui/features/connectors/ConnectorDetailPanel";
@@ -907,6 +908,8 @@ export function createMarketplaceController(
   };
   const accountName = (app: MarketplacePluginApp, row: McpServerConfig) =>
     row.name === app.server.name ? app.name : row.name;
+  const accountRenamable = (app: MarketplacePluginApp, row: McpServerConfig) =>
+    mcpAccountFragment(row.url) !== null || (app.server.transport === "http" && row.url === app.server.url);
   function appConnection(app: MarketplacePluginApp): MarketplaceAppConnection {
     const rows = heldApps(app);
     const accounts = rows.map((row) => ({
@@ -914,7 +917,7 @@ export function createMarketplaceController(
       name: accountName(app, row),
       signInNeeded: signIns()[row.id]?.needsSignIn === true,
       signedIn: signIns()[row.id]?.signedIn ?? true,
-      renamable: mcpAccountFragment(row.url) !== null,
+      renamable: accountRenamable(app, row),
     }));
     return {
       held: accounts.length > 0,
@@ -964,7 +967,21 @@ export function createMarketplaceController(
 
   const apps = createMemo((): MarketplaceApp[] => {
     const plugins = localPlugins();
+    const pluginApps = plugins.map(
+      (plugin): MarketplaceApp => ({
+        kind: "plugin",
+        id: plugin.slug,
+        name: plugin.name,
+        tagline: plugin.tagline,
+        category: plugin.category,
+        status: pluginStatus(plugin),
+        plugin,
+        connections: Object.fromEntries(plugin.apps.map((app) => [app.id, appConnection(app)])),
+      }),
+    );
+    const outlook = (app: MarketplaceApp) => app.id === OUTLOOK_MAIL_SLUG || app.id === OUTLOOK_CALENDAR_SLUG;
     return [
+      ...pluginApps.filter(outlook),
       ...(props.connectors?.available() ?? []).map((controller): MarketplaceApp => {
         const listing = CONNECTOR_LISTINGS[controller.id];
         const { status } = connectorSummary(controller.detail, t);
@@ -992,18 +1009,7 @@ export function createMarketplaceController(
             } satisfies MarketplaceApp,
           ]
         : []),
-      ...plugins.map(
-        (plugin): MarketplaceApp => ({
-          kind: "plugin",
-          id: plugin.slug,
-          name: plugin.name,
-          tagline: plugin.tagline,
-          category: plugin.category,
-          status: pluginStatus(plugin),
-          plugin,
-          connections: Object.fromEntries(plugin.apps.map((app) => [app.id, appConnection(app)])),
-        }),
-      ),
+      ...pluginApps.filter((app) => !outlook(app)),
       ...servers()
         .filter((server) => !plugins.some((plugin) => plugin.apps.some((app) => isPluginAppConfig(server, app))))
         .map(
@@ -1759,7 +1765,7 @@ export function createMarketplaceController(
     const serverId = props.pluginServerId;
     const row = heldApps(app).find((candidate) => candidate.id === accountId);
     const next = name.trim();
-    if (!serverId || !row || mcpAccountFragment(row.url) === null) return false;
+    if (!serverId || !row || !next || !accountRenamable(app, row)) return false;
     if (next === row.name) return true;
     const key = `app:${plugin.slug}`;
     if (busy[key]) return false;

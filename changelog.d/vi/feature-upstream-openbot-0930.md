@@ -1,0 +1,91 @@
+### Added
+
+- Tự lưu trữ luồng tác nhân đã kết thúc sau 14 ngày không hoạt động. Khi có 50 luồng đang mở, BO&CO lưu trữ luồng cũ nhất đã kết thúc trước khi mở luồng mới.
+- Bắt đầu hoặc dừng nhập bằng giọng nói với Cmd/Ctrl+Shift+D. Chuyển đến tác nhân hiển thị trước hoặc sau bằng Cmd+Option/Ctrl+Alt+Up hoặc Down.
+- Gợi ý ứng dụng phù hợp chưa kết nối trong menu @ của chat.
+- Chọn số tác nhân có thể cùng làm việc trong một kênh, từ 1 đến 8; mặc định là 2. Cập nhật máy chủ đã ghép nối để dùng cài đặt này.
+- Đặt tin nhắn trạng thái cho từng kết nối nhắn tin. Trường trống dùng nội dung mặc định. Cập nhật máy chủ đã ghép nối để chỉnh tại đó.
+- Hiện một cảnh báo trong chat tác nhân sau ba lần lỗi nhà cung cấp liên tiếp của lịch chạy. Lịch chạy vẫn hoạt động.
+- Gửi thông báo lỗi nhóm WhatsApp đến “Nhắn cho chính mình” khi bật cho số đã liên kết. Chọn ngôn ngữ thông báo cho từng số. Cập nhật máy chủ đã ghép nối để dùng tính năng này.
+- Cho Computer Use dùng hồ sơ Chrome đã đăng nhập khi bạn cấp quyền trong Cài đặt.
+- Lưu tệp đính kèm từ luồng hoặc thư Gmail vào không gian làm việc của tác nhân khi tác nhân được dùng Gmail đã đăng nhập. Cập nhật máy chủ đã ghép nối để dùng công cụ này.
+- Đổi tên tài khoản đầu tiên của một ứng dụng trong Ứng dụng. BO&CO giữ kết nối và tác nhân có thể tìm tài khoản theo tên mới.
+- Thêm nhiều tài khoản OpenCode Go. Khóa của từng tài khoản được lưu trên máy chủ và nhóm tài khoản chuyển việc khi gói dùng hết hạn mức.
+- Kết nối máy chủ bộ nhớ Hindsight local hoặc tự lưu trữ với tác nhân, có thể thêm khóa API và ngân hàng bộ nhớ.
+- Cho tác nhân mở chat mới cho tác nhân khác khi tác nhân nhận cho phép trong cài đặt. Nếu đang bận, tác nhân nhận mở chat sau khi hoàn tất việc hiện tại.
+- Đọc văn bản đã chọn trên desktop bằng giọng nói local. Bật trong Cài đặt > Bàn phím, rồi chọn văn bản trong ứng dụng và dùng nút loa hoặc phím tắt.
+- **Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.**
+- Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối.
+- Lưu trữ ký ức tác nhân cũ, khôi phục qua tìm kiếm hoặc cài đặt, và giữ trong dữ liệu chuyển phiên local.
+- Đặt giờ kết thúc cho lịch chạy. Việc chờ kết thúc vào giờ đó hoặc khi có câu trả lời, và BO&CO chỉ gửi một thông báo kết thúc.
+- Hiện ghi chú hoàn tất của tác nhân ACP trong chat khi bạn bật cài đặt trên thiết bị. Mặc định tắt vì ghi chú có thể chứa suy luận của tác nhân.
+- Vẽ biểu đồ waterfall, box plot, band, thanh và đường kết hợp, dự báo, mục tiêu và chọn khoảng trong chat và Dashboard.
+- Làm mới một thẻ Dashboard từ tiêu đề mà không bắt đầu lượt tác nhân, và xem giá trị biểu đồ trong bảng dữ liệu phân trang.
+- Mở liên kết `boco://mcp/install` trong biểu mẫu xem trước khi lưu máy chủ HTTP MCP. Từ chối liên kết lệnh, SSE và thông tin đăng nhập.
+- Cho tác nhân chính của mỗi máy chủ kiểm tra chat và thư được giao để tìm hạn chót, câu trả lời và xung đột lịch. Giữ bản nháp riêng tư, áp dụng giờ cảnh báo và giới hạn chi tiêu tùy chọn, rồi xác minh câu trả lời trước hạn.
+- Chuẩn bị Outlook Mail và Calendar qua Microsoft Graph trên máy chủ. BO&CO dùng Microsoft Entra Client ID riêng theo mặc định và chỉ gửi bản nháp Outlook sau khi chủ sở hữu hoặc quản trị viên duyệt.
+- Hiện Outlook Mail và Calendar đầu danh sách ứng dụng Năng suất mặc định với biểu tượng tích hợp, và thêm thao tác Meet vào menu lệnh slash khi máy chủ hỗ trợ.
+- Tham gia Google Meet như khách riêng từ chat tác nhân, chép lời nói, trả lời trong chat Meet và lưu ghi chú, tệp trong luồng công việc. Máy chủ đã ghép nối cần cùng phiên bản.
+- Trả lời khi người tham gia Google Meet gọi tên BO&CO bằng giọng nói.
+
+### Changed
+
+- Hiện các lần chạy lịch dưới dạng thẻ gọn. Mở một nhóm để xem năm lần chạy mới nhất, rồi tải các lần cũ hơn theo đợt.
+- Chuyển Dùng làm phông nền vào menu Tác vụ khác của trang chat để tránh thay đổi ngoài ý muốn.
+
+### Fixed
+
+- Dừng tác vụ Claude ngay cả khi Claude đã đóng chat. Trước đây, tác vụ và tin nhắn đang chờ có thể còn mở đến khi BO&CO khởi động lại.
+- Đóng phản hồi còn đang chạy sau khi lượt kết thúc, kể cả sau khi khởi động lại.
+- Đi tới tin chưa đọc mở tại dòng MỚI phía trên phần tiến độ trong chat hoặc kênh dài. Trước đây, thao tác có thể chỉ hiện cuối phản hồi hoặc ở vị trí cũ.
+- Chờ mô hình OpenCode khi OpenCode còn đang tải. Trước đây, lượt có thể dừng vì mô hình chưa xuất hiện trong danh sách.
+- Giữ chat dài chạy nhanh với endpoint mô hình tùy chỉnh bằng cách tránh yêu cầu kết thúc và đặt tiêu đề làm mất bộ đệm prompt.
+- Làm mới danh sách kỹ năng khi bạn quay lại chat tác nhân, để kỹ năng mới được chia sẻ xuất hiện trong menu $.
+- Giải phóng tab trình duyệt đã khôi phục khi trang lưu trước đó không phản hồi. Trước đây, thao tác sau có thể bị chặn đến khi đóng tab.
+- Tải lịch chạy lớn theo trang trên máy chủ đã cập nhật, để lịch không làm chậm yêu cầu khác. Máy chủ cũ giữ cách tải hiện tại.
+- Đo bản xem trước HTML theo chiều rộng yêu cầu dù rộng hơn màn hình, tránh ảnh chụp có khoảng trống lớn trên Linux.
+- Mở được hộp thư lớn hơn giới hạn chuỗi JavaScript và hoàn tất kiểm tra cơ sở dữ liệu nhanh hơn trên ổ đĩa chậm khi còn đủ bộ nhớ.
+- Giữ kết nối LAN mới khi lần kết nối trước hết thời gian chờ sau khi máy khách kết nối lại.
+- Ngừng chờ sau 20 giây nếu máy chủ công cụ GitHub bị treo lúc kết nối, rồi thử kết nối mới ở lần sau.
+- Cho tác nhân hoàn tất yêu cầu về ảnh đính kèm mà không coi chính ảnh đó là một tác vụ.
+- Hiện kết quả tìm kiếm mới nhất của mỗi chat trước kết quả cũ, để tác nhân tìm được luồng phụ.
+- Hiện lỗi Hermes hữu ích khi mô hình không đưa ra lý do, thay vì quy lỗi cho máy chủ MCP.
+- Báo cho tác nhân khi mọi câu hỏi trên thẻ tách rời đều bị bỏ qua, để tác nhân có thể tiếp tục.
+- Dùng phông chữ Giao diện đã chọn trong Dynamic Island.
+- Đặt tên trường câu trả lời tùy chỉnh là “Khác” trên thẻ câu hỏi.
+- Giải thích rằng Chat mới từ luồng phụ sẽ mở chat chính mới, kèm thao tác để mở chat đó.
+- Chụp toàn trang trình duyệt và phần tử được chọn ở tỷ lệ lớn hơn trong bản ghi tab.
+- Nêu tên các thư mục được thêm trong cài đặt tác nhân khi đường dẫn tệp đính kèm nằm ngoài vùng được phép.
+- Hiện “Không có đầu ra” khi bước tác nhân trong quy trình kết thúc mà không có phản hồi.
+- Nêu trường không hợp lệ khi tác nhân mở một lần chờ với trường đó.
+- Hướng dẫn tác nhân dùng cách đăng nhập khác cho passkey trên macOS hoặc Linux, nơi trình duyệt BO&CO không thể hoàn tất bước đó.
+- Giải thích rằng không thể thêm cả ổ đĩa làm thư mục tác nhân và yêu cầu chọn thư mục bên trong.
+- Cho Devin và tác nhân Devin tùy chỉnh 12 phút để hoàn tất bước không có hoạt động trước khi báo bị treo.
+- Áp dụng cài đặt “Nén chat tại” đã lưu của Claude khi biến môi trường cũng đặt kích thước ngữ cảnh.
+- Giữ thẻ câu hỏi Hermes mở khi giới hạn 30 giây của lệnh gọi MCP kết thúc, rồi chuyển câu trả lời sang tin nhắn mới.
+- Chuyển tác nhân Hermes sang mô hình dự phòng khi Google AI Ultra báo đã hết hạn mức tháng cho ứng dụng bên thứ ba.
+- Giải phóng tin nhắn đang xếp hàng sau khi dừng lượt và đổi mô hình, mà không chạy lại tin nhắn đang chờ.
+- Khôi phục phiên nhà cung cấp từ chối kết quả công cụ trùng lặp, giữ lịch sử chat và tránh thực hiện thao tác công cụ lần hai.
+- Bắt đầu phiên Gemini mới khi lịch sử ảnh vượt giới hạn nội dung gửi trực tiếp. Thử lại yêu cầu chưa thực hiện công việc nào.
+- Chọn mô hình đang hiển thị khi tác nhân hoặc tự động hóa local nêu nhà cung cấp mà không nêu mô hình.
+- Hiện lý do dừng ngay dưới phản hồi đã dừng trong chat điện thoại.
+- Bỏ dấu Markdown khỏi phản hồi gửi đến đồng hồ hoặc widget đã ghép nối, nhưng giữ đoạn và danh sách.
+- Gửi nhiều lựa chọn Dashboard từ một danh sách trong một yêu cầu và hiện lý do nếu yêu cầu quá dài.
+- Giữ bản xem trước tệp gắn bên phản hồi nhanh bằng cách bỏ hiệu ứng mờ khi chuyển.
+- Hiện hộp đăng nhập nhìn thấy được trong ảnh chụp trình duyệt dù trang đánh dấu ẩn đối với trình đọc màn hình.
+- Hiện “Đăng nhập lại” khi tài khoản nhà cung cấp đã thêm mất phiên đăng nhập lúc đọc mức sử dụng.
+- Thử đọc lại mức sử dụng Gemini sớm sau khi nhà cung cấp hoạt động lại hoặc máy tính thức dậy.
+- Chỉ tính token của tác nhân con Codex một lần cho mỗi mô hình và tính công việc trợ giúp Claude sau khi phiên tiếp tục.
+- Báo cho tác nhân trong tác vụ MCP đến khi công cụ BO&CO đã tắt, nhưng vẫn xử lý đúng lỗi tham số và việc giao tác vụ được phép.
+- Đọc thẻ câu hỏi đang chờ một lần trong cuộc gọi giọng nói GPT trực tiếp, không đọc thẻ đã đóng hoặc có dữ liệu bí mật.
+- Vẽ dữ liệu biểu đồ donut và doughnut thành biểu đồ tròn, và lưu thẻ Dashboard bằng loại biểu đồ tròn tương thích.
+- Báo cho tác nhân Pi rằng công cụ đã tải từ lần tìm MCP trước vẫn dùng được khi lần tìm sau không thấy công cụ mới.
+- Giải thích vì sao tác nhân không thể dùng máy tính chia sẻ trong một lượt hỗn hợp, và nêu lý do kết nối khi máy người dùng không truy cập được.
+- Nêu tác nhân sở hữu khi lịch webhook thuộc tác nhân khác, để bên gọi không chờ khóa ký của tác nhân sở hữu.
+- Mô tả các loại trình kích hoạt có trong read_workflow, để tác nhân không hiểu nhầm danh sách trống là lỗi GitHub hoặc chat.
+- Hiện từng câu trả lời tác vụ đã hoàn tất khi tác nhân còn chờ việc tiếp theo, và cho biết tác vụ vẫn đang tiếp tục đến khi việc đó kết thúc.
+- Nêu các màu avatar được chấp nhận khi tác nhân yêu cầu một màu không được BO&CO hỗ trợ.
+- Gửi ảnh xem trước của video hoặc GIF trên X cho tác nhân X khi ảnh đến từ pbs.twimg.com.
+- Sửa đăng nhập Outlook và thăm dò MCP để địa chỉ MCP nội bộ không chặn trang cấp quyền Microsoft.
+- Giải thích khi Google tự chặn khách Meet trước khi chủ phòng có thể duyệt, và gợi ý mở quyền truy cập cuộc họp.
+- Gửi cùng định dạng danh tính trình duyệt như OpenBot khi BO&CO mở tab khách Google Meet.

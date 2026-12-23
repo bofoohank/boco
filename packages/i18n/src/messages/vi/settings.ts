@@ -168,6 +168,9 @@ export const messages = {
   "settings.showAgentSteps.title": "Hiển thị các bước tác nhân",
   "settings.showAgentSteps.description":
     "Mở tư duy, bước công cụ và bộ nhớ thay đổi theo từng lượt theo mặc định trên thiết bị và trình duyệt này.",
+  "settings.showAcpNotes.title": "Hiển thị ghi chú của tác nhân ACP",
+  "settings.showAcpNotes.description":
+    "Hiển thị ghi chú mà Gemini, Grok và các tác nhân ACP khác viết giữa các bước thành tin nhắn trong cuộc trò chuyện trên thiết bị và trình duyệt này. Một số ghi chú chứa suy luận của tác nhân.",
   "settings.compactMessageActions.title": "Hành động tin nhắn nhỏ gọn",
   "settings.compactMessageActions.description":
     "Hiển thị React, Reply và More bên cạnh tin nhắn và thời gian giữa các tin nhắn. Khi tính năng này tắt, mọi hành động và thời gian sẽ hiển thị bên dưới mỗi tin nhắn.",
@@ -950,13 +953,25 @@ export const messages = {
   "settings.tab.keyboard.description": "Thay đổi phím tắt trên thiết bị này.",
   "settings.shortcuts.section": "Phím tắt",
   "settings.shortcuts.fixed.section": "Đã sửa lỗi phím tắt",
+  "settings.shortcuts.command.readSelection": "Đọc văn bản đã chọn",
+  "settings.shortcuts.readSelection.description":
+    "Chọn văn bản trong một ứng dụng rồi nhấp vào biểu tượng loa. Bạn cũng có thể dùng phím tắt để bắt đầu hoặc dừng đọc. BO&CO sẽ tải Supertonic 3 (145 MB) nếu cần.",
+  "settings.shortcuts.readSelection.permission":
+    "Cho phép BO&CO trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Trợ năng.",
+  "settings.shortcuts.readSelection.empty": "Chọn văn bản trong ứng dụng cho phép chia sẻ vùng chọn rồi thử lại.",
+  "settings.shortcuts.readSelection.tooLong": "Mỗi lần chỉ chọn tối đa 100.000 ký tự.",
+  "settings.shortcuts.readSelection.unsupported": "Supertonic không hỗ trợ đọc ngôn ngữ này.",
+  "settings.shortcuts.readSelection.failed": "Không thể đọc văn bản đã chọn.",
   "settings.shortcuts.command.newThread": "Chủ đề mới",
   "settings.shortcuts.command.previousThread": "Chủ đề trước",
   "settings.shortcuts.command.nextThread": "Chủ đề tiếp theo",
+  "settings.shortcuts.command.previousAgent": "Tác nhân trước",
+  "settings.shortcuts.command.nextAgent": "Tác nhân tiếp theo",
   "settings.shortcuts.command.newAgent": "Tác nhân mới",
   "settings.shortcuts.command.globalSearch": "Tìm kiếm mọi thứ",
   "settings.shortcuts.command.searchChat": "Tìm kiếm trong cuộc trò chuyện",
   "settings.shortcuts.command.focusComposer": "Tập trung vào hộp tin nhắn",
+  "settings.shortcuts.command.toggleDictation": "Bật hoặc tắt nhập giọng nói",
   "settings.shortcuts.command.back": "Quay lại",
   "settings.shortcuts.command.forward": "Đi về phía trước",
   "settings.shortcuts.command.toggleSidebar": "Hiển thị hoặc ẩn thanh bên",

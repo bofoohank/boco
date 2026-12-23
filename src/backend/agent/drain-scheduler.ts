@@ -64,6 +64,7 @@ import { handoffHasHistory } from "./handoff-history";
 import type { LiveVoiceRelayed } from "./live-voice";
 import type { MailboxSync } from "./mailbox-sync";
 import { isMcpTaskSender, permitsMcpTasks, readMcpTaskGrant } from "./mcp-task-access";
+import { savedMeetingContext } from "./meet-notes";
 import type { MemoryHold } from "./memory-hold";
 import { isLanguageSample, userLanguageSample } from "./openbot-personality";
 import type { PlanContinuation } from "./plan-continuation";
@@ -133,6 +134,7 @@ export interface DrainHooks {
   servesModel(model: string, provider: AgentProvider, configRevision: number | null): boolean;
   redactMcp(text: string): string;
   tagReferences(agentId: string, threadId: string | null): TagReferenceSource;
+  hasMeetingTranscript(threadId: string): boolean;
   liveVoiceRelayed(deliveryId: string): LiveVoiceRelayed | null;
   fromChrome(deliveryId: string): boolean;
   sendsVoiceAudio(provider: string): boolean;
@@ -163,6 +165,7 @@ export interface DrainHooks {
   deliveriesStarting(deliveryIds: readonly string[], start: DeliveryStart): void;
   startRequestedNewChat(agentId: string, queuedRuns?: readonly string[]): Effect.Effect<void>;
   dropRequestedNewChat(agentId: string): void;
+  newChatBeforeQueued(agentId: string, deliveryIds: readonly string[]): boolean;
   signInWait(agentId: string, provider: AgentProvider): void;
   stoppedTurnBlocks(agentId: string): boolean;
   waitsForStoppedTurn(agentId: string): boolean;
@@ -313,6 +316,12 @@ export class DrainScheduler {
         return this.#mailbox.nextQueued(lane.agentId, lane.taskId)?.delivery ?? null;
       },
     });
+  }
+
+  meetingContext(agent: AgentSummary, threadId: string | null, question: string) {
+    if (!threadId || !this.#hooks.hasMeetingTranscript(threadId)) return;
+    const context = savedMeetingContext(this.#store.database, agent, threadId, question);
+    return context ? this.#hooks.redactMcp(context) : undefined;
   }
 
   mayDrain(agentId: string): boolean {
@@ -685,6 +694,7 @@ export class DrainScheduler {
     if (hold === "active-turn") this.#settleStaleTurn(lane);
     if (hold === "pending-runtime") this.#hooks.settleStaleTaskTurns(lane.agentId);
     if (hold === "machine") this.#recoverIdleLane(lane);
+    if (hold === "pending-runtime") queueMicrotask(() => this.#recoverIdleLane(lane));
     if (followUsageLimit && hold === "sign-in" && this.#hooks.followPendingRuntime(lane.agentId)) return true;
     if (followUsageLimit && (!hold || hold === "usage-limit") && this.#hooks.followUsageLimit(lane.agentId))
       return true;
@@ -800,7 +810,7 @@ export class DrainScheduler {
       if (hold === "stopped-turn") this.#recheckStoppedTurn(agentId);
       if (hold === "active-turn") this.#settleStaleTurn(lane);
       if (hold === "pending-runtime") this.#hooks.settleStaleTaskTurns(agentId);
-      if (hold === "machine") this.#recoverIdleLane(lane);
+      if (hold === "machine" || hold === "pending-runtime") this.#recoverIdleLane(lane);
       return;
     }
     this.#reportedHolds.delete(key);
@@ -834,14 +844,16 @@ export class DrainScheduler {
         const ownSession = this.#runsInOwnSession(context);
         if (agent && publicThreadId === agent.threadId) {
           const queued = this.#mailbox.laneQueuedIds(agentId, null);
+          const waiting = [...new Set([context.delivery.id, ...queued])];
           if (
-            ownSession &&
-            queued.every((id) => {
-              const queuedContext = this.#mailbox.getDelivery(id);
-              return queuedContext !== null && this.#runsInOwnSession(queuedContext);
-            })
+            (ownSession &&
+              queued.every((id) => {
+                const queuedContext = this.#mailbox.getDelivery(id);
+                return queuedContext !== null && this.#runsInOwnSession(queuedContext);
+              })) ||
+            this.#hooks.newChatBeforeQueued(agentId, waiting)
           )
-            yield* this.#hooks.startRequestedNewChat(agentId, queued);
+            yield* this.#hooks.startRequestedNewChat(agentId, ownSession ? queued : waiting);
           this.#hooks.dropRequestedNewChat(agentId);
         }
         const session =
@@ -1087,6 +1099,9 @@ export class DrainScheduler {
           : [];
       const openThreads = mainLane && !reminder ? this.#tasks.openThreads(agent.id) : [];
       const openThreadsItem = batch.findIndex((item) => item.delivery.sender.kind === "user");
+      const question = batch[openThreadsItem]?.delivery.text;
+      const meetingContext =
+        taskThreadId && question !== undefined ? this.meetingContext(agent, taskThreadId, question) : undefined;
       let shownReportsSent = false;
       const promptInput = (executionText: string | undefined) => {
         const continued = new Set<string>();
@@ -1120,6 +1135,10 @@ export class DrainScheduler {
                 item.delivery.sender.kind === "routine"
                   ? this.#routines.timezoneForDelivery(item.delivery.id)
                   : undefined,
+              routineEndsAt:
+                item.delivery.sender.kind === "routine"
+                  ? this.#routines.endTimeForDelivery(item.delivery.id)
+                  : undefined,
               answeredRoutine: followsUpOwnAnswer
                 ? null
                 : routineTaskOnce(this.answeredRoutine(item.delivery), item.delivery, routineTasksSent),
@@ -1127,6 +1146,7 @@ export class DrainScheduler {
               repeatsHandledResult: this.#mailbox.answersHandledRequest(item.delivery.id),
               taskReport: this.taskReport(item),
               taskReportWaiting: this.taskReportWaiting(item),
+              meetingContext: index === openThreadsItem ? meetingContext : undefined,
               openThreads: index === openThreadsItem ? openThreads : [],
               shownReports: index === 0 ? shownReports : [],
               tags,

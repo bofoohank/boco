@@ -382,6 +382,10 @@ export const messages = defineMessages("connector", {
   "connector.whatsapp.workingMessage": "“Working on it…” message",
   "connector.whatsapp.workingMessageDescription":
     "BO&CO posts it while the agent works, then replaces it with the answer. A request that waits for an earlier request gets a waiting message too. Only your “Message yourself” chat gets these messages. Other chats and groups do not get them. Turn off to post only the answer.",
+  "connector.whatsapp.privateGroupFailures": "Send group failure notices privately",
+  "connector.whatsapp.privateGroupFailuresDescription":
+    "BO&CO sends the notice, group name and time to “Message yourself”. The group gets no notice or ❌ reaction.",
+  "connector.whatsapp.failureLanguage": "Notice language",
   "connector.whatsapp.statusReactions": "Status reactions",
   "connector.whatsapp.statusReactionsDescription":
     "BO&CO reacts with 👀 when a message arrives and with ✅ when the answer is ready. Turn off to send no reactions.",

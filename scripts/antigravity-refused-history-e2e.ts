@@ -50,7 +50,9 @@ const MEDIA = "INVALID_ARGUMENT (code 400): Unable to process input: the file or
 const UNSIGNED = 'Error 400, Message: {"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0.thinking.signature: Field required"}}, Status: INVALID_ARGUMENT, Details: []';
 const MODIFIED = "INVALID_ARGUMENT (code 400): invalid_request_error: messages.187.content.1: \\u0060thinking\\u0060 or \\u0060redacted_thinking\\u0060 blocks in the latest assistant message cannot be modified. These blocks must remain as they were in the original response.";
 const UNLINKED = "Agent execution error: agent executor error: generating and executing: Error 400, Message: The referenced name #/$defs/ModelInputLimits in function_response.response does not match to a display_name in the function_response.parts., Status: INVALID_ARGUMENT, Details: []";
+const DUPLICATE = "Error 400, Message: Duplicate function_call_output for call_id call_7. Each function_call must have exactly one matching function_call_output (invalid_request_error) [param=call_id], Status: INVALID_ARGUMENT, Details: []";
 const COUNTED = "At most 3 images may be provided in one request.";
+const BUDGET = "Agent execution error: agent executor error: generating and executing: streaming response: resolving message[1170] media part[4] (image/png, uri=file:///workspace/screenshots/step-0042.png): mediaresolve: request inline media budget exceeded: request media exceeds limit 25165824";
 const answer = (failure) => (failure.startsWith("Agent execution error: ") ? failure : NL + "\\u26A0 " + failure);
 let sessions = 0;
 let tools = 0;
@@ -71,6 +73,9 @@ function handle(message) {
     if (prompt.includes("MODIFIED") && !prompt.includes("PELICAN")) poisoned.set(params.sessionId, MODIFIED);
     if (prompt.includes("UNLINKED") && !prompt.includes("PELICAN")) poisoned.set(params.sessionId, UNLINKED);
     if (prompt.includes("IMAGES") && !prompt.includes("PELICAN")) poisoned.set(params.sessionId, COUNTED);
+    if (prompt.includes("BUDGET") && !prompt.includes("PELICAN")) poisoned.set(params.sessionId, BUDGET);
+    if (prompt.includes("HEAVY")) poisoned.set(params.sessionId, BUDGET);
+    if (prompt.includes("DUPLICATE") && !prompt.includes("PELICAN")) poisoned.set(params.sessionId, DUPLICATE);
     if (prompt.includes("STUBBORN")) poisoned.set(params.sessionId, COUNTED);
     const refused = poisoned.has(params.sessionId);
     const tool = refused && prompt.includes("TOOL") && !prompt.includes("PELICAN");
@@ -392,6 +397,36 @@ try {
     unlinkedTool.prompts[0]?.sessionId,
     "The next message runs on a new session.",
   );
+  const duplicate = await send(agent.id, "DUPLICATE tool result in this session.");
+  assert.equal(
+    duplicate.status,
+    "completed",
+    `A history with two results for one tool call runs again and answers: ${duplicate.error ?? ""}`,
+  );
+  assert.deepEqual(
+    duplicate.prompts.map(({ refused }) => refused),
+    [true, false],
+    "The message ran two times: refused on the old session, then answered.",
+  );
+  assert.notEqual(duplicate.prompts[0]?.sessionId, duplicate.prompts[1]?.sessionId, "It ran on a new session.");
+
+  const duplicateTool = await send(agent.id, "DUPLICATE tool result with a TOOL step.");
+  assert.equal(duplicateTool.status, "failed", "A duplicate tool result after a tool step fails the message.");
+  assert.equal(
+    duplicateTool.error,
+    sourceText("error.provider.duplicateToolResult", { provider: providerLabel("antigravity") }),
+    "The message shows the duplicate-tool-result text.",
+  );
+  const afterDuplicate = await send(agent.id, "Are you with me again?");
+  assert.equal(afterDuplicate.status, "completed", `The next message answers: ${afterDuplicate.error ?? ""}`);
+  assert.notEqual(
+    afterDuplicate.prompts[0]?.sessionId,
+    duplicateTool.prompts[0]?.sessionId,
+    "The next message runs on a new session.",
+  );
+  const duplicateHandoff =
+    prompts().find((prompt) => prompt.sessionId === afterDuplicate.prompts[0]?.sessionId)?.text ?? "";
+  assert.ok(duplicateHandoff.includes("PELICAN"), "The new session gets the conversation so far.");
   for (const attempt of ["first", "second"]) {
     const counted = await send(agent.id, `IMAGES with a TOOL step, ${attempt} request.`);
     assert.equal(
@@ -421,6 +456,57 @@ try {
     stubborn.error,
     sourceText("error.provider.imageCountLimitRepeated"),
     "The request shows the repeated image-count text.",
+  );
+
+  const budgetAgent = await runCauseEffect(
+    agents.createAgent({
+      name: "Inline media budget",
+      description: "Checks a Gemini session whose inline media budget is full.",
+      avatarSeed: "inline-media-budget",
+      avatarHue: null,
+      provider: "antigravity",
+      model: "gemini-flash",
+      initialMessage: "Remember the word PELICAN.",
+    }),
+  );
+  await waitFor("the inline media agent's first turn", () => idle(budgetAgent.id));
+
+  const budget = await send(budgetAgent.id, "Inline BUDGET over the limit.");
+  assert.equal(
+    budget.status,
+    "completed",
+    `A chat over the inline media budget runs again and answers: ${budget.error ?? ""}`,
+  );
+  assert.deepEqual(
+    budget.prompts.map(({ refused }) => refused),
+    [true, false],
+    "The message ran two times: refused on the old session, then answered.",
+  );
+  assert.notEqual(budget.prompts[0]?.sessionId, budget.prompts[1]?.sessionId, "It ran on a new session.");
+
+  const budgetTool = await send(budgetAgent.id, "Inline BUDGET over the limit with a TOOL step.");
+  assert.equal(budgetTool.status, "failed", "A chat over the inline media budget after a tool step fails the message.");
+  assert.equal(
+    budgetTool.error,
+    sourceText("error.provider.requestTooLarge", { provider: providerLabel("antigravity") }),
+    "The message shows the too-large-chat text.",
+  );
+  const afterBudget = await send(budgetAgent.id, "Are you with me again?");
+  assert.equal(afterBudget.status, "completed", `The next message answers: ${afterBudget.error ?? ""}`);
+  assert.notEqual(
+    afterBudget.prompts[0]?.sessionId,
+    budgetTool.prompts[0]?.sessionId,
+    "The next message runs on a new session.",
+  );
+
+  const heavy = await send(budgetAgent.id, "HEAVY images that stay over the budget.");
+  assert.equal(heavy.status, "failed", "A second inline media budget refusal of the same request fails it.");
+  assert.equal(heavy.prompts.length, 2, "The request ran again one time only.");
+  assert.notEqual(heavy.prompts[0]?.sessionId, heavy.prompts[1]?.sessionId, "It ran again on a new session.");
+  assert.equal(
+    heavy.error,
+    sourceText("error.provider.requestTooLarge", { provider: providerLabel("antigravity") }),
+    "The request shows the too-large-chat text.",
   );
   report.passed = true;
 } catch (error) {

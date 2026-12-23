@@ -23,6 +23,7 @@ export class LocalMobileClient {
   readonly #pending = new Map<string, { resolve: (reply: LocalMobileReply) => void; reject: (error: Error) => void }>();
   #relay: TeamRelay | null = null;
   #ready: Promise<void> | null = null;
+  #cancelConnect: (() => void) | null = null;
   #event: ((value: unknown) => void) | null = null;
   #lost: (() => void) | null = null;
   #nextId = 0;
@@ -48,10 +49,19 @@ export class LocalMobileClient {
     if (this.#ready) return this.#ready;
     const grant = `${this.#kind}:${this.#id}`;
     this.#ready = new Promise<void>((resolve, reject) => {
+      const finish = () => {
+        clearTimeout(timeout);
+        this.#cancelConnect = null;
+      };
       const timeout = setTimeout(() => {
-        this.close();
+        finish();
         reject(new Error("The local server did not respond."));
+        this.close();
       }, 15_000);
+      this.#cancelConnect = () => {
+        finish();
+        reject(new Error("The local connection ended."));
+      };
       const relay = new TeamRelay({
         role: "client",
         signalUrl: this.#apiUrl,
@@ -65,14 +75,19 @@ export class LocalMobileClient {
             ...(this.#code ? { code: this.#code } : {}),
           }).then(
             (reply) => {
-              clearTimeout(timeout);
+              if (this.#relay !== relay) return;
+              finish();
               if (this.#kind !== "session") this.#pairReply = reply;
-              if (reply.status >= 400) reject(new Error(replyError(reply.body)));
-              else resolve();
+              if (reply.status >= 400) {
+                reject(new Error(replyError(reply.body)));
+                this.close();
+              } else resolve();
             },
             (error) => {
-              clearTimeout(timeout);
+              if (this.#relay !== relay) return;
+              finish();
               reject(error);
+              this.close();
             },
           );
         },
@@ -95,7 +110,8 @@ export class LocalMobileClient {
           } catch {}
         },
         lost: () => {
-          clearTimeout(timeout);
+          if (this.#relay !== relay) return;
+          finish();
           const error = new Error("The local server connection ended.");
           for (const pending of this.#pending.values()) pending.reject(error);
           this.#pending.clear();
@@ -236,6 +252,7 @@ export class LocalMobileClient {
 
   close(): void {
     this.cancelUpload();
+    this.#cancelConnect?.();
     this.#relay?.close();
     this.#relay = null;
     this.#ready = null;

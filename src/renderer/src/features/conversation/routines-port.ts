@@ -30,6 +30,7 @@ export interface RoutineSaveInput {
   missedPolicy?: RoutineMissedPolicy;
   runIn?: RoutineRunPlace;
   trigger?: EventRoutineTriggerInput;
+  endsAt?: string | null;
 }
 
 export type RoutineEditorRecord = RoutineFields | (EventRoutine & Pick<RoutineFields, "checkScript">);
@@ -59,12 +60,15 @@ export interface RoutinesPort {
   onceSchedule: boolean;
   runIn: boolean;
   checkScripts: boolean;
+  endTimes: boolean;
+  endTimeInSave?: boolean;
   list: () => Promise<RoutineEditorRecord[]>;
   listRuns: (routineId: string, limit: number) => Promise<RoutineRunFields[]>;
   save: (input: RoutineSaveInput) => Promise<RoutineSaveResult>;
   remove: (routineId: string) => Promise<void>;
   test: (routineId: string) => Promise<void>;
   removeCheckScript?: (routineId: string) => Promise<void>;
+  setEndTime?: (routineId: string, endsAt: string | null) => Promise<void>;
   runCommand?: (routineId: string) => Promise<string>;
   subscribe: (reload: () => void) => () => void;
   events?: { owner: EventRoutineOwner; api: RoutineWebhooksApi };
@@ -105,16 +109,23 @@ export type AgentRoutinesApi = Pick<
 > &
   Partial<Pick<OpenBotDesktopApi["agent"], "onSyncChanged">>;
 
-export function agentRoutinesPort(
-  agentId: string,
-  runCommand?: (input: TestRoutineInput) => Promise<string>,
-  localHost = false,
-  api: AgentRoutinesApi = window.openbot.agent,
-  runPlace = localHost,
-  resultsServerId?: string | RoutineResultsCalls,
-  onceSchedule = localHost,
-  checkScripts = localHost,
-): RoutinesPort {
+interface AgentRoutinesOptions {
+  runCommand?: ((input: TestRoutineInput) => Promise<string>) | undefined;
+  localHost?: boolean | undefined;
+  api?: AgentRoutinesApi | undefined;
+  runPlace?: boolean | undefined;
+  resultsServerId?: string | RoutineResultsCalls | undefined;
+  onceSchedule?: boolean | undefined;
+  checkScripts?: boolean | undefined;
+  endTimes?: boolean | undefined;
+}
+
+export function agentRoutinesPort(agentId: string, options: AgentRoutinesOptions = {}): RoutinesPort {
+  const { localHost = false, api = window.openbot.agent, runCommand, resultsServerId } = options;
+  const runPlace = localHost || options.runPlace === true;
+  const onceSchedule = localHost || options.onceSchedule === true;
+  const checkScripts = localHost || options.checkScripts === true;
+  const endTimes = localHost || options.endTimes === true;
   const results = localHost || resultsServerId ? agentRoutineResults(agentId, resultsServerId) : undefined;
   return {
     ownerId: agentId,
@@ -124,9 +135,11 @@ export function agentRoutinesPort(
     onceSchedule,
     runIn: runPlace,
     checkScripts,
+    endTimes,
     list: () => api.listRoutines(agentId),
     listRuns: (routineId, limit) => api.listRoutineRuns({ agentId, routineId, limit }),
-    save: ({ routineId, name, instruction, active, timezone, schedule, limitPolicy, missedPolicy, runIn }) => {
+    endTimeInSave: localHost,
+    save: ({ routineId, name, instruction, active, timezone, schedule, limitPolicy, missedPolicy, runIn, endsAt }) => {
       const policy = {
         ...(localHost && limitPolicy ? { limitPolicy } : {}),
         ...(localHost && missedPolicy ? { missedPolicy } : {}),
@@ -134,8 +147,26 @@ export function agentRoutinesPort(
       };
       return (
         routineId
-          ? api.updateRoutine({ agentId, routineId, name, instruction, active, schedule, ...policy })
-          : api.createRoutine({ agentId, name, instruction, active, timezone, schedule, ...policy })
+          ? api.updateRoutine({
+              agentId,
+              routineId,
+              name,
+              instruction,
+              active,
+              schedule,
+              ...policy,
+              ...(localHost && endsAt !== undefined ? { endsAt } : {}),
+            })
+          : api.createRoutine({
+              agentId,
+              name,
+              instruction,
+              active,
+              timezone,
+              schedule,
+              ...policy,
+              ...(localHost && endsAt ? { endsAt } : {}),
+            })
       ).then((routine) => ({ routine, secret: null }));
     },
     remove: (routineId) => api.deleteRoutine({ agentId, routineId }),
@@ -146,6 +177,13 @@ export function agentRoutinesPort(
       ? {
           removeCheckScript: async (routineId: string) => {
             await api.updateRoutine({ agentId, routineId, checkScript: null });
+          },
+        }
+      : {}),
+    ...(endTimes
+      ? {
+          setEndTime: async (routineId: string, endsAt: string | null) => {
+            await api.updateRoutine({ agentId, routineId, endsAt });
           },
         }
       : {}),
@@ -192,6 +230,7 @@ export function channelRoutinesPort(
     onceSchedule,
     runIn: false,
     checkScripts: false,
+    endTimes: false,
     list: () => api.listChannelRoutines(channelId),
     listRuns: (routineId, limit) => api.listChannelRoutineRuns({ channelId, routineId, limit }),
     save: ({ routineId, name, instruction, active, timezone, schedule, limitPolicy, missedPolicy }) => {
@@ -229,12 +268,16 @@ export function eventRoutinesPort(
     | "runIn"
     | "checkScripts"
     | "removeCheckScript"
+    | "setEndTime"
+    | "endTimeInSave"
     | "results"
   >,
 ): RoutinesPort {
   const { runCommand, results } = legacy;
   const removeCheckScript = legacy.checkScripts && owner.kind === "agent" ? legacy.removeCheckScript : undefined;
   const checkScripts = removeCheckScript !== undefined;
+  const setEndTime = owner.kind === "agent" ? legacy.setEndTime : undefined;
+  const endTimeInSave = setEndTime !== undefined && legacy.endTimeInSave === true;
   const recoveryRuns = api.listRuns;
   const missedPolicyKept = legacy.missedPolicy || recoveryRuns !== undefined;
   return {
@@ -245,6 +288,7 @@ export function eventRoutinesPort(
     onceSchedule: legacy.onceSchedule,
     runIn: legacy.runIn,
     checkScripts,
+    endTimes: setEndTime !== undefined,
     list: checkScripts
       ? async () => {
           const [routines, scripted] = await Promise.all([api.listRoutines({ owner }), legacy.list().catch(() => [])]);
@@ -260,7 +304,20 @@ export function eventRoutinesPort(
         }
       : legacy.listRuns,
     events: { owner, api },
-    save: ({ routineId, name, instruction, active, timezone, schedule, trigger, limitPolicy, missedPolicy, runIn }) =>
+    endTimeInSave,
+    save: ({
+      routineId,
+      name,
+      instruction,
+      active,
+      timezone,
+      schedule,
+      trigger,
+      limitPolicy,
+      missedPolicy,
+      runIn,
+      endsAt,
+    }) =>
       api.saveRoutine({
         ...(routineId ? { id: routineId } : {}),
         owner,
@@ -272,11 +329,13 @@ export function eventRoutinesPort(
         ...(limitPolicy ? { limitPolicy } : {}),
         ...(missedPolicyKept && missedPolicy ? { missedPolicy } : {}),
         ...(legacy.runIn && runIn ? { runIn } : {}),
+        ...(endTimeInSave && endsAt !== undefined ? { endsAt } : {}),
       }),
     remove: (routineId) => api.deleteRoutine({ id: routineId, owner }),
     test: (routineId) => api.testRoutine({ id: routineId, owner }),
     ...(runCommand ? { runCommand } : {}),
     ...(removeCheckScript ? { removeCheckScript } : {}),
+    ...(setEndTime ? { setEndTime } : {}),
     ...(results ? { results } : {}),
     subscribe: legacy.subscribe,
   };

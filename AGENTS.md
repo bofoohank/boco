@@ -7,8 +7,9 @@ explanations, final answers, commit messages, PR descriptions, and review commen
 possible. Keep quotations, code, commands, paths, identifiers, and required technical terms unchanged.
 
 When a step doesn't need the developer's input, keep going. Put status notes in the same message as
-your next action. Stop and ask only when you can't continue without the developer, or before
-anything destructive: deleting data, force-pushing, or changing anything outside this repository.
+your next action. Stop and ask only when you can't continue without the developer, before the Git
+delivery actions named below, or before anything destructive: deleting data, force-pushing, or
+changing anything outside this repository.
 
 For work with more than a few steps, keep a checklist in `TASKS.md` at the worktree root (git
 ignores it). Tick each item when it is done, and add new items that you find. The file stays
@@ -22,6 +23,37 @@ Mark each claim that you could not confirm, and say where you looked.
 **Non-negotiable** rules protect user data, released contracts, and security. Change them only on
 an explicit developer decision. All other rules are defaults: follow the developer's preference
 and state which default you set aside. Do not argue by citing this file.
+
+## Git and version workflow
+
+Read and follow [git_manager](.agents/skills/git_manager/SKILL.md) before you create a branch or
+prepare any commit, push, merge, tag, or release. This repository uses `dev` as its integration
+branch. Use `feature/`, `fix/`, `hotfix/`, `refactor/`, `perf/`, `docs/`, or `chore/` followed by
+a short task name for new branches. Do not use an agent name such as `codex/` or `claude/` as a
+branch prefix. This naming rule applies to new branches; do not rename an existing branch unless
+the developer asks. For an upstream update, use `feature/upstream-<project>-<version>` with a
+lowercase project name and the upstream version's `v` prefix and dots removed. For example, OpenBot `v0.93.0`
+becomes `feature/upstream-openbot-0930`.
+
+Keep the released version in `package.json` while work is on a child branch. Before that branch
+merges into `dev`, write each visible desktop change in English in
+`changelog.d/<branch-name>.md` and in Vietnamese in `changelog.d/vi/<branch-name>.md`. Keep the
+groups and item order the same. These are notes for the next version; BO&CO Dev must not show them
+under the current version. Update both files for each visible change. Write mobile app changes in
+`apps/mobile/changelog.d/<branch-name>.md`, with `-` in place of `/` in the branch name. After
+the selected child branches reach `dev` and the release scope is checked, prepare one version
+change on `dev`. Move those changes into that version's `CHANGELOG.md` entry and matching English
+and Vietnamese What's New entries before building BO&CO Dev at the new version. Keep the release notes and
+the BO&CO What's New dialog in sync as [README.md](README.md#releases) says. Read the BO&CO
+warning at the start of [docs/RELEASING.md](docs/RELEASING.md) before using release commands;
+the inherited OpenBot publishing steps are not a BO&CO release path.
+
+For a request to commit, push, merge, tag, or release, first inspect the branch, status, diff,
+recent commits, version, release notes, relevant check results, and secret risk. Then propose the
+exact Git actions, target branch, commit message, version impact, and release note text. Stop and
+wait for the developer to approve those actions. Approval of one action does not approve the
+others. Do not change Git identity, bump a version, or publish a release without the required
+approval. Keep the repository's focused check rules below.
 
 ## Non-negotiable
 

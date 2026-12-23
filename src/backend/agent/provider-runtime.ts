@@ -1508,9 +1508,9 @@ export class ProviderRuntime implements ProviderPort {
       this.#logUsageFailure(provider),
     );
     const limit = usage ? usage.limits[0] : undefined;
-    if (limit && (limit.primary || limit.secondary)) {
+    if (usage && limit && (limit.primary || limit.secondary)) {
       const own = { ...limit, id: provider };
-      this.#lastUsage.set(provider, own);
+      this.#keepUsage(provider, usage);
       this.#emit({ type: "usage-changed", usage: { limits: [structuredClone(own)] } });
     }
     return outcome;
@@ -1595,6 +1595,7 @@ export class ProviderRuntime implements ProviderPort {
     this.#usageUnreported.delete(provider);
     this.#usageReadFailed.delete(provider);
     this.#lastUsage.set(provider, { ...limit, id: provider });
+    this.#usageGate(provider).recordReading();
   }
 
   #noteUsageReadFailure(provider: AgentProvider, error: { readonly cause: unknown }, forgets: number): void {
@@ -1617,6 +1618,10 @@ export class ProviderRuntime implements ProviderPort {
     this.#ownResetCredits.delete(provider);
     for (const key of [...this.#releasedUsage.keys()])
       if (key.startsWith(releasedUsageKey(provider, ""))) this.#releasedUsage.delete(key);
+  }
+
+  #retryUsageAfterRecovery(provider: AgentProvider): void {
+    if (requireProviderDriver(provider).retriesUsageAfterRecovery) this.#usageGates.get(provider)?.endFailureWait();
   }
 
   #usageGate(provider: AgentProvider): UsageReadGate {
@@ -2173,6 +2178,26 @@ export class ProviderRuntime implements ProviderPort {
       ...(pool.strategy ? { strategy: pool.strategy } : {}),
       accountModels: true,
     };
+  }
+
+  remainingForBackground(provider: AgentProvider, accountId: string | undefined, model: string): number | null {
+    if (!accountUsageCoversModel(provider, model)) return null;
+    const account = this.#providerAccounts?.account(provider, accountId);
+    const limit = account
+      ? this.#providerAccounts?.recentUsage(account.id)
+      : (accountId && accountId !== DEFAULT_PROVIDER_ACCOUNT_ID) ||
+          this.#usageReadFailed.has(provider) ||
+          this.#usageUnreported.has(provider) ||
+          !this.#usageGate(provider).hasRecentReading()
+        ? null
+        : this.#lastUsage.get(provider);
+    if (!limit || limit.readFailed || usageWindowHasReset(limit)) return null;
+    const quota = usageQuotaForModel(limit, model);
+    if (!quota) return null;
+    const windows = [quota.primary, quota.secondary, limit.tertiary].flatMap((window) =>
+      window ? [window.usedPercent] : [],
+    );
+    return windows.length ? Math.max(0, Math.min(100, Math.floor(100 - Math.max(...windows)))) : null;
   }
 
   poolStrategy(provider: AgentProvider): ProviderAccountPoolStrategy {
@@ -3723,6 +3748,7 @@ export class ProviderRuntime implements ProviderPort {
                   : provider;
               const primaryAccount = this.#accounts.get(primaryProvider);
               if (previousClient) this.#conversation.unloadClientThreads(previousClient);
+              this.#retryUsageAfterRecovery(provider);
               this.#setStatus({
                 phase: "ready",
                 cliVersion: this.#cli.get(primaryProvider)?.version ?? null,
@@ -4205,6 +4231,7 @@ export class ProviderRuntime implements ProviderPort {
           this.#compactionModes.set(provider, candidate.contextCompaction ?? "unsupported");
           this.#activatedAt.set(provider, Date.now());
           this.#setOwnAccount(provider, authenticated);
+          this.#retryUsageAfterRecovery(provider);
           activated.push(provider);
           this.#setStatus({
             providers: updateProviderStatus(this.#status.providers, provider, {
@@ -4778,10 +4805,11 @@ export class ProviderRuntime implements ProviderPort {
     return this.#signInRechecks.has(provider);
   }
 
-  recheckSignInsAfterWake(): void {
+  recheckAfterWake(): void {
     if (this.#hooks.isStopping()) return;
     for (const driver of BUILT_IN_PROVIDER_DRIVERS) {
       const provider = driver.id;
+      this.#retryUsageAfterRecovery(provider);
       if (
         !driver.hasSavedSignIn?.() ||
         !this.signInRequired(provider) ||

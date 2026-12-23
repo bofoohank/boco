@@ -1,0 +1,32 @@
+### Fixed
+
+- Show OpenCode Go key accounts with plan usage and account pool membership.
+- Let an owner or admin select a self-hosted Hindsight memory server for an agent.
+- Keep a file upload going after the app returns from a short time in the background. Before, the upload could time out as soon as the app opened again.
+- Show Retry beside a message that waits for an earlier message that was not sent.
+- Keep the completed parts of a file upload when the connection stops, and stop automatic retries after repeated lost parts. Before, the app could start the same upload again from zero.
+- Keep separate shared files that have the same name when they reach the app from different locations.
+- Load large routine calendars in pages when the host supports it. Before, a server with many routines could send too much data in one reply.
+- Show the reason directly below a reply that stopped.
+- Send clean reply text without Markdown marks to a paired watch and the widgets.
+- Open an unread reply when the agent is still working, without leaving the chat blank.
+- Do not repeat an earlier answer above a second question card.
+- Clear an old Responding state after a channel task ends.
+- Show Try again when a provider code sign-in stops waiting, and do not let an old screen cancel a newer attempt.
+- Show the original picture detail while zoomed in, while keeping the smaller decoded image at normal size.
+- Draw donut and doughnut chart blocks as pie charts.
+- Limit background task reads and retain newer task changes when an older read finishes.
+- Show a skill suggestion in chat with Save or Update and Skip, and keep the answer tied to its agent and chat.
+- Show a loading card for an Apple Health request until its saved question arrives, so a text answer cannot be sent as Health data.
+- Keep separate files with the same name in the iOS share extension. This requires a new native build.
+
+- View, archive, and restore agent memories on a supported server.
+- Set or remove an end time for a routine on a supported server.
+- Optionally show completed ACP agent notes in chat, with the setting off by default.
+- Show the new chart forms and forecast values in chat and Dashboard cards.
+- Refresh one Dashboard card from its header on a supported server.
+- Review a `boco://mcp/install` link and choose a server before adding an HTTP MCP server.
+- Read a Google Meet transcript, open its work thread, and control the call when the joined server supports Meet.
+- Set the number of agents that can work in a channel at once when the joined server supports the setting.
+- Edit the status messages of a messaging connection when the joined server supports the setting.
+- Keep the first account of an app connected after its name changes on the server.

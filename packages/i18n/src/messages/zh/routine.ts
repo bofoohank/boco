@@ -141,6 +141,7 @@ export const messages = {
   "routine.delivery.resend": "再发一次",
   "routine.delivery.resending": "发送中…",
   "routine.delivery.resendFailed": "回答没能重新发出。",
+  "routine.card.showEarlier": { other: "显示更早的 {count} 次运行" },
   "routine.card.nextRun": "下次运行：{when}",
   "routine.card.nextRunAt": "{day} {time}",
   "routine.card.timeZone": "{city}当地时间",
@@ -386,5 +387,15 @@ export const messages = {
   "routine.webhook.domainHint":
     "此域名上的代理必须将每个请求原样发送到 hooks.openbot.run。此服务器的所有 Webhook 端点都会使用它。留空则使用默认域名。",
   "routine.webhook.domainChecking": "正在检查域名…",
+  "routine.end.cutoffNotice": "自动化任务“{name}”已到结束时间，已经停止。不会再进行检查。",
+  "routine.settings.endTime.label": "结束时间",
+  "routine.settings.endTime.help":
+    "到此时间，BO&CO 会停止该自动化任务，并在聊天中发布一条更新。任务完成后，智能体可以提前结束它。",
+  "routine.settings.endTime.add": "添加结束时间",
+  "routine.settings.endTime.remove": "移除结束时间",
+  "routine.settings.endsAt": "结束于 {time}",
+  "routine.settings.endedDone": "已完成 · {time}",
+  "routine.settings.endedCutoff": "已在结束时间停止 · {time}",
+  "routine.settings.endTime.resumeHint": "要恢复此自动化任务，请设置更晚的结束时间或将其移除。",
   "routine.webhook.domainFailed": "无法保存域名。",
 } as const satisfies PartialTranslation<typeof source>;

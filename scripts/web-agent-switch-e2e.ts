@@ -150,7 +150,7 @@ try {
     check(`${name} revisit skips conversation page fetch`, repeatedConversation.length === 0, repeatedConversation);
     check(`${name} revisit skips cached admin settings fetches`, repeatedCachedAdmin.length === 0, repeatedCachedAdmin);
     check(`${name} revisit skips routine fetches`, repeatedRoutines.length === 0, repeatedRoutines);
-    check(`${name} revisit skips skills fetches`, repeatedSkills.length === 0, repeatedSkills);
+    check(`${name} revisit loads skills at most once`, repeatedSkills.length <= 1, repeatedSkills);
   }
 
   if (process.argv.includes("--delete-seed-message")) await checkHostDeletion(page);

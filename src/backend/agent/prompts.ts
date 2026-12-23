@@ -543,6 +543,14 @@ export function lateAnswerText(questions: AgentPromptQuestion[], answers: Record
     .join("\n\n");
 }
 
+export function skippedLateAnswerText(questions: AgentPromptQuestion[], answers: Record<string, string[]>): string {
+  if (Object.keys(answers).length === 0) return "";
+  if (questions.some((question) => (Object.hasOwn(answers, question.id) ? answers[question.id] : undefined)?.length))
+    return "";
+  const skipped = sourceText("status.agent.questionLateSkipped");
+  return questions.map((question) => `${quoted(question.question)}\n\n${skipped}`).join("\n\n");
+}
+
 export function editedPreviewQuestions(
   questions: AgentPromptQuestion[],
   spec: UiBlockSpec | undefined,

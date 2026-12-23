@@ -149,6 +149,9 @@ export const messages = {
   "mobile.settings.appearance.showThinking": "Thể hiện suy nghĩ của tác nhân",
   "mobile.settings.appearance.showSubagents": "Hiển thị tác nhân phụ",
   "mobile.settings.appearance.showMemoryChanges": "Hiển thị những kỷ niệm đã lưu",
+  "mobile.settings.appearance.showAcpNotes": "Hiển thị ghi chú của tác nhân ACP",
+  "mobile.settings.appearance.showAcpNotesFooter":
+    "Hiển thị ghi chú mà Gemini, Grok và các tác nhân ACP khác viết giữa các bước thành tin nhắn trong cuộc trò chuyện. Một số ghi chú chứa suy luận của tác nhân.",
   "mobile.settings.appearance.fullVisuals": "Hiển thị bản xem trước trực quan đầy đủ",
   "mobile.settings.appearance.fullVisualsFooter":
     "Hình ảnh từ tác nhân hỗ trợ hiển thị ở mức tối đa trong cuộc trò chuyện. Khi tính năng này tắt, hình ảnh cao sẽ bị cắt và bạn chạm vào nó để xem tất cả.",

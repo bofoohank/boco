@@ -305,6 +305,36 @@ export function createAgentTasks(options: AgentTasksOptions) {
       });
   }
 
+  async function findThread(agentId: string, wanted: (task: AgentTask) => boolean): Promise<AgentTask | undefined> {
+    const loaded = state.snapshots[agentId]?.tasks.find(wanted) ?? state.archived[agentId]?.tasks.find(wanted);
+    if (loaded) return loaded;
+    const list = port().listArchivedTasks;
+    if (!list) return undefined;
+    let before: ArchivedAgentTasksCursor | null = null;
+    const seen = new Set<string>();
+    try {
+      for (;;) {
+        const page = await list({ agentId, before });
+        if (!scopeIsCurrent()) return undefined;
+        const found = page.tasks.find(wanted);
+        if (found) {
+          setState((current) => {
+            const archived = current.archived[agentId] ?? { tasks: [], hasMore: true, loading: false };
+            if (!archived.tasks.some((task) => task.id === found.id)) archived.tasks.push(found);
+            current.archived[agentId] = archived;
+          });
+          return found;
+        }
+        const last = page.tasks.at(-1);
+        if (!page.hasMore || !last || seen.has(last.id)) return undefined;
+        seen.add(last.id);
+        before = { updatedAt: last.updatedAt, threadId: last.threadId };
+      }
+    } catch {
+      return undefined;
+    }
+  }
+
   function dropArchivedPages(agentId: string): void {
     if (!untrack(() => state.archived[agentId])) return;
     archivedRequests.set(agentId, (archivedRequests.get(agentId) ?? 0) + 1);
@@ -1020,6 +1050,7 @@ export function createAgentTasks(options: AgentTasksOptions) {
       return { loading: pages?.loading ?? false };
     },
     loadArchivedPage,
+    findThread,
     conversation: (taskId: string): ConversationSnapshot | undefined => state.conversations[taskId],
     olderMessages: (taskId: string): { loading: boolean } | undefined => {
       const history = state.history[taskId];

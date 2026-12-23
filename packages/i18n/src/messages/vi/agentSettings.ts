@@ -44,6 +44,7 @@ export const messages = {
   "agentSettings.folders.inFolder": "{folder} nằm trong {parent}, đã được thêm vào",
   "agentSettings.folders.protected":
     "Bạn không thể thêm {folder}: nó chứa dữ liệu BO&CO hoặc các tệp của các tác nhân khác",
+  "agentSettings.folders.wholeDrive": "{folder} là cả ổ đĩa. Hãy chọn một thư mục trong ổ đĩa.",
   "agentSettings.folders.missing": "{folder} không phải là một thư mục trên máy tính này",
   "agentSettings.folders.limit": {
     one: "Bạn có thể thêm tối đa thư mục {count}",
@@ -190,12 +191,11 @@ export const messages = {
   "agentSettings.notificationLevel.note":
     "Lựa chọn này chỉ dành cho bạn và áp dụng trên tất cả các thiết bị của bạn. Khi máy chủ bị tắt tiếng hoặc được đặt thành Không có gì, tác nhân này cũng sẽ im lặng.",
   "agentSettings.newChat.title": "Trò chuyện mới",
-  "agentSettings.newChat.description":
-    "Tác nhân bắt đầu mới và vẫn có thể tra cứu cuộc trò chuyện này khi cần. Thiết lập của nó vẫn còn.",
+  "agentSettings.newChat.description": "Tác nhân bắt đầu lại trong chat chính và vẫn có thể tìm các tin nhắn trước đó.",
   "agentSettings.newChat.button": "Bắt đầu",
   "agentSettings.newChat.confirmTitle": "Bắt đầu cuộc trò chuyện mới với {name}?",
   "agentSettings.newChat.confirmDescription":
-    "Tác nhân bắt đầu mới và vẫn có thể tra cứu cuộc trò chuyện này khi cần. Các tin nhắn vẫn hiển thị phía trên một dải phân cách. Hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Tác nhân bắt đầu lại trong chat chính và vẫn có thể tìm các tin nhắn trước đó. Các tin nhắn vẫn hiển thị phía trên vạch phân cách. Hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt giữ nguyên.",
   "agentSettings.newChat.confirm": "Bắt đầu cuộc trò chuyện mới",
   "agentSettings.newChat.failed": "Không thể bắt đầu cuộc trò chuyện mới.",
   "agentSettings.newChat.busy":
@@ -250,7 +250,7 @@ export const messages = {
     "Cho phép các tập lệnh trên máy chủ gửi tin nhắn, chạy các quy trình, trả lời câu hỏi và chấp nhận hoặc từ chối phê duyệt",
   "agentSettings.agentNewChat.title": "Tác nhân bắt đầu cuộc trò chuyện mới",
   "agentSettings.agentNewChat.description":
-    "Hãy để tác nhân bắt đầu cuộc trò chuyện mới khi cuộc trò chuyện của họ kéo dài. Nó lưu ghi chú đầu tiên.",
+    "Cho phép tác nhân lưu ghi chú rồi bắt đầu cuộc trò chuyện mới khi cuộc trò chuyện hiện tại quá dài. Các tác nhân khác cũng có thể bắt đầu cuộc trò chuyện mới cho tác nhân này.",
   "agentSettings.quickAcknowledgement.title": "Trình bày kế hoạch trước những nhiệm vụ dài",
   "agentSettings.quickAcknowledgement.description": "Trước một nhiệm vụ dài, đặc vụ trình bày kế hoạch của mình.",
   "agentSettings.builtinMemory.title": "Bộ nhớ BO&CO",
@@ -264,12 +264,30 @@ export const messages = {
   "agentSettings.memorySource.openbot": "BO&CO",
   "agentSettings.memorySource.off": "Tắt",
   "agentSettings.memorySource.account": "Tài khoản {name}",
+  "agentSettings.memorySource.server": "Máy chủ {name}",
   "agentSettings.memorySource.signedIn": "Đã đăng nhập",
+  "agentSettings.memorySource.connected": "Đã kết nối",
   "agentSettings.memorySource.signIn": "Đăng nhập",
   "agentSettings.memorySource.signingIn": "Đăng nhập",
+  "agentSettings.memorySource.connect": "Kết nối",
+  "agentSettings.memorySource.connecting": "Đang kết nối",
+  "agentSettings.memorySource.cloud": "Đám mây",
+  "agentSettings.memorySource.localServer": "Máy chủ riêng",
   "agentSettings.memorySource.signInTitle": "Đăng nhập vào {name} cho {agent}",
   "agentSettings.memorySource.signInDescription":
     "{agent} lưu và tìm ký ức của nó trong tài khoản {name} của bạn. Mỗi tác nhân sử dụng thông tin đăng nhập riêng của mình. Những kỷ niệm mà BO&CO đã lưu giữ sẽ lưu lại.",
+  "agentSettings.memorySource.localTitle": "Kết nối {name} cho {agent}",
+  "agentSettings.memorySource.localDescription":
+    "{agent} lưu và tìm ký ức trên máy chủ {name} của bạn. Ký ức BO&CO đã lưu vẫn được giữ lại.",
+  "agentSettings.memorySource.serverAddress": "Địa chỉ máy chủ",
+  "agentSettings.memorySource.apiKey": "Khóa API (không bắt buộc)",
+  "agentSettings.memorySource.apiKeyPlaceholder": "Để trống nếu không cần",
+  "agentSettings.memorySource.apiKeySavedPlaceholder": "Đã lưu — để trống để giữ khóa",
+  "agentSettings.memorySource.removeApiKey": "Xóa khóa API đã lưu",
+  "agentSettings.memorySource.bank": "Kho ký ức (không bắt buộc)",
+  "agentSettings.memorySource.bankPlaceholder": "Mặc định cho tác nhân này",
+  "agentSettings.memorySource.urlInvalid": "Nhập địa chỉ máy chủ http:// hoặc https://.",
+  "agentSettings.memorySource.bankInvalid": "Nhập tên kho ký ức ngắn hơn.",
   "agentSettings.memorySource.readFailed": "Không thể đọc cài đặt bộ nhớ.",
   "agentSettings.browserProfile.label": "Hồ sơ trình duyệt",
   "agentSettings.browserProfile.shared": "Đã chia sẻ",

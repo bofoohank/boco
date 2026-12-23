@@ -42,6 +42,7 @@ export const messages = defineMessages("conversation", {
   "conversation.direct.send": "Send direct message",
   "conversation.header.settings": "View agent settings",
   "conversation.header.mainChat": "Open main chat",
+  "conversation.newChat.mainChatStarted": "New chat started in the main chat.",
   "conversation.header.resumeRemote": "Resume remote control",
   "conversation.header.openRemote": "Open remote control",
   "conversation.header.publish": "Publish agent",
@@ -244,4 +245,5 @@ export const messages = defineMessages("conversation", {
   "conversation.terminal.restart": "Restart",
   "conversation.terminal.tab": "CMD {number}",
   "conversation.terminal.newTab": "Open CMD",
+  "conversation.threads.view.restorePlaceholder": "Send a message to restore this thread",
 });

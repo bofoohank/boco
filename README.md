@@ -201,6 +201,7 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - Per-agent context monitoring with automatic compaction before long threads exhaust the model window.
 - FIFO message queues with pause, resume, cancellation, and crash-safe persistence.
 - Agent-to-agent messages, replies, reactions, images, and managed file transfers.
+- Invite an agent to [Google Meet](docs/google-meet.md) as a separate guest. It transcribes the call, replies in Meet chat and saves a private work thread.
 - An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
   Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
   and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
@@ -968,6 +969,28 @@ escape their roots, IPC sender validation can be bypassed, or an agent can act o
 described above.
 
 ## Releases
+
+On each child branch, add every visible desktop change to the English
+`changelog.d/<branch>.md` and Vietnamese `changelog.d/vi/<branch>.md` before merging into `dev`.
+Use the same Added, Changed, or Fixed group and item order in both files. Keep the current version
+in `package.json` on each child branch. These notes belong to the next version, so a BO&CO Dev
+build at the current version shows only that version's notes.
+
+After the selected child branches merge into `dev`, choose the next version once. On `dev`, update
+`package.json`, move the English branch items into that version's `CHANGELOG.md` section, and add
+matching English and Vietnamese items under the new version in the What's New files below. Do this
+before building BO&CO Dev at the new version. For example, a Dev build at 0.1.0 shows the 0.1.0
+notes. After the new feature and fix merge and `dev` moves to 0.2.0, a new Dev build shows the
+0.2.0 feature and fix. Keep the 0.1.0 notes in history for users who upgrade from an older build.
+
+Keep the desktop release notes and the **What's New in BO&CO** dialog in sync for each release.
+When you prepare the next version on `dev`, move the branch items into `CHANGELOG.md` and add the same version to
+`src/renderer/src/features/updates/whats-new-releases.json`. Include one dialog item for every
+changelog item, in the same group and order: Added, Changed, or Fixed. You can shorten the text
+for the dialog, but keep the same change and any action the user must take. Add matching items in
+`src/renderer/src/features/updates/whats-new/vi.json` and `zh.json`. Check all four files before
+you tag the release. Mobile releases use `apps/mobile/changelog.d/` and their own version history.
+Remove the matching Vietnamese branch fragments after their items are in the release dialog.
 
 Releases are tag-driven. `bun run release:patch`, `release:minor`, or `release:major` prepares the
 version and changelog. After review, commit, preflight, and tag the release; pushing the tag builds a

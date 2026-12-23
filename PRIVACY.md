@@ -205,6 +205,16 @@ The account service also sends an event when it makes a new account (with the ap
 and when it saves the first website visit of an account. A payment event and a revenue event include
 that first visit when the account has one.
 
+## Google Meet
+
+A Google Meet link in an agent's main chat, by itself or with `/meet`, asks the host to join as a guest. Short join requests in English, Polish or Vietnamese also work. On a joined server, only the owner and administrators can start a call. The host opens a private tab without your Google sign-in. Google receives the meeting code, the agent's display name and a video of its avatar. Participants can see that name and picture. BO&CO does not use a physical camera or microphone.
+
+The host keeps incoming audio in memory for transcription. Local Parakeet is the default. The host user or a server administrator can choose a different model for new calls or one live call. If they choose Groq, ElevenLabs or a configured voice server, BO&CO sends speech segments to that provider. A model change affects new audio. If the selected model fails, BO&CO tries local Parakeet. The Meet model setting is separate from dictation.
+
+The transcript, speaker names, Meet chat messages and agent replies stay in the agent chat under the usual access rules. BO&CO estimates speakers from the audio indicators in participant tiles; a display name does not prove identity. A participant can address the agent by name or BO&CO. BO&CO sends the request and relevant meeting context to the agent's model provider. Long meetings use selected excerpts. It can send public search terms to the configured search provider. A correction or cancellation cannot recall data already sent.
+
+The agent saves requests, replies, research, summaries and generated files in the meeting thread. It can post progress, replies and file names in Meet chat, but it does not publish generated files or post their contents. At the end of a call with speech or chat, the selected model receives meeting context to make a summary. The summary stays in BO&CO. The meeting session cannot read other BO&CO chats or browse host files. Leave or `/meet leave` stops the call. A reconnect sends a new guest request and keeps the saved transcript.
+
 ## AI conversation context
 
 When a provider session is replaced, OpenBot sends a bounded excerpt of the current conversation
@@ -1300,14 +1310,25 @@ the old and the new machine type, and the ID of the old machine.
 
 ## Data stored on the OpenBot computer
 
-Proactivity is on by default for new messages you send in main agent chats. You can pause
-it in your Settings. A connected client sends your settings to each supported server. Before you
+Proactivity checks start only after you turn them on. A connected client sends your settings to each supported server. Before you
 save settings, it uses your device time zone. A disconnected server can use the last settings until
 a client reconnects. Each server checks only the messages you sent there. OpenBot sends the agent's
 model provider short excerpts, the date and time, your topics, your priorities for that server and
-relevant open items for that agent. OpenBot applies secret redaction first. Each server can use up
-to 12 model reviews per person each day. Reviews can use your plan or credits. You can ask for a
+relevant open items for that agent. OpenBot applies secret redaction first. There is no fixed daily number of
+reviews. Reviews can use your plan or credits. Each server groups updates and can wait longer after a check finds no useful change. You can ask for a
 review of up to 12 recent messages from the last 7 days. OpenBot does not send drafts to recipients.
+
+In Settings > Proactivity > Primary agent, you can select one agent per server. The server shows
+the model before you save. A spending limit for this agent is optional. The server checks an
+estimate before each request, and the final cost can be higher. A server owner can also set a
+shared limit for a provider account. It applies to Proactivity reviews by agents that use that
+account on the server. The server counts reported costs even when no limit is set.
+
+The server can compare plans from your chat and send the model provider the redacted statements,
+local times and time difference. It can compare a reply in an assigned mailbox with a plan from
+chat. Drafts and suggestions start in your private list. Messages from the primary agent are
+optional, and a shared chat receives no suggestion text. Alert timing uses your configured hours,
+recent responses and event times without another model request.
 
 Go to Settings > Proactivity > Servers to choose which servers can check in. All supported
 servers start selected. Each server stores your choice for your account. The Servers list
@@ -1385,10 +1406,11 @@ the server, or turns these reviews off; off, no review sends anything. An owner 
 server can change it.
 
 When the user sets the memory of an agent to Hindsight or Mem0, that agent saves and finds its
-memories in the user's account of that app, through an MCP sign-in that only this agent uses. The
-text that the agent saves, and its search text, go to that app, with the application's secret
-redaction. OpenBot then sends no memories of that agent to the memory review. Memories that OpenBot
-saved before stay in the local database.
+memories in the user's account of that app, through an MCP sign-in that only this agent uses, or
+for Hindsight, on a local or self-hosted Hindsight server that the user configures with an optional
+API key and bank name. The text that the agent saves, and its search text, go to that app or server,
+with BO&CO's secret redaction. BO&CO then sends no memories of that agent to the memory review.
+Memories that BO&CO saved before stay in the local database.
 
 Server settings > General > Learn from my browsing is off by default. When it is on, and you or a
 team member control a page of an agent's browser, OpenBot records the address of each page (the host
@@ -1896,7 +1918,16 @@ Network traffic can also occur when:
   Signal. When an agent asks to send a Gmail draft, the computer reads the draft from the Gmail API
   (`gmail.googleapis.com`) with the token of that Gmail sign-in and shows its sender, recipients,
   subject and body in the conversation. Only when the server owner or an admin presses Send does the
-  computer ask the Gmail API to send it. The token does not go to the agent or its provider;
+  computer ask the Gmail API to send it. When an agent asks to save attachments from a Gmail thread
+  or message, the host reads them with the same token and saves them in the agent's workspace.
+  The token does not go to the agent or its provider;
+- an owner or admin connects Outlook Mail or Outlook Calendar with a BO&CO Microsoft Entra app.
+  The host exchanges and refreshes the sign-in token with `login.microsoftonline.com` and stores
+  the token on that host. It sends mail and calendar requests directly to `graph.microsoft.com`.
+  The synthetic MCP addresses use the reserved `boco.invalid` domain and are handled on the host;
+  they do not contact an OpenBot service. When an agent asks to send an Outlook draft, the host
+  reads the current draft and shows its sender, recipients, subject and body. Only an owner or
+  admin can approve Send. The host checks that the draft has not changed before it sends it;
 - an owner or admin pastes a GitHub link into the Marketplace Skills search. The computer that runs
   OpenBot, or the joined server, reads that public repository from `api.github.com` and
   `raw.githubusercontent.com` without a GitHub account, with `User-Agent: OpenBot`. It reads the
@@ -1953,8 +1984,9 @@ Network traffic can also occur when:
   the recording in memory, writes it as a WAV file to the app's cache folder only while the request
   runs, and deletes it after. The address and the choices are saved in the phone's keychain, and the
   API key in a separate keychain entry. **Remove voice server** deletes both;
-- the user turns on Read replies aloud, starts a voice conversation for the first time, or presses Download
-  in the Spoken replies section of **Settings → Voice**. OpenBot downloads the Supertonic 3 voice
+- the user turns on Read replies aloud, starts a voice conversation for the first time, starts
+  reading a text selection, or presses Download in the Spoken replies section of
+  **Settings → Voice**. If necessary, BO&CO downloads the Supertonic 3 voice
   model that it pins from `huggingface.co`, checks its size and SHA-256, and keeps it in `runtimes`
   in the application data folder. The request carries no user data. When Supertonic reads a reply
   aloud, the text and its audio stay on the computer. The setting and the chosen voice are saved in
@@ -2523,8 +2555,12 @@ restrict or block a number that it sees as automated.
 - **Stored on the host.** The device's keys, its Signal sessions, the messages that OpenBot sent in the
   last day (WhatsApp asks for them again when a phone could not decrypt one), the last 30 minutes of
   received messages that the agents took (so a crash does not lose them), and the reply chains of the
-  last 7 days are in `<userData>/whatsapp/`. Every value is encrypted with a random key that the
-  operating system's secret storage keeps, and the file is readable only by the user. The database
+  last 7 days are in `<userData>/whatsapp/`. The reply chains include the sender ID of each group
+  request so BO&CO can remove a reaction after a restart. Every value is encrypted with a random key that the
+  operating system's secret storage keeps, and the file is readable only by the user. The host keeps
+  the private delivery setting and notice language with the encrypted credentials of each number.
+  The local status file keeps custom status messages for each connection. The server owner and
+  administrators can read and change these settings. The database
   holds the number, a masked name, which agent is the WhatsApp Orchestrator, the contacts and groups
   that the owner allowed, and one row per conversation that an agent answers. The messages of that
   conversation are kept as a conversation of that agent, and files people send are kept with the
@@ -2559,7 +2595,11 @@ restrict or block a number that it sees as automated.
   used only by OpenBot, a person whom the owner did not allow gets one message with a pairing code.
   On the owner's personal number, OpenBot never writes to anyone else first. Any agent can post
   redacted text and files from its workspace or the OpenBot shared directory to the allowed chats.
-  An answer or a post can ping a person that it mentions.
+  An answer or a post can ping a person that it mentions. With private group failure notices on,
+  BO&CO sends the notice, the group name and the failure time to the linked number's “Message
+  yourself” chat. The notice does not quote the group message. A custom notice also applies to
+  direct chats that get failure notices. BO&CO marks the message ID of a failure notice so that
+  another host can ignore the notice.
 
 Anyone whom the owner allowed can give the agents work. The agents run on the host with the access
 the user gave them. A hosted server that sleeps does not start for a WhatsApp message; WhatsApp keeps
@@ -2627,6 +2667,21 @@ give an agent a task you would not allow a local command-line tool to perform.
 On first launch, OpenBot explains this access and does not start the agent services until you
 explicitly accept it. The acceptance record stays in OpenBot's local application-support directory.
 
+You can turn on **Read selected text aloud** in **Settings → Keyboard**. It is off by default.
+When this setting is on, BO&CO checks for changes to the selection in the active app.
+It uses the selection position, the active window and input activity to place a **Read aloud**
+button. It does not record the keys you press. On Linux with X11, it checks for text formats
+in the primary selection. BO&CO saves the reader shortcut, speed and voice on this
+computer. These choices apply only to selected text.
+
+Only when you click **Read aloud** or press the shortcut does BO&CO request the text.
+It uses macOS Accessibility, Windows UI Automation or the Linux primary selection. BO&CO
+does not change your clipboard. Only Supertonic 3 on this computer reads the text, even if you
+use a cloud voice or a voice server for chat. If the model is missing, BO&CO downloads it
+from `huggingface.co`. The download request contains no selected text. BO&CO does not save
+the selection or audio, add it to a chat, or send it to an agent, a server, or a speech
+provider. Click **Stop reading** or press the shortcut again to stop.
+
 When you start **Ask about the screen**, the desktop app takes one picture of the display under
 the pointer. It finds highlights on your computer. The picture stays in memory while you select
 an area. If you cancel or switch to another app before you send, OpenBot discards the picture.
@@ -2646,6 +2701,14 @@ it stops when OpenBot stops. Because OpenBot starts it directly, macOS attribute
 and Accessibility grants to OpenBot, and macOS keeps control of the prompts. Windows and Linux ask for
 no such grant. Screen contents and accessibility trees that an agent reads through the driver go to
 that agent's provider, the same as any other message content.
+
+**Use signed-in browser profiles** in Settings > Computer Use is on by default.
+All agents with Computer Use on this computer can use your open Chrome profiles and other
+supported browsers. This includes agents you let control this computer from a joined server.
+The driver can enable remote debugging and approve the connection in Chrome. An agent can read
+private pages and act with your signed-in accounts. Page content the agent reads goes to its
+provider. BO&CO does not copy the profile into its own browser. Turn the switch off to close
+the driver's connections and prevent new profile connections. This does not sign you out of Chrome.
 
 The driver is third-party software with its own product analytics, which its vendor turns on by
 default and which are not OpenBot's. They would send the driver version, the operating system, a
@@ -2795,6 +2858,12 @@ from the Keychain item `cursor-access-token`, else from the CLI's `auth.json`. O
 token only to Cursor (`api2.cursor.sh`, or `CURSOR_API_ENDPOINT` when you set it for the CLI), in
 the same usage request that the CLI sends. The request contains no conversation, file, or model
 data. OpenBot does not store, log, or send the token or the usage to its maintainer.
+
+An OpenCode account after the first uses an OpenCode Go key that you enter under Providers › OpenCode ›
+Add account. BO&CO encrypts the key on the host and deletes it when you remove the account. For a
+joined server, the key goes to its host over the encrypted connection. BO&CO sends it to
+`opencode.ai/zen/go/v1/usage` to check the key and read the account's Go quota. The OpenCode process
+of an agent on that account receives the key in its configuration. BO&CO does not log the key.
 
 A Cursor account after the first is a Cursor API key that you type under Providers › Cursor › Add
 account. OpenBot keeps the key encrypted on the OpenBot computer, in the same file as the other

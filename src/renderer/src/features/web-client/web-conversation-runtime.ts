@@ -21,7 +21,10 @@ import {
 import { AGENT_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-folders-v1";
 import { AGENT_INSTRUCTIONS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-instructions-v1";
 import { AGENT_MEMORY_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-limit-v1";
-import { AGENT_MEMORY_SOURCE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-source-v1";
+import {
+  AGENT_MEMORY_SOURCE_CAPABILITY,
+  AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY,
+} from "@openbot/contracts/team-protocol/agent-memory-source-v1";
 import { AGENT_TURN_RETRY_CAPABILITY } from "@openbot/contracts/team-protocol/agent-turn-retry-v1";
 import { emailEvent } from "@openbot/contracts/team-protocol/email-v1";
 import {
@@ -33,6 +36,7 @@ import { GEMINI_LIVE_VOICE_CAPABILITY } from "@openbot/contracts/team-protocol/g
 import { LIVE_VOICE_CAPABILITY } from "@openbot/contracts/team-protocol/live-voice-v1";
 import { NEAR_WALLET_CAPABILITY } from "@openbot/contracts/team-protocol/near-wallet-v1";
 import { ROUTINE_CHECK_SCRIPTS_CAPABILITY } from "@openbot/contracts/team-protocol/routine-check-scripts-v1";
+import { ROUTINE_END_TIMES_CAPABILITY } from "@openbot/contracts/team-protocol/routine-end-times-v1";
 import {
   ROUTINE_PAUSE_REASONS_CAPABILITY,
   ROUTINE_PAUSE_REASONS_ROUTES,
@@ -63,6 +67,7 @@ import {
   listAgentSkills,
   listMcpServers,
   listSharedTables,
+  meetModelSettings,
   previewAgentTemplate,
   publishAgentTemplate,
   readAgentSessionSettings,
@@ -151,6 +156,8 @@ function webHostAdmin(
   webhookDomainEnabled?: () => boolean,
   emailSendEnabled?: () => boolean,
   signInReturnEnabled?: () => boolean,
+  memorySourceSelfHostedEnabled?: () => boolean,
+  routineEndTimesEnabled?: () => boolean,
 ): NonNullable<ConversationRuntime["admin"]> {
   const eventRoutines = webEventRoutinesApi(
     (...args) => request()(...args),
@@ -162,8 +169,14 @@ function webHostAdmin(
     () => routinePauseReasonsEnabled?.() === true,
     () => webhookAgentSecretEnabled?.() === true,
     () => webhookDomainEnabled?.() === true,
+    () => routineEndTimesEnabled?.() === true,
   );
-  const memorySource = webMemorySourceApi(request, onHostEvent, () => signInReturnEnabled?.() === true);
+  const memorySource = webMemorySourceApi(
+    request,
+    onHostEvent,
+    () => signInReturnEnabled?.() === true,
+    () => memorySourceSelfHostedEnabled?.() === true,
+  );
   const emailSend: AgentEmailSendCalls = {
     read: (agentId) => request()("POST", AGENT_EMAIL_SEND_ROUTES.settings, decodeAgentEmailSendSettings, { agentId }),
     update: ({ agentId, sendWithoutAsking }) =>
@@ -180,6 +193,8 @@ function webHostAdmin(
     get memorySource() {
       return memorySourceEnabled?.() === true ? memorySource : undefined;
     },
+    meetModelSettings: (input) =>
+      runTeamEffect(meetModelSettings(request(), input).pipe(Effect.mapError((error) => error.cause))),
     get sessionSettings() {
       if (sessionSettingsEnabled?.() !== true) return undefined;
       return {
@@ -262,6 +277,7 @@ export function createWebConversationRuntime(
   const routinesOnceEnabled = () => hasCapability?.(ROUTINES_ONCE_CAPABILITY) === true;
   const routinePauseReasonsEnabled = () => hasCapability?.(ROUTINE_PAUSE_REASONS_CAPABILITY) === true;
   const routineCheckScriptsEnabled = () => canAdminister?.(ROUTINE_CHECK_SCRIPTS_CAPABILITY) === true;
+  const routineEndTimesEnabled = () => hasCapability?.(ROUTINE_END_TIMES_CAPABILITY) === true;
   const webLiveVoice = useWebLiveVoice();
   const webGeminiLive = useWebGeminiLive();
   const listeners = new Set<(event: AttachmentImportEvent) => void>();
@@ -454,6 +470,8 @@ export function createWebConversationRuntime(
           }
         : {}),
       listWorkspaceDirectory: ({ agentId, path }) => remote.workspaceDirectory(agentId, path),
+      readSpreadsheetCell: (input) => remote.readSpreadsheetCell(input),
+      editSpreadsheetCell: (input) => remote.editSpreadsheetCell(input),
       onAttachmentImport(listener) {
         listeners.add(listener);
         return () => {
@@ -647,6 +665,7 @@ export function createWebConversationRuntime(
             routinesOnceEnabled,
             routinePauseReasonsEnabled,
             routineCheckScriptsEnabled,
+            routineEndTimesEnabled,
           ),
           onEvent: (listener) =>
             onHostEvent?.((event) => {
@@ -673,6 +692,8 @@ export function createWebConversationRuntime(
           () => eventsEnabled?.() === true && hasCapability?.(WEBHOOK_DOMAIN_CAPABILITY) === true,
           () => canAdminister?.(AGENT_EMAIL_SEND_CAPABILITY) === true,
           () => hasCapability?.(SIGN_IN_RELAY_RETURN_CAPABILITY) === true,
+          () => canAdminister?.(AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY) === true,
+          routineEndTimesEnabled,
         )
       : undefined,
   };

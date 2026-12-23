@@ -6,7 +6,7 @@ import { MACHINE_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/m
 import { ServerMenu } from "@openbot/ui/features/servers/ServerMenu";
 import { PageRail, type PageRailPage } from "@openbot/ui/features/window/PageRail";
 import { useText } from "@openbot/ui/text";
-import { createEffect, createMemo, Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { useLayout } from "../../layout";
 import { WorkflowsPage } from "../../lazy-views";
@@ -19,8 +19,6 @@ import { createDashboardCardCount } from "../dashboard/dashboard-card-count";
 import { dashboardPort } from "../dashboard/dashboard-port";
 import { serverHasEmail } from "../email/email-access";
 import { serverHasStorage } from "../files/storage-usage";
-import { prefetchSchedule } from "../schedule/schedule-cache";
-import { desktopScheduleSource } from "../schedule/schedule-port";
 import { useServerActions } from "../servers/server-actions";
 import {
   activeServerHasProviderSettings,
@@ -38,8 +36,6 @@ import { useWrapped } from "../wrapped/wrapped-context";
 import { RailHelpMenu } from "./RailHelpMenu";
 import { createRailServerResources } from "./rail-server-resources";
 import { useWindowPage } from "./window-page-context";
-
-const SCHEDULE_PREFETCH_DELAY_MS = 3_000;
 
 export function WorkspacePageRail(props: { hidden: boolean }) {
   const text = useText();
@@ -81,19 +77,6 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
       return !!server && (server.kind === "local" || serverCanAdminister(server, MACHINE_PROCESS_RESOURCES_CAPABILITY));
     },
   });
-  const scheduleSource = desktopScheduleSource(() => true);
-  createEffect(
-    () => {
-      const server = activeServer();
-      if (platform.secondaryWindow || !server) return null;
-      return server.kind === "local" || server.state === "online" ? server.id : null;
-    },
-    (serverId) => {
-      if (!serverId) return;
-      const timer = window.setTimeout(() => prefetchSchedule(scheduleSource, serverId), SCHEDULE_PREFETCH_DELAY_MS);
-      return () => window.clearTimeout(timer);
-    },
-  );
   const { customAgentUsage } = useCustomAgents();
   const localAgentUsage = () => (activeServer()?.kind === "local" ? customAgentUsage() : []);
   const sidebarHidden = () =>

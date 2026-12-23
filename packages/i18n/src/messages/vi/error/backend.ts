@@ -174,7 +174,11 @@ export const messages = {
   "error.backend.routineGone": "Quy trình này không còn tồn tại nữa.",
   "error.backend.routineCheckScriptInvalid":
     "Bản kiểm tra phải là tên của một tập tin trong thư mục kịch bản của tác nhân.",
+  "error.backend.routineEndTimeInvalid": "Thời hạn kết thúc phải là ngày giờ hợp lệ.",
+  "error.backend.routineEndTimePassed": "Thời hạn kết thúc phải ở tương lai.",
   "error.backend.routineRunGone": "Quy trình chạy này không còn tồn tại nữa.",
+  "error.backend.routineProviderFailures":
+    "Yêu cầu đến nhà cung cấp đã thất bại trong ba lần chạy theo lịch gần nhất của “{name}”. Lịch vẫn hoạt động. Hãy kiểm tra lịch sử chạy và mô hình của tác nhân.",
   "error.backend.routineRunFailedNoReason":
     "Quy trình đã dừng với lỗi, nhưng không có lý do nào được cung cấp. Mở quy trình để xem tác nhân đã làm gì.",
   "error.backend.turnNotStarted": "Tác nhân không bắt đầu lượt này.",
@@ -189,6 +193,10 @@ export const messages = {
   "error.backend.agentMemoryLimit": "Một tác nhân có thể có tối đa {limit} bộ nhớ.",
   "error.backend.agentMemoryLimitReached":
     "Bạn có {saved} bộ nhớ {limit}. Để tạo không gian, cập nhật một bộ nhớ bằng id bộ nhớ với văn bản kết hợp của hai bộ nhớ liên quan, sau đó quên bộ nhớ còn lại, hoặc quên một bộ nhớ không còn đúng. Sau đó thử lại.",
+  "error.backend.agentMemoryArchivesLeastUsed":
+    "Bạn có {saved}/{limit} ký ức. Khi lưu ký ức này, ký ức ít dùng gần đây nhất sẽ vào kho lưu trữ. search_memories cũng tìm và khôi phục ký ức đã lưu trữ.",
+  "error.backend.agentMemoryArchiveFull":
+    "Tác nhân có {limit} ký ức và không thể đưa ký ức nào vào kho lưu trữ. Hãy xóa hoặc lưu trữ một ký ức trước.",
   "error.backend.agentMemoryLimitExceeded":
     "Bạn có {saved} bộ nhớ, và giới hạn là {limit}. Người dùng đã đặt giới hạn thấp hơn số bộ nhớ đã lưu. Không quên bộ nhớ để tạo không gian. Thông báo người dùng rằng bộ nhớ này không được lưu.",
   "error.backend.channelHistoryArriving": "Thông điệp chia sẻ vẫn đang đến. Tiếp tục khi hoàn tất.",
@@ -237,6 +245,8 @@ export const messages = {
     "Tài khoản Grok của bạn không thể tạo video. Vui lòng tạo video bằng điểm thưởng thay thế.",
   "error.backend.attachmentNotRegularFile": "Chỉ có các tập tin định dạng thường có thể được đính kèm: {name}",
   "error.backend.attachmentCopyFailed": "BO&CO không thể sao chép {name}.",
+  "error.backend.attachmentOutsideFolders":
+    "Tệp đính kèm phải nằm trong không gian làm việc của tác nhân, thư mục dùng chung BO&CO hoặc thư mục bạn đã thêm tại Cài đặt tác nhân > Thư mục. Lý do: {reason}.",
   "error.backend.routineNameRequired": "Yêu cầu tên quy trình.",
   "error.backend.routineNameTooLong": "Tên quy trình quá dài.",
   "error.backend.routineInstructionRequired": "Yêu cầu chỉ dẫn định kỳ là bắt buộc.",
@@ -287,6 +297,9 @@ export const messages = {
   "error.backend.agentWaitOwnChatOnly":
     "Mở một đợi trong cuộc trò chuyện của bạn hoặc trong một luồng phụ. Một kênh hoặc cuộc trò chuyện nhắn tin không thể đợi.",
   "error.backend.agentWaitNoteRequired": "Hãy đưa một ghi chú ngắn nói rõ mục đích của đợi.",
+  "error.backend.agentWaitUnknownFields":
+    "openbot.await_event không hỗ trợ các trường {fields}. Chỉ nhập note và thêm routineId nếu cần. BO&CO tạo waitId và trả về trong kết quả.",
+  "error.backend.agentWaitInvalidRoutine": "Nhập routineId hợp lệ hoặc bỏ qua trường này.",
   "error.backend.agentWaitRoutineGone": "Tác nhân này không có quy trình với id này.",
   "error.backend.agentWaitNoRoutine":
     "Chỉ có một lần chạy của một trong các quy trình của bạn mới có thể thức tỉnh một đợi, và bạn không có quy trình. Tạo một quy trình bằng openbot.create_routine, sau đó mở đợi.",
@@ -482,6 +495,9 @@ export const messages = {
   "error.backend.readBoundaryUnavailable": "Giới hạn đọc không còn khả dụng",
   "error.backend.sharedFileOutside": "Tệp chia sẻ phải nằm trong thư mục chia sẻ",
   "error.backend.sharedPathIsFolder": "Đường dẫn chia sẻ là một thư mục, không phải là tệp",
+  "error.backend.spreadsheetTooLarge": "Sổ tính này quá lớn để sửa tại đây. Hãy mở bằng ứng dụng khác.",
+  "error.backend.spreadsheetSheetMissing": "Trang tính này không còn trong sổ tính. Hãy mở lại tệp.",
+  "error.backend.spreadsheetEditFailed": "BO&CO không thể sửa sổ tính này.",
   "error.backend.pathIsFolder":
     "Liên kết này chỉ đến một thư mục, không phải là tệp. Hãy yêu cầu tác nhân cung cấp liên kết đến một tệp trong thư mục",
   "error.backend.sharedPathNotFile": "Đường dẫn chia sẻ không phải là một tập tin.",
@@ -638,8 +654,11 @@ export const messages = {
   "error.backend.gmailDraftChanged":
     "Tài liệu đã thay đổi sau khi BO&CO hiển thị nó, do đó không được gửi. Hãy yêu cầu tác nhân hiển thị nó lại.",
   "error.backend.gmailSendFailed": "Gmail không gửi tài liệu: {reason}",
+  "error.backend.outlookSendFailed": "Outlook không gửi bản nháp: {reason}",
   "error.backend.memorySourceSignedOut":
     "{name} không đăng nhập cho tác nhân này. Hãy yêu cầu người dùng đăng nhập lại trong cài đặt của bạn.",
+  "error.backend.memorySourceUnavailable":
+    "{name} không khả dụng cho tác nhân này. Hãy yêu cầu người dùng kết nối lại trong cài đặt của bạn.",
   "error.backend.webhookDomainInvalid": "Nhập tên miền, ví dụ: hooks.example.com.",
   "error.backend.webhookDomainUnreachable":
     "BO&CO không thể truy cập https://{domain}. Kiểm tra bản ghi DNS và chứng chỉ TLS, sau đó thử lại.",
