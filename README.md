@@ -1,8 +1,10 @@
 # BO&CO
 
+**Phiên bản mã nguồn / Source version: 0.2.0** · [Ghi chú phát hành / Changelog](CHANGELOG.md)
+
 ## Tiếng Việt
 
-BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`, dùng để chạy và quản lý AI agent trên máy cá nhân hoặc máy chủ của nhóm. Mã nguồn đang trong giai đoạn chuẩn bị, chưa có bản cài đặt BO&CO chính thức. Các luồng tài khoản và kết nối từ xa hiện vẫn dùng dịch vụ OpenBot.
+BO&CO bắt đầu từ OpenBot `v0.90.0` và có lịch sử phiên bản riêng. Ứng dụng chạy và quản lý AI agent trên máy cá nhân hoặc máy chủ của nhóm. Cuộc trò chuyện và tệp nằm trên máy chạy BO&CO. Dự án chưa có bản cài đặt BO&CO chính thức.
 
 - [Cài đặt và sử dụng](#install)
 - [Bảo mật](#security)
@@ -174,7 +176,7 @@ Lệnh nhập thêm tên, chỉ dẫn, avatar, skill, routine và ký ức của
 
 ## English
 
-BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your computer or team host. This source tree is still being prepared; no BO&CO installer has been released. Account and remote connection flows still use OpenBot services.
+BO&CO started from OpenBot `v0.90.0` and has its own version history. It runs and manages AI agents on your computer or team host. Chats and files stay on the computer that runs BO&CO. No official BO&CO installer has been released.
 
 - [Install and use](#install)
 - [Security](#security)
@@ -977,10 +979,12 @@ change in English in `changelog.d/<branch>.md` and in Vietnamese in
 `changelog.d/vi/<branch>.md`. Use the same Added, Changed, and Fixed groups and item order.
 
 After the selected branches merge into `dev`, choose the next version once. On `dev`, update
-`package.json`, move the English items into `CHANGELOG.md`, and add the same items to
-`src/renderer/src/features/updates/whats-new-releases.json` and its Vietnamese translation in
-`whats-new/vi.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
-notes of its own version. Check the English and Vietnamese entries before merging `dev` into `main`.
+`package.json` and the source version at the start of this README. Put the Vietnamese notes under
+`## Tiếng Việt` and the English notes under `## English` in `CHANGELOG.md`. Each section has the
+same versions, groups, and item order. Run `bun scripts/boco-whats-new-from-changelog.ts` to copy
+both languages into the versioned What's New files. The app reads these generated files; it does not
+translate the notes again. Run the command with `--check` before merging `dev` into `main`.
+Add `whats-new/zh.json` when a Chinese translation is ready; the dialog uses English until then.
 Mobile releases have their own version and notes.
 
 BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches

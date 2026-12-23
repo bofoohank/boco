@@ -107,6 +107,9 @@ export function releaseNotesProblems(
   version: string,
   { storeReview = false }: ReleaseNotesOptions = {},
 ): string[] {
+  if (!storeReview && changelog.includes("\n## Tiếng Việt\n")) {
+    return bilingualReleaseNotesProblems(changelog, version);
+  }
   const lines = changelog.split(/\r?\n/);
   const start = lines.findIndex((line) => line.startsWith(`## [${version}]`));
   if (start === -1) return [`CHANGELOG.md has no "## [${version}]" section.`];
@@ -169,6 +172,56 @@ export function releaseNotesProblems(
   return problems;
 }
 
+function bilingualReleaseNotesProblems(changelog: string, version: string): string[] {
+  const sections = [
+    { title: "Tiếng Việt", groups: ["Mới", "Cải tiến", "Sửa lỗi"] },
+    { title: "English", groups: ["Added", "Changed", "Fixed"] },
+  ];
+  const problems: string[] = [];
+  const shapes: string[] = [];
+  for (const { title, groups } of sections) {
+    const start = changelog.indexOf(`\n## ${title}\n`);
+    if (start < 0) {
+      problems.push(`CHANGELOG.md has no "## ${title}" section.`);
+      continue;
+    }
+    const lines = (changelog.slice(start + title.length + 5).split(/\n## /, 1)[0] ?? "").split(/\r?\n/);
+    const headings = lines.flatMap((line, index) => (line.startsWith(`### [${version}]`) ? [index] : []));
+    if (headings.length !== 1) {
+      problems.push(`CHANGELOG.md needs one ${title} section for ${version}.`);
+      continue;
+    }
+    const headingIndex = headings[0] ?? 0;
+    const heading = lines[headingIndex] ?? "";
+    if (version !== UNRELEASED && !/^### \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$/.test(heading)) {
+      problems.push(`"${heading}" needs a version and YYYY-MM-DD date.`);
+    }
+    const next = lines.findIndex((line, index) => index > headingIndex && line.startsWith("### "));
+    const body = lines.slice(headingIndex + 1, next < 0 ? undefined : next);
+    let current = "";
+    const shape: string[] = [];
+    for (const line of body) {
+      if (line.startsWith("#### ")) {
+        current = line.slice(5);
+        if (!groups.includes(current)) problems.push(`Unsupported ${title} group: ${current}.`);
+        shape.push(current);
+      } else if (line.startsWith("- ")) {
+        if (!current || !line.slice(2).trim()) problems.push(`Invalid ${title} item: ${line}.`);
+        if (PLACEHOLDER.test(line)) problems.push(`"${line}" is a placeholder.`);
+        shape.push("item");
+      } else if (line.trim()) {
+        problems.push(`Unsupported ${title} line: ${line}.`);
+      }
+    }
+    if (!shape.includes("item")) problems.push(`${title} ${version} has no entries.`);
+    shapes.push(shape.map((part) => (groups.indexOf(part) < 0 ? part : String(groups.indexOf(part)))).join(" "));
+  }
+  if (shapes.length === 2 && shapes[0] !== shapes[1]) {
+    problems.push(`The Vietnamese and English ${version} sections have different groups or item counts.`);
+  }
+  return problems;
+}
+
 export const FRAGMENT_DIR = "changelog.d";
 
 export const MOBILE_CHANGELOG = "apps/mobile/CHANGELOG.md";
@@ -176,6 +229,18 @@ export const MOBILE_FRAGMENT_DIR = "apps/mobile/changelog.d";
 export const MOBILE_VERSION_FILES = ["apps/mobile/app.json", "apps/mobile/package.json"] as const;
 
 export function unreleasedItems(changelog: string): string[] {
+  if (changelog.includes("\n## Tiếng Việt\n")) {
+    return ["Tiếng Việt", "English"].flatMap((title) => {
+      const start = changelog.indexOf(`\n## ${title}\n`);
+      if (start < 0) return [];
+      const section = changelog.slice(start + title.length + 5).split(/\n## /, 1)[0] ?? "";
+      const lines = section.split(/\r?\n/);
+      const unreleased = lines.indexOf("### [Unreleased]");
+      if (unreleased < 0) return [];
+      const end = lines.findIndex((line, index) => index > unreleased && line.startsWith("### "));
+      return lines.slice(unreleased + 1, end < 0 ? undefined : end).filter((line) => line.startsWith("- "));
+    });
+  }
   const lines = changelog.split(/\r?\n/);
   const start = lines.findIndex((line) => line.startsWith(`## [${UNRELEASED}]`));
   if (start === -1) return [];

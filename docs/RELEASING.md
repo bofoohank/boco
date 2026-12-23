@@ -503,10 +503,20 @@ plugin tags and downloads there. The OpenBot desktop updater uses this repositor
 
 ## Release notes
 
+Before a child branch merges into `dev`, write each visible desktop change in English in
+`changelog.d/<branch>.md` and in Vietnamese in `changelog.d/vi/<branch>.md`. Keep the Added,
+Changed, and Fixed groups and item order the same. Keep the current version on each child branch.
+After the selected branches merge into `dev`, choose one new version on `dev`. Put the Vietnamese
+notes under `## Tiếng Việt` and the English notes under `## English` in `CHANGELOG.md`. Each
+section has the same versions, groups, and item order. Run `bun scripts/boco-whats-new-from-changelog.ts` to create the matching English
+and Vietnamese What's New entries, then build BO&CO Dev. The dialog reads versioned entries; it
+does not read pending branch fragments. Keep earlier version entries for users who skip a version.
+Remove the Vietnamese branch fragments after their items appear in `CHANGELOG.md`.
+
 `CHANGELOG.md` is the text of the `/changelog` page on the public site. Each pull request writes its
 notes in its own file, `changelog.d/<branch>.md` with `-` for `/`, so two pull requests never change
-the same lines. The version bump moves the items of every file into `CHANGELOG.md`, in the order
-that the pull requests merged, and deletes the files. Items that are still under `## [Unreleased]`
+the same lines. The BO&CO version bump puts the English and Vietnamese items in their language
+sections, in the order that the pull requests merged, and deletes both branch files. Items under `### [Unreleased]`
 in `CHANGELOG.md` go first.
 
 - Put each change that a user can see in the file, in one of these groups:
@@ -566,22 +576,20 @@ group, a placeholder such as `TODO`, or a heading with no real date. These steps
 
 ### Post-update notes
 
-The desktop dialog uses edited excerpts of the published `CHANGELOG.md` in
-`src/renderer/src/features/updates/whats-new-releases.json`. Before publishing a desktop release,
-add its version, date, and selected notes there. Keep earlier entries for users who skip releases.
-Use short, plain sentences that explain what the user can do. Put required upgrade steps in
-`notices`. Use `added`, `changed`, and `fixed` for the other entries. Do not copy commit messages,
-developer setup, internal paths, credentials, or unpublished plans. Review this text with the
-release notes before tagging. A release can have no dialog entry when it has nothing to show.
+For BO&CO, `CHANGELOG.md` has a `## Tiếng Việt` section and a `## English` section. Each has
+the same version and the same number of items in each group. Run
+`bun scripts/boco-whats-new-from-changelog.ts` after changing the changelog.
+The command writes the English and Vietnamese files used by the desktop dialog. Run it with
+`--check` to confirm that they still match. Keep earlier version entries for users who skip a
+version. The dialog supports `Mới`, `Cải tiến`, and `Sửa lỗi` in Vietnamese, and `Added`,
+`Changed`, and `Fixed` in English. Add support for another group
+before using it in a BO&CO release. Keep user actions in the paired items so both languages show
+them. Do not put commit messages, internal paths, credentials, or unpublished plans in these items.
 
-The dialog shows the notes in the app language. Each translated language has
-`src/renderer/src/features/updates/whats-new/<locale>.json` in the shape of the English file. When
-you add a release to the English file, add its translation to each of these files: the same version
-and date, the same notices, groups and item order, and one item for each English item. Write the
-first sentence of each item as its headline, as in English; Chinese ends it with `。`.
+The dialog shows the notes in the app language. The command copies Vietnamese directly from
+`CHANGELOG.md` to `whats-new/vi.json`, and English to `whats-new-releases.json`.
+Chinese stays in `whats-new/zh.json` when a translation is available and otherwise falls back to English.
 Use the tone, the terms, and the screen names of the app catalogs in [i18n.md](i18n.md#terms).
-An agent gives these translations to small-model subagents, as the
-[release-upgrade-safety skill](../.agents/skills/release-upgrade-safety/SKILL.md#subagents-and-models) says.
 `bun scripts/whats-new-translations.ts <version>` checks the files; `release:preflight` and the
 tag workflow run it and stop a release that has no translation. A release that a file does not
 have shows in English, so an older release that was never translated keeps its English text.
