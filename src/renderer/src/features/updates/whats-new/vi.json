@@ -21,7 +21,7 @@
           "Kết nối máy chủ bộ nhớ Hindsight local hoặc tự lưu trữ với tác nhân, có thể thêm khóa API và ngân hàng bộ nhớ.",
           "Cho tác nhân mở chat mới cho tác nhân khác khi tác nhân nhận cho phép trong cài đặt. Nếu đang bận, tác nhân nhận mở chat sau khi hoàn tất việc hiện tại.",
           "Đọc văn bản đã chọn trên desktop bằng giọng nói local. Bật trong Cài đặt > Bàn phím, rồi chọn văn bản trong ứng dụng và dùng nút loa hoặc phím tắt.",
-          "**Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.**",
+          "Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.",
           "Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối.",
           "Lưu trữ ký ức tác nhân cũ, khôi phục qua tìm kiếm hoặc cài đặt, và giữ trong dữ liệu chuyển phiên local.",
           "Đặt giờ kết thúc cho lịch chạy. Việc chờ kết thúc vào giờ đó hoặc khi có câu trả lời, và BO&CO chỉ gửi một thông báo kết thúc.",

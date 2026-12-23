@@ -21,7 +21,7 @@
           "Connect a local or self-hosted Hindsight memory server to an agent, with an optional API key and memory bank.",
           "Let an agent start a new chat for another agent when the receiving agent allows it in settings. A busy agent starts the new chat after its current work.",
           "Read selected text aloud on desktop with a local voice. Turn it on in Settings > Keyboard, then select text in an app and use the speaker or shortcut.",
-          "**Update a joined server to use agent-initiated chats, paged routine calendars, and live voice question cards.**",
+          "Update a joined server to use agent-initiated chats, paged routine calendars, and live voice question cards.",
           "Edit Excel workbook cells in the file side panel on desktop and web, including formulas, with permission checks on joined servers.",
           "Archive older agent memories, restore them through search or settings, and keep them in local instance transfer.",
           "Set an end time for a routine. A waiting follow-up ends at that time or when its answer arrives, and BO&CO posts one end notice even if the agent cannot run.",
