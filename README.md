@@ -980,8 +980,9 @@ change in English in `changelog.d/<branch>.md` and in Vietnamese in
 After the selected branches merge into `dev`, choose the next version once. On `dev`, update
 `package.json`, move the English items into `CHANGELOG.md`, and add the same items to
 `src/renderer/src/features/updates/whats-new-releases.json` and its Vietnamese and Chinese translations in
-`whats-new/vi.json` and `whats-new/zh.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
-notes of its own version. Check the English, Vietnamese, and Chinese entries before merging `dev` into `main`.
+`whats-new/vi.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
+notes of its own version. Check the English and Vietnamese entries before merging `dev` into `main`.
+Add `whats-new/zh.json` when a Chinese translation is ready; the dialog uses English until then.
 Mobile releases have their own version and notes.
 
 BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches
