@@ -24,4 +24,4 @@
 
 - Cập nhật Electron lên 45.8.1 và Vite lên 8.3.8, đồng bộ bản sửa môi trường chạy và công cụ build của OpenBot 0.93.0.
 - Dỡ các thư mục OpenCode không hoạt động sau mười phút nếu phiên bản OpenCode hỗ trợ và người dùng chưa đặt thời hạn khác.
-- Cài bản build BO&CO Mobile mới để dùng trình duyệt xoay ngang và Android Assistant.
+- **Cài bản build BO&CO Mobile mới để dùng trình duyệt xoay ngang và Android Assistant.**

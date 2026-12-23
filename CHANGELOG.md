@@ -15,6 +15,11 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 
 #### Mới
 
+- Mở trang changelog local từ hộp Cập nhật mới hoặc menu Trợ giúp. Đọc ghi chú chi tiết của từng phiên bản BO&CO bằng tiếng Việt hoặc tiếng Anh mà không cần mạng.
+- Dùng email thử nghiệm trên điện thoại đã ghép nối với BO&CO: đọc, gửi, quản lý thư mục, bản nháp và tài khoản.
+- Xoay ngang trình duyệt của agent trên điện thoại.
+- Chọn BO&CO làm trợ lý kỹ thuật số mặc định trên Android và mở agent local bằng nút hoặc cử chỉ trợ lý.
+- Chọn cử chỉ Back để mở thanh bên hoặc trở về danh sách Agents.
 - Tự lưu trữ luồng tác nhân đã kết thúc sau 14 ngày không hoạt động. Khi có 50 luồng đang mở, BO&CO lưu trữ luồng cũ nhất đã kết thúc trước khi mở luồng mới.
 - Bắt đầu hoặc dừng nhập bằng giọng nói với Cmd/Ctrl+Shift+D. Chuyển đến tác nhân hiển thị trước hoặc sau bằng Cmd+Option/Ctrl+Alt+Up hoặc Down.
 - Gợi ý ứng dụng phù hợp chưa kết nối trong menu @ của chat.
@@ -45,12 +50,24 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 
 #### Cải tiến
 
+- Dỡ các thư mục OpenCode không hoạt động sau mười phút nếu phiên bản OpenCode hỗ trợ và người dùng chưa đặt thời hạn khác.
+- **Cài bản build BO&CO Mobile mới để dùng trình duyệt xoay ngang và Android Assistant.**
 - Cập nhật Electron lên 45.8.1 và Vite lên 8.3.8, đồng bộ bản sửa môi trường chạy và công cụ build của OpenBot 0.93.0.
 - Hiện các lần chạy lịch dưới dạng thẻ gọn. Mở một nhóm để xem năm lần chạy mới nhất, rồi tải các lần cũ hơn theo đợt.
 - Chuyển Dùng làm phông nền vào menu Tác vụ khác của trang chat để tránh thay đổi ngoài ý muốn.
 
 #### Sửa lỗi
 
+- Giữ tài khoản Google MCP đã đăng nhập khi công cụ yêu cầu quyền mà BO&CO không thể cấp, đồng thời báo rõ khi đăng nhập lại không giải quyết được lỗi.
+- Cho phép agent trong kênh quên các mục ghi nhớ đã chọn khi bộ nhớ kênh đầy.
+- Giữ subagent OpenCode chạy nền trên thẻ trò chuyện sau khi lượt kết thúc.
+- Thử gửi lại tin nhắn thiết lập Slack và Discord trên điện thoại nếu tin nhắn chưa được gửi.
+- Cho phép hoàn tất cập nhật khi tác vụ kênh trong hàng đợi không thể tiếp tục.
+- Xác định đường dẫn dự án Expo Widgets trước khi tạo danh mục bố cục.
+- Tạm dừng hiệu ứng thú bông quảng bá Your Year khi nằm ngoài thanh bên.
+- Dùng ngày ổn định cho mục ZIP của danh mục sản phẩm ở mọi múi giờ.
+- Giữ tác vụ Codex ở chế độ chỉ dùng không gian làm việc trên Linux chạy sau khi lượt trò chuyện kết thúc. Trước đây, tác vụ dài có thể dừng khi BO&CO giải phóng tiến trình Codex.
+- Hiển thị tên và ảnh của người nhận trong danh sách thư Đã gửi, kể cả khi dùng máy chủ đã ghép nối có hỗ trợ bản cập nhật này. Trước đây, các dòng này hiển thị người gửi.
 - Đọc ghi chú BO&CO song ngữ trên trang changelog công khai để hiện từng phiên bản và các thay đổi.
 - Dừng tác vụ Claude ngay cả khi Claude đã đóng chat. Trước đây, tác vụ và tin nhắn đang chờ có thể còn mở đến khi BO&CO khởi động lại.
 - Đóng phản hồi còn đang chạy sau khi lượt kết thúc, kể cả sau khi khởi động lại.
@@ -164,6 +181,11 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 
 #### Added
 
+- Open a local BO&CO changelog website from What's New or Help. Read each version's detailed notes in English or Vietnamese without an internet connection.
+- Use experimental email on a paired BO&CO phone, including reading, sending, folders, drafts, and account settings.
+- Rotate the agent browser to landscape on a phone.
+- Choose BO&CO as the default Android digital assistant and open a paired local agent with the assistant button or gesture.
+- Choose whether the Back gesture opens the sidebar or returns to Agents.
 - Archive a finished agent thread after 14 days without activity. When an agent reaches 50 open threads, archive its oldest finished thread before opening another one.
 - Start or stop chat dictation with Cmd/Ctrl+Shift+D. Move to the previous or next visible agent with Cmd+Option/Ctrl+Alt+Up or Down.
 - Suggest matching unconnected apps in the chat @ menu.
@@ -194,12 +216,24 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 
 #### Changed
 
+- Unload idle OpenCode folders after ten minutes when the installed OpenCode version supports this setting and the user has not set another timeout.
+- **Install a new BO&CO mobile build to use browser rotation and Android Assistant.**
 - Update Electron to 45.8.1 and Vite to 8.3.8, matching the runtime and build fixes included in OpenBot 0.93.0.
 - Show routine runs as compact cards. Open a group to see its newest five runs, then show earlier runs in batches.
 - Put Use as backdrop in a chat page's More actions menu to prevent an accidental change.
 
 #### Fixed
 
+- Keep a Google MCP account signed in when a tool asks for access that BO&CO cannot grant, and tell the agent when signing in again cannot help.
+- Let channel agents forget selected saved memories when channel memory is full.
+- Keep background OpenCode subagents on their chat cards after a turn ends.
+- Retry Slack and Discord mobile setup messages that stopped before they were sent.
+- Let updates finish when queued channel tasks cannot make progress.
+- Resolve the Expo Widgets project path before building its layout registry.
+- Pause the Your Year promotional plush animation when it is outside the sidebar.
+- Use a stable ZIP entry date across time zones in the production catalog.
+- Keep Codex Workspace only jobs running on Linux after the agent turn ends. Before, a long job could stop when BO&CO released the Codex process.
+- Show the recipient's name and picture in Sent email rows, including when using a joined server that supports this update. Before, these rows showed the sender.
 - Read the bilingual BO&CO release notes on the public changelog page, so it lists each version and its changes.
 - Stop ends a Claude task even when Claude has already closed its chat. Before, the task and its queued messages could stay open until BO&CO restarted.
 - Close replies left in progress after their turn ends, including after a restart.

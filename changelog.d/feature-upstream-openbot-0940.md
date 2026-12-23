@@ -24,4 +24,4 @@
 
 - Update Electron to 45.8.1 and Vite to 8.3.8, matching the runtime and build fixes included in OpenBot 0.93.0.
 - Unload idle OpenCode folders after ten minutes when the installed OpenCode version supports this setting and the user has not set another timeout.
-- Install a new BO&CO mobile build to use browser rotation and Android Assistant.
+- **Install a new BO&CO mobile build to use browser rotation and Android Assistant.**
