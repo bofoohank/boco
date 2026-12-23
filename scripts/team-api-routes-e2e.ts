@@ -25710,7 +25710,8 @@ try {
       "a person who did not request the turn, a turn of many people, a run with no command or an unknown action sends no command",
       !notRequester.success &&
         !groupTurn.success &&
-        text(notRequester) === text(groupTurn) &&
+        text(notRequester).startsWith("This server cannot reach a computer") &&
+        text(groupTurn).startsWith("This turn cannot use the person's computer") &&
         !badArgs.success &&
         text(badArgs).startsWith("run needs command") &&
         !unknownAction.success &&

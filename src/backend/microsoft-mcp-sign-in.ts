@@ -3,7 +3,7 @@ import { withoutMcpAccountFragment } from "@openbot/contracts/mcp-accounts";
 import { OUTLOOK_MCP_SCOPES } from "@openbot/contracts/outlook-mcp";
 
 export const MICROSOFT_AUTHORIZATION_SERVER = "https://login.microsoftonline.com/common/v2.0";
-export const BOCO_MICROSOFT_CLIENT_ID = "6216b575-8627-4351-9153-43f0b3a8c1d4";
+const BOCO_MICROSOFT_CLIENT_ID = "6216b575-8627-4351-9153-43f0b3a8c1d4";
 
 const MICROSOFT_ENTRA_HOST = "login.microsoftonline.com";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;

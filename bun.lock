@@ -445,7 +445,6 @@
       "name": "@openbot/ui",
       "version": "0.0.0",
       "dependencies": {
-        "@betteroffice/xlsx": "0.6.1",
         "@kobalte/core": "catalog:",
         "@norbert_bodziony/bloub": "catalog:",
         "@openbot/brand": "workspace:*",
