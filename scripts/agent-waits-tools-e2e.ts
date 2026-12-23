@@ -142,6 +142,21 @@ try {
     return { deliveryId: delivery.id };
   });
 
+  await step("await_event identifies invalid fields without returning their values", async () => {
+    const extra = call(worker.id, AWAIT_EVENT_TOOL, { note: "Deploy", waitId: "private-input", deadline: 10 });
+    assert.equal(extra.success, false);
+    assert.match(String(extra.value.error), /waitId/);
+    assert.match(String(extra.value.error), /deadline/);
+    assert.doesNotMatch(String(extra.value.error), /private-input/);
+    const routine = call(worker.id, AWAIT_EVENT_TOOL, { note: "Deploy", routineId: 9 });
+    assert.equal(routine.success, false);
+    assert.match(String(routine.value.error), /routineId/);
+    const missing = call(worker.id, AWAIT_EVENT_TOOL, {});
+    assert.equal(missing.success, false);
+    assert.match(String(missing.value.error), /short note/);
+    return { unknown: extra.value.error, invalid: routine.value.error };
+  });
+
   const opened = await step("await_event reports the count and warns near the limit", async () => {
     const ids: string[] = [];
     const answers: DynamicRecord[] = [];

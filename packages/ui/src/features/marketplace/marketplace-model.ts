@@ -15,6 +15,7 @@ import type {
 import type { LocalPlugin, LocalPluginManifest } from "@openbot/contracts/local-plugins";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
 import type { McpConnectFlow } from "@openbot/contracts/mcp-connect-flows";
+import type { McpInstallServer } from "@openbot/contracts/mcp-install-links";
 import type { JSX } from "@solidjs/web";
 import type { ConnectorDetail } from "../connectors/ConnectorDetailPanel";
 import type { ConnectorId } from "../connectors/connectors";
@@ -160,7 +161,11 @@ export interface MarketplaceMcpAccess {
 }
 
 export interface MarketplaceServerSlots {
-  form: (props: { id: string | null; onClose: (saved: McpServerConfig | null) => void }) => JSX.Element;
+  form: (props: {
+    id: string | null;
+    draft?: McpInstallServer | undefined;
+    onClose: (saved: McpServerConfig | null) => void;
+  }) => JSX.Element;
   controls: (props: { id: string }) => JSX.Element;
 }
 

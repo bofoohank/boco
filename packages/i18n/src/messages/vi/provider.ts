@@ -220,6 +220,11 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "Mỗi tài khoản Cursor sau tài khoản đầu tiên sử dụng một khóa API. Tạo một khóa trong bảng điều khiển Cursor, dưới mục Tích hợp, và dán nó vào đây. Khóa này được lưu trên máy chủ.",
   "provider.cursorKey.label": "Khóa API Cursor",
+  "provider.openCodeAccountKey.title": "Thêm tài khoản OpenCode Go",
+  "provider.openCodeAccountKey.description":
+    "Mỗi tài khoản OpenCode sau tài khoản đầu dùng một khóa OpenCode Go. Tạo khóa trong OpenCode console rồi dán vào đây. Khóa được lưu trên máy này.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Mỗi tài khoản OpenCode sau tài khoản đầu dùng một khóa OpenCode Go. Tạo khóa trong OpenCode console rồi dán vào đây. Khóa được lưu trên máy chủ.",
   "provider.inceptionKey.title": "Khóa API Inception",
   "provider.inceptionKey.description":
     "Lưu một khóa API Inception trên máy tính này để sử dụng các mô hình Mercury. BO&CO chạy chúng trong Pi CLI mà nó tải xuống.",

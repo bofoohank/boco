@@ -147,6 +147,7 @@ import {
   promptResolution,
   questionPromptText,
   SPOKEN_TURN_PROMPT_NOTE,
+  skippedLateAnswerText,
   uiBlockPromptResult,
   userMessagePromptResult,
   validPromptQuestions,
@@ -1144,6 +1145,16 @@ export class AttentionRegistry {
     };
   }
 
+  waitsForUser(agentId: string, threadId: string): boolean {
+    for (const pending of this.#prompts.values())
+      if (pending.agentId === agentId && pending.publicThreadId === threadId) return true;
+    for (const { approval } of this.#approvals.values())
+      if (approval.agentId === agentId && approval.threadId === threadId) return true;
+    for (const { request } of this.#takeovers.values())
+      if (request.agentId === agentId && request.threadId === threadId) return true;
+    return false;
+  }
+
   runtimeAttention(): RuntimeAttention {
     const attentionComplete =
       this.#prompts.size + this.#approvals.size + this.#takeovers.size <= AGENT_RUNTIME_ATTENTION_LIMIT;
@@ -1262,7 +1273,9 @@ export class AttentionRegistry {
           ? apiKeyLateAnswerText(pending.uiBlock.spec.title ?? "", saved?.key ?? null)
           : pending.uiBlock?.vault
             ? vaultLateAnswerText(pending.uiBlock.spec.title ?? "", savedItem ? savedItem.item.name : null)
-            : lateAnswerText(editedPreviewQuestions(pending.questions, pending.uiBlock?.spec, preview), answers);
+            : pending.uiBlock
+              ? lateAnswerText(editedPreviewQuestions(pending.questions, pending.uiBlock.spec, preview), answers)
+              : lateAnswerText(pending.questions, answers) || skippedLateAnswerText(pending.questions, answers);
       if (pending.detached && lateAnswer)
         this.#sendLateAnswer(pending.agentId, pending.detached, lateAnswer, responder?.sender);
       this.#emitRuntimeSnapshot();
@@ -2029,7 +2042,7 @@ export class AttentionRegistry {
     const logins = Result.isFailure(listed) ? listed.failure.logins : listed.success;
     if (!logins?.length) return null;
     return browserTakeoverError(
-      "No takeover started. This site has saved logins. For a sign-in, call openbot_browser.list_logins on this tab now. Use only the account for the task. Type its username and call submit_secret with its exact id as loginId for a password or authenticator code. Check the result and continue. If the step needs a person, such as a passkey, call request_takeover again.",
+      "No takeover started. This site has saved logins. For a sign-in, call openbot_browser.list_logins on this tab now. Use only the account for the task. Type its username and call submit_secret with its exact id as loginId for a password or authenticator code. Check the result and continue. If the step needs a person, such as a CAPTCHA, call request_takeover again.",
     );
   }).bind(this);
 
@@ -3227,6 +3240,14 @@ export class AttentionRegistry {
       if (client && (pending.client !== client || pending.detached)) continue;
       this.#expirePrompt(requestId, pending, client !== undefined || !this.#recoveredAtStart(pending));
     }
+  }
+
+  speakableQuestions(agentId: string, turnId: string, requestId: RequestId): readonly AgentPromptQuestion[] | null {
+    const pending = this.#prompts.get(requestId);
+    if (!pending || pending.agentId !== agentId || pending.turnId !== turnId) return null;
+    if (pending.uiBlock || pending.detached || pending.saving) return null;
+    if (pending.responseKind === "mcp-elicitation" || pending.responseKind === "ui-block") return null;
+    return pending.questions.some((question) => question.isSecret) ? null : pending.questions;
   }
 
   #recoveredAtStart(pending: PendingPrompt): boolean {

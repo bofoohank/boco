@@ -8,8 +8,10 @@ import {
   AGENT_PROVIDERS,
   CONVERSATION_SNAPSHOT_MESSAGE_LIMIT,
   type ConversationMessage,
+  isContextResetMarker,
   latestTurnAnswer,
 } from "@openbot/contracts/ipc";
+import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
@@ -85,6 +87,17 @@ const answer = (message) => {
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       const step = [...text.matchAll(/STEP:([a-z0-9-]+)/g)].at(-1)?.[1];
+      if (step === "hold-chat") {
+        const fs = require("node:fs");
+        const release = PLAN + ".release";
+        fs.watchFile(release, { interval: 25 }, (state) => {
+          if (!state.size) return;
+          fs.unwatchFile(release);
+          finish(params.threadId, turnId, "Busy work done in " + params.threadId);
+        });
+        return;
+      }
+      if (text.includes("Fresh work.")) return finish(params.threadId, turnId, "Fresh work done in " + params.threadId);
       if (step === "mcp-wait") return;
       if (step === "mcp-redact") return finish(params.threadId, turnId, "Result: mcp-test-private-value");
       if (step === "quiet-preview") return finish(params.threadId, turnId, "[[no-update]]");
@@ -430,6 +443,14 @@ try {
   writeFileSync(
     planFile,
     JSON.stringify({
+      "hidden-chat": { tool: "start_new_chat", args: { agentId: secret.id } },
+      "blocked-chat": { tool: "start_new_chat", args: { agentId: helper.id } },
+      "busy-chat": { tool: "start_new_chat", args: { agentId: helper.id } },
+      "idle-chat": { tool: "start_new_chat", args: { agentId: helper.id } },
+      "next-work": {
+        tool: "send_message",
+        args: { recipientAgentIds: [helper.id], text: "Fresh work.", expectsReply: false },
+      },
       "member-pages": { tool: "dashboard_page", args: { action: "list" } },
       "member-read": { tool: "dashboard_page", args: { action: "read", pageId: "private" } },
       "member-show": { tool: "dashboard_page", args: { action: "show", pageId: "private" } },
@@ -449,6 +470,7 @@ try {
       "helper-read": { tool: "dashboard_page", args: { action: "read", pageId: "private" } },
       "mcp-approved": { tool: "send_message", args: { recipientAgentIds: [helper.id], text: "STEP:mcp-loop" } },
       "mcp-loop": { tool: "list_agents", args: {} },
+      "mcp-malformed": { tool: "send_message", args: '{"recipientAgentIds": [' },
       "mcp-delegate": { tool: "send_message", args: { recipientAgentIds: [helper.id], text: "MCP forwarding" } },
       "member-list": { tool: "list_agents", args: {} },
       "person-list": { tool: "list_agents", args: {} },
@@ -479,6 +501,37 @@ try {
       },
     }),
   );
+
+  const ask = async (step: string) => {
+    await runCauseEffect(agents.sendMessage({ agentId: lead.id, text: `STEP:${step}` }, MEMBER));
+    const reply = await stepResult(step);
+    await idle(lead.id);
+    return reply;
+  };
+  await runCauseEffect(store.updateAgent({ agentId: secret.id, allowNewChat: true }));
+  pass("A member cannot start a hidden agent's chat", !(await ask("hidden-chat")).success);
+  await runCauseEffect(store.updateAgent({ agentId: helper.id, allowNewChat: false }));
+  pass("The receiving agent can refuse a new chat", !(await ask("blocked-chat")).success);
+  await runCauseEffect(store.updateAgent({ agentId: helper.id, allowNewChat: true }));
+  const started = await ask("idle-chat");
+  pass("An idle agent starts a chat", started.success && JSON.parse(started.text).status === "started", started.text);
+  await runCauseEffect(agents.sendMessage({ agentId: helper.id, text: "STEP:hold-chat" }));
+  await waitFor("busy turn", () => agents.listQueue(helper.id).deliveries.some((entry) => entry.status === "running"));
+  const waiting = await ask("busy-chat");
+  pass("A busy agent waits", waiting.success && JSON.parse(waiting.text).status === "waiting", waiting.text);
+  pass("The sender queues its next task", (await ask("next-work")).success);
+  writeFileSync(`${planFile}.release`, "done");
+  await idle(helper.id);
+  const history = (await runCauseEffect(agents.readConversation(helper.id))).messages;
+  const busy = history.find((message) => message.text.startsWith("Busy work done in "));
+  const marker = history.findLast(isContextResetMarker);
+  const work = history.find((message) => message.text.startsWith("Fresh work done in "));
+  assert.ok(busy && marker && work);
+  pass(
+    "The new chat starts after the busy turn and before the next reply",
+    busy.createdAt < marker.createdAt && marker.createdAt <= work.createdAt,
+  );
+  pass("The next task uses a new provider session", busy.text.split(" ").at(-1) !== work.text.split(" ").at(-1));
 
   for (const step of [
     "member-pages",
@@ -670,9 +723,11 @@ try {
     "Revocation prevents a queued MCP task from starting",
     mailbox.getDelivery(revokedReceipt)?.delivery.turnId === null,
   );
+  const forwarded = await stepResult("mcp-delegate");
   pass(
     "An incoming MCP task cannot forward work through the agent router",
-    !(await stepResult("mcp-delegate")).success,
+    !forwarded.success && forwarded.text.includes(sourceText("error.agent.mcpTaskToolsOff")),
+    forwarded.text,
   );
   const onward = await stepResult("mcp-approved");
   pass(
@@ -680,7 +735,18 @@ try {
     onward.success && onward.text.includes("Done."),
     onward.text,
   );
-  pass("A delegated agent cannot delegate another hop", !(await stepResult("mcp-loop")).success);
+  const malformed = await stepResult("mcp-malformed");
+  pass(
+    "A permitted delegation with broken arguments keeps the argument error",
+    !malformed.success && malformed.text.includes(sourceText("error.agent.toolCallArgumentsNotObject")),
+    malformed.text,
+  );
+  const loop = await stepResult("mcp-loop");
+  pass(
+    "A delegated agent cannot delegate another hop",
+    !loop.success && loop.text.includes(sourceText("error.agent.mcpTaskToolsOff")),
+    loop.text,
+  );
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

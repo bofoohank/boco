@@ -50,6 +50,13 @@ const NO_ANSWER = sourceText("error.provider.acpNoAnswer", { provider: HERMES_LA
 const PARTIAL_WITH_NOTICE =
   "The release notes\n\n⚠️ No reply: scripted didn't produce a reply this time, even after retries. Send `continue` to try again, or switch models with /model.";
 const HERMES_TURNS = [
+  {
+    prompt: "UNEXPLAINED",
+    answerOptional: false,
+    status: "failed",
+    reply: "",
+    error: sourceText("error.provider.hermesTurnFailed"),
+  },
   { prompt: "NOTICE", answerOptional: false, status: "failed", reply: "", error: NO_ANSWER },
   { prompt: "GERMAN", answerOptional: false, status: "failed", reply: "", error: NO_ANSWER },
   { prompt: "PREFIXLESS", answerOptional: false, status: "failed", reply: "", error: NO_ANSWER },
@@ -196,6 +203,7 @@ try {
       const name = `${entry.name} Hermes, ${turn.prompt}${turn.answerOptional ? ", answer optional" : ""}`;
       assert.equal(result.status, turn.status, `${name}: the turn status.`);
       assert.equal(result.reply, turn.reply, `${name}: the Hermes empty-reply notice is not the agent's reply.`);
+      if (turn.prompt === "UNEXPLAINED") assert.doesNotMatch(result.error ?? "", /MCP/i);
       assert.equal(result.error, turn.error, `${name}: the turn error.`);
     }
   }

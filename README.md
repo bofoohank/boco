@@ -201,6 +201,7 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - Per-agent context monitoring with automatic compaction before long threads exhaust the model window.
 - FIFO message queues with pause, resume, cancellation, and crash-safe persistence.
 - Agent-to-agent messages, replies, reactions, images, and managed file transfers.
+- Invite an agent to [Google Meet](docs/google-meet.md) as a separate guest. It transcribes the call, replies in Meet chat and saves a private work thread.
 - An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
   Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
   and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
@@ -978,13 +979,13 @@ change in English in `changelog.d/<branch>.md` and in Vietnamese in
 
 After the selected branches merge into `dev`, choose the next version once. On `dev`, update
 `package.json`, move the English items into `CHANGELOG.md`, and add the same items to
-`src/renderer/src/features/updates/whats-new-releases.json` and its Vietnamese translation in
-`whats-new/vi.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
-notes of its own version. Check the English and Vietnamese entries before merging `dev` into `main`.
+`src/renderer/src/features/updates/whats-new-releases.json` and its Vietnamese and Chinese translations in
+`whats-new/vi.json` and `whats-new/zh.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
+notes of its own version. Check the English, Vietnamese, and Chinese entries before merging `dev` into `main`.
 Mobile releases have their own version and notes.
 
 BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches
-selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` upstream work belongs to the
+selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` and completed `0.94.0` upstream work belong to the
 following BO&CO `0.3.0` release. Past OpenBot notes are archived in
 [`docs/upstream-openbot-changelog.md`](docs/upstream-openbot-changelog.md). Do not move old BO&CO
 commits or rewrite published branch history to change the version labels.

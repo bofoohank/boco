@@ -5,6 +5,7 @@ import type {
   RoutineRunMarkerModel,
   RoutineRunMarkerTransition,
 } from "@openbot/ui/data";
+import { shownRoutineRunCount } from "@openbot/ui/features/conversation/chat-grouping";
 import { startsDay } from "./agent-message-timeline";
 
 type RoutineRunMarker = RoutineRunMarkerModel;
@@ -195,18 +196,19 @@ export function expandRoutineRunGroups(
   rows: readonly AgentMessage[],
   runRows: readonly AgentMessage[],
   turns: ReadonlyMap<string, readonly AgentMessage[]>,
-  openRuns: RoutineRunOpenState,
+  openGroups: ReadonlyMap<string, number>,
 ): AgentMessage[] {
   const runRowById = new Map(runRows.map((row) => [row.id, row]));
   return rows.flatMap((row) => {
     const group = row.actionMarker?.kind === "routine-run-group" ? row.actionMarker : null;
     if (!group) return [row];
-    const expanded = openRuns.get(routineRunToggleKey(group)) ?? false;
-    const groupRow = { ...row, actionMarker: { ...group, expanded } };
-    if (!expanded) return [groupRow];
+    const limit = openGroups.get(routineRunToggleKey(group));
+    const shownRunCount = shownRoutineRunCount(group.runs.length, limit);
+    const groupRow = { ...row, actionMarker: { ...group, expanded: limit !== undefined, shownRunCount } };
+    if (limit === undefined) return [groupRow];
     return [
       groupRow,
-      ...group.runs.flatMap(({ id, marker }) => {
+      ...group.runs.slice(-shownRunCount).flatMap(({ id, marker }) => {
         const runRow = runRowById.get(id);
         if (!runRow) return [];
         const { expanded: _expanded, ...runMarker } = marker;

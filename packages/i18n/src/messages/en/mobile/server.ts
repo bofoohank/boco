@@ -1271,6 +1271,10 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.connectors.whatsapp.workingMessage": "“Working on it…” message",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
     "BO&CO posts it while the agent works, then replaces it with the answer. A request that waits for an earlier request gets a waiting message too. Only your “Message yourself” chat gets these messages. Other chats and groups do not get them. Turn off to post only the answer.",
+  "mobile.server.connectors.whatsapp.privateGroupFailures": "Send group failure notices privately",
+  "mobile.server.connectors.whatsapp.privateGroupFailuresDescription":
+    "BO&CO sends the notice, group name and time to “Message yourself”. The group gets no notice or ❌ reaction.",
+  "mobile.server.connectors.whatsapp.failureLanguage": "Notice language",
   "mobile.server.connectors.whatsapp.statusReactions": "Status reactions",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
     "BO&CO reacts with 👀 when a message arrives and with ✅ when the answer is ready. Turn off to send no reactions.",
@@ -2310,4 +2314,6 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.dashboard.tryAgain": "Try again.",
   "mobile.server.providers.updateAllFailedTitle": "Some updates did not start",
   "mobile.server.googleApps.unsupported": "This server cannot show the Google apps usage. Update BO&CO on the server.",
+  "mobile.server.mcp.fromLink":
+    "These values come from an external link. Check the name and the address before you add the server.",
 });

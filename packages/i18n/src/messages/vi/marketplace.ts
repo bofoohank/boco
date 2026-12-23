@@ -858,4 +858,20 @@ export const messages = {
   "marketplace.plugins.runtime.uv": "uv",
   "marketplace.plugins.runtime.npm": "npm",
   "marketplace.plugins.error": "Không thể hoàn tất thao tác plugin.",
+  "marketplace.plugin.outlookMail.tagline": "Tìm email, soạn bản nháp và quản lý thư mục",
+  "marketplace.plugin.outlookMail.description":
+    "Outlook Mail cho phép tác nhân tìm và đọc email, viết và sửa bản nháp, sắp xếp thư mục và đánh dấu thư. Tác nhân chỉ gửi email sau khi chủ hoặc quản trị viên xem người nhận, tiêu đề, nội dung và nhấn Gửi. Email thường không thể bị xóa vĩnh viễn. Hỗ trợ Outlook.com cá nhân và Microsoft 365 qua Microsoft Graph trực tiếp từ máy chủ này. Nội dung email của người khác có thể chứa chỉ dẫn không đáng tin, vì vậy hãy kiểm tra hành động của tác nhân sau khi đọc thư.",
+  "marketplace.plugin.outlookMail.app":
+    "Tìm và đọc email, soạn bản nháp và quản lý thư mục Outlook.com hoặc Microsoft 365.",
+  "marketplace.plugin.outlookMail.prompt.unread": "Tóm tắt các email Outlook chưa đọc hôm nay.",
+  "marketplace.plugin.outlookMail.prompt.search": "Tìm email mới nhất về buổi đánh giá quý và liệt kê việc còn mở.",
+  "marketplace.plugin.outlookMail.prompt.draft": "Soạn bản nháp trả lời email mới nhất từ quản lý của tôi.",
+  "marketplace.plugin.outlookCalendar.tagline": "Lịch, sự kiện và lời mời",
+  "marketplace.plugin.outlookCalendar.description":
+    "Outlook Calendar cho phép tác nhân xem lịch và sự kiện, kiểm tra thời gian, tạo hoặc sửa sự kiện, hủy sự kiện và trả lời lời mời. Hỗ trợ Outlook.com cá nhân và Microsoft 365 qua Microsoft Graph trực tiếp từ máy chủ này. Lời mời của người khác có thể chứa chỉ dẫn không đáng tin; hãy kiểm tra thay đổi với sự kiện dùng chung.",
+  "marketplace.plugin.outlookCalendar.app":
+    "Sự kiện, lịch hẹn và phản hồi lời mời trên Outlook.com hoặc Microsoft 365.",
+  "marketplace.plugin.outlookCalendar.prompt.today": "Lịch Outlook của tôi có gì hôm nay và ngày mai?",
+  "marketplace.plugin.outlookCalendar.prompt.schedule": "Đặt cuộc họp dự án 30 phút vào chiều mai trong lịch Outlook.",
+  "marketplace.plugin.outlookCalendar.prompt.invites": "Hiển thị những lời mời lịch tôi chưa trả lời.",
 } as const satisfies PartialTranslation<typeof source>;

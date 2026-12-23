@@ -1,10 +1,12 @@
 import type { ServerSummary } from "@openbot/contracts/ipc";
+import { OUTLOOK_MCP_PLUGINS } from "@openbot/contracts/outlook-mcp";
 import {
   type CatalogPlugin,
   type PluginCatalog,
   pluginsForHost,
   withBundledPlugins,
 } from "@openbot/contracts/plugin-catalog";
+import { OUTLOOK_MCP_CAPABILITY } from "@openbot/contracts/team-protocol/outlook-mcp-v1";
 import type { MarketplacePluginDetail } from "@openbot/ui/features/settings/marketplace-plugins";
 import { createSignal } from "solid-js";
 import { serverSupportsCapability } from "../servers/server-capabilities";
@@ -27,6 +29,7 @@ const BUNDLED_PLUGINS: readonly MarketplacePluginDetail[] = LOCAL_PLUGINS.map((p
   ...plugin,
   shareUrl: plugin.websiteUrl ?? "https://github.com/bofoohank/boco",
 }));
+const OUTLOOK_PLUGINS: readonly MarketplacePluginDetail[] = OUTLOOK_MCP_PLUGINS.map(marketplacePluginDetail);
 
 const [loadedPlugins, setLoadedPlugins] = createSignal<readonly MarketplacePluginDetail[] | null>(null);
 let loadedAt = Number.NEGATIVE_INFINITY;
@@ -38,7 +41,10 @@ export function marketplacePlugins(): readonly MarketplacePluginDetail[] {
 
 export function marketplacePluginsForServer(server: ServerSummary | undefined): MarketplacePluginDetail[] {
   const hostLoadsCatalog = server?.kind !== "remote" || serverSupportsCapability(server, "plugin-catalog-v1");
-  return pluginsForHost(marketplacePlugins(), BUNDLED_SLUGS, hostLoadsCatalog);
+  const base = pluginsForHost(marketplacePlugins(), BUNDLED_SLUGS, hostLoadsCatalog);
+  if (server?.kind === "remote" && !serverSupportsCapability(server, OUTLOOK_MCP_CAPABILITY)) return base;
+  const outlookSlugs = new Set(OUTLOOK_PLUGINS.map((plugin) => plugin.slug));
+  return [...OUTLOOK_PLUGINS, ...base.filter((plugin) => !outlookSlugs.has(plugin.slug))];
 }
 
 export function loadMarketplacePlugins(read: () => Promise<PluginCatalog | null>): Promise<void> {

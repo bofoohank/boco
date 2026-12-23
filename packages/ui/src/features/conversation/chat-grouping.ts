@@ -1,6 +1,16 @@
 const CHAT_GROUPING_WINDOW_MS = 5 * 60_000;
 
 export const CHAT_TIME_GAP_MS = 60 * 60 * 1000;
+export const ROUTINE_RUN_PREVIEW_ROWS = 5;
+const ROUTINE_RUN_PAGE_ROWS = 10;
+
+export function shownRoutineRunCount(total: number, limit = ROUTINE_RUN_PREVIEW_ROWS): number {
+  return total <= limit + 1 ? total : limit;
+}
+
+export function earlierRoutineRunCount(hidden: number): number {
+  return hidden <= ROUTINE_RUN_PAGE_ROWS + 1 ? hidden : ROUTINE_RUN_PAGE_ROWS;
+}
 
 export interface SenderRunRow {
   author: string;

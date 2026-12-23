@@ -8,6 +8,7 @@ export const messages = {
   "status.messaging.requestRefused":
     "Tin nhắn từ {name} không đến được tác nhân vì có quá nhiều yêu cầu đang chờ. Gửi lại khi tác nhân rảnh.",
   "status.messaging.failed": "BO&CO không thể hoàn thành yêu cầu này. Máy chủ BO&CO có thông tin chi tiết.",
+  "status.messaging.whatsappGroupFailed": "Tôi không thể hoàn thành yêu cầu của bạn.",
   "status.messaging.stalled":
     "Tác nhân không có tiến triển trong một thời gian dài nên BO&CO đã kết thúc yêu cầu này. Gửi tin nhắn một lần nữa.",
   "status.messaging.noAnswer": "BO&CO kết thúc mà không có câu trả lời bằng văn bản.",

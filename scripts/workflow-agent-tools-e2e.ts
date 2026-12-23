@@ -74,6 +74,7 @@ const runRead = z.object({
       status: z.string(),
       kind: z.string().optional(),
       label: z.string().optional(),
+      noOutput: z.boolean().optional(),
       output: z.string().optional(),
     }),
   ),
@@ -174,13 +175,17 @@ async function call(
 
 try {
   await Effect.runPromise(database.initialize());
+  let finishedSilently = false;
   workflows = await Effect.runPromise(
     createWorkflows({
       store: new WorkflowStore({ database, nextDueAt: workflowScheduleDueAt(() => "UTC") }),
       runs: new WorkflowRunStore({ database }),
       github: new WorkflowGitHubStore({ database }),
       githubApp: () => null,
-      delivery: () => ({ status: "running", turnId: null, error: null }),
+      delivery: () =>
+        finishedSilently
+          ? { status: "completed", turnId: "quiet", error: null }
+          : { status: "running", turnId: null, error: null },
       turnAnswer: () => null,
       sendHandoff: (handoff) =>
         Effect.sync(() => {
@@ -664,6 +669,16 @@ try {
       .steps.some((step) => step.nodeId === ids.start && step.kind === "trigger" && step.label === "Morning start"),
     runs.value,
   );
+  finishedSilently = true;
+  await Effect.runPromise(workflows.sweep());
+  const quiet = await call("runs-quiet", "read_workflow_runs", { workflowId, runId });
+  const ended = runRead.parse(quiet.value).steps.find((step) => step.nodeId === ids.news);
+  check(
+    "A completed agent step with no reply reports no output",
+    ended?.status === "done" && ended.output === "" && ended.noOutput === true,
+    ended,
+  );
+  finishedSilently = false;
   const triggerInput = "Shipment 4418: review the packet from the supplier in Poznan.";
   const fromTrigger = await call(
     "run-from-trigger",

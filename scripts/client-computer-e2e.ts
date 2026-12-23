@@ -482,7 +482,10 @@ async function main() {
     const shareEnded = sharePid !== null && (await until(() => !alive(sharePid)));
     check(
       "turning sharing off after a failed presence post still stops a running command and its process, and the agent gets not-shared",
-      blipped && !sharingStopped.success && text(sharingStopped).includes("does not share a computer") && shareEnded,
+      blipped &&
+        !sharingStopped.success &&
+        text(sharingStopped).includes("cannot reach a computer of the person") &&
+        shareEnded,
       { sharingStopped, sharePid, shareEnded, blipped },
     );
 
@@ -506,7 +509,7 @@ async function main() {
         dialogClosed &&
         neverRan &&
         !stopped.success &&
-        text(stopped).includes("does not share a computer") &&
+        text(stopped).includes("cannot reach a computer of the person") &&
         shared() === null,
       { stopped, dialogOpen, dialogClosed, neverRan },
     );
@@ -516,6 +519,16 @@ async function main() {
       "while sharing is off the agent gets not-shared and no command reaches the computer",
       !afterStop.success && text(afterStop) === text(stopped),
       { afterStop },
+    );
+    const mixedTurn = await Effect.runPromise(runUserComputerTool(hub, null, AGENT, { action: "list_machines" }));
+    const unknownPerson = await Effect.runPromise(runUserComputerTool(hub, [], AGENT, { action: "list_machines" }));
+    check(
+      "a mixed turn asks for a new personal message, while an unknown person gets the reachability reason",
+      !mixedTurn.success &&
+        text(mixedTurn).includes("turn did not come only from that person") &&
+        !unknownPerson.success &&
+        text(unknownPerson).includes("cannot reach a computer of the person"),
+      { mixedTurn, unknownPerson },
     );
   } finally {
     client.dispose();

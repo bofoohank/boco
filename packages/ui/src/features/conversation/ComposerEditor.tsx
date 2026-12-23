@@ -26,6 +26,7 @@ import { normalizedSearchText, snippetAround } from "../../components/global-sea
 import { plainTextDirectionOverride } from "../../content-direction";
 import type {
   ComposerAgent,
+  ComposerApp,
   ComposerBrowserTab,
   ComposerMcpServer,
   ComposerSkill,
@@ -34,6 +35,7 @@ import type {
 } from "../../data";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
+import { PluginIcon } from "../marketplace/PluginIcon";
 import { AnchoredTooltip } from "./AnchoredTooltip";
 import { AttachmentReferenceVisual } from "./AttachmentReference";
 import {
@@ -59,6 +61,7 @@ import {
 } from "./composer-dom";
 import { shouldRestoreComposerFocus } from "./composer-focus";
 import {
+  appMatchRank,
   measurePickerFrame,
   type PickerFrame,
   type PickerOption,
@@ -99,6 +102,8 @@ interface ComposerEditorProps {
   slashCommands?: boolean | undefined;
   pluginSlashCommands?: readonly { command: string; description: string }[] | undefined;
   mcpServers?: ComposerMcpServer[] | undefined;
+  apps?: ComposerApp[] | undefined;
+  onConnectApp?: ((appId: string) => void) | undefined;
   attachments?: DraftAttachment[] | undefined;
   browserTabs?: ComposerBrowserTab[] | undefined;
   threads?: ComposerThread[] | undefined;
@@ -161,6 +166,7 @@ interface MentionContext {
 const DICTATION_INTERIM_WORDS = 2;
 const EMPTY_TABS: ComposerBrowserTab[] = [];
 const EMPTY_THREADS: ComposerThread[] = [];
+const APP_ROWS = 3;
 const THREAD_SEARCH_MIN_QUERY = 3;
 const THREAD_SEARCH_DELAY_MS = 150;
 const THREAD_SEARCH_ROWS = 5;
@@ -312,6 +318,16 @@ export function ComposerEditor(props: ComposerEditorProps) {
       (server) => server.enabled && (!query || server.name.toLocaleLowerCase().includes(query)),
     );
   });
+  const matchingApps = createMemo(() => {
+    const query = mention()?.query.trim().toLocaleLowerCase() ?? "";
+    if (!query || !props.onConnectApp) return [];
+    const ranked = (props.apps ?? []).flatMap((app) => {
+      const rank = appMatchRank(app, query);
+      return rank === null ? [] : [{ app, rank }];
+    });
+    ranked.sort((left, right) => left.rank - right.rank);
+    return ranked.slice(0, APP_ROWS).map(({ app }) => app);
+  });
   const browserTabs = () => props.browserTabs ?? EMPTY_TABS;
   const threads = () => props.threads ?? EMPTY_THREADS;
   const references = createMemo(
@@ -437,6 +453,11 @@ export function ComposerEditor(props: ComposerEditorProps) {
         id: "messages",
         title: "composer.picker.section.messages",
         options: matchingThreadMessages().map((row) => ({ type: "thread" as const, ...row })),
+      },
+      {
+        id: "apps",
+        title: "marketplace.tab.apps",
+        options: matchingApps().map((app) => ({ type: "app" as const, app })),
       },
     ];
     return sections.filter((section) => section.options.length > 0);
@@ -814,6 +835,12 @@ export function ComposerEditor(props: ComposerEditorProps) {
     const range = rangeFromTextOffsets(editor, context.start, context.end);
     if (!range) return;
     range.deleteContents();
+    if (option.type === "app") {
+      setMention(null);
+      emitValue();
+      props.onConnectApp?.(option.app.id);
+      return;
+    }
     if (option.type === "slash") {
       range.insertNode(document.createTextNode(`${option.command} `));
       placeCaretAtEnd(editor);
@@ -1438,6 +1465,12 @@ export function ComposerEditor(props: ComposerEditorProps) {
                       ) : option.type === "thread" ? (
                         <span class="mention-picker-skill-icon" aria-hidden="true">
                           <Split />
+                        </span>
+                      ) : option.type === "app" ? (
+                        <span class="mention-picker-skill-icon mention-picker-app-icon" aria-hidden="true">
+                          <Show when={option.app.mark} fallback={<PluginIcon iconUrl={option.app.iconUrl} />}>
+                            {(mark) => mark()()}
+                          </Show>
                         </span>
                       ) : (
                         <AttachmentReferenceVisual name={option.attachment.name} />

@@ -1,9 +1,13 @@
-import { LOCAL_SERVER_ID, type ServerSummary } from "@openbot/contracts/ipc";
+import { LOCAL_SERVER_ID, type ServerSummary, type SpreadsheetFileTarget } from "@openbot/contracts/ipc";
+import { AGENT_MEMORY_ARCHIVE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-archive-v1";
 import { AGENT_MEMORY_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-limit-v1";
 import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
 import { BROWSER_PROFILES_CAPABILITY } from "@openbot/contracts/team-protocol/browser-profiles-v1";
+import { AGENT_MEET_CAPABILITY, AGENT_MEET_RECOVERY_CAPABILITY } from "@openbot/contracts/team-protocol/current";
 import { ROUTINE_RUN_COMMAND_CAPABILITY } from "@openbot/contracts/team-protocol/routine-run-command-v1";
+import { SPREADSHEET_CELLS_CAPABILITY } from "@openbot/contracts/team-protocol/spreadsheet-cells-v1";
 import { WORKSPACE_DIRECTORY_CAPABILITY } from "@openbot/contracts/team-protocol/workspace-directory-v1";
+import type { MeetAction } from "@openbot/team-client/meet-transcript";
 import { classifyFailure } from "@openbot/telemetry";
 import { PanelResizer } from "@openbot/ui/components/PanelResizer";
 import { settingsPanelMaxWidth } from "@openbot/ui/components/SettingsPanel";
@@ -14,6 +18,7 @@ import {
 } from "@openbot/ui/features/browser/browser-page-cover";
 import { BROWSER_NEW_TAB_URL, browserDisplayUrl } from "@openbot/ui/features/browser/browser-suggestions";
 import { AgentSettingsUnavailable } from "@openbot/ui/features/conversation/AgentSettingsUnavailable";
+import { MeetTranscriptPanel } from "@openbot/ui/features/conversation/MeetTranscript";
 import {
   type PaneTabArea,
   type SidePanelBrowsers,
@@ -26,6 +31,7 @@ import {
   SidePanelToggle,
 } from "@openbot/ui/features/conversation/SidePanel";
 import { SideQuestionPanel } from "@openbot/ui/features/conversation/SideQuestionPanel";
+import type { SpreadsheetCellEditing } from "@openbot/ui/features/conversation/SpreadsheetFilePreview";
 import { SubagentPanel } from "@openbot/ui/features/conversation/Subagents";
 import { ThreadsPane } from "@openbot/ui/features/conversation/threads/ThreadsPane";
 import { VoicePill } from "@openbot/ui/features/conversation/VoicePill";
@@ -52,6 +58,7 @@ import type { ChatFilesSource } from "../files/ChatFilesPanel";
 import { canManageStorage, serverHasChannelStorage, serverHasStorage } from "../files/storage-usage";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
 import { serverCanAdminister, serverCanManageMcp, serverSupportsCapability } from "../servers/server-capabilities";
+import { MeetModelSetting } from "../settings/MeetModelSetting";
 import { codexLiveAccess } from "../speech/codex-live-access";
 import { speechPort } from "../speech/speech-port";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
@@ -258,6 +265,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     openPreviewPageFile,
     previewQuoteId,
     previewFileKey,
+    refreshSidebarFilePreview,
     previewWorkspaceAgentId,
     quoteSelection,
     addPreviewPageText,
@@ -289,6 +297,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     pasteMessageLinkRelay,
     cancelMessageLinkRelay,
     activeRightPanel,
+    selectedMeet,
+    openMeetTranscript,
+    paneShown,
     sideSplits,
     paneSplit,
     moveSidePanelPane,
@@ -317,6 +328,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     startNewThread,
     channel,
     replyJump,
+    startNewMainChat,
   } = useConversationViewScope();
   const remoteChatContent = useRemoteChatContent();
   const { t, errorMessage } = useText();
@@ -368,6 +380,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     if (!serverCanAdminister(props.server, "agent-memory-source-v1")) return false;
     return props.runtime ? props.runtime.admin?.memorySource !== undefined : true;
   });
+  const memorySourceSelfHosted = createMemo(() =>
+    serverCanAdminister(props.server, "agent-memory-source-self-hosted-v1"),
+  );
   const folderCalls = createMemo(() => {
     if (!props.runtime && props.server?.kind === "local") return localFolderCalls;
     const serverId = folderServerId();
@@ -867,6 +882,141 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       />
     </Show>
   );
+  const [loadingMeetLatest, setLoadingMeetLatest] = createSignal(false);
+  const needsMeetHistory = () => {
+    if (!paneShown("transcript") || !props.hasOlder || loadingMeetLatest()) return false;
+    const call = selectedMeet();
+    if (call) return call.partial && call.phase !== "partial";
+    const selected = sidePanel().transcript?.createdAt;
+    const first = props.messages[0]?.createdAt;
+    return !!selected && !!first && selected < first;
+  };
+  createEffect(
+    () => needsMeetHistory() && !props.loadingOlder && !props.olderError,
+    (load) => {
+      if (load) props.onLoadOlder?.();
+    },
+  );
+  const canControlMeet = () => {
+    const server = props.server;
+    if (channel || !props.agent || props.discontinuous || !serverCanAdminister(server, AGENT_MEET_CAPABILITY))
+      return false;
+    return server.kind === "local" ? props.meetEnabled === true : server.state === "online";
+  };
+  const [meetPending, setMeetPending] = createSignal<{ id: string; action: MeetAction } | null>(null);
+  const [meetError, setMeetError] = createSignal<{ id: string; text: string } | null>(null);
+  async function controlMeet(action: MeetAction) {
+    const id = selectedMeet()?.id;
+    const agentId = props.agent?.id;
+    const serverId = props.server?.id;
+    if (!id || !agentId || !serverId || meetPending() || !canControlMeet()) return;
+    const selected = () =>
+      props.server?.id === serverId &&
+      props.agent?.id === agentId &&
+      selectedMeet()?.id === id &&
+      paneShown("transcript");
+    setMeetPending({ id, action });
+    setMeetError(null);
+    try {
+      const result = await props.onSendMessage(`/meet ${action}`, [], id, { agentId, serverId }, crypto.randomUUID());
+      if (!selected()) return;
+      if ("messageId" in result) {
+        if (action === "reconnect") openMeetTranscript(result.messageId, undefined);
+      } else setMeetError({ id, text: "error" in result ? result.error : t("chat.meet.controlFailed") });
+    } catch (error) {
+      if (selected()) setMeetError({ id, text: errorMessage(error, t("chat.meet.controlFailed")) });
+    } finally {
+      setMeetPending(null);
+    }
+  }
+  async function loadMeetLatest() {
+    const id = selectedMeet()?.id;
+    const load = props.onLoadLatest;
+    if (!load || !id || loadingMeetLatest()) return;
+    setLoadingMeetLatest(true);
+    setMeetError(null);
+    try {
+      await load();
+    } catch (error) {
+      if (id === selectedMeet()?.id) setMeetError({ id, text: errorMessage(error, t("chat.history.olderFailed")) });
+    } finally {
+      setLoadingMeetLatest(false);
+    }
+  }
+  const meetControl = () => (canControlMeet() ? controlMeet : undefined);
+  const pendingMeetAction = () => (meetPending()?.id === selectedMeet()?.id ? meetPending()?.action : undefined);
+  const meetControlError = () => (meetError()?.id === selectedMeet()?.id ? meetError()?.text : undefined);
+  const [openingThread, setOpeningThread] = createSignal<string>();
+  const openMeetThread = async (id: string) => {
+    const agentId = props.agent?.id;
+    const serverId = props.server?.id;
+    const selected = () =>
+      props.server?.id === serverId &&
+      props.agent?.id === agentId &&
+      selectedMeet()?.taskId === id &&
+      paneShown("transcript");
+    if (!selected() || openingThread()) return;
+    if (listedThreads().some((thread) => thread.id === id)) {
+      openListedThread(id);
+      setActiveRightPanel("none");
+      return;
+    }
+    setOpeningThread(id);
+    try {
+      if ((await props.threads?.onOpenArchived?.(id, selected)) && selected()) setActiveRightPanel("none");
+    } finally {
+      setOpeningThread(undefined);
+    }
+  };
+  const meetThreadAvailable = () => {
+    const id = selectedMeet()?.taskId;
+    const threads = props.threads;
+    if (!id || !threads) return false;
+    if (listedThreads().some((thread) => thread.id === id)) return true;
+    return (
+      !!threads.onOpenArchived &&
+      (threads.header.archived.some((thread) => thread.id === id) ||
+        (!!threads.header.olderArchived && !threads.tasks.some((thread) => thread.id === id)))
+    );
+  };
+  const transcriptPane = (split: boolean) => (
+    <MeetTranscriptPanel
+      call={selectedMeet()}
+      modelControl={
+        <Show
+          when={
+            canControlMeet() &&
+            serverCanAdminister(props.server, "agent-meet-model-v1") &&
+            (!props.runtime || props.runtime.admin?.meetModelSettings) &&
+            selectedMeet()?.phase === "live" &&
+            selectedMeet()?.id
+          }
+        >
+          {(id) => (
+            <MeetModelSetting
+              serverId={props.server?.id ?? LOCAL_SERVER_ID}
+              callId={id()}
+              modelId={selectedMeet()?.modelId}
+              request={props.runtime?.admin?.meetModelSettings}
+              disabled={!!pendingMeetAction()}
+            />
+          )}
+        </Show>
+      }
+      onLoadLatest={props.onLoadLatest && selectedMeet()?.id ? loadMeetLatest : undefined}
+      loadingLatest={loadingMeetLatest()}
+      onControl={meetControl()}
+      canRetry={canControlMeet() && serverCanAdminister(props.server, AGENT_MEET_RECOVERY_CAPABILITY)}
+      onOpenThread={meetThreadAvailable() ? openMeetThread : undefined}
+      openingThread={!!openingThread()}
+      pending={pendingMeetAction()}
+      error={meetControlError()}
+      loading={needsMeetHistory() && !props.olderError}
+      failed={needsMeetHistory() && !!props.olderError}
+      retry={() => props.onLoadOlder?.()}
+      resizer={paneResizer(split, "meet-transcript-panel")}
+    />
+  );
   const subagentPane = (split: boolean) => (
     <SubagentPanel
       subagent={panelSubagent()}
@@ -978,6 +1128,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               routineCheckScripts={
                 props.server?.kind === "remote" && serverSupportsCapability(props.server, "routine-check-scripts-v1")
               }
+              routineEndTimes={
+                props.server?.kind === "remote" && serverSupportsCapability(props.server, "routine-end-times-v1")
+              }
               routineResultsServerId={routineResultsServerId()}
               routineRunCommand={routineRunCommand()}
               folders={folderCalls()}
@@ -985,6 +1138,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               sessionSettingsEditable={serverCanAdminister(props.server, "agent-session-settings-v1")}
               emailSendEditable={serverCanAdminister(props.server, "agent-email-send-v1")}
               memorySourceEditable={memorySourceEditable()}
+              memorySourceSelfHosted={memorySourceSelfHosted()}
               serverName={props.server?.name}
               adminCalls={props.runtime?.admin}
               skillCatalog={props.runtime?.skillCatalog}
@@ -1030,7 +1184,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               agentDefaults={localAgentDefaults()}
               memoryLimit={agentMemoryLimit()}
               agents={props.agents}
-              onStartNewChat={props.onClearAgentContext}
+              onStartNewChat={startNewMainChat()}
               onDeleteHistory={props.onDeleteAgentHistory}
               onDeleteAgent={props.onDeleteAgent}
               onCreateSkill={
@@ -1111,6 +1265,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               eventRoutines={desktopChatEventRoutinesApi(props.server, props.runtime)}
               routines={props.runtime?.routines}
               memoriesApi={props.runtime?.agentMemories}
+              memoryArchive={serverSupportsCapability(props.server, AGENT_MEMORY_ARCHIVE_CAPABILITY)}
             />
           </AgentSettingsBoundary>
         )}
@@ -1121,6 +1276,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     if (pane === "files") return filesPane(true);
     if (pane === "question") return questionPane(true);
     if (pane === "threads") return threadsPane(true);
+    if (pane === "transcript") return transcriptPane(true);
     if (pane === "subagent") return subagentPane(true);
     if (pane === "terminal") return terminalPane(true);
     if (pane === "settings") return settingsPane(true);
@@ -1211,6 +1367,30 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
             const state = attachment ? attachmentDownloads.state(attachment.id) : undefined;
             return state?.phase === "downloading" ? state : undefined;
           };
+          const spreadsheetEditing = createMemo<SpreadsheetCellEditing | undefined>(() => {
+            const { readSpreadsheetCell, editSpreadsheetCell } = conversationRuntime(props).agent;
+            if (!readSpreadsheetCell || !editSpreadsheetCell) return undefined;
+            const server = props.server;
+            if (server?.kind === "remote" && !serverSupportsCapability(server, SPREADSHEET_CELLS_CAPABILITY))
+              return undefined;
+            const source = file().source;
+            let target: SpreadsheetFileTarget;
+            if (source.kind === "workspace") {
+              target = { kind: "workspace", agentId: source.agentId, path: source.path };
+            } else if (source.kind === "shared" && serverCanAdminister(server)) {
+              target = { kind: "shared", path: source.path };
+            } else {
+              return undefined;
+            }
+            const serverId = server?.id ?? LOCAL_SERVER_ID;
+            return {
+              read: (cell) => readSpreadsheetCell({ file: target, ...cell }, serverId),
+              save: async (cell, input) => {
+                await editSpreadsheetCell({ file: target, ...cell, input }, serverId);
+                refreshSidebarFilePreview();
+              },
+            };
+          });
           return (
             <Loading>
               <FilePreviewPanel
@@ -1248,6 +1428,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 onDownload={downloadSidebarFile}
                 onReveal={props.runtime ? undefined : revealSidebarFile}
                 transfer={transfer()}
+                spreadsheetEditing={spreadsheetEditing()}
                 onClose={closeShownSidePanelFile}
               />
             </Loading>
@@ -1278,6 +1459,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
 
       <Show when={activeRightPanel() === "threads"}>{threadsPane(false)}</Show>
 
+      <Show when={activeRightPanel() === "transcript"}>{transcriptPane(false)}</Show>
       <Show when={activeRightPanel() === "subagent"}>{subagentPane(false)}</Show>
 
       <Show when={activeRightPanel() === "terminal"}>{terminalPane(false)}</Show>

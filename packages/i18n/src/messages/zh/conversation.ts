@@ -43,6 +43,7 @@ export const messages = {
   "conversation.direct.send": "发送私信消息",
   "conversation.header.settings": "打开助手设置",
   "conversation.header.mainChat": "打开主聊天",
+  "conversation.newChat.mainChatStarted": "已在主聊天中开始新对话。",
   "conversation.header.resumeRemote": "继续远程控制",
   "conversation.header.openRemote": "进入远程控制",
   "conversation.header.publish": "发布此助手",
@@ -242,4 +243,5 @@ export const messages = {
   "conversation.terminal.restart": "重新启动",
   "conversation.terminal.tab": "CMD {number}",
   "conversation.terminal.newTab": "打开 CMD",
+  "conversation.threads.view.restorePlaceholder": "发送消息以恢复此会话",
 } as const satisfies PartialTranslation<typeof source>;

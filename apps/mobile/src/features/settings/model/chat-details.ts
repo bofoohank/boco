@@ -8,6 +8,7 @@ export type ChatDetailPreference = SwitchPreference;
 const thinking = switchPreference("boco.mobile.showThinking.v1", true);
 const subagents = switchPreference("boco.mobile.showSubagents.v1", true);
 const memoryChanges = switchPreference("boco.mobile.showMemoryChanges.v1", true);
+const acpNotes = switchPreference("boco.mobile.showAcpNotes.v1", false);
 
 export const useThinkingDisplayPreference = thinking.store;
 export const saveThinkingDisplayPreference = thinking.save;
@@ -15,9 +16,11 @@ export const useSubagentsDisplayPreference = subagents.store;
 export const saveSubagentsDisplayPreference = subagents.save;
 export const useMemoryChangesDisplayPreference = memoryChanges.store;
 export const saveMemoryChangesDisplayPreference = memoryChanges.save;
+export const useAcpNotesDisplayPreference = acpNotes.store;
+export const saveAcpNotesDisplayPreference = acpNotes.save;
 
 export async function loadChatDetailPreferences(): Promise<void> {
-  await Promise.all([thinking.load(), subagents.load(), memoryChanges.load()]);
+  await Promise.all([thinking.load(), subagents.load(), memoryChanges.load(), acpNotes.load()]);
 }
 
 function keptKeys(

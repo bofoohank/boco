@@ -33,6 +33,8 @@ serveFakeAcpAgent(
         .map((block) => block.text ?? "")
         .join(" ")
         .split(/\s+/u);
+      if (words.includes("UNEXPLAINED"))
+        return peer.fail(request, { code: -32603, message: "Turn failed", data: { details: "admitted_turn_failed" } });
       if (words.includes("TOOL")) {
         const toolCallId = `call-${Date.now()}`;
         peer.update(sessionId, {

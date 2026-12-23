@@ -448,7 +448,7 @@ export const messages = {
   "error.provider.hermesSignIn":
     "Đăng nhập bằng Nous Portal hoặc chạy `hermes setup` trong terminal để sử dụng Hermes.",
   "error.provider.hermesTurnFailed":
-    "Hermes không thể hoàn thành lượt này. Nếu phản hồi của nó cho biết lý do, hãy làm theo hướng dẫn. Nếu không, một MCP server của tác nhân này có thể không khả dụng: kiểm tra nó trong Marketplace, Apps, sau đó gửi lại tin nhắn của bạn.",
+    "Hermes không thể hoàn thành lượt này. Nếu câu trả lời phía trên nêu lý do, hãy làm theo hướng dẫn đó. Nếu không, hãy gửi lại tin nhắn hoặc chọn mô hình khác cho tác nhân này.",
   "error.provider.hermesProviderFailed":
     "Herm: Không thể hoàn thành lượt này do nhà cung cấp mô hình của nó trả về lỗi. Hãy làm theo hướng dẫn trong thông báo của nhà cung cấp, hoặc chọn mô hình khác cho tác nhân này, sau đó gửi lại tin nhắn của bạn.\n{detail}",
   "error.provider.hermesRefused":
@@ -482,6 +482,8 @@ export const messages = {
     "{provider} không chấp nhận lý luận trước đây trong cuộc trò chuyện này, vì một tài khoản hoặc khóa API khác nhận được nó. BO&CO đã bắt đầu một phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.blankHistoryText":
     "Mô hình không chấp nhận cuộc trò chuyện này, vì lịch sử đã lưu có tin nhắn trống. BO&CO đã bắt đầu một phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
+  "error.provider.duplicateToolResult":
+    "Mô hình từ chối cuộc trò chuyện vì lịch sử có hai kết quả cho cùng một lệnh gọi công cụ. BO&CO đã mở phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.codexHistoryItemMissing":
     "Codex không thể tiếp tục cuộc trò chuyện này, vì một mục trong lịch sử đã lưu bị thiếu. BO&CO đã bắt đầu một phiên Codex mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.codexRequestRefused":

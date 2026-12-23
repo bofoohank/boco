@@ -242,7 +242,11 @@ try {
       id: String(paired.body.sessionId),
       token: String(paired.body.sessionToken),
     });
+    const abandoned = assert.rejects(reconnect.connect(), /local connection ended/u);
+    reconnect.close();
+    await Promise.all([reconnect.connect(), reconnect.connect(), abandoned]);
     assert.equal((await reconnect.request("GET", TEAM_API_ROUTES.agents.all)).status, 200);
+    checks.push("closing a pending connection cannot close its replacement");
     await reconnect
       .request("DELETE", TEAM_API_ROUTES.team.session(String(paired.body.sessionId)))
       .catch(() => undefined);

@@ -36,4 +36,24 @@ export const messages = {
   "mobile.link.template.error.loadFailed": "Không thể đọc tác nhân chia sẻ. Hãy thử lại.",
   "mobile.link.template.error.unsupported":
     "Server này không thể thêm tác nhân chia sẻ. Cập nhật BO&CO trên máy tính chạy server.",
+  "mobile.link.mcpInstall.signInTitle": "Đăng nhập để thêm máy chủ MCP này",
+  "mobile.link.mcpInstall.signInDescription":
+    "Quét mã QR trong BO&CO trên máy tính. Sau đó bạn có thể kiểm tra máy chủ MCP trước khi thêm.",
+  "mobile.link.mcpInstall.description": "Liên kết bên ngoài yêu cầu thêm máy chủ MCP {name} tại {url}.",
+  "mobile.link.mcpInstall.notSaved":
+    "BO&CO không lưu gì cho đến khi bạn kiểm tra thông tin và chọn Thêm ở trang sau. Chỉ tiếp tục nếu bạn tin cậy liên kết này.",
+  "mobile.link.mcpInstall.server.title": "Thêm vào máy chủ",
+  "mobile.link.mcpInstall.server.footer": "Chỉ hiển thị máy chủ mà bạn có quyền quản lý MCP.",
+  "mobile.link.mcpInstall.server.none":
+    "Bạn không có quyền thêm MCP trên các máy chủ của mình. Hãy hỏi chủ sở hữu hoặc quản trị viên.",
+  "mobile.link.mcpInstall.refused.title": "Không thể thêm máy chủ MCP này",
+  "mobile.link.mcpInstall.refused.config": "Liên kết bị hỏng hoặc có định dạng mà BO&CO không đọc được.",
+  "mobile.link.mcpInstall.refused.name": "Liên kết không có tên máy chủ hợp lệ.",
+  "mobile.link.mcpInstall.refused.stdio":
+    "Liên kết yêu cầu chạy lệnh. Liên kết chỉ được thêm máy chủ MCP qua HTTP. Hãy thêm máy chủ chạy lệnh theo cách thủ công.",
+  "mobile.link.mcpInstall.refused.transport":
+    "Liên kết dùng SSE. Liên kết chỉ được thêm máy chủ MCP qua Streamable HTTP.",
+  "mobile.link.mcpInstall.refused.credentials":
+    "Liên kết chứa header hoặc biến môi trường, có thể gồm khóa. BO&CO không nhận chúng từ liên kết. Hãy thêm máy chủ theo cách thủ công.",
+  "mobile.link.mcpInstall.refused.url": "Liên kết không có địa chỉ máy chủ http hoặc https hợp lệ.",
 } as const satisfies PartialTranslation<typeof source>;

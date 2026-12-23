@@ -129,6 +129,7 @@ export interface ConversationProps {
   mcpSignedIn?: ((mcpServerId: string) => boolean) | undefined;
   refreshMcpSignIns?: (() => void) | undefined;
   serverInstall?: ServerInstallWatch | undefined;
+  meetEnabled?: boolean | undefined;
   platform?: import("@openbot/contracts/ipc").AppInfo["platform"] | undefined;
 
   agentStatus: AgentStatus;
@@ -330,6 +331,7 @@ export interface ConversationMessagePins {
 }
 
 export interface ConversationThreads {
+  onOpenArchived?: (taskId: string, selected: () => boolean) => Promise<boolean>;
   header: ThreadHeaderProps;
   side: SideThreads;
   open: AgentTask | null | undefined;

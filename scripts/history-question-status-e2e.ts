@@ -7,6 +7,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import { HistoryTools } from "../src/backend/agent/history-tools";
 import { AgentStore } from "../src/backend/agent-store";
+import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
@@ -76,6 +77,7 @@ function questionMessage(key: string, index: number, resolution: AgentPromptReso
 const report: {
   read: Record<string, string | null>;
   search: Record<string, string | null>;
+  firstMatches?: unknown[];
   plainMessage: string | null;
   failures: string[];
   passed: boolean;
@@ -113,24 +115,51 @@ try {
     "conversation.seeded",
   );
   const store = new AgentStore(userData, home, database);
+  const threads = new AgentThreadStore(database);
+  const side = threads.create({ agentId: AGENT_ID, origin: "user", title: "Palette", titleSource: "auto" });
+  database.persistConversation(
+    {
+      agentId: AGENT_ID,
+      threadId: side.threadId,
+      activeTurnId: null,
+      revision: 0,
+      messages: [
+        { ...plain, id: "side-first", text: "First color." },
+        { ...plain, id: "side-last", text: "Last color.", createdAt: "2026-12-08T04:00:00.000Z" },
+      ],
+    },
+    "conversation.seeded",
+  );
   const history = new HistoryTools({
     store,
     redact: (text) => text,
     capturedSteps: () => Effect.succeed(null),
     pageText: () => Effect.succeed(null),
-    recentThreads: () => [],
+    recentThreads: threads.recent.bind(threads),
   });
   const entriesOf = async (
     tool: "history_read" | "history_search",
     args: { taskId?: string; query?: string; limit: number },
   ) => {
-    const result = await runCauseEffect(history.call(AGENT_ID, THREAD_ID, tool, args));
+    const result = await runCauseEffect(
+      tool === "history_search" && !args.taskId
+        ? history.searchAll(AGENT_ID, THREAD_ID, args)
+        : history.call(AGENT_ID, THREAD_ID, tool, args),
+    );
     const text = result.contentItems.flatMap((item) => (item.type === "inputText" ? [item.text] : [])).join("");
     const page = JSON.parse(text);
     return isDynamicRecord(page) && Array.isArray(page.messages) ? page.messages.filter(isDynamicRecord) : [];
   };
   const read = await entriesOf("history_read", { taskId: "main", limit: 20 });
   const search = await entriesOf("history_search", { query: "color", limit: 10 });
+  const first = await entriesOf("history_search", { query: "color", limit: 2 });
+  report.firstMatches = first.map((entry) => entry.messageId);
+  if (
+    first[0]?.messageId !== "question-prompt:turn-answered:request-answered" ||
+    first[1]?.messageId !== "side-last" ||
+    first[1]?.taskId !== side.taskId
+  )
+    report.failures.push("A two-result search must return the newest match from each chat.");
   for (const question of QUESTIONS) {
     const text = `Question: Which ${question.key} color do you like?`;
     const readEntry = read.find((entry) => entry.text === text);

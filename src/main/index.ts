@@ -137,6 +137,7 @@ import { routineFeedIpcHandlers } from "./ipc/routine-feed-handlers";
 import { routineIpcHandlers } from "./ipc/routine-handlers";
 import { routineResultIpcHandlers } from "./ipc/routine-result-handlers";
 import { screenAskIpcHandlers } from "./ipc/screen-ask-handlers";
+import { selectionSpeechIpcHandlers } from "./ipc/selection-speech-handlers";
 import { sharedTableIpcHandlers } from "./ipc/shared-table-handlers";
 import { skillIpcHandlers } from "./ipc/skill-handlers";
 import { storageIpcHandlers } from "./ipc/storage-handlers";
@@ -808,12 +809,12 @@ function attachWindowsSessionEndHandlers(window: BrowserWindow): void {
   });
 }
 
-function routinesAndSignInsAfterWake(service: ApplicationServices["service"]): RoutineWakeOptions["routines"] {
+function routinesAndProvidersAfterWake(service: ApplicationServices["service"]): RoutineWakeOptions["routines"] {
   return {
     suspendRoutines: () => service.suspendRoutines(),
     resumeRoutines: () => {
       service.resumeRoutines();
-      service.recheckProviderSignInsAfterWake();
+      service.recheckProvidersAfterWake();
     },
   };
 }
@@ -947,6 +948,7 @@ function registerIpcHandlers({
   dynamicIsland,
   agentDock,
   screenAsk,
+  selectionSpeech,
   agentTerminals,
   cuaDriver,
   computerUsePermissionHelp,
@@ -1018,6 +1020,10 @@ function registerIpcHandlers({
       setXWayland: (enabled) => setAboveAppsXWayland(app.getPath("userData"), "dynamic-island", enabled),
       keepXWayland: () => keepAboveAppsXWayland(app.getPath("userData"), "dynamic-island"),
     }),
+    ...selectionSpeechIpcHandlers({
+      selectionSpeech,
+      mainRendererIds: () => agentDock.mainRendererIds,
+    }),
     ...screenAskIpcHandlers({
       screenAsk,
       mainRendererIds: () => agentDock.mainRendererIds,
@@ -1030,6 +1036,7 @@ function registerIpcHandlers({
     ...browserDockIpcHandlers({ browserDock }),
     ...computerUseIpcHandlers({
       cuaDriver,
+      mainRendererIds: () => agentDock.mainRendererIds,
       hasScreenRecordingAccess: () =>
         process.platform === "darwin" && systemPreferences.getMediaAccessStatus("screen") === "granted",
       openExternal: (url) => shell.openExternal(url),
@@ -1172,6 +1179,7 @@ function registerIpcHandlers({
     }),
     ...marketplaceLinkIpcHandlers({
       takePendingListing: () => takePendingDeepLink("marketplace")?.link ?? null,
+      takePendingMcpInstall: () => takePendingDeepLink("mcp-install")?.request ?? null,
     }),
     ...emailLinkIpcHandlers({
       takePending: () => takePendingDeepLink("email")?.link ?? null,
@@ -1556,6 +1564,8 @@ function sendDeepLink(window: BrowserWindow, link: RendererDeepLink): boolean {
       return sendToRenderer(window, IPC_ENDPOINTS.marketplace.openListing, link.link);
     case "email":
       return sendToRenderer(window, IPC_ENDPOINTS.emailLinks.open, link.link);
+    case "mcp-install":
+      return sendToRenderer(window, IPC_ENDPOINTS.marketplace.openMcpInstall, link.request);
   }
 }
 
@@ -2010,7 +2020,7 @@ if (!hasSingleInstanceLock) {
             );
       if (localServerChild) {
         const childRoutineWake = new RoutineWake({
-          routines: routinesAndSignInsAfterWake(service),
+          routines: routinesAndProvidersAfterWake(service),
           isOnline: () => net.isOnline(),
         });
         powerMonitor.on("suspend", () => childRoutineWake.suspend());
@@ -2213,6 +2223,10 @@ if (!hasSingleInstanceLock) {
       const interruptSelection = () => built.screenAsk.interrupt();
       screen.on("display-removed", interruptSelection);
       screen.on("display-metrics-changed", interruptSelection);
+      powerMonitor.on("lock-screen", () => built.selectionSpeech.suspend("lock"));
+      powerMonitor.on("suspend", () => built.selectionSpeech.suspend("sleep"));
+      powerMonitor.on("unlock-screen", () => built.selectionSpeech.resume("lock"));
+      powerMonitor.on("resume", () => built.selectionSpeech.resume("sleep"));
       powerMonitor.on("lock-screen", interruptSelection);
       powerMonitor.on("suspend", interruptSelection);
       screen.on("display-added", reconcileAgentDock);
@@ -2231,7 +2245,7 @@ if (!hasSingleInstanceLock) {
       powerMonitor.on("resume", () => built.messaging.resume());
       powerMonitor.on("resume", renewHostSignal);
       const routineWake = new RoutineWake({
-        routines: routinesAndSignInsAfterWake(service),
+        routines: routinesAndProvidersAfterWake(service),
         isOnline: () => net.isOnline(),
       });
       powerMonitor.on("suspend", () => routineWake.suspend());
@@ -2503,6 +2517,7 @@ function prepareForShutdown(deadlineMs = SHUTDOWN_DEADLINE_MS): Promise<void> {
       services?.dynamicIsland.destroy();
       services?.agentDock.destroy();
       services?.screenAsk.destroy();
+      services?.selectionSpeech.destroy();
       macHapticFeedback.destroy();
       if (forcedShutdownHang) await new Promise<never>(() => {});
       await teardown.runAll();

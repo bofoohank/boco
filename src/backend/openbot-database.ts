@@ -304,16 +304,16 @@ export class OpenBotDatabase {
     return this.#conversations.readConversationMessages(agentId, threadId, messageIds);
   }
 
+  meetingMessages(agentId: string, mainThreadId: string, threadId: string, marker: string): ConversationMessage[] {
+    return this.#conversations.meetingMessages(agentId, mainThreadId, threadId, marker);
+  }
+
   readConversationMessagesOfItemType(agentId: string, threadId: string, itemType: string): ConversationMessage[] {
     return this.#conversations.readConversationMessagesOfItemType(agentId, threadId, itemType);
   }
 
-  readConversationRecoveryMessages(
-    agentId: string,
-    threadId: string | null,
-    activeTurnId: string | null,
-  ): ConversationMessage[] {
-    return this.#conversations.readConversationRecoveryMessages(agentId, threadId, activeTurnId);
+  readConversationRecoveryMessages(agentId: string, threadId: string | null): ConversationMessage[] {
+    return this.#conversations.readConversationRecoveryMessages(agentId, threadId);
   }
 
   conversationCursorAt(threadId: string, messageId: string): string | null {

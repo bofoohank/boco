@@ -37,6 +37,8 @@ import type {
   VideoGenerationInfo,
 } from "@openbot/contracts/ipc";
 import type { ConversationUiBlock } from "@openbot/contracts/ui-blocks";
+import type { MeetTranscript } from "@openbot/team-client/meet-transcript";
+import type { JSX } from "@solidjs/web";
 
 export type MessageKind =
   | "text"
@@ -158,6 +160,7 @@ export type ChatActionMarkerModel =
       runs: Array<{ id: string; marker: RoutineRunMarkerModel }>;
       timestamp: string;
       expanded?: boolean;
+      shownRunCount?: number;
     }
   | {
       kind: "hosted-site";
@@ -226,7 +229,11 @@ export interface MessageReactionSummary {
   overflowCount?: number;
 }
 
+export type MeetTranscriptModel = MeetTranscript<AgentMessage>;
+
 export interface AgentMessage {
+  meetTranscript?: MeetTranscriptModel;
+  meetSpeaker?: string;
   id: string;
   turnId?: string | undefined;
   author: "you" | "agent";
@@ -329,6 +336,14 @@ export type ComposerMcpServer = Pick<
   McpServerConfig,
   "id" | "name" | "enabled" | "transport" | "command" | "args" | "url"
 >;
+
+export interface ComposerApp {
+  id: string;
+  name: string;
+  description: string;
+  iconUrl: string | null;
+  mark?: (() => JSX.Element) | undefined;
+}
 
 export type ComposerBrowserTab = Pick<BrowserTab, "id" | "title" | "url">;
 

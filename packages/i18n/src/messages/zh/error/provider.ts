@@ -399,7 +399,7 @@ export const messages = {
   "error.provider.hermesVersionUnreadable": "无法读取 Hermes Agent 的版本。",
   "error.provider.hermesSignIn": "要使用 Hermes，请使用 Nous Portal 登录，或在终端中运行 `hermes setup`。",
   "error.provider.hermesTurnFailed":
-    "Hermes 未能完成本轮。如果它的回复说明了原因，请按回复操作。如果没有，此智能体的某个 MCP 服务器可能不可用：请在 市场、应用 中检查，然后重新发送消息。",
+    "Hermes 未能完成本轮。如果它在上方的回复说明了原因，请按回复操作。如果没有，请重新发送消息，或为此智能体改用其他模型。",
   "error.provider.hermesProviderFailed":
     "模型服务商返回了错误，因此 Hermes 未能完成本轮。请按下方服务商的消息操作，或为此智能体改用其他模型，然后重新发送消息。\n{detail}",
   "error.provider.hermesRefused":
@@ -432,6 +432,8 @@ export const messages = {
     "{provider} 不接受该对话中之前的推理内容，因为它是由另一个账户或 API 密钥收到的。BO&CO 已带着对话历史开启了新的 {provider} 会话。请重试。",
   "error.provider.blankHistoryText":
     "已保存的历史记录中有一条空消息，因此模型未接受此聊天。BO&CO 已带着聊天记录开启新的 {provider} 会话，请重试。",
+  "error.provider.duplicateToolResult":
+    "已保存的历史记录中，同一次工具调用有两个结果，因此模型未接受此聊天。BO&CO 已带着聊天记录开启新的 {provider} 会话，请重试。",
   "error.provider.codexHistoryItemMissing":
     "Codex 保存的历史记录中缺少一项内容，因此无法继续此聊天。BO&CO 已带着聊天记录开启新的 Codex 会话，请重试。",
   "error.provider.codexRequestRefused":

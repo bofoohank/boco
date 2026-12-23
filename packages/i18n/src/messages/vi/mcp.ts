@@ -157,4 +157,20 @@ export const messages = {
   "mcp.signIn.relaySend": "Gửi",
   "mcp.panel.callbackUrlRelayed":
     "Trang đăng nhập mở ra trong trình duyệt của bạn và BO&CO trên máy tính của bạn sẽ gửi thông tin đăng nhập tới {host}. Thêm URL chính xác này vào các URL chuyển hướng được phép của ứng dụng.",
+  "mcp.installLink.title": "Thêm máy chủ MCP từ liên kết",
+  "mcp.installLink.refusedTitle": "BO&CO không thể dùng liên kết MCP này",
+  "mcp.installLink.description":
+    "Một ứng dụng bên ngoài BO&CO đã gửi liên kết này. BO&CO điền biểu mẫu nhưng không lưu gì cho đến khi bạn kiểm tra và chọn Lưu.",
+  "mcp.installLink.noServer": "Bạn không có quyền thêm máy chủ MCP trên các máy chủ của mình. Hãy hỏi quản trị viên.",
+  "mcp.installLink.server": "Máy chủ nhận MCP",
+  "mcp.installLink.noticeTitle": "Các giá trị này đến từ liên kết",
+  "mcp.installLink.notice":
+    "Một ứng dụng bên ngoài đã gửi tên và địa chỉ này. Hãy kiểm tra trước khi lưu và chỉ thêm máy chủ bạn tin cậy.",
+  "mcp.installLink.refused.config": "Liên kết bị hỏng hoặc thiếu thông tin.",
+  "mcp.installLink.refused.name": "Tên trong liên kết bị thiếu, quá dài hoặc đã được BO&CO dùng.",
+  "mcp.installLink.refused.stdio": "Liên kết yêu cầu BO&CO chạy lệnh. Liên kết chỉ được thêm máy chủ MCP qua HTTP.",
+  "mcp.installLink.refused.transport": "Máy chủ dùng SSE. BO&CO chỉ kết nối máy chủ MCP qua Streamable HTTP.",
+  "mcp.installLink.refused.credentials":
+    "Liên kết chứa header hoặc biến môi trường. BO&CO không nhận khóa từ liên kết. Máy chủ phải dùng đăng nhập.",
+  "mcp.installLink.refused.url": "Địa chỉ máy chủ trong liên kết không phải địa chỉ http hoặc https hợp lệ.",
 } as const satisfies PartialTranslation<typeof source>;

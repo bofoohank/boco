@@ -7,6 +7,7 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.requestRefused":
     "A message from {name} did not reach the agent because too many requests were waiting. Send it again when the agent is free.",
   "status.messaging.failed": "BO&CO could not finish this request. The BO&CO host has the details.",
+  "status.messaging.whatsappGroupFailed": "I could not complete your request.",
   "status.messaging.stalled":
     "The agent showed no progress for a long time, so BO&CO ended this request. Send the message again.",
   "status.messaging.noAnswer": "BO&CO finished without a written answer.",

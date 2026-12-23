@@ -20,6 +20,9 @@ export const messages = {
   "computerUse.unavailable.title": "Computer Use 还不能使用",
   "computerUse.permissions.title": "系统权限",
   "computerUse.permissions.description": "权限交由 macOS 管理。",
+  "computerUse.browserProfileAccess.title": "使用已登录的浏览器配置文件",
+  "computerUse.browserProfileAccess.description":
+    "获准在此电脑使用 Computer Use 的所有智能体都能通过远程调试访问 Chrome 等受支持浏览器中的账号。更改此设置会重启 Computer Use。",
   "computerUse.ready.title": "Computer Use 已准备好",
   "computerUse.ready.description": "BO&CO 可以查看这台电脑上的应用并与之交互。此系统无需额外权限。",
   "computerUse.limited.title": "Computer Use 在此桌面上受限",

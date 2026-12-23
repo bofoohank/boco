@@ -40,6 +40,7 @@ mkdirSync(projectsDir, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
+const { requireProviderDriver, NO_PROVIDER_CREDENTIALS } = await import("../src/backend/provider-drivers");
 const { ClaudeAgentClient } = await import("../src/backend/claude-client");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
@@ -75,7 +76,9 @@ const frame = (message) => ({ ...message, parent_tool_use_id: null, session_id: 
 const turn = (message) => {
   const text = typeof message.message.content === "string" ? message.message.content : JSON.stringify(message.message);
   turns += 1;
-  log({ prompt: text });
+  const settings = option("--settings");
+  const flags = settings ? JSON.parse(settings.startsWith("{") ? settings : fs.readFileSync(settings, "utf8")) : {};
+  log({ prompt: text, compactEnv: process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW, compactFlag: flags.env?.CLAUDE_CODE_AUTO_COMPACT_WINDOW });
   save({ type: "user", uuid: message.uuid, message: message.message });
   const uuid = randomUUID();
   const reply = { id: "msg_" + uuid, type: "message", role: "assistant", model: ${JSON.stringify(CLAUDE_MODEL)},
@@ -129,6 +132,7 @@ interface ClientEvents {
 }
 
 let suggestionSetting = true;
+let compactWindow: number | null = 200000;
 
 class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
   readonly provider = "claude";
@@ -139,25 +143,14 @@ class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
 
   constructor(cli: ClaudeCliInfo) {
     super();
-    this.#real = new ClaudeAgentClient(
-      cli,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      () => suggestionSetting,
-    );
+    const client = requireProviderDriver("claude").createClient(cli, 30_000, {
+      ...NO_PROVIDER_CREDENTIALS,
+      promptSuggestions: () => suggestionSetting,
+      claudeCompactWindow: () => compactWindow,
+      providerEnvironment: () => ({ CLAUDE_CONFIG_DIR: claudeConfig, CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000" }),
+    });
+    if (!(client instanceof ClaudeAgentClient)) throw new Error("Expected the Claude client.");
+    this.#real = client;
     this.readHistory = this.#real.readHistory;
     this.#real.on("notification", (notification) => this.emit("notification", notification));
     this.#real.on("request", (request) => this.emit("request", request));
@@ -233,6 +226,8 @@ interface StandInEntry {
   pid: number;
   sessionId: string;
   prompt?: string;
+  compactEnv?: string;
+  compactFlag?: string;
   suggested?: string;
   initialize?: boolean;
   promptSuggestions?: unknown;
@@ -324,6 +319,8 @@ function decodeStandInEntry(line: string): StandInEntry[] {
     {
       pid: entry.pid,
       sessionId: entry.sessionId,
+      ...(isString(entry.compactEnv) ? { compactEnv: entry.compactEnv } : {}),
+      ...(isString(entry.compactFlag) ? { compactFlag: entry.compactFlag } : {}),
       ...(isString(entry.prompt) ? { prompt: entry.prompt } : {}),
       ...(isString(entry.suggested) ? { suggested: entry.suggested } : {}),
       ...(entry.initialize === true ? { initialize: true, promptSuggestions: entry.promptSuggestions } : {}),
@@ -430,6 +427,9 @@ try {
 
   const alpha = await createAgent("Alpha", "Alpha first message.");
   const alphaFirst = await nextCompletion(alpha.id, 0, "the first turn of Alpha to end");
+  const pinned = promptEntry("Alpha first message.");
+  if (pinned?.compactEnv !== "200000" || pinned.compactFlag !== "200000")
+    report.failures.push("The saved Claude window must override the environment and settings.");
   const alphaThread = publicThread(alpha.id);
   const firstSuggestion = await suggestionFor(alpha.id, alphaFirst.turnId, "the suggestion after the first turn");
   const alphaSession = sessionWithPrompt("Alpha first message.");
@@ -498,8 +498,12 @@ try {
   if (offTurn.threadId !== markerTurn.threadId) report.failures.push("The marker turn ran in a different thread.");
 
   suggestionSetting = false;
+  compactWindow = null;
   const bravo = await createAgent("Bravo", "Bravo first message.");
   const bravoFirst = await nextCompletion(bravo.id, 0, "the first turn of Bravo to end");
+  const unpinned = promptEntry("Bravo first message.");
+  if (unpinned?.compactEnv !== "1000000" || unpinned.compactFlag !== undefined)
+    report.failures.push("The default Claude window must keep the environment value.");
   const bravoSecond = await runTurn(bravo.id, "Bravo second message.");
   const bravoSession = sessionWithPrompt("Bravo first message.");
   const standInSuggestionsWhileOff = bravoSession ? suggestedSince(bravoSession, 0).length : -1;

@@ -43,6 +43,7 @@ export const messages = {
   "conversation.direct.send": "Gửi tin nhắn trực tiếp",
   "conversation.header.settings": "Xem cài đặt tác nhân",
   "conversation.header.mainChat": "Mở chat chính",
+  "conversation.newChat.mainChatStarted": "Đã bắt đầu cuộc trò chuyện mới trong chat chính.",
   "conversation.header.resumeRemote": "Tiếp tục điều khiển từ xa",
   "conversation.header.openRemote": "Mở điều khiển từ xa",
   "conversation.header.publish": "Phát hành tác nhân",
@@ -246,4 +247,5 @@ export const messages = {
   "conversation.terminal.restart": "Khởi động lại",
   "conversation.terminal.tab": "CMD {number}",
   "conversation.terminal.newTab": "Mở CMD",
+  "conversation.threads.view.restorePlaceholder": "Gửi tin nhắn để khôi phục luồng này",
 } as const satisfies PartialTranslation<typeof source>;

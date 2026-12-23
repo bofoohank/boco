@@ -1,6 +1,7 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentEvent, AgentWait, AgentWaitsSnapshot } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { redactText } from "@openbot/logging";
 import { z } from "zod";
 import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
 import type { MailboxStore } from "../mailbox-store";
@@ -125,7 +126,7 @@ export class AgentWaits {
 
   #awaitEvent(params: DynamicToolCallParams, caller: AgentWaitCaller): OpenBotToolResponse {
     const parsed = awaitEventToolSchema.safeParse(params.arguments);
-    if (!parsed.success) return openBotToolFailure(sourceText("error.backend.agentWaitNoteRequired"));
+    if (!parsed.success) return openBotToolFailure(awaitEventArgumentsError(parsed.error));
     const { note, routineId } = parsed.data;
     if (caller.inExecutionThread) return openBotToolFailure(sourceText("error.backend.agentWaitOwnChatOnly"));
     const deliveries = this.#mailbox.findDeliveriesByTurn(caller.agentId, params.turnId);
@@ -236,6 +237,15 @@ export class AgentWaits {
   #changed(agentId: string): void {
     this.#hooks.emit({ type: "waits-changed", snapshot: this.list(agentId) });
   }
+}
+
+function awaitEventArgumentsError(error: z.ZodError): string {
+  const unknownFields = error.issues.flatMap((issue) => (issue.code === "unrecognized_keys" ? issue.keys : []));
+  if (unknownFields.length > 0)
+    return sourceText("error.backend.agentWaitUnknownFields", { fields: redactText(unknownFields.join(", ")) });
+  return error.issues.some(({ path }) => path[0] === "routineId")
+    ? sourceText("error.backend.agentWaitInvalidRoutine")
+    : sourceText("error.backend.agentWaitNoteRequired");
 }
 
 function waitSummary(wait: AgentWait) {

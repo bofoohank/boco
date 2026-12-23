@@ -77,6 +77,7 @@ export const messages = {
   "workflow.node.place.choose": "Chọn kênh",
   "workflow.node.result.title": "Kết quả",
   "workflow.node.result.copy": "Sao chép kết quả",
+  "workflow.node.result.empty": "Không có kết quả",
   "workflow.node.result.yes": "Có",
   "workflow.node.result.no": "Không",
   "workflow.node.result.list": "Kết quả",
