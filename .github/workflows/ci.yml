@@ -263,8 +263,9 @@ jobs:
             run: bun run check:agent-context
 
           - name: Check translated What's new notes
-            if: env.CODE == 'true'
-            run: bun scripts/whats-new-translations.ts
+            run: |
+              bun scripts/boco-whats-new-from-changelog.ts --check
+              bun scripts/whats-new-translations.ts
 
           - name: Check minimum app versions
             if: env.CODE == 'true'

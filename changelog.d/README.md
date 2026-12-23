@@ -8,8 +8,9 @@ Use the groups and item rules of [the release notes](../docs/RELEASING.md#releas
 have more than one group:
 
 For BO&CO desktop changes, add a Vietnamese copy in `vi/<branch>.md`. Keep the same groups and item
-order. The version bump on `dev` moves the English items into `CHANGELOG.md` and puts both languages
-in the matching What's New release. Remove both branch files after that release is assembled.
+order. The version bump on `dev` puts the two languages in separate `## Tiếng Việt` and
+`## English` sections of `CHANGELOG.md`. Run `bun scripts/boco-whats-new-from-changelog.ts` to create
+both What's New languages from the changelog. Remove both branch files after that release is assembled.
 
 ```md
 ### Fixed

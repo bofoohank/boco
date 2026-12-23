@@ -91,6 +91,7 @@ jobs:
             exit 1
           fi
           bun scripts/discord-release-announcement.ts check "$package_version"
+          bun scripts/boco-whats-new-from-changelog.ts --check
           bun scripts/whats-new-translations.ts "$package_version"
           echo "version=$package_version" >> "$GITHUB_OUTPUT"
           echo "tag=v$package_version" >> "$GITHUB_OUTPUT"
