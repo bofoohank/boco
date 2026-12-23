@@ -423,6 +423,12 @@ Write release notes in a new `changelog.d/<branch>.md` file, not in `CHANGELOG.m
 `apps/mobile/changelog.d/<branch>.md`. CI fails a PR with no notes unless it
 has the `no-changelog` label. A version bump with no notes fails.
 
+For BO&CO desktop notes, also write `changelog.d/vi/<branch>.md` with the same groups and items in
+Vietnamese. Keep the child branch at the current `package.json` version. After the chosen branches
+merge into `dev`, bump the version once on `dev`, assemble its English `CHANGELOG.md` section, and
+add the same version, groups, and item order to the English and Vietnamese What's New JSON files.
+Merge that verified version into `main`. See [README.md](README.md#boco-version-notes).
+
 Before a version bump or tag, use
 [release-upgrade-safety](.agents/skills/release-upgrade-safety/SKILL.md) to audit upgrade and data-loss
 risks since the last release.

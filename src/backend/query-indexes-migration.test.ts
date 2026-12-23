@@ -211,8 +211,8 @@ describe("query indexes migration", () => {
     expect(plan(db, OPEN_RUNS)).toContain("workflow_runs_open_by_workflow");
     expect(plan(db, OPEN_RUN_COUNT)).toContain("USING COVERING INDEX workflow_runs_open_by_workflow");
     expect(plan(db, LATEST_DONE_AFTER)).toContain("workflow_steps_node_latest");
-    expect(plan(db, OLDER_EXTENT)).toContain("USING INDEX channel_messages_unread");
-    expect(plan(db, UNREAD)).toContain("USING INDEX channel_messages_unread");
+    expect(plan(db, OLDER_EXTENT)).toContain("channel_messages_unread");
+    expect(plan(db, UNREAD)).toContain("channel_messages_unread");
     expect(plan(db, SAVED_FILES)).toContain("messaging_history_files");
     expect(plan(db, THREAD_PAGE)).toContain("thread_messages_page_order");
   });

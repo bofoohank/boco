@@ -184,9 +184,7 @@ export function unreleasedItems(changelog: string): string[] {
 }
 
 export async function releaseFragments(directory: string): Promise<string[]> {
-  const names = (await readdir(directory, { recursive: true })).filter(
-    (name) => name.endsWith(".md") && name !== "README.md",
-  );
+  const names = (await readdir(directory)).filter((name) => name.endsWith(".md") && name !== "README.md");
   const added = (path: string) => {
     const time = execFileSync("git", ["log", "--diff-filter=A", "--format=%ct", "-1", "--", path], {
       encoding: "utf8",
