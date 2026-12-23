@@ -37,6 +37,8 @@ const NEW_TABLES = {
   ...THREAD_EVENT_COMPACTION_TABLES_AFTER_MIGRATION,
   thread_file_history: [],
   proactive_follow_ups: [],
+  proactive_assistance: [],
+  proactive_assistance_accounts: [],
   projection_pinned_thread_messages: [],
   sync_message_changes: [],
 
@@ -113,7 +115,12 @@ function contents(db: DatabaseSync): Contents {
 function withNoMemorySite(before: Contents): Contents {
   return {
     ...before,
-    projection_agent_memories: (before.projection_agent_memories ?? []).map((row) => ({ ...row, site: null })),
+    projection_agent_memories: (before.projection_agent_memories ?? []).map((row) => ({
+      ...row,
+      site: null,
+      archived_at: null,
+      last_used_at: null,
+    })),
   };
 }
 
@@ -122,7 +129,7 @@ function profileTables(db: DatabaseSync) {
 }
 
 function expectHealthy(db: DatabaseSync): void {
-  expect(db.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()).toEqual({ version: 82 });
+  expect(db.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()).toEqual({ version: 85 });
   expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   expect(db.prepare("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
@@ -180,9 +187,9 @@ describe("browser profile migration", () => {
     const db = databaseAt(44);
     seed(db, 44);
     const before = contents(db);
-    db.exec("INSERT INTO schema_migrations VALUES(83,'now')");
+    db.exec("INSERT INTO schema_migrations VALUES(86,'now')");
     expect(() => migrateOpenBotDatabase(db)).toThrow("newer than this application supports");
-    db.exec("DELETE FROM schema_migrations WHERE version= 83; DELETE FROM schema_migrations WHERE version=20");
+    db.exec("DELETE FROM schema_migrations WHERE version= 86; DELETE FROM schema_migrations WHERE version=20");
     expect(() => migrateOpenBotDatabase(db)).toThrow("missing version 20");
     expect(contents(db)).toEqual(before);
     expect(profileTables(db)).toEqual([]);
