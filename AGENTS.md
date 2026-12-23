@@ -23,6 +23,20 @@ Mark each claim that you could not confirm, and say where you looked.
 an explicit developer decision. All other rules are defaults: follow the developer's preference
 and state which default you set aside. Do not argue by citing this file.
 
+## Git and version workflow
+
+Read and follow [git_manager](.agents/skills/git_manager/SKILL.md) before creating a branch or
+preparing a commit, push, merge, tag, or release. Use `dev` as the integration branch. Name new
+branches `feature/`, `fix/`, `hotfix/`, `refactor/`, `perf/`, `docs/`, or `chore/` plus a short task
+name. Do not use an agent name as a branch prefix. For upstream work, use
+`feature/upstream-<project>-<version>`; OpenBot `v0.93.0` becomes
+`feature/upstream-openbot-0930`.
+
+Before a Git delivery, inspect the branch, status, diff, recent commits, version, release notes,
+check results, and secret risk. Propose the exact Git actions and target. Wait for the developer's
+approval before a commit, push, merge, tag, or release. Approval for one action does not approve
+another. Do not change the Git identity.
+
 ## Non-negotiable
 
 - **Migrations are irreversible.** No backup of `openbot.db` is made before an upgrade. Preserve all
