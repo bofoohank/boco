@@ -198,7 +198,7 @@ export const ServerDrawerContent = memo(function ServerDrawerContent({
   };
   const memberCount = useDrawerMemberCount(activeServer?.id ?? "");
   const exiting = useRef(false);
-  function serverExit(server: MobileServer): ServerExit | null {
+  function serverExit(server: MobileServer): "leave" | "delete" | null {
     if (server.role !== "owner") return "leave";
     if (localServerKind(server.id) === "onComputer") return "delete";
     return null;

@@ -76,24 +76,4 @@ body, so the script reads each object as a whole. The deployed Worker streams.
 
 ## Deployment
 
-`.github/workflows/mobile-updates-deploy.yml` deploys the Worker when a file in this folder changes
-on `main`. It runs the two checks first, and then asks the deployed server for the empty answer.
-`bun run updates:deploy` deploys by hand.
-
-One-time setup:
-
-1. `bun run updates:bucket:create` makes the bucket `openbot-mobile-updates`. Make
-   `openbot-mobile-updates-test` in the same way for `wrangler dev`.
-2. The route `updates.openbot.run` is a custom domain of the Worker. The first deploy makes its DNS
-   record.
-3. In the `cloudflare-production` environment of the repository, add the secret
-   `CLOUDFLARE_MOBILE_UPDATES_DEPLOY_TOKEN`: a Cloudflare API token with **Workers Scripts Write**
-   for the account and **Workers Routes Write** for the zone `openbot.run`. A deploy needs no more,
-   and the token cannot read or write a bucket. Cloudflare has no permission for one Worker only,
-   so the token can deploy each Worker of the account: keep it in this environment only. Do not use
-   the token of the account Worker. The token in Cloudflare is `openbot-mobile-updates-deploy`.
-4. The publish workflow needs its own credentials. See
-   [the mobile README](../mobile/README.md#one-time-setup-of-over-the-air-updates).
-
-Do not change the domain or the path `/manifest`. Each store binary has the URL, and a binary
-cannot change it.
+BO&CO local does not use over-the-air mobile updates. This repository does not deploy this Worker.

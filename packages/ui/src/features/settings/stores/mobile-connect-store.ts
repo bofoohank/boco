@@ -17,12 +17,12 @@ interface MobileConnectStoreProps {
   open: boolean;
   onCreateMobileConnect?: () => Promise<MobileConnectTicket>;
   onCancelMobileConnect?: () => Promise<void>;
-  onGetMobileConnectLink?: () => Promise<MobileConnectLink | null>;
+  onGetMobileConnectLink?: (() => Promise<MobileConnectLink | null>) | undefined;
   onCreateMobileConnectLink?: () => Promise<MobileConnectLink>;
   onRevokeMobileConnectLink?: () => Promise<void>;
   onListMobileConnectedDevices?: () => Promise<MobileConnectedDevice[]>;
   onRevokeMobileConnectedDevice?: (sessionId: string) => Promise<void>;
-  onGetRemoteNetworkRoute?: () => Promise<RemoteNetworkRouteState>;
+  onGetRemoteNetworkRoute?: (() => Promise<RemoteNetworkRouteState>) | undefined;
   onSetRemoteNetworkRoute?: (route: RemoteNetworkRoute) => Promise<RemoteNetworkRouteState>;
 }
 

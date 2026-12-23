@@ -14866,7 +14866,7 @@ try {
         isDeepStrictEqual(processBreakdown.body, {
           machine: machineMetrics,
           appMemoryBytes: 2 * 1024 ** 3,
-          appCpuPercent: 5,
+          appCpuPercent: 33,
         }),
       [summary(processUnsupported), summary(processMember), summary(processBreakdown)],
     );
@@ -22054,7 +22054,7 @@ try {
         field(lockedSetup, "model") === "models/gemini-4-live" &&
         functions.length === 1 &&
         field(functions[0], "name") === "ask_agent" &&
-        String(field(lockedSetup, "systemInstruction", "parts", 0, "text")).includes('OpenBot agent "Ada"') &&
+        String(field(lockedSetup, "systemInstruction", "parts", 0, "text")).includes('BO&CO agent "Ada"') &&
         isDeepStrictEqual(clientSetup, { setup: lockedSetup }) &&
         !JSON.stringify(started.body).includes("gemini-test-key"),
       [summary(started), tokenRequest?.path, field(tokenRequest?.body, "uses")],

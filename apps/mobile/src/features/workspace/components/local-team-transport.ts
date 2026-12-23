@@ -65,7 +65,7 @@ export function createLocalTeamTransport(
       return null;
     },
     sendSync(message) {
-      connection.sendEvent(message);
+      void connection.sendEvent(message).catch(() => undefined);
     },
   };
   return { client, close: () => connection.close() };

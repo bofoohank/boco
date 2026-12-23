@@ -20,7 +20,7 @@ BO&CO là phiên bản phát triển từ OpenBot `v0.90.0`, dùng để chạy 
 - Theo dõi ngữ cảnh của từng agent và tự rút gọn cuộc trò chuyện dài.
 - Xếp hàng tin nhắn, tạm dừng, tiếp tục, hủy và lưu hàng đợi khi ứng dụng gặp lỗi.
 - Gửi tin nhắn giữa các agent, trả lời, phản ứng, gửi ảnh và chuyển tệp.
-- [Trò chuyện trong Obsidian](#obsidian-plugin), kèm ghi chú hoặc đoạn văn bản đã chọn.
+- [Trò chuyện trong Obsidian](#legacy-obsidian-plugin), kèm ghi chú hoặc đoạn văn bản đã chọn.
 - Dùng kênh chung của nhóm với một agent phụ trách, lịch sử chung và các thao tác dừng, tiếp tục, giao lại, lưu trữ và khôi phục.
 - Dùng trình duyệt nhúng lâu dài và chức năng Computer Use tùy chọn trên macOS, Windows và Linux.
 - Hỏi về màn hình bằng `Option+Space` trên Mac hoặc `Alt+Q` trên Windows và Linux. Trong bản phát triển, dùng `Shift+Option+Space` hoặc `Shift+Alt+Q`.
@@ -205,7 +205,7 @@ BO&CO is based on OpenBot `v0.90.0`. It runs and manages AI agents on your compu
 - An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
   Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
   and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
-- [Chat in Obsidian](#obsidian-plugin) with an agent. Attach a note or only the text you select.
+- [Chat in Obsidian](#legacy-obsidian-plugin) with an agent. Attach a note or only the text you select.
 - Shared desktop channel chats with one task owner, explicit delegation, shared history, and Stop, Resume, Reassign, Archive, and Restore controls.
 - A persistent embedded browser that agents can open, inspect, and control.
 - Ask about the screen. Press `Option+Space` on Mac or `Alt+Q` on Windows or Linux.
@@ -970,27 +970,25 @@ described above.
 
 ## Releases
 
-On each child branch, add every visible desktop change to the English
-`changelog.d/<branch>.md` and Vietnamese `changelog.d/vi/<branch>.md` before merging into `dev`.
-Use the same Added, Changed, or Fixed group and item order in both files. Keep the current version
-in `package.json` on each child branch. These notes belong to the next version, so a BO&CO Dev
-build at the current version shows only that version's notes.
+### BO&CO version notes
 
-After the selected child branches merge into `dev`, choose the next version once. On `dev`, update
-`package.json`, move the English branch items into that version's `CHANGELOG.md` section, and add
-matching English and Vietnamese items under the new version in the What's New files below. Do this
-before building BO&CO Dev at the new version. For example, a Dev build at 0.1.0 shows the 0.1.0
-notes. After the new feature and fix merge and `dev` moves to 0.2.0, a new Dev build shows the
-0.2.0 feature and fix. Keep the 0.1.0 notes in history for users who upgrade from an older build.
+`main` holds the latest stable BO&CO version. `dev` collects work for the next version. Keep
+`package.json` at the current version on each child branch. On each child branch, write each visible
+change in English in `changelog.d/<branch>.md` and in Vietnamese in
+`changelog.d/vi/<branch>.md`. Use the same Added, Changed, and Fixed groups and item order.
 
-Keep the desktop release notes and the **What's New in BO&CO** dialog in sync for each release.
-When you prepare the next version on `dev`, move the branch items into `CHANGELOG.md` and add the same version to
-`src/renderer/src/features/updates/whats-new-releases.json`. Include one dialog item for every
-changelog item, in the same group and order: Added, Changed, or Fixed. You can shorten the text
-for the dialog, but keep the same change and any action the user must take. Add matching items in
-`src/renderer/src/features/updates/whats-new/vi.json` and `zh.json`. Check all four files before
-you tag the release. Mobile releases use `apps/mobile/changelog.d/` and their own version history.
-Remove the matching Vietnamese branch fragments after their items are in the release dialog.
+After the selected branches merge into `dev`, choose the next version once. On `dev`, update
+`package.json`, move the English items into `CHANGELOG.md`, and add the same items to
+`src/renderer/src/features/updates/whats-new-releases.json` and its Vietnamese and Chinese translations in
+`whats-new/vi.json` and `whats-new/zh.json`. Keep the item groups and order equal. This makes the BO&CO Dev build show the
+notes of its own version. Check the English, Vietnamese, and Chinese entries before merging `dev` into `main`.
+Mobile releases have their own version and notes.
+
+BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches
+selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` and completed `0.94.0` upstream work belong to the
+following BO&CO `0.3.0` release. Past OpenBot notes are archived in
+[`docs/upstream-openbot-changelog.md`](docs/upstream-openbot-changelog.md). Do not move old BO&CO
+commits or rewrite published branch history to change the version labels.
 
 Releases are tag-driven. `bun run release:patch`, `release:minor`, or `release:major` prepares the
 version and changelog. After review, commit, preflight, and tag the release; pushing the tag builds a

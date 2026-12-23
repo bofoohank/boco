@@ -955,8 +955,8 @@ it, because its automatic update switch is always on. A self-installed server or
 installs it when idle only when an owner turns on the switch (it is off by default). The version check is
 `isNewerRelease` in `packages/contracts/src/release-version.ts`, and the `newer()` of the update
 script gives the same result for each X.Y.Z release (`scripts/release-version-comparator-e2e.ts`). The `docker-publish` job moves the Docker `latest` tag when the
-release is published, and the `hosted-release` job selects the release for new hosted servers. So
-all servers get a new release in about 6 hours, and a pause does not stop them.
+release is published. Self-installed servers get a new release after their update check. Hosted server
+updates are not part of BO&CO local releases.
 
 ### Notes
 

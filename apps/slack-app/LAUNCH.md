@@ -41,14 +41,7 @@ context.
 
 What the workflows do, checked on 2026-10-01:
 
-- **Worker.** CI job `deploy-production` (`.github/workflows/ci.yml`) runs on every push to `main`. It
-  applies the D1 migrations, then deploys with `--secrets-file`. The file holds only GitHub Actions
-  secrets of the `cloudflare-production` environment, and it has no Slack secret. Wrangler adds those
-  secrets to the existing ones and deletes none, so the Slack secrets that `bun run deploy`
-  (`scripts/deploy-auth-api.ts`, from the Dotenvx `.env.production`) uploads stay.
-- **But** `REMOTE_TICKET_PUBLIC_JWKS` is in that file. Each CI deploy writes the GitHub secret's value,
-  which was last changed on 2026-08-31 and does not have the Slack route key. Signal then refuses every
-  route ticket.
+- **Worker.** BO&CO local does not deploy the account Worker from this repository.
 - **Signal.** No workflow. `docs/remote-session-deployment.md` deploys it by hand over SSH. The release
   links the server's own `/opt/openbot/remote/.env.production`; the archive leaves out `.env*`. The
   `SLACK_SIGNING_SECRET` in this repository does not reach the server by itself.

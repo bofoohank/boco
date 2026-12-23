@@ -158,7 +158,7 @@ try {
         resolve(event);
       });
     });
-    reconnect.sendEvent({ type: "sync-barrier", id: "local-chat" });
+    await reconnect.sendEvent({ type: "sync-barrier", id: "local-chat" });
     assert.deepEqual(await received, { type: "sync-barrier", id: "local-chat" });
     checks.push("encrypted live events reach the phone");
     reconnect.close();

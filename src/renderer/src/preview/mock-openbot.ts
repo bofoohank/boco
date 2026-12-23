@@ -1779,7 +1779,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     terminal: {
       open: async ({ agentId, terminalId, cwd }) => ({
         agentId,
-        terminalId,
+        ...(terminalId ? { terminalId } : {}),
         cwd: cwd ?? "~/OpenBot/Agents/preview",
         data: "$ ",
         seq: terminalSeq,
@@ -1787,7 +1787,12 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       }),
       write: async ({ agentId, terminalId, data }) => {
         terminalSeq += 1;
-        const output = { agentId, terminalId, data: data.replaceAll("\r", "\r\n$ "), seq: terminalSeq };
+        const output = {
+          agentId,
+          ...(terminalId ? { terminalId } : {}),
+          data: data.replaceAll("\r", "\r\n$ "),
+          seq: terminalSeq,
+        };
         for (const listener of terminalOutputListeners) listener(output);
       },
       resize: async () => undefined,

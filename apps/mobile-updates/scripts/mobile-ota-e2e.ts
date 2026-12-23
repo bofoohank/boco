@@ -499,21 +499,33 @@ try {
         },
       },
     ).then(
-      (done) => ({ code: 0, text: done.stdout }),
-      (error: { code?: number; stdout?: string }) => ({ code: error.code ?? -1, text: error.stdout ?? "" }),
+      (done) => ({ code: 0, text: done.stdout, disabled: false }),
+      (error: { code?: number; stdout?: string; stderr?: string }) => ({
+        code: error.code ?? -1,
+        text: error.stdout ?? "",
+        disabled: error.stderr?.includes("Mobile OTA updates are disabled for this app.") ?? false,
+      }),
     );
     return result;
   };
-  const passes = await guard("android");
-  check("the guard passes a commit whose runtime version a store build has", passes.code === 0, passes);
-  const refuses = await guard("ios");
-  check(
-    "the guard refuses a commit whose runtime version no store build has",
-    refuses.code === 1 && refuses.text.includes("needs a store build"),
-    refuses,
-  );
-  const both = await guard("all");
-  check("one refused platform stops the publish of all platforms", both.code === 1, both);
+  const updates = JSON.parse(await readFile(join(MOBILE, "app.json"), "utf8")).expo.updates;
+  if (updates?.enabled === false || typeof updates?.url !== "string") {
+    for (const platform of ["android", "ios", "all"]) {
+      const refused = await guard(platform);
+      check(`a disabled app refuses ${platform} OTA`, refused.code === 2 && refused.disabled, refused);
+    }
+  } else {
+    const passes = await guard("android");
+    check("the guard passes a commit whose runtime version a store build has", passes.code === 0, passes);
+    const refuses = await guard("ios");
+    check(
+      "the guard refuses a commit whose runtime version no store build has",
+      refuses.code === 1 && refuses.text.includes("needs a store build"),
+      refuses,
+    );
+    const both = await guard("all");
+    check("one refused platform stops the publish of all platforms", both.code === 1, both);
+  }
 } finally {
   await proxy.dispose();
   await rm(temp, { recursive: true, force: true });

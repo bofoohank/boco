@@ -3719,7 +3719,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         busy={workspace.state.status === "connecting" || !workspace.state.host}
         onRetry={() => void workspace.run(workspace.reconnect)}
         onWaitedLong={cover ? setLoadingWaitedLong : undefined}
-        onManage={props.localOnly ? undefined : () => setBillingOpen(true)}
+        {...(props.localOnly ? {} : { onManage: () => setBillingOpen(true) })}
         upsell={props.localOnly ? undefined : offlineUpsell()}
       />
     );
@@ -4606,7 +4606,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         onSectionChange={setServerSettingsShownSection}
                         platform="darwin"
                         remoteDesktopSupported={false}
-                        privateNetworkWeb={props.localOnly}
+                        {...(props.localOnly === undefined ? {} : { privateNetworkWeb: props.localOnly })}
                         onCreateWebPairing={props.createLocalWebPairing}
                         onDisconnectLocalWeb={props.localOnly ? signOut : undefined}
                         server={target()}
@@ -4626,9 +4626,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         onDownloadDesktopApp={
                           props.localOnly ? undefined : () => void window.open("/download", "_blank", "noopener")
                         }
-                        onContactUs={
-                          props.localOnly ? undefined : () => window.location.assign(HOSTED_SERVER_CONTACT_URL)
-                        }
+                        {...(props.localOnly
+                          ? {}
+                          : { onContactUs: () => window.location.assign(HOSTED_SERVER_CONTACT_URL) })}
                         onUpdateMember={serverSettings.updateMember}
                         onRemoveMember={serverSettings.removeMember}
                         onRevokeInvite={serverSettings.revokeInvite}
@@ -4659,9 +4659,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                             : undefined
                         }
                         providers={providerSettings()}
-                        hostUpdate={
-                          props.localOnly ? undefined : { calls: hostUpdateCalls, earlyAccess: hostUpdateEarlyAccess() }
-                        }
+                        {...(props.localOnly
+                          ? {}
+                          : { hostUpdate: { calls: hostUpdateCalls, earlyAccess: hostUpdateEarlyAccess() } })}
                         hostTimezone={{ calls: hostTimezoneCalls }}
                         hostVoiceModel={{
                           calls: hostVoiceModelCalls,

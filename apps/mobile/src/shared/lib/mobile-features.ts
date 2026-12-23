@@ -15,7 +15,7 @@ export function useMobileFeature(_apiUrl: string, _feature: keyof MobileFeatureF
   return false;
 }
 
-export function useCheckedMobileFeature(_apiUrl: string, _feature: keyof MobileFeatureFlags): boolean | null {
+export function useCheckedMobileFeature(_apiUrl: string, _feature: keyof MobileFeatureFlags): null {
   return null;
 }
 
@@ -25,10 +25,10 @@ export function useRefreshedMobileFeature(apiUrl: string, feature: keyof MobileF
   return useMobileFeature(apiUrl, feature);
 }
 
-export function useLatestAppVersion(_apiUrl: string): string | null {
+export function useLatestAppVersion(_apiUrl: string): null {
   return null;
 }
 
-export function useMinimumAppVersion(_apiUrl: string): string | null {
+export function useMinimumAppVersion(_apiUrl: string): null {
   return null;
 }

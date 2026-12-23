@@ -7,6 +7,10 @@ the same lines of `CHANGELOG.md`. Name the file after the branch, with `-` for `
 Use the groups and item rules of [the release notes](../docs/RELEASING.md#release-notes). A file can
 have more than one group:
 
+For BO&CO desktop changes, add a Vietnamese copy in `vi/<branch>.md`. Keep the same groups and item
+order. The version bump on `dev` moves the English items into `CHANGELOG.md` and puts both languages
+in the matching What's New release. Remove both branch files after that release is assembled.
+
 ```md
 ### Fixed
 
