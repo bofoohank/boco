@@ -92,6 +92,14 @@ const change = await call("add number with change", {
   number: "412",
   caption: "vs last week",
   change: { text: "18%", direction: "up", tone: "good" },
+  refresh: {
+    command: shellJson({
+      number: "412",
+      caption: "vs last week",
+      change: { text: "18%", direction: "up", tone: "good" },
+    }),
+    everySeconds: 3600,
+  },
 });
 assert.equal(change.success, true);
 assert.deepEqual(card(change.result.cardId).body, {
@@ -109,6 +117,15 @@ const trend = await call("add number with trend", {
   caption: "Last 8 days",
   change: { text: "4 fewer", direction: "down", tone: "bad" },
   trend: [18, 22, 31, 29, 35, 33, 31, 27],
+  refresh: {
+    command: shellJson({
+      number: "27",
+      caption: "Last 8 days",
+      change: { text: "4 fewer", direction: "down", tone: "bad" },
+      trend: [18, 22, 31, 29, 35, 33, 31, 27],
+    }),
+    everySeconds: 3600,
+  },
 });
 assert.equal(trend.success, true);
 assert.deepEqual([card(trend.result.cardId).cols, card(trend.result.cardId).rows], [2, 1]);
@@ -119,6 +136,10 @@ const bar = await call("add number with bar", {
   number: "$84.20",
   caption: "Of a $120 budget",
   progress: { value: 84.2, max: 120 },
+  refresh: {
+    command: shellJson({ number: "$84.20", caption: "Of a $120 budget", progress: { value: 84.2, max: 120 } }),
+    everySeconds: 3600,
+  },
 });
 assert.equal(bar.success, true);
 const barBody = card(bar.result.cardId).body;
@@ -135,6 +156,10 @@ const ring = await call("add number with ring", {
   number: "68%",
   caption: "34 of 50",
   progress: { value: 34, max: 50, shape: "ring" },
+  refresh: {
+    command: shellJson({ number: "68%", caption: "34 of 50", progress: { value: 34, max: 50, shape: "ring" } }),
+    everySeconds: 3600,
+  },
 });
 assert.equal(ring.success, true);
 
@@ -147,6 +172,17 @@ const numbers = await call("add numbers row", {
     { value: "6", label: "Deals" },
     { value: "$18.4k", label: "Won" },
   ],
+  refresh: {
+    command: shellJson({
+      numbers: [
+        { value: "42", label: "Leads" },
+        { value: "17", label: "Calls" },
+        { value: "6", label: "Deals" },
+        { value: "$18.4k", label: "Won" },
+      ],
+    }),
+    everySeconds: 3600,
+  },
 });
 assert.equal(numbers.success, true);
 assert.equal(card(numbers.result.cardId).body.kind, "numbers");
