@@ -6,6 +6,9 @@ Use ASD-STE100 Simplified Technical English for all text you write: questions, u
 explanations, final answers, commit messages, PR descriptions, and review comments. Be as concise as
 possible. Keep quotations, code, commands, paths, identifiers, and required technical terms unchanged.
 
+For each new BO&CO commit, use `bofoohank <bofoohank@gmail.com>` as the sole author and committer.
+Do not add a `Co-authored-by` trailer. Preserve the authors of inherited OpenBot commits.
+
 When a step doesn't need the developer's input, keep going. Put status notes in the same message as
 your next action. Stop and ask only when you can't continue without the developer, before the Git
 delivery actions named below, or before anything destructive: deleting data, force-pushing, or
@@ -457,9 +460,11 @@ has the `no-changelog` label. A version bump with no notes fails.
 
 For BO&CO desktop notes, also write `changelog.d/vi/<branch>.md` with the same groups and items in
 Vietnamese. Keep the child branch at the current `package.json` version. After the chosen branches
-merge into `dev`, bump the version once on `dev`, assemble its English `CHANGELOG.md` section, and
-add the same version, groups, and item order to the English and Vietnamese What's New JSON files.
-Merge that verified version into `main`. See [README.md](README.md#boco-version-notes).
+merge into `dev`, bump the version once on `dev`. Put the Vietnamese and English notes in separate
+`## Tiếng Việt` and `## English` sections of `CHANGELOG.md`. Keep their versions and item order equal. Run
+`bun scripts/boco-whats-new-from-changelog.ts` to generate the English and Vietnamese What's New
+files from that changelog, then run it with `--check`. Merge that verified version into `main`.
+See [README.md](README.md#boco-version-notes).
 
 Before a version bump or tag, use
 [release-upgrade-safety](.agents/skills/release-upgrade-safety/SKILL.md) to audit upgrade and data-loss
