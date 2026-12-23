@@ -486,6 +486,7 @@ function ThreadRow(props: { view: EmailViewState; item: EmailListItem }) {
   const time = useEmailTime();
   const [menuOpen, setMenuOpen] = createSignal(false);
   const view = props.view;
+  const person = () => props.item.sentRecipient ?? props.item.from;
   const tagHue = () => view.tagsOf(props.item)[0]?.hue;
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
   const stopHover = () => clearTimeout(hoverTimer);
@@ -520,7 +521,7 @@ function ThreadRow(props: { view: EmailViewState; item: EmailListItem }) {
           onDragEnd={() => view.endDrag()}
         >
           <span class="email-row-avatar">
-            <SenderMark person={props.item.from} />
+            <SenderMark person={person()} />
             <Show when={props.item.count > 1}>
               <span class="email-row-count" aria-hidden="true">
                 {props.item.count}
@@ -529,7 +530,7 @@ function ThreadRow(props: { view: EmailViewState; item: EmailListItem }) {
           </span>
           <span class="email-row-main">
             <span class="email-row-top">
-              <span class="email-row-from">{senderName(props.item.from)}</span>
+              <span class="email-row-from">{senderName(person())}</span>
               <Show when={props.item.count > 1}>
                 <span class="sr-only">{t("email.row.count", { count: props.item.count })}</span>
               </Show>

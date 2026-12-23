@@ -2383,4 +2383,9 @@ export const messages = {
     "Server này không thể hiển thị sử dụng ứng dụng Google. Cập nhật BO&CO trên server.",
   "mobile.server.mcp.fromLink":
     "Các giá trị này đến từ liên kết bên ngoài. Hãy kiểm tra tên và địa chỉ trước khi thêm máy chủ.",
+  "mobile.server.settings.experimentalSection": "Thử nghiệm",
+  "mobile.server.route.experimental": "Thử nghiệm",
+  "mobile.server.experimental.empty": "Máy chủ này chưa có tính năng thử nghiệm cho điện thoại.",
+  "mobile.server.experimental.footer": "Các tính năng này chưa hoàn thiện và có thể thay đổi hoặc bị gỡ bỏ.",
+  "mobile.server.experimental.email": "Email",
 } as const satisfies PartialTranslation<typeof source>;

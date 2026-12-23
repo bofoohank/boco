@@ -74,7 +74,13 @@ export const CHANNEL_TOOL_DEFINITIONS: readonly { name: string; description: str
   {
     name: "channel_remember",
     description: `Save one durable fact for every channel member to keep, up to ${INPUT_LIMITS.agentMemoryText} characters. Save the same text again to correct it. This writes immediately.`,
-    shape: { text: z.string().min(1).max(INPUT_LIMITS.agentMemoryText) },
+    shape: {
+      text: z.string().min(1).max(INPUT_LIMITS.agentMemoryText),
+      forgetMemoryIds: z
+        .array(z.string().min(1).max(INPUT_LIMITS.identifier))
+        .max(INPUT_LIMITS.channelMemories)
+        .optional(),
+    },
   },
   {
     name: "channel_forget_memory",

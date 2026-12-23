@@ -2316,4 +2316,9 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.googleApps.unsupported": "This server cannot show the Google apps usage. Update BO&CO on the server.",
   "mobile.server.mcp.fromLink":
     "These values come from an external link. Check the name and the address before you add the server.",
+  "mobile.server.settings.experimentalSection": "Experimental",
+  "mobile.server.route.experimental": "Experimental",
+  "mobile.server.experimental.empty": "This server has no experimental features for the phone.",
+  "mobile.server.experimental.footer": "These features are not complete. They can change or go away.",
+  "mobile.server.experimental.email": "Email",
 });

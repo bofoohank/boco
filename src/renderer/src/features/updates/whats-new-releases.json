@@ -39,6 +39,7 @@
       {
         "type": "changed",
         "items": [
+          "Update Electron to 45.8.1 and Vite to 8.3.8, matching the runtime and build fixes included in OpenBot 0.93.0.",
           "Show routine runs as compact cards. Open a group to see its newest five runs, then show earlier runs in batches.",
           "Put Use as backdrop in a chat page's More actions menu to prevent an accidental change."
         ]
@@ -46,6 +47,7 @@
       {
         "type": "fixed",
         "items": [
+          "Read the bilingual BO&CO release notes on the public changelog page, so it lists each version and its changes.",
           "Stop ends a Claude task even when Claude has already closed its chat. Before, the task and its queued messages could stay open until BO&CO restarted.",
           "Close replies left in progress after their turn ends, including after a restart.",
           "Jump to unread opens the NEW line above progress updates in a long chat or channel. Before, it could show only the end of the reply or stay at the old position.",

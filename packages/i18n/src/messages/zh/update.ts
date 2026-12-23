@@ -54,6 +54,8 @@ export const messages = {
   "update.idleRestart.failedTitle": "BO&CO 没有重启",
   "update.whatsNew.title": "BO&CO 新变化",
   "update.whatsNew.description": "此版本 BO&CO 的新功能和更改。",
+  "update.changelog.language": "语言",
+  "update.changelog.releases": "版本",
   "update.whatsNew.version": "{version} 版",
   "update.whatsNew.updatedFrom": "已从 {from} 升级到 {to}",
   "update.whatsNew.group.added": "新功能",

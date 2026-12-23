@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const CHANGELOG = "CHANGELOG.md";
 const ENGLISH = "src/renderer/src/features/updates/whats-new-releases.json";
@@ -71,9 +71,12 @@ if (
 const files = [
   { path: ENGLISH, releases: notes.en },
   { path: VIETNAMESE, releases: notes.vi },
+  { path: "src/main/boco-changelog-en.json", releases: notes.en },
+  { path: "src/main/boco-changelog-vi.json", releases: notes.vi },
 ];
 const stale = files.filter(
-  ({ path, releases }) => JSON.stringify(JSON.parse(readFileSync(path, "utf8"))) !== JSON.stringify(releases),
+  ({ path, releases }) =>
+    !existsSync(path) || JSON.stringify(JSON.parse(readFileSync(path, "utf8"))) !== JSON.stringify(releases),
 );
 if (process.argv.includes("--check")) {
   if (stale.length > 0)

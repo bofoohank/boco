@@ -363,6 +363,8 @@ export const messages = {
     "MCP 服务器拒绝了此请求，但登录状态仍有效。可能是账户无法使用此工具，或登录未授予所有必要权限。用户可在服务中检查账户的计划和权限，或在 BO&CO 中重新登录并允许其请求的所有权限。",
   "error.backend.mcpOAuthScopeNeeded":
     "MCP 服务器需要的权限超出当前登录所授予的权限。登录状态保留用于其他工具。用户必须在 BO&CO 中重新登录并允许其请求的所有权限。",
+  "error.backend.mcpOAuthScopeUnavailable":
+    "MCP 服务器需要的权限超出 BO&CO Google 登录所能授予的范围。其他工具的登录状态会保留，重新登录也无法授予此权限。用户可在应用本身完成操作，或在 BO&CO 中为此服务器保存自己的登录应用。",
   "error.backend.mcpApprovalDeclined":
     "Tác nhân không đồng ý với hành động này trong BO&CO, vì vậy ứng dụng không thực hiện. Đừng thử lại trừ khi người dùng yêu cầu.",
   "error.backend.mcpApprovalClosed":

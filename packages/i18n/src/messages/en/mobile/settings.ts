@@ -153,6 +153,9 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.appearance.fullVisuals": "Show full visual previews",
   "mobile.settings.appearance.fullVisualsFooter":
     "A visual from an agent shows at its full height in the chat. When this is off, a tall visual is cut, and you tap it to see all of it.",
+  "mobile.settings.gestures.title": "Gestures",
+  "mobile.settings.gestures.drawerSwipe": "Swipe back to open sidebar",
+  "mobile.settings.gestures.drawerSwipeFooter": "When this is off, swiping back from a main tab returns you to Agents.",
   "mobile.settings.animations.title": "Animations",
   "mobile.settings.animations.fullMotion": "Full motion",
   "mobile.settings.animations.reduced": "Reduced",
@@ -660,6 +663,28 @@ export const messages = defineMessages("mobile.settings", {
     "Touch and hold the BO&CO icon to see these actions. You can turn on up to {count}.",
   "mobile.settings.quickActions.latestChat": "Latest chat",
   "mobile.settings.quickActions.secondChat": "Second latest chat",
+  "mobile.settings.assistant.title": "Digital assistant",
+  "mobile.settings.assistant.set": "Set as default assistant",
+  "mobile.settings.assistant.selected": "BO&CO is your default assistant.",
+  "mobile.settings.assistant.choose": "In Default apps, select Digital assistant app, then BO&CO.",
+  "mobile.settings.assistant.voice": "Start voice automatically",
+  "mobile.settings.assistant.panel": "Show over other apps",
+  "mobile.settings.assistant.screen": "Offer a screenshot",
+  "mobile.settings.assistant.screenDetail":
+    "If enabled, Android can give BO&CO a screenshot and app data each time you open the panel. BO&CO ignores the app data. Only screenshots you attach and send go to the agent.",
+  "mobile.settings.assistant.direct": "The assistant button or gesture opens the chat in BO&CO.",
+  "mobile.settings.assistant.attach": "Attach screenshot",
+  "mobile.settings.assistant.askScreen": "Ask about this screen",
+  "mobile.settings.assistant.screenshot": "Screenshot",
+  "mobile.settings.assistant.ready": "Ready to send",
+  "mobile.settings.assistant.followUp": "Ask a follow-up",
+  "mobile.settings.assistant.screenUnavailable":
+    "No screenshot is available. Check screen access in Android assistant settings. Some apps block screenshots.",
+  "mobile.settings.assistant.detail":
+    "Turn this on to start the microphone when you use the assistant button or gesture.",
+  "mobile.settings.assistant.chatOnly":
+    "Android opens the chat only. To enable voice, select another assistant, then select BO&CO again.",
+  "mobile.settings.shortcuts.setup": "Siri and the Action Button",
   "mobile.settings.shortcuts.title": "Shortcuts",
   "mobile.settings.shortcuts.agent": "Agent",
   "mobile.settings.shortcuts.none": "None",

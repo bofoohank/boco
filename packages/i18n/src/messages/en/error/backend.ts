@@ -410,6 +410,8 @@ export const messages = defineMessages("error.backend", {
     "The MCP server refused this request, but the sign-in to it is still active. Possibly the account cannot use this tool, or the sign-in did not give all the necessary access. The user can examine the plan and the access of the account at the service, or sign in to the server again in BO&CO and allow all the access that it asks for.",
   "error.backend.mcpOAuthScopeNeeded":
     "The MCP server needs more access for this request than the sign-in gives. The sign-in is kept for the other tools. The user must sign in to the server again in BO&CO and allow the access that it asks for.",
+  "error.backend.mcpOAuthScopeUnavailable":
+    "The MCP server needs more access for this request than the BO&CO Google sign-in can give. The sign-in is kept for the other tools, and a new sign-in cannot give this access. The user can do this action in the app itself, for example on its web page, or save their own sign-in app for this server in BO&CO.",
   "error.backend.mcpApprovalDeclined":
     "The user did not approve this action in BO&CO, so the app did not do it. Do not try it again unless the user asks for it.",
   "error.backend.mcpApprovalClosed":

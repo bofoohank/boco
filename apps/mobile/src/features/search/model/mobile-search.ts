@@ -27,6 +27,7 @@ export type MobileSearchSettingId =
   | "sessions"
   | "appearance"
   | "animations"
+  | "gestures"
   | "language"
   | "haptics"
   | "notifications"

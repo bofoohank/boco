@@ -428,6 +428,8 @@ export const messages = {
     "Máy chủ MCP từ chối yêu cầu này, nhưng đăng nhập vào nó vẫn hoạt động. Có thể tài khoản không thể sử dụng công cụ này, hoặc đăng nhập không cung cấp đủ quyền truy cập cần thiết. Người dùng có thể kiểm tra kế hoạch và quyền truy cập của tài khoản tại dịch vụ, hoặc đăng nhập lại máy chủ trong BO&CO và cho phép tất cả quyền truy cập mà nó yêu cầu.",
   "error.backend.mcpOAuthScopeNeeded":
     "MCP server cần quyền truy cập nhiều hơn cho yêu cầu này so với quyền đăng nhập hiện có. Quyền đăng nhập này được giữ lại cho các công cụ khác. Người dùng phải đăng nhập lại vào máy chủ trong BO&CO và cho phép quyền truy cập mà nó yêu cầu.",
+  "error.backend.mcpOAuthScopeUnavailable":
+    "Máy chủ MCP cần quyền truy cập mà tính năng đăng nhập Google của BO&CO không thể cấp. BO&CO giữ phiên đăng nhập cho các công cụ khác. Đăng nhập lại cũng không thể cấp quyền này. Người dùng có thể tự thực hiện thao tác trong ứng dụng hoặc lưu ứng dụng đăng nhập riêng cho máy chủ này trong BO&CO.",
   "error.backend.mcpApprovalDeclined":
     "Người dùng không đồng ý với hành động này trong BO&CO, vì vậy ứng dụng không thực hiện hành động đó. Đừng thử lại trừ khi người dùng yêu cầu.",
   "error.backend.mcpApprovalClosed":

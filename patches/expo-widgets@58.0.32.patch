@@ -1,3 +1,16 @@
+diff --git a/scripts/build-layout-registry.mjs b/scripts/build-layout-registry.mjs
+index d5fc1c8c396d652be23256129978cbd9cb7355a5..e118edf2f0f4c2443de08a1a351bf5f022a5ab32 100644
+--- a/scripts/build-layout-registry.mjs
++++ b/scripts/build-layout-registry.mjs
+@@ -19,7 +19,7 @@ const registryEntryPath = path.join(__dirname, '../bundle/layout-registry-entry.
+ const registryMetroConfigPath = path.join(__dirname, '../layout-registry.metro.config.js');
+ 
+ async function main() {
+-  const projectRoot = path.resolve(possibleProjectRoot);
++  const projectRoot = fs.realpathSync(path.resolve(possibleProjectRoot));
+   const outputPath = path.resolve(projectRoot, registryOutput ?? defaultOutputPath);
+   const defaultConfigPath =
+     platform === 'android'
 diff --git a/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt b/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
 index 3df9e4a4d92155a00d3f5652d17d20be10bef1c1..9869f006c1a8d0bd3aaccd4264349c2a5de23768 100644
 --- a/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt

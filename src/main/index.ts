@@ -162,6 +162,7 @@ import {
   setAboveAppsXWayland,
   takeXWaylandRestartMarker,
 } from "./linux-wayland-output";
+import { localChangelogPage } from "./local-changelog-page";
 import { openLocalServerControl, takeLocalServerChildEnvironment } from "./local-server-child";
 import { hideMacDockWithoutWindow, setDockIcon } from "./mac-dock";
 import { MacHapticFeedback } from "./mac-haptic-feedback";
@@ -1811,6 +1812,7 @@ if (!hasSingleInstanceLock) {
         },
       });
       performance.mark("openbot:services-built");
+      teardown.push(0, "local changelog page", () => localChangelogPage.close());
       placeWindowButtons(BrowserWindow.getAllWindows());
       if (app.isPackaged && !serverMode && !hostedServer && !localServerChild) {
         teardown.push(0, "app archive watch", watchAppArchive(process.resourcesPath, built.language.translate));

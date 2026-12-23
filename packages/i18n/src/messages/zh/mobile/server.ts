@@ -2190,4 +2190,9 @@ export const messages = {
   "mobile.server.providers.updateAllFailedTitle": "部分更新未能开始",
   "mobile.server.googleApps.unsupported": "此服务器无法显示 Google 应用用量。请更新服务器上的 BO&CO。",
   "mobile.server.mcp.fromLink": "这些值来自外部链接。添加服务器前，请检查名称和地址。",
+  "mobile.server.settings.experimentalSection": "实验功能",
+  "mobile.server.route.experimental": "实验功能",
+  "mobile.server.experimental.empty": "此服务器没有可供手机使用的实验功能。",
+  "mobile.server.experimental.footer": "这些功能尚未完成，可能会更改或移除。",
+  "mobile.server.experimental.email": "电子邮件",
 } as const satisfies PartialTranslation<typeof source>;

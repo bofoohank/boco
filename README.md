@@ -983,10 +983,14 @@ After the selected branches merge into `dev`, choose the next version once. On `
 `package.json` and the source version at the start of this README. Put the Vietnamese notes under
 `## Tiếng Việt` and the English notes under `## English` in `CHANGELOG.md`. Each section has the
 same versions, groups, and item order. Run `bun scripts/boco-whats-new-from-changelog.ts` to copy
-both languages into the versioned What's New files. The app reads these generated files; it does not
+both languages into the bundled What's New and local changelog page files. The app reads these generated files; it does not
 translate the notes again. Run the command with `--check` before merging `dev` into `main`.
 Add `whats-new/zh.json` when a Chinese translation is ready; the dialog uses English until then.
 Mobile releases have their own version and notes.
+
+The Full changelog button in What's New and the Help menu open a local website. BO&CO starts its
+read-only page on `127.0.0.1` when needed. It shows each BO&CO version in Vietnamese or English
+and does not need an internet connection.
 
 BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches
 selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` and completed `0.94.0` upstream work belong to the

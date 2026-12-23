@@ -157,6 +157,8 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
   readonly #openTurns = new Set<string>();
   readonly #liveTurns = new Set<string>();
   readonly #unsandboxedTurns = new Set<string>();
+  readonly #linuxSandboxTurns = new Set<string>();
+  readonly #linuxSandboxCommands = new Map<string, { threadId: string; items: Set<string> }>();
   readonly #stopWatches = new Map<string, { timer: ReturnType<typeof setTimeout>; requests: RequestId[] }>();
   readonly #abandonedTurns = new Map<string, { threadId: string; at: number }>();
   readonly #subagentParents = new Map<string, string>();
@@ -702,13 +704,18 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
         isString(params.cwd) &&
         isRecord(params.sandboxPolicy) &&
         params.sandboxPolicy.type === "workspaceWrite"
-      )
+      ) {
+        this.#linuxSandboxTurns.add(turnKey);
         this.#checkLinuxSandbox(params.threadId, turn.id, params.cwd);
+      }
     } else if (method === "thread/resume") this.#turnContext.set(params.threadId, params, true);
     else if (method === "thread/archive" || method === "thread/delete") {
       this.#turnContext.forget(params.threadId);
       this.#persistentThreads.delete(params.threadId);
       this.#turnModels.delete(params.threadId);
+      for (const [key, running] of this.#linuxSandboxCommands) {
+        if (running.threadId === params.threadId) this.#linuxSandboxCommands.delete(key);
+      }
     } else if (method === "thread/revert") this.#turnContext.resend(params.threadId);
   }
 
@@ -837,6 +844,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
         });
       } else {
         const turnKey = notificationTurnKey(message.params);
+        this.#trackLinuxSandboxCommand(message.method, message.params, turnKey);
         if (turnKey !== null && this.#abandonedTurns.has(turnKey)) {
           if (message.method === "turn/completed") this.#abandonedTurns.delete(turnKey);
           return;
@@ -897,9 +905,36 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
   #endStopWatch(key: string): void {
     this.#liveTurns.delete(key);
     this.#unsandboxedTurns.delete(key);
+    this.#linuxSandboxTurns.delete(key);
     const watch = this.#stopWatches.get(key);
     if (watch) clearTimeout(watch.timer);
     this.#stopWatches.delete(key);
+  }
+
+  #trackLinuxSandboxCommand(method: string, params: unknown, turnKey: string | null): void {
+    if (turnKey === null || !isRecord(params) || !isString(params.threadId)) return;
+    if ((method !== "item/started" && method !== "item/completed") || !isRecord(params.item)) return;
+    const item = params.item;
+    if (item.type !== "commandExecution" || !isString(item.id)) return;
+    const running = this.#linuxSandboxCommands.get(turnKey);
+    if (method === "item/completed") {
+      running?.items.delete(item.id);
+      if (running?.items.size === 0) this.#linuxSandboxCommands.delete(turnKey);
+    } else if (running) running.items.add(item.id);
+    else if (this.#linuxSandboxTurns.has(turnKey))
+      this.#linuxSandboxCommands.set(turnKey, { threadId: params.threadId, items: new Set([item.id]) });
+  }
+
+  runsBackgroundWork(): boolean {
+    return this.#linuxSandboxCommands.size > 0;
+  }
+
+  canReleaseProcess(): boolean {
+    return !this.runsBackgroundWork();
+  }
+
+  backgroundWorkThreads(): string[] {
+    return [...new Set(Array.from(this.#linuxSandboxCommands.values(), (running) => running.threadId))];
   }
 
   #abandonStoppedTurn(
@@ -919,6 +954,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
       params: { threadId, turn: { id: turnId, status } },
     });
     this.#abandonedTurns.set(key, { threadId, at: Date.now() });
+    this.#linuxSandboxCommands.delete(key);
     this.#turnContext.resend(threadId);
     for (const id of requests) {
       const pending = this.#pending.get(id);
@@ -1095,6 +1131,8 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     this.#stopWatches.clear();
     this.#liveTurns.clear();
     this.#unsandboxedTurns.clear();
+    this.#linuxSandboxTurns.clear();
+    this.#linuxSandboxCommands.clear();
     this.#abandonedTurns.clear();
     this.#subagentParents.clear();
     this.#stoppedParents.clear();

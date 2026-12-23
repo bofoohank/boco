@@ -45,11 +45,13 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 
 #### Cải tiến
 
+- Cập nhật Electron lên 45.8.1 và Vite lên 8.3.8, đồng bộ bản sửa môi trường chạy và công cụ build của OpenBot 0.93.0.
 - Hiện các lần chạy lịch dưới dạng thẻ gọn. Mở một nhóm để xem năm lần chạy mới nhất, rồi tải các lần cũ hơn theo đợt.
 - Chuyển Dùng làm phông nền vào menu Tác vụ khác của trang chat để tránh thay đổi ngoài ý muốn.
 
 #### Sửa lỗi
 
+- Đọc ghi chú BO&CO song ngữ trên trang changelog công khai để hiện từng phiên bản và các thay đổi.
 - Dừng tác vụ Claude ngay cả khi Claude đã đóng chat. Trước đây, tác vụ và tin nhắn đang chờ có thể còn mở đến khi BO&CO khởi động lại.
 - Đóng phản hồi còn đang chạy sau khi lượt kết thúc, kể cả sau khi khởi động lại.
 - Đi tới tin chưa đọc mở tại dòng MỚI phía trên phần tiến độ trong chat hoặc kênh dài. Trước đây, thao tác có thể chỉ hiện cuối phản hồi hoặc ở vị trí cũ.
@@ -192,11 +194,13 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 
 #### Changed
 
+- Update Electron to 45.8.1 and Vite to 8.3.8, matching the runtime and build fixes included in OpenBot 0.93.0.
 - Show routine runs as compact cards. Open a group to see its newest five runs, then show earlier runs in batches.
 - Put Use as backdrop in a chat page's More actions menu to prevent an accidental change.
 
 #### Fixed
 
+- Read the bilingual BO&CO release notes on the public changelog page, so it lists each version and its changes.
 - Stop ends a Claude task even when Claude has already closed its chat. Before, the task and its queued messages could stay open until BO&CO restarted.
 - Close replies left in progress after their turn ends, including after a restart.
 - Jump to unread opens the NEW line above progress updates in a long chat or channel. Before, it could show only the end of the reply or stay at the old position.

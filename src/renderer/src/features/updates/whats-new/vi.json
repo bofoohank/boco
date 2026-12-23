@@ -39,6 +39,7 @@
       {
         "type": "changed",
         "items": [
+          "Cập nhật Electron lên 45.8.1 và Vite lên 8.3.8, đồng bộ bản sửa môi trường chạy và công cụ build của OpenBot 0.93.0.",
           "Hiện các lần chạy lịch dưới dạng thẻ gọn. Mở một nhóm để xem năm lần chạy mới nhất, rồi tải các lần cũ hơn theo đợt.",
           "Chuyển Dùng làm phông nền vào menu Tác vụ khác của trang chat để tránh thay đổi ngoài ý muốn."
         ]
@@ -46,6 +47,7 @@
       {
         "type": "fixed",
         "items": [
+          "Đọc ghi chú BO&CO song ngữ trên trang changelog công khai để hiện từng phiên bản và các thay đổi.",
           "Dừng tác vụ Claude ngay cả khi Claude đã đóng chat. Trước đây, tác vụ và tin nhắn đang chờ có thể còn mở đến khi BO&CO khởi động lại.",
           "Đóng phản hồi còn đang chạy sau khi lượt kết thúc, kể cả sau khi khởi động lại.",
           "Đi tới tin chưa đọc mở tại dòng MỚI phía trên phần tiến độ trong chat hoặc kênh dài. Trước đây, thao tác có thể chỉ hiện cuối phản hồi hoặc ở vị trí cũ.",
