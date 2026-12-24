@@ -10,7 +10,7 @@ try {
   const vietnameseBody = await vietnamese.text();
   assert.equal(vietnamese.status, 200);
   assert.match(vietnameseBody, /lang="vi"/u);
-  assert.match(vietnameseBody, /Phiên bản 0\.3\.0/u);
+  assert.match(vietnameseBody, /Phiên bản 0\.3\.1/u);
   assert.match(vietnameseBody, /version=0\.2\.0/u);
   assert.match(vietnameseBody, /version=0\.1\.0/u);
 
@@ -32,7 +32,7 @@ try {
     englishStatus: english.status,
     blockedHostStatus: blockedHost.status,
     blockedMethodStatus: blockedMethod.status,
-    versions: ["0.3.0", "0.2.0", "0.1.0"],
+    versions: ["0.3.1", "0.3.0", "0.2.0", "0.1.0"],
   };
   mkdirSync(".boco-build/boco-changelog-local", { recursive: true });
   writeFileSync(".boco-build/boco-changelog-local/report.json", `${JSON.stringify(report, null, 2)}\n`);

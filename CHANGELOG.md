@@ -11,6 +11,12 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 
 ### [Unreleased]
 
+### [0.3.1] - 2026-12-24
+
+#### Sửa lỗi
+
+- Cập nhật các thư viện phân tích HTML, lưu bộ nhớ đệm HTTP và biểu đồ để dùng các bản vá bảo mật đã có.
+
 ### [0.3.0] - 2026-12-23
 
 #### Mới
@@ -177,6 +183,12 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 [the upstream changelog archive](docs/upstream-openbot-changelog.md).
 
 ### [Unreleased]
+
+### [0.3.1] - 2026-12-24
+
+#### Fixed
+
+- Update HTML parsing, HTTP caching, and diagram dependencies to include available security fixes.
 
 ### [0.3.0] - 2026-12-23
 

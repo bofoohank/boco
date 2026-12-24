@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.3.1",
+    "date": "2026-12-24",
+    "notices": [],
+    "groups": [
+      {
+        "type": "fixed",
+        "items": [
+          "Cập nhật các thư viện phân tích HTML, lưu bộ nhớ đệm HTTP và biểu đồ để dùng các bản vá bảo mật đã có."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-23",
     "notices": [],

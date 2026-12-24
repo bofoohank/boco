@@ -1,6 +1,6 @@
 # BO&CO
 
-**Phiên bản mã nguồn / Source version: 0.3.0** · [Ghi chú phát hành / Changelog](CHANGELOG.md)
+**Phiên bản mã nguồn / Source version: 0.3.1** · [Ghi chú phát hành / Changelog](CHANGELOG.md)
 
 ## Tiếng Việt
 
