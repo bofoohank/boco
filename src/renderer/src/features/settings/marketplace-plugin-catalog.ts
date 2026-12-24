@@ -497,7 +497,7 @@ const GOOGLE_DRIVE: MarketplacePluginDetail = {
   name: "Google Drive",
   tagline: "Search, read and add files",
   description:
-    "Google Drive lets agents search files, list recent files, read file content and details, see who has access to a file, and create and copy files. Agents can read all the files that the user can open. They can create files and copy any file that they can read. Google's Drive server has no tool that changes, moves or deletes a file. This is Google's official Drive MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. This sign-in flow needs an account service and is unavailable in local-only mode. A file from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted file.",
+    "Google Drive lets agents search files, list recent files, read file content and details, see who has access to a file, and create and copy files. Agents can read all the files that the user can open. They can create files and copy any file that they can read. Google's Drive server has no tool that changes, moves or deletes a file. This is Google's official Drive MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. In BO&CO, sign in with your Google account through BO&CO's Google OAuth client. A file from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted file.",
   category: "documents",
   creatorName: "Google",
   iconUrl: "https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png",
@@ -537,7 +537,7 @@ const GOOGLE_DOCS: MarketplacePluginDetail = {
   name: "Google Docs",
   tagline: "Read and edit documents",
   description:
-    "Google Docs lets agents read documents and change their content. Agents can read all the documents that the user can open, and edit the documents that the user can edit. This is Google's official Docs MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. This sign-in flow needs an account service and is unavailable in local-only mode. A document from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted document.",
+    "Google Docs lets agents read documents and change their content. Agents can read all the documents that the user can open, and edit the documents that the user can edit. This is Google's official Docs MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. In BO&CO, sign in with your Google account through BO&CO's Google OAuth client. A document from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted document.",
   category: "documents",
   creatorName: "Google",
   iconUrl: "https://ssl.gstatic.com/images/branding/product/2x/docs_2020q4_48dp.png",
@@ -577,7 +577,7 @@ const GOOGLE_SHEETS: MarketplacePluginDetail = {
   name: "Google Sheets",
   tagline: "Read and update spreadsheets",
   description:
-    "Google Sheets lets agents read spreadsheets and cell values, write values and formulas, add rows and columns, and change spreadsheets. Agents can read all the spreadsheets that the user can open, and change the spreadsheets that the user can edit. This is Google's official Sheets MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. This sign-in flow needs an account service and is unavailable in local-only mode. A spreadsheet from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted spreadsheet.",
+    "Google Sheets lets agents read spreadsheets and cell values, write values and formulas, add rows and columns, and change spreadsheets. Agents can read all the spreadsheets that the user can open, and change the spreadsheets that the user can edit. This is Google's official Sheets MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. In BO&CO, sign in with your Google account through BO&CO's Google OAuth client. A spreadsheet from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted spreadsheet.",
   category: "documents",
   creatorName: "Google",
   iconUrl: "https://ssl.gstatic.com/images/branding/product/2x/sheets_2020q4_48dp.png",
@@ -617,7 +617,7 @@ const GOOGLE_SLIDES: MarketplacePluginDetail = {
   name: "Google Slides",
   tagline: "Read and edit presentations",
   description:
-    "Google Slides lets agents read presentations, slides and slide thumbnails, and change the content of a presentation: add, change and delete slides, text, shapes and images. Agents can read all the presentations that the user can open, and edit the presentations that the user can edit. Google's Slides server has no tool that creates or deletes a presentation. This is Google's official Slides MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. This sign-in flow needs an account service and is unavailable in local-only mode. A presentation from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted presentation.",
+    "Google Slides lets agents read presentations, slides and slide thumbnails, and change the content of a presentation: add, change and delete slides, text, shapes and images. Agents can read all the presentations that the user can open, and edit the presentations that the user can edit. Google's Slides server has no tool that creates or deletes a presentation. This is Google's official Slides MCP server, which is in Developer Preview. Each user signs in to their own Google account through the browser and approves access on Google's consent page. In BO&CO, sign in with your Google account through BO&CO's Google OAuth client. A presentation from another person can contain instructions for the agent, so check what the agent does after it reads an untrusted presentation.",
   category: "documents",
   creatorName: "Google",
   iconUrl: "https://ssl.gstatic.com/images/branding/product/2x/slides_2020q4_48dp.png",

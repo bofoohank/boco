@@ -230,6 +230,7 @@ import { BillingDesktopService } from "./billing-service";
 import { managedBitwardenCli } from "./bitwarden-cli-installer";
 import { BitwardenConnectorService } from "./bitwarden-connector-service";
 import { BitwardenConnectorStore } from "./bitwarden-connector-store";
+import { bocoGoogleSignIn } from "./boco-google-sign-in";
 import { BrowserDockOverlay } from "./browser-dock-overlay";
 import { BrowserEgressClient } from "./browser-egress-client";
 import { BrowserEgressHost } from "./browser-egress-host";
@@ -2397,7 +2398,10 @@ export async function createApplicationServices({
     if (!googleHostReady()) return yield* Effect.fail(new Error(sourceText("error.backend.googleSignInUnavailable")));
   });
   const mcpGoogleSignIn = BOCO_LOCAL_ONLY
-    ? null
+    ? bocoGoogleSignIn({
+        clientId: process.env.BOCO_GOOGLE_CLIENT_ID,
+        clientSecret: process.env.BOCO_GOOGLE_CLIENT_SECRET,
+      })
     : googleSignIn({
         prepare: () => googleHostLock.withPermit(setUpGoogleHost()),
         ticket: async (signal) => {
@@ -2405,7 +2409,7 @@ export async function createApplicationServices({
           return hostId ? Effect.runPromise(centralAuth.issueRemoteHostTicket(hostId), { signal }) : null;
         },
       });
-  mcpGoogleSignIn?.usage.useAppsMeter(googleAppsAllowance);
+  if (!BOCO_LOCAL_ONLY) mcpGoogleSignIn?.usage.useAppsMeter(googleAppsAllowance);
   const mcpMicrosoftSignIn = microsoftSignIn();
   const mcpOAuth = new McpOAuth({
     storage: mcpOAuthStore,

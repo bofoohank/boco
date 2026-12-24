@@ -82,13 +82,15 @@ function headerUnits(headers: Headers, name: string, minimum: number): number | 
 
 export class GoogleMcpUsage {
   readonly #now: () => Date;
+  readonly #enforceDailyLimit: boolean;
   readonly #used = new Map<string, number>();
   #day = "";
   #dailyUnits = GOOGLE_MCP_FREE_DAILY_UNITS;
   #apps: GoogleAppsMeter | null = null;
 
-  constructor(now: () => Date = () => new Date()) {
+  constructor(now: () => Date = () => new Date(), enforceDailyLimit = true) {
     this.#now = now;
+    this.#enforceDailyLimit = enforceDailyLimit;
   }
 
   useAppsMeter(apps: GoogleAppsMeter | null): void {
@@ -112,6 +114,7 @@ export class GoogleMcpUsage {
     const service = googleMcpService(url);
     if (!service) return null;
     const limitedMessage = sourceText("error.backend.googleMcpLimited", { service: service.name });
+    if (!this.#enforceDailyLimit) return { take: () => Effect.succeed(null), give: () => Effect.void, limitedMessage };
     if (!sharedSignInApp) return { take: () => Effect.succeed(null), give: () => Effect.void, limitedMessage };
     const apps = this.#apps;
     const app = service.app;
