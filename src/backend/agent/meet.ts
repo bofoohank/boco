@@ -514,8 +514,9 @@ export class AgentMeet {
     yield* current
       .retryAction(action.slice("retry ".length))
       .pipe(Effect.mapError(() => browserFailure(new Error(sourceText("status.agent.meetRetryUnavailable")))));
-    this.#remember(key, current.id);
-    return { messageId: current.id, deliveries: [] };
+    const messageId = yield* browserSync(() => this.#chat.request(input.agentId, text, sender));
+    this.#remember(key, messageId);
+    return { messageId, deliveries: [] };
   }).bind(this);
 
   readonly #finish = Effect.fn("AgentMeet.finish")(function* (
@@ -592,7 +593,7 @@ export class AgentMeet {
           .slice(0, 60)
           .replace(/\p{Cs}$/u, "")
           .trim() || "BO&CO";
-      const requestId = target ? undefined : yield* browserSync(() => this.#chat.request(agentId, text, sender));
+      const requestId = yield* browserSync(() => this.#chat.request(agentId, text, sender));
       const publish = (status: string, parent?: string) =>
         browserSync(() => this.#chat.publish(agentId, status, false, undefined, parent));
       let messageId = requestId;

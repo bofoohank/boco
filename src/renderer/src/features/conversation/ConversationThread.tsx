@@ -16,7 +16,7 @@ import { toAgentMessages } from "../../app-message-projection";
 import { threadAwaitingReplies } from "../../awaiting-replies";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useCompactMessageActions } from "../../compact-message-actions-preference";
-import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
+import { isGraphifySlash, pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { usePlatform } from "../../platform";
 import { deviceQuoteShortcut, deviceSendShortcut } from "../../send-shortcut-preference";
 import { remoteAgentError } from "../agents/agent-error-text";
@@ -103,6 +103,17 @@ export function ConversationThread() {
   const { card: nearPaymentCard } = useNearPaymentApproval(() => nearWalletApi(props.server, props.runtime));
   const readingPlaces = createMemo(() => threadReadingPlaces(props.server?.id ?? LOCAL_SERVER_ID));
   const [picker, setPicker] = createSignal<HTMLInputElement>();
+  const [graphifyRun, setGraphifyRun] = createSignal<{ taskId?: string; agentId: string; since: number } | null>(null);
+  createEffect(
+    () => ({ run: graphifyRun(), taskId: props.threads?.open?.id, agentId: props.agent?.id }),
+    ({ run, taskId, agentId }) => {
+      if (run && run.taskId === undefined && taskId && run.agentId === agentId) setGraphifyRun({ ...run, taskId });
+    },
+  );
+  const graphifySince = () => {
+    const run = graphifyRun();
+    return run && run.agentId === props.agent?.id && run.taskId === props.threads?.open?.id ? run.since : undefined;
+  };
   const failureToast = (fallback: AppTextKey) => ({
     onError: (error: unknown) => {
       actionToast.error(errorMessage(error, t(fallback)), {
@@ -318,6 +329,7 @@ export function ConversationThread() {
             messages={shownMessages()}
             skills={installedSkills()}
             pluginSlashCommands={props.server?.kind === "remote" ? [] : pluginSlashCommands()}
+            graphifySince={graphifySince()}
             skillsLoadFailed={installedSkillsLoadFailed()}
             mcpServers={mcpServers()}
             browserTabs={taggableBrowserTabs()}
@@ -346,9 +358,16 @@ export function ConversationThread() {
             focusRequest={focusRequest()}
             onSend={(text) => {
               const key = threadComposer.openDraftKey();
-              return key && threadQueue.editOf(current().threads.open?.id)
-                ? threadComposer.importsEnded(key).then(() => threadQueue.save(key))
-                : threadComposer.send(current().threads, text);
+              if (key && threadQueue.editOf(current().threads.open?.id))
+                return threadComposer.importsEnded(key).then(() => threadQueue.save(key));
+              const graphify = props.server?.kind !== "remote" && isGraphifySlash(text);
+              const run = graphify
+                ? { taskId: current().threads.open?.id, agentId: current().agent.id, since: Date.now() }
+                : null;
+              if (run) setGraphifyRun(run);
+              return threadComposer.send(current().threads, text).finally(() => {
+                if (run && graphifyRun()?.since === run.since) setGraphifyRun(null);
+              });
             }}
             onStop={() => current().threads.onStop()}
             onOpenLink={(url) => void openExternalMessageUrl(url, { fromThread: true })}

@@ -5964,6 +5964,25 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return id;
   }
 
+  #appendSlashCommand(input: SendMessageInput, sender?: ConversationMessageSender): void {
+    const id = randomUUID();
+    const message: ConversationMessage = {
+      id,
+      author: "user",
+      source: "user",
+      ...(sender ? { senderMember: structuredClone(sender) } : {}),
+      text: redactText(this.#mcp.redact(input.text)),
+      createdAt: new Date().toISOString(),
+      status: "completed",
+    };
+    if (!input.taskId) this.#appendSystemMessage(input.agentId, message, "thread.slash-command");
+    else {
+      const threadId = this.#tasks.threadId(input.taskId);
+      if (!threadId) throw new Error(sourceText("error.backend.threadArchived"));
+      this.#appendSideThreadSystemMessage(input.agentId, threadId, message, "thread.slash-command");
+    }
+  }
+
   appendCallTranscript(agentId: string, text: string) {
     return lifecycleStep("append call transcript", () => {
       this.#appendCallMessage(agentId, text, true);
@@ -8865,18 +8884,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           ),
         );
       const pluginFolder = agent.additionalFolders?.length === 1 ? agent.additionalFolders[0] : agent.workspacePath;
-      const output = yield* this.#runPluginCommand(
+      const result = yield* this.#runPluginCommand(
         plugin.command,
         plugin.args,
         pluginFolder ?? agent.workspacePath,
-      ).pipe(Effect.mapError((cause) => new AgentLifecycleFailed({ operation: "run plugin command", cause })));
+      ).pipe(
+        Effect.map((text) => ({ text, status: "completed" as const })),
+        Effect.catch(() =>
+          Effect.succeed({ text: sourceText("error.plugin.commandFailed"), status: "failed" as const }),
+        ),
+      );
+      yield* lifecycleStep("show plugin command", () => this.#appendSlashCommand(input, sender));
       const message: ConversationMessage = {
         id: `plugin-${randomUUID()}`,
         author: "assistant",
         source: "system",
-        text: output ? redactText(this.#mcp.redact(output)) : sourceText("status.agent.pluginCompleted"),
-        createdAt: new Date().toISOString(),
-        status: "completed",
+        text: result.text ? redactText(this.#mcp.redact(result.text)) : sourceText("status.agent.pluginCompleted"),
+        createdAt: new Date(Date.now() + 1).toISOString(),
+        status: result.status,
       };
       yield* lifecycleStep("show plugin result", () => {
         if (!input.taskId) this.#appendSystemMessage(input.agentId, message, "thread.plugin-command");
@@ -8906,12 +8931,13 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
               (failure) => new AgentLifecycleFailed({ operation: "load Git help agent", cause: failure.cause }),
             ),
           );
+        yield* lifecycleStep("show Git help command", () => this.#appendSlashCommand(input, sender));
         const message: ConversationMessage = {
           id: `git-help-${randomUUID()}`,
           author: "assistant",
           source: "system",
           text: sourceText("status.agent.gitSlashHelp"),
-          createdAt: new Date().toISOString(),
+          createdAt: new Date(Date.now() + 1).toISOString(),
           status: "completed",
           itemType: "git.help",
         };
