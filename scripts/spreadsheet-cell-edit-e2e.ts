@@ -1,6 +1,8 @@
+import { once } from "node:events";
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isMainThread, Worker, workerData } from "node:worker_threads";
 import type { SpreadsheetCellValue } from "@openbot/contracts/ipc";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { editSpreadsheetCell, readSpreadsheetCell } from "../src/main/spreadsheet-cell-editor";
@@ -96,6 +98,26 @@ async function main() {
       /<f>B5\*2<\/f><v>2800<\/v>/u.test(String(sheetCell(concurrent, "B6"))),
     );
 
+    const sameSize = concurrent.slice();
+    const zipLocalTimeOffset = 10;
+    sameSize[zipLocalTimeOffset] = (sameSize[zipLocalTimeOffset] ?? 0) ^ 1;
+    for (const [name, replacement, fixedMetadata] of [
+      ["same-size edit with unchanged metadata", sameSize, true],
+      ["external edit", edited, false],
+    ] as const) {
+      await writeFile(path, concurrent);
+      const conflict = new Worker(import.meta.filename, { workerData: { path, replacement, fixedMetadata } });
+      try {
+        const reply = once(conflict, "message");
+        conflict.postMessage({ id: 1, kind: "edit", path, sheet: "Budget", row: 3, column: 1, input: "500" });
+        const [response] = await reply;
+        check(checks, `refuses a save after ${name}`, response.refusal === "not-editable");
+        check(checks, `keeps the ${name}`, (await readFile(path)).equals(replacement));
+      } finally {
+        await conflict.terminate();
+      }
+    }
+
     const leftovers = (await readdir(folder)).filter((name) => name !== "budget.xlsx");
     evidence.leftovers = leftovers;
     check(checks, "leaves no temporary files", leftovers.length === 0);
@@ -128,4 +150,22 @@ async function main() {
   if (!passed) process.exitCode = 1;
 }
 
-await main();
+if (isMainThread) {
+  await main();
+} else {
+  const { mock } = await import("bun:test");
+  if (workerData.fixedMetadata) {
+    const native = { ...(await import("node:fs")) };
+    const original = native.statSync(workerData.path, { bigint: true });
+    mock.module("node:fs", () => ({ ...native, statSync: () => original }));
+  }
+  const fs = { ...(await import("node:fs/promises")) };
+  mock.module("node:fs/promises", () => ({
+    ...fs,
+    async chmod(...args: Parameters<typeof chmod>) {
+      await fs.chmod(...args);
+      await fs.writeFile(workerData.path, workerData.replacement);
+    },
+  }));
+  await import("../src/main/spreadsheet-cell-worker");
+}

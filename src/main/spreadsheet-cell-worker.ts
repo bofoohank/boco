@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { chmod, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { type BigIntStats, createReadStream, renameSync, statSync } from "node:fs";
+import { chmod, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { parentPort } from "node:worker_threads";
 import { initWasm, openWorkbook, type WorkbookHandle } from "@betteroffice/xlsx";
@@ -70,28 +71,44 @@ function storePreviewHandle(workbook: WorkbookHandle): string {
 
 async function withWorkbook<T>(path: string, sheet: string, use: (workbook: WorkbookHandle, index: number) => T) {
   if (extname(path).toLowerCase() !== ".xlsx") throw new EngineRefused("not-editable");
-  const metadata = await stat(path);
+  const metadata = await stat(path, { bigint: true });
   if (metadata.size > MAX_WORKBOOK_BYTES) throw new EngineRefused("too-large");
   await startEngine().catch(() => {
     throw new EngineRefused("not-editable");
   });
-  const bytes = new Uint8Array(await readFile(path));
+  const original = await readFile(path);
+  const bytes = new Uint8Array(original);
   const workbook = engineStep(() => openWorkbook(bytes));
   try {
     const index = workbook.sheetInfo().sheetNames.indexOf(sheet);
     if (index < 0) throw new EngineRefused("sheet-missing");
-    return { result: engineStep(() => use(workbook, index)), mode: metadata.mode };
+    return { result: engineStep(() => use(workbook, index)), metadata, original };
   } finally {
     workbook.dispose();
   }
 }
 
-async function replaceFile(path: string, bytes: Uint8Array, mode: number) {
+async function replaceFile(path: string, bytes: Uint8Array, metadata: BigIntStats, original: Buffer) {
   const temporary = join(dirname(path), `.${basename(path)}.${randomUUID()}.tmp`);
   try {
     await writeFile(temporary, bytes, { mode: 0o600, flag: "wx" });
-    await chmod(temporary, mode & 0o7777);
-    await rename(temporary, path);
+    await chmod(temporary, Number(metadata.mode) & 0o7777);
+    let offset = 0;
+    for await (const chunk of createReadStream(path)) {
+      if (!original.subarray(offset, offset + chunk.length).equals(chunk)) throw new EngineRefused("not-editable");
+      offset += chunk.length;
+    }
+    const current = statSync(path, { bigint: true });
+    if (
+      offset !== original.length ||
+      current.dev !== metadata.dev ||
+      current.ino !== metadata.ino ||
+      current.size !== metadata.size ||
+      current.mtimeNs !== metadata.mtimeNs ||
+      current.ctimeNs !== metadata.ctimeNs
+    )
+      throw new EngineRefused("not-editable");
+    renameSync(temporary, path);
   } catch (error) {
     await rm(temporary, { force: true });
     throw error;
@@ -181,11 +198,11 @@ async function run(request: SpreadsheetWorkerRequest): Promise<SpreadsheetWorker
       );
       return { id: request.id, value: { input: result.input, formula: result.isFormula } };
     }
-    const { result, mode } = await withWorkbook(request.path, request.sheet, (workbook, index) => {
+    const { result, metadata, original } = await withWorkbook(request.path, request.sheet, (workbook, index) => {
       const edit = workbook.editCell(index, request.row, request.column, request.input);
       return edit.applied ? workbook.save() : null;
     });
-    if (result) await replaceFile(request.path, result, mode);
+    if (result) await replaceFile(request.path, result, metadata, original);
     return { id: request.id, value: null };
   } catch (error) {
     if (error instanceof EngineRefused) return { id: request.id, refusal: error.reason };
