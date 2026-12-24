@@ -23,19 +23,19 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 - Tự lưu trữ luồng tác nhân đã kết thúc sau 14 ngày không hoạt động. Khi có 50 luồng đang mở, BO&CO lưu trữ luồng cũ nhất đã kết thúc trước khi mở luồng mới.
 - Bắt đầu hoặc dừng nhập bằng giọng nói với Cmd/Ctrl+Shift+D. Chuyển đến tác nhân hiển thị trước hoặc sau bằng Cmd+Option/Ctrl+Alt+Up hoặc Down.
 - Gợi ý ứng dụng phù hợp chưa kết nối trong menu @ của chat.
-- Chọn số tác nhân có thể cùng làm việc trong một kênh, từ 1 đến 8; mặc định là 2. Cập nhật máy chủ đã ghép nối để dùng cài đặt này.
-- Đặt tin nhắn trạng thái cho từng kết nối nhắn tin. Trường trống dùng nội dung mặc định. Cập nhật máy chủ đã ghép nối để chỉnh tại đó.
+- Chọn số tác nhân có thể cùng làm việc trong một kênh, từ 1 đến 8; mặc định là 2. **Cập nhật máy chủ đã ghép nối để dùng cài đặt này.**
+- Đặt tin nhắn trạng thái cho từng kết nối nhắn tin. Trường trống dùng nội dung mặc định. **Cập nhật máy chủ đã ghép nối để chỉnh tại đó.**
 - Hiện một cảnh báo trong chat tác nhân sau ba lần lỗi nhà cung cấp liên tiếp của lịch chạy. Lịch chạy vẫn hoạt động.
-- Gửi thông báo lỗi nhóm WhatsApp đến “Nhắn cho chính mình” khi bật cho số đã liên kết. Chọn ngôn ngữ thông báo cho từng số. Cập nhật máy chủ đã ghép nối để dùng tính năng này.
-- Cho Computer Use dùng hồ sơ Chrome đã đăng nhập khi bạn cấp quyền trong Cài đặt.
-- Lưu tệp đính kèm từ luồng hoặc thư Gmail vào không gian làm việc của tác nhân khi tác nhân được dùng Gmail đã đăng nhập. Cập nhật máy chủ đã ghép nối để dùng công cụ này.
+- Gửi thông báo lỗi nhóm WhatsApp đến “Nhắn cho chính mình” khi bật cho số đã liên kết. Chọn ngôn ngữ thông báo cho từng số. **Cập nhật máy chủ đã ghép nối để dùng tính năng này.**
+- Cho Computer Use dùng hồ sơ Chrome đã đăng nhập theo mặc định. Bạn có thể tắt quyền này trong Cài đặt.
+- Lưu tệp đính kèm từ luồng hoặc thư Gmail vào không gian làm việc của tác nhân khi tác nhân được dùng Gmail đã đăng nhập. **Cập nhật máy chủ đã ghép nối để dùng công cụ này.**
 - Đổi tên tài khoản đầu tiên của một ứng dụng trong Ứng dụng. BO&CO giữ kết nối và tác nhân có thể tìm tài khoản theo tên mới.
 - Thêm nhiều tài khoản OpenCode Go. Khóa của từng tài khoản được lưu trên máy chủ và nhóm tài khoản chuyển việc khi gói dùng hết hạn mức.
 - Kết nối máy chủ bộ nhớ Hindsight local hoặc tự lưu trữ với tác nhân, có thể thêm khóa API và ngân hàng bộ nhớ.
 - Cho tác nhân mở chat mới cho tác nhân khác khi tác nhân nhận cho phép trong cài đặt. Nếu đang bận, tác nhân nhận mở chat sau khi hoàn tất việc hiện tại.
 - Đọc văn bản đã chọn trên desktop bằng giọng nói local. Bật trong Cài đặt > Bàn phím, rồi chọn văn bản trong ứng dụng và dùng nút loa hoặc phím tắt.
-- Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.
-- Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối.
+- **Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.**
+- Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối. **Cập nhật máy chủ đã ghép nối để sửa tệp trên đó.**
 - Lưu trữ ký ức tác nhân cũ, khôi phục qua tìm kiếm hoặc cài đặt, và giữ trong dữ liệu chuyển phiên local.
 - Đặt giờ kết thúc cho lịch chạy. Việc chờ kết thúc vào giờ đó hoặc khi có câu trả lời, và BO&CO chỉ gửi một thông báo kết thúc.
 - Hiện ghi chú hoàn tất của tác nhân ACP trong chat khi bạn bật cài đặt trên thiết bị. Mặc định tắt vì ghi chú có thể chứa suy luận của tác nhân.
@@ -45,7 +45,7 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 - Cho tác nhân chính của mỗi máy chủ kiểm tra chat và thư được giao để tìm hạn chót, câu trả lời và xung đột lịch. Giữ bản nháp riêng tư, áp dụng giờ cảnh báo và giới hạn chi tiêu tùy chọn, rồi xác minh câu trả lời trước hạn.
 - Chuẩn bị Outlook Mail và Calendar qua Microsoft Graph trên máy chủ. BO&CO dùng Microsoft Entra Client ID riêng theo mặc định và chỉ gửi bản nháp Outlook sau khi chủ sở hữu hoặc quản trị viên duyệt.
 - Hiện Outlook Mail và Calendar đầu danh sách ứng dụng Năng suất mặc định với biểu tượng tích hợp, và thêm thao tác Meet vào menu lệnh slash khi máy chủ hỗ trợ.
-- Tham gia Google Meet như khách riêng từ chat tác nhân, chép lời nói, trả lời trong chat Meet và lưu ghi chú, tệp trong luồng công việc. Máy chủ đã ghép nối cần cùng phiên bản.
+- Tham gia Google Meet như khách riêng từ chat tác nhân, chép lời nói, trả lời trong chat Meet và lưu ghi chú, tệp trong luồng công việc. **Máy chủ đã ghép nối cần cùng phiên bản.**
 - Trả lời khi người tham gia Google Meet gọi tên BO&CO bằng giọng nói.
 
 #### Cải tiến
@@ -123,6 +123,7 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 - Sửa đăng nhập Outlook và thăm dò MCP để địa chỉ MCP nội bộ không chặn trang cấp quyền Microsoft.
 - Giải thích khi Google tự chặn khách Meet trước khi chủ phòng có thể duyệt, và gợi ý mở quyền truy cập cuộc họp.
 - Gửi cùng định dạng danh tính trình duyệt như OpenBot khi BO&CO mở tab khách Google Meet.
+- Kiểm tra tệp Excel ngay trước khi lưu một ô. Nếu ứng dụng khác đã đổi tệp, BO&CO từ chối lưu và giữ phiên bản mới hơn.
 
 ### [0.2.0] - 2026-12-23
 
@@ -189,19 +190,19 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 - Archive a finished agent thread after 14 days without activity. When an agent reaches 50 open threads, archive its oldest finished thread before opening another one.
 - Start or stop chat dictation with Cmd/Ctrl+Shift+D. Move to the previous or next visible agent with Cmd+Option/Ctrl+Alt+Up or Down.
 - Suggest matching unconnected apps in the chat @ menu.
-- Set how many agents can work in a channel at once, from 1 to 8. The default is 2. Update a joined server to change this setting there.
-- Set status messages for each messaging connection. Empty fields use the default text. Update a joined server to edit them there.
+- Set how many agents can work in a channel at once, from 1 to 8. The default is 2. **Update a joined server to change this setting there.**
+- Set status messages for each messaging connection. Empty fields use the default text. **Update a joined server to edit them there.**
 - Show one warning in an agent chat after three scheduled provider failures in a row. The schedule stays active.
-- Send WhatsApp group failure notices to “Message yourself” when enabled for a linked number. Choose the notice language for each number. Update a joined server to use this setting.
-- Let Computer Use access a signed-in Chrome profile when the user grants access in Settings.
-- Save attachments from a Gmail thread or message to the agent's workspace when that agent can use the signed-in Gmail app. Update a joined server to use this tool.
+- Send WhatsApp group failure notices to “Message yourself” when enabled for a linked number. Choose the notice language for each number. **Update a joined server to use this setting.**
+- Let Computer Use access a signed-in Chrome profile by default. You can turn off this access in Settings.
+- Save attachments from a Gmail thread or message to the agent's workspace when that agent can use the signed-in Gmail app. **Update a joined server to use this tool.**
 - Rename the first account of an app in Apps. BO&CO keeps the account connected and lets agents find it by its new name.
 - Add more than one OpenCode Go account. Save each added account's key on the host and use account pools to move work when a plan limit is reached.
 - Connect a local or self-hosted Hindsight memory server to an agent, with an optional API key and memory bank.
 - Let an agent start a new chat for another agent when the receiving agent allows it in settings. A busy agent starts the new chat after its current work.
 - Read selected text aloud on desktop with a local voice. Turn it on in Settings > Keyboard, then select text in an app and use the speaker or shortcut.
 - **Update a joined server to use agent-initiated chats, paged routine calendars, and live voice question cards.**
-- Edit Excel workbook cells in the file side panel on desktop and web, including formulas, with permission checks on joined servers.
+- Edit Excel workbook cells in the file side panel on desktop and web, including formulas, with permission checks on joined servers. **Update a joined server to edit files there.**
 - Archive older agent memories, restore them through search or settings, and keep them in local instance transfer.
 - Set an end time for a routine. A waiting follow-up ends at that time or when its answer arrives, and BO&CO posts one end notice even if the agent cannot run.
 - Show completed notes from ACP agents in the chat when the user turns on the device setting. It is off by default because notes can contain the agent's reasoning.
@@ -211,7 +212,7 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 - Let each server's primary agent check its chats and assigned mail for deadlines, replies and schedule conflicts. Keep drafts private, apply alert hours and optional spending limits, and verify replies before a deadline.
 - Prepare Outlook Mail and Calendar through Microsoft Graph on the host. BO&CO uses its own Microsoft Entra Client ID by default, and sends an Outlook draft only after owner or admin approval.
 - Show Outlook Mail and Calendar at the top of the default app list with built-in icons, and add Meet actions to the chat slash menu when the host supports them.
-- Join Google Meet as a separate guest from an agent chat, transcribe speech, answer in Meet chat, and save meeting notes and files in a work thread. On a joined server, the host must also have this version.
+- Join Google Meet as a separate guest from an agent chat, transcribe speech, answer in Meet chat, and save meeting notes and files in a work thread. **On a joined server, the host must also have this version.**
 - Answer when a Google Meet participant calls BO&CO by name aloud.
 
 #### Changed
@@ -289,6 +290,7 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 - Fix Outlook sign-in and MCP probing so the internal MCP address does not block the Microsoft authorization page.
 - Explain when Google blocks a Meet guest before the host can admit it, and suggest Open meeting access as a possible remedy.
 - Send the same browser identity format as OpenBot when BO&CO opens a Google Meet guest tab.
+- Check an Excel workbook just before saving a cell. If another app changed the file, refuse the save and keep the newer version.
 
 ### [0.2.0] - 2026-12-23
 

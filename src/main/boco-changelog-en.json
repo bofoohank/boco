@@ -19,7 +19,7 @@
           "Set status messages for each messaging connection. Empty fields use the default text. Update a joined server to edit them there.",
           "Show one warning in an agent chat after three scheduled provider failures in a row. The schedule stays active.",
           "Send WhatsApp group failure notices to “Message yourself” when enabled for a linked number. Choose the notice language for each number. Update a joined server to use this setting.",
-          "Let Computer Use access a signed-in Chrome profile when the user grants access in Settings.",
+          "Let Computer Use access a signed-in Chrome profile by default. You can turn off this access in Settings.",
           "Save attachments from a Gmail thread or message to the agent's workspace when that agent can use the signed-in Gmail app. Update a joined server to use this tool.",
           "Rename the first account of an app in Apps. BO&CO keeps the account connected and lets agents find it by its new name.",
           "Add more than one OpenCode Go account. Save each added account's key on the host and use account pools to move work when a plan limit is reached.",
@@ -27,7 +27,7 @@
           "Let an agent start a new chat for another agent when the receiving agent allows it in settings. A busy agent starts the new chat after its current work.",
           "Read selected text aloud on desktop with a local voice. Turn it on in Settings > Keyboard, then select text in an app and use the speaker or shortcut.",
           "Update a joined server to use agent-initiated chats, paged routine calendars, and live voice question cards.",
-          "Edit Excel workbook cells in the file side panel on desktop and web, including formulas, with permission checks on joined servers.",
+          "Edit Excel workbook cells in the file side panel on desktop and web, including formulas, with permission checks on joined servers. Update a joined server to edit files there.",
           "Archive older agent memories, restore them through search or settings, and keep them in local instance transfer.",
           "Set an end time for a routine. A waiting follow-up ends at that time or when its answer arrives, and BO&CO posts one end notice even if the agent cannot run.",
           "Show completed notes from ACP agents in the chat when the user turns on the device setting. It is off by default because notes can contain the agent's reasoning.",
@@ -118,7 +118,8 @@
           "Send the preview picture of an X video or GIF to the X agent when the picture comes from pbs.twimg.com.",
           "Fix Outlook sign-in and MCP probing so the internal MCP address does not block the Microsoft authorization page.",
           "Explain when Google blocks a Meet guest before the host can admit it, and suggest Open meeting access as a possible remedy.",
-          "Send the same browser identity format as OpenBot when BO&CO opens a Google Meet guest tab."
+          "Send the same browser identity format as OpenBot when BO&CO opens a Google Meet guest tab.",
+          "Check an Excel workbook just before saving a cell. If another app changed the file, refuse the save and keep the newer version."
         ]
       }
     ]

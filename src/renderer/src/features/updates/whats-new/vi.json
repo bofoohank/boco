@@ -19,7 +19,7 @@
           "Đặt tin nhắn trạng thái cho từng kết nối nhắn tin. Trường trống dùng nội dung mặc định. Cập nhật máy chủ đã ghép nối để chỉnh tại đó.",
           "Hiện một cảnh báo trong chat tác nhân sau ba lần lỗi nhà cung cấp liên tiếp của lịch chạy. Lịch chạy vẫn hoạt động.",
           "Gửi thông báo lỗi nhóm WhatsApp đến “Nhắn cho chính mình” khi bật cho số đã liên kết. Chọn ngôn ngữ thông báo cho từng số. Cập nhật máy chủ đã ghép nối để dùng tính năng này.",
-          "Cho Computer Use dùng hồ sơ Chrome đã đăng nhập khi bạn cấp quyền trong Cài đặt.",
+          "Cho Computer Use dùng hồ sơ Chrome đã đăng nhập theo mặc định. Bạn có thể tắt quyền này trong Cài đặt.",
           "Lưu tệp đính kèm từ luồng hoặc thư Gmail vào không gian làm việc của tác nhân khi tác nhân được dùng Gmail đã đăng nhập. Cập nhật máy chủ đã ghép nối để dùng công cụ này.",
           "Đổi tên tài khoản đầu tiên của một ứng dụng trong Ứng dụng. BO&CO giữ kết nối và tác nhân có thể tìm tài khoản theo tên mới.",
           "Thêm nhiều tài khoản OpenCode Go. Khóa của từng tài khoản được lưu trên máy chủ và nhóm tài khoản chuyển việc khi gói dùng hết hạn mức.",
@@ -27,7 +27,7 @@
           "Cho tác nhân mở chat mới cho tác nhân khác khi tác nhân nhận cho phép trong cài đặt. Nếu đang bận, tác nhân nhận mở chat sau khi hoàn tất việc hiện tại.",
           "Đọc văn bản đã chọn trên desktop bằng giọng nói local. Bật trong Cài đặt > Bàn phím, rồi chọn văn bản trong ứng dụng và dùng nút loa hoặc phím tắt.",
           "Cập nhật máy chủ đã ghép nối để dùng chat do tác nhân khởi tạo, lịch chạy tải theo trang và thẻ câu hỏi trong cuộc gọi giọng nói trực tiếp.",
-          "Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối.",
+          "Sửa ô trong sổ Excel ở bảng bên tệp trên desktop và web, gồm công thức, với kiểm tra quyền trên máy chủ đã ghép nối. Cập nhật máy chủ đã ghép nối để sửa tệp trên đó.",
           "Lưu trữ ký ức tác nhân cũ, khôi phục qua tìm kiếm hoặc cài đặt, và giữ trong dữ liệu chuyển phiên local.",
           "Đặt giờ kết thúc cho lịch chạy. Việc chờ kết thúc vào giờ đó hoặc khi có câu trả lời, và BO&CO chỉ gửi một thông báo kết thúc.",
           "Hiện ghi chú hoàn tất của tác nhân ACP trong chat khi bạn bật cài đặt trên thiết bị. Mặc định tắt vì ghi chú có thể chứa suy luận của tác nhân.",
@@ -118,7 +118,8 @@
           "Gửi ảnh xem trước của video hoặc GIF trên X cho tác nhân X khi ảnh đến từ pbs.twimg.com.",
           "Sửa đăng nhập Outlook và thăm dò MCP để địa chỉ MCP nội bộ không chặn trang cấp quyền Microsoft.",
           "Giải thích khi Google tự chặn khách Meet trước khi chủ phòng có thể duyệt, và gợi ý mở quyền truy cập cuộc họp.",
-          "Gửi cùng định dạng danh tính trình duyệt như OpenBot khi BO&CO mở tab khách Google Meet."
+          "Gửi cùng định dạng danh tính trình duyệt như OpenBot khi BO&CO mở tab khách Google Meet.",
+          "Kiểm tra tệp Excel ngay trước khi lưu một ô. Nếu ứng dụng khác đã đổi tệp, BO&CO từ chối lưu và giữ phiên bản mới hơn."
         ]
       }
     ]
