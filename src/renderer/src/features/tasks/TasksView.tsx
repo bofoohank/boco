@@ -52,7 +52,7 @@ import { useShowAgentSteps } from "../../agent-steps-preference";
 import { toAgentMessages } from "../../app-message-projection";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { readPanelWidth, savePanelWidth } from "../../components/panel-width-storage";
-import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
+import { isGraphifySlash, pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { usePlatform } from "../../platform";
 import type { AgentTasks } from "../agent-tasks/agent-tasks-state";
 import { readAgentSelection, writeAgentSelection } from "../agents/agent-selection";
@@ -163,6 +163,11 @@ export function TasksView(props: TasksViewProps) {
     },
   );
   const remoteChatContent = useRemoteChatContent();
+  const [graphifyRun, setGraphifyRun] = createSignal<{ taskId: string; since: number } | null>(null);
+  const graphifySince = (taskId: string) => {
+    const run = graphifyRun();
+    return run?.taskId === taskId ? run.since : undefined;
+  };
   const [state, setState] = createStore<TasksViewState>({
     snapshots: {},
     conversations: {},
@@ -539,6 +544,8 @@ export function TasksView(props: TasksViewProps) {
     const serverId = untrack(() => props.serverId);
     const files = untrack(() => filesOf(taskId));
     const message = sendIds([serverId, taskId, text, files.map((file) => file.id)]);
+    const graphify = serverId === LOCAL_SERVER_ID && isGraphifySlash(text);
+    if (graphify) setGraphifyRun({ taskId, since: Date.now() });
     const sent = await runAction(async () => {
       if (taskOf(taskId)?.state === "closed") await props.source.reopen(target, serverId);
       await props.source.send(
@@ -550,7 +557,9 @@ export function TasksView(props: TasksViewProps) {
         },
         serverId,
       );
-    }, "conversation.tasks.error.send");
+    }, "conversation.tasks.error.send").finally(() => {
+      if (graphifyRun()?.taskId === taskId) setGraphifyRun(null);
+    });
     if (!sent) message.failed();
     if (sent) {
       const sentIds = new Set(files.map((file) => file.id));
@@ -844,6 +853,7 @@ export function TasksView(props: TasksViewProps) {
                 })
               }
               onSend={(text) => sendToTask(taskId, text)}
+              graphifySince={graphifySince(taskId)}
               voice={hosted() ? panelVoice : undefined}
               focusRequest={focusRequest()}
               onStop={() => {

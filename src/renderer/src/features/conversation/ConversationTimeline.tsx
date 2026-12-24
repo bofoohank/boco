@@ -210,6 +210,7 @@ export function ConversationTimeline() {
     openQuote,
     openTaggedReference,
     pendingSendFor,
+    runningGraphifySend,
     pendingSendsHeldByFailed,
     presentedQueueDeliveries,
     providerUpdateRequired,
@@ -2003,6 +2004,16 @@ export function ConversationTimeline() {
                   </Show>
                 }
               >
+                <Show when={runningGraphifySend()}>
+                  {(send) => (
+                    <AgentActivityIndicator
+                      agent={props.agent}
+                      detail={t("chat.activity.graphify")}
+                      label={backgroundWorkLabel}
+                      since={Date.parse(send().createdAt)}
+                    />
+                  )}
+                </Show>
                 <Show
                   when={renderedAgentActivity()}
                   fallback={

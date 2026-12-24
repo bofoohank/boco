@@ -17,7 +17,7 @@ import { toAgentMessages } from "../../app-message-projection";
 import { threadAwaitingReplies } from "../../awaiting-replies";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useCompactMessageActions } from "../../compact-message-actions-preference";
-import { pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
+import { isGraphifySlash, pluginSlashCommands, refreshPluginSlashCommands } from "../../local-plugin-commands";
 import { usePlatform } from "../../platform";
 import { deviceQuoteShortcut } from "../../send-shortcut-preference";
 import { remoteAgentError } from "../agents/agent-error-text";
@@ -150,6 +150,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
     void threadComposer.pasteFiles(files, { start: end, end }, draftKey());
   }
   const [panel, setPanel] = createSignal<HTMLElement>();
+  const [graphifyRun, setGraphifyRun] = createSignal<{ taskId: string; since: number } | null>(null);
   const [picker, setPicker] = createSignal<HTMLInputElement>();
   const openPicker = () => {
     const input = picker();
@@ -177,10 +178,17 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
   function sendSide(side: SideThread, text: string): Promise<boolean> {
     const key = draftKey();
     if (!key) return Promise.resolve(false);
-    return threadQueue.editOf(side.task.id)
-      ? threadComposer.importsEnded(key).then(() => threadQueue.save(key))
-      : threadComposer.send(side, text, key);
+    if (threadQueue.editOf(side.task.id)) return threadComposer.importsEnded(key).then(() => threadQueue.save(key));
+    const graphify = view.server?.kind !== "remote" && isGraphifySlash(text);
+    if (graphify) setGraphifyRun({ taskId: side.task.id, since: Date.now() });
+    return threadComposer.send(side, text, key).finally(() => {
+      if (graphifyRun()?.taskId === side.task.id) setGraphifyRun(null);
+    });
   }
+  const graphifySince = () => {
+    const run = graphifyRun();
+    return run && run.taskId === thread()?.task.id ? run.since : undefined;
+  };
   const waitsForAnswer = () => {
     const status = item()?.status;
     return status?.kind === "waiting" && status.reason !== "approval";
@@ -297,6 +305,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             imageCopies={imageCopies()}
             downloads={attachmentDownloads}
             onSend={(text) => sendSide(current().thread, text)}
+            graphifySince={graphifySince()}
             onStop={() => current().thread.onStop()}
             onOpenLink={(url) => void openExternalMessageUrl(url, { fromThread: true })}
             onOpenFile={(kind, agentId, path, asWritten) =>

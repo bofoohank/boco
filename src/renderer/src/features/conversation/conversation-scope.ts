@@ -48,6 +48,7 @@ import {
 } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { createShortcut, insideOverlay } from "../../keyboard-shortcut-preference";
+import { isGraphifySlash } from "../../local-plugin-commands";
 import { holdNativeBrowserPage, reserveNativeBrowserPageInset } from "../../native-browser-page";
 import { createScopeGuard } from "../../scope-lifetime";
 import { openEmailLink } from "../email/email-link-requests";
@@ -562,6 +563,11 @@ export function createConversationViewScope(props: ConversationProps) {
   };
   const retryUpload = (requestId: string) => conversationRuntime(props).agent.retryAttachmentImport?.(requestId);
   const currentPendingSends = createMemo(() => pendingSends.list(currentTarget()));
+  const runningGraphifySend = createMemo(() =>
+    props.server?.kind === "remote"
+      ? undefined
+      : currentPendingSends().find((send) => send.state === "sending" && isGraphifySlash(send.text)),
+  );
   const startingDeliveryIds = createMemo(() => {
     const ids = new Set<string>();
     const unanswered: string[] = [];
@@ -3384,6 +3390,7 @@ export function createConversationViewScope(props: ConversationProps) {
     awaitingReplies,
     channel,
     pendingSendFor,
+    runningGraphifySend,
     pendingSendsHeldByFailed,
     retryPendingSend,
     editPendingSend,
