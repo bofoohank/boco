@@ -47,7 +47,14 @@ export function scheduleRoutinePorts(
   const checkScripts = localHost || (remote && serverSupportsCapability(server, "routine-check-scripts-v1"));
   const eventApi = runtime ? runtime.admin?.eventRoutines : desktopChatEventRoutinesApi(server, undefined);
   return (agentId) => {
-    const legacy = agentRoutinesPort(agentId, undefined, localHost, api, runPlace, undefined, once, checkScripts);
+    const legacy = agentRoutinesPort(agentId, {
+      localHost,
+      api,
+      runPlace,
+      onceSchedule: once,
+      checkScripts,
+      endTimes: remote && serverSupportsCapability(server, "routine-end-times-v1"),
+    });
     return eventApi ? eventRoutinesPort({ kind: "agent", id: agentId }, eventApi, legacy) : legacy;
   };
 }

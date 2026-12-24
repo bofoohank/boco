@@ -1,6 +1,6 @@
 # BO&CO
 
-**Phiên bản mã nguồn / Source version: 0.2.0** · [Ghi chú phát hành / Changelog](CHANGELOG.md)
+**Phiên bản mã nguồn / Source version: 0.3.0** · [Ghi chú phát hành / Changelog](CHANGELOG.md)
 
 ## Tiếng Việt
 
@@ -203,6 +203,7 @@ BO&CO started from OpenBot `v0.90.0` and has its own version history. It runs an
 - Per-agent context monitoring with automatic compaction before long threads exhaust the model window.
 - FIFO message queues with pause, resume, cancellation, and crash-safe persistence.
 - Agent-to-agent messages, replies, reactions, images, and managed file transfers.
+- Invite an agent to [Google Meet](docs/google-meet.md) as a separate guest. It transcribes the call, replies in Meet chat and saves a private work thread.
 - An optional [MCP server](docs/openbot-mcp.md) for trusted apps and other OpenBot hosts.
   Create a scoped API key in **Server Settings → MCP access**. For HTTPS keys, server invitations
   and OAuth clients, see [remote MCP access](docs/openbot-mcp-remote.md).
@@ -982,13 +983,17 @@ After the selected branches merge into `dev`, choose the next version once. On `
 `package.json` and the source version at the start of this README. Put the Vietnamese notes under
 `## Tiếng Việt` and the English notes under `## English` in `CHANGELOG.md`. Each section has the
 same versions, groups, and item order. Run `bun scripts/boco-whats-new-from-changelog.ts` to copy
-both languages into the versioned What's New files. The app reads these generated files; it does not
+both languages into the bundled What's New and local changelog page files. The app reads these generated files; it does not
 translate the notes again. Run the command with `--check` before merging `dev` into `main`.
 Add `whats-new/zh.json` when a Chinese translation is ready; the dialog uses English until then.
 Mobile releases have their own version and notes.
 
+The Full changelog button in What's New and the Help menu open a local website. BO&CO starts its
+read-only page on `127.0.0.1` when needed. It shows each BO&CO version in Vietnamese or English
+and does not need an internet connection.
+
 BO&CO `0.1.0` marks the initial fork. The local features and fixes from the five child branches
-selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` upstream work belongs to the
+selected for `0.2.0` are listed under `0.2.0`. OpenBot `0.93.0` and completed `0.94.0` upstream work belong to the
 following BO&CO `0.3.0` release. Past OpenBot notes are archived in
 [`docs/upstream-openbot-changelog.md`](docs/upstream-openbot-changelog.md). Do not move old BO&CO
 commits or rewrite published branch history to change the version labels.

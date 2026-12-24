@@ -4,7 +4,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentEvent, Routine, UpdateRoutineInput } from "@openbot/contracts/ipc";
+import { type AgentEvent, isTurnFailureNotice, type Routine, type UpdateRoutineInput } from "@openbot/contracts/ipc";
+import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
@@ -26,6 +27,7 @@ const at = (time: string) => new Date(`${DAY}T${time}:00.000Z`);
 
 interface Fixture {
   database: OpenBotDatabase;
+  notices(): string[];
   mailbox: MailboxStore;
   scheduler: RoutineScheduler;
   runs: AgentRoutineStore;
@@ -87,6 +89,7 @@ async function openFixture(root: string): Promise<Fixture> {
       hooks: {
         emit: (event) => events.push(event),
         emitError: (code) => errors.push(code),
+        redactMcp: (text) => text.replace("test-private-value", "[redacted]"),
         emitQueue: () => {},
         scheduleDrain: () => {},
         interrupt: () => Effect.void,
@@ -108,6 +111,11 @@ async function openFixture(root: string): Promise<Fixture> {
     });
     return {
       database,
+      notices: () =>
+        database
+          .readConversation(agent.id, store.get(agent.id)?.threadId ?? null)
+          .messages.filter(isTurnFailureNotice)
+          .map((message) => message.text),
       mailbox,
       scheduler,
       runs: new AgentRoutineStore(database),
@@ -196,6 +204,22 @@ async function cancelQueued(): Promise<void> {
 
 async function pass(now: Date): Promise<void> {
   await runCauseEffect(current().scheduler.processDue(now));
+}
+
+async function settleScheduledFailure(id: string): Promise<void> {
+  const { agentId, mailbox, scheduler } = current();
+  const next = new Date(routine(id).trigger.nextRunAt);
+  setSystemTime(next);
+  await pass(next);
+  const run = current().runs.listRuns(agentId, id, 1)[0];
+  assert.ok(run?.deliveryId && run.status === "queued");
+  await runCauseEffect(mailbox.markStarting(run.deliveryId));
+  await runCauseEffect(mailbox.markRunning(run.deliveryId, `turn-${run.id}`));
+  await runCauseEffect(mailbox.markTerminal(run.deliveryId, "failed", "Provider error."));
+  const delivery = mailbox.getDelivery(run.deliveryId)?.delivery;
+  assert.ok(delivery);
+  assert.equal(scheduler.reconcileDeliveries(agentId, [delivery]), true);
+  assert.equal(routine(id).active, true);
 }
 
 try {
@@ -329,6 +353,39 @@ try {
     assert.equal(routine(once.id).active, false, "A one-time routine ends after its run.");
     assert.deepEqual(current().errors, []);
     return { refusal, deliveries: deliveries(once.id), activeAfterRun: routine(once.id).active };
+  });
+
+  await step("Three provider failures give one warning and keep the schedule active", async () => {
+    current().close();
+    fixture = undefined;
+    const warningRoot = join(root, "provider-failures");
+    setSystemTime(at("13:01"));
+    fixture = await openFixture(warningRoot);
+    const created = current().scheduler.create(
+      parseCreateRoutine({
+        agentId: current().agentId,
+        name: "Report test-private-value",
+        instruction: "Prepare the scheduled report.",
+        active: true,
+        timezone: "UTC",
+        schedule: { kind: "custom", expression: "*/15 * * * *" },
+      }),
+      { recordConversationEvent: false },
+    );
+    await settleScheduledFailure(created.id);
+    await settleScheduledFailure(created.id);
+    assert.deepEqual(current().notices(), []);
+    current().close();
+    fixture = undefined;
+    fixture = await openFixture(warningRoot);
+    await settleScheduledFailure(created.id);
+    assert.deepEqual(current().notices(), [
+      sourceText("error.backend.routineProviderFailures", { name: "Report [redacted]" }),
+    ]);
+    await settleScheduledFailure(created.id);
+    assert.equal(current().notices().length, 1);
+    assert.deepEqual(current().errors, []);
+    return { warnings: current().notices().length, runs: runs(created.id).length };
   });
 
   report.passed = true;

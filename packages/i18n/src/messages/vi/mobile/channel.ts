@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/channel";
 
 export const messages = {
+  "mobile.channel.parallel.label": "Số tác nhân làm việc cùng lúc",
+  "mobile.channel.parallel.hint": "Số thành viên có thể làm việc đồng thời.",
+  "mobile.channel.parallel.default": "{count} (mặc định)",
   "mobile.channel.retry.when": "Không nhận được phản hồi từ tác nhân",
   "mobile.channel.retry.wait": "Đợi tôi",
   "mobile.channel.retry.backup": "Thử lại tối đa 3 lần, sau đó sử dụng mô hình dự phòng",

@@ -1,4 +1,11 @@
-import { decodePluginCatalog, PLUGIN_CATALOG_PATH, type PluginCatalog } from "@openbot/contracts/plugin-catalog";
+import {
+  type CatalogPlugin,
+  decodePluginCatalog,
+  PLUGIN_CATALOG_PATH,
+  PLUGIN_CATALOG_SCHEMA_VERSION,
+  type PluginCatalog,
+  withBundledPlugins,
+} from "@openbot/contracts/plugin-catalog";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Schema } from "effect";
 import { type CatalogPluginServer, catalogPluginServersOf } from "./analytics-plugin-catalog";
@@ -15,11 +22,13 @@ class PluginCatalogLoadFailed extends Schema.TaggedError<PluginCatalogLoadFailed
 
 export interface PluginCatalogOptions {
   bundled: readonly CatalogPluginServer[];
+  bundledPlugins?: readonly CatalogPlugin[];
   resolveApiUrl: (path: string) => string;
 }
 
 export class PluginCatalogService {
   readonly #bundled: readonly CatalogPluginServer[];
+  readonly #bundledPlugins: readonly CatalogPlugin[];
   readonly #resolveApiUrl: (path: string) => string;
   #catalog: PluginCatalog | null = null;
   #loadedAt = Number.NEGATIVE_INFINITY;
@@ -27,6 +36,7 @@ export class PluginCatalogService {
 
   constructor(options: PluginCatalogOptions) {
     this.#bundled = options.bundled;
+    this.#bundledPlugins = options.bundledPlugins ?? [];
     this.#resolveApiUrl = options.resolveApiUrl;
     this.#servers = options.bundled;
   }
@@ -45,7 +55,8 @@ export class PluginCatalogService {
 
   load(): Effect.Effect<PluginCatalog | null> {
     return Effect.gen({ self: this }, function* () {
-      if (this.#catalog && Date.now() - this.#loadedAt < CATALOG_LIFETIME_MS) return this.#catalog;
+      if (this.#catalog && Date.now() - this.#loadedAt < CATALOG_LIFETIME_MS)
+        return this.#withBundledPlugins(this.#catalog);
       const catalog = yield* this.#fetch().pipe(
         Effect.tapError((error) =>
           Effect.sync(() => logger.warn("The plugin catalog did not load.", toLogValue(error.cause))),
@@ -53,8 +64,19 @@ export class PluginCatalogService {
         Effect.catch(() => Effect.succeed(null)),
       );
       if (catalog) this.#accept(catalog);
-      return this.#catalog;
+      return this.#withBundledPlugins(this.#catalog);
     });
+  }
+
+  #withBundledPlugins(catalog: PluginCatalog | null): PluginCatalog | null {
+    const firstBundled = this.#bundledPlugins[0];
+    if (!firstBundled) return catalog;
+    return {
+      schemaVersion: PLUGIN_CATALOG_SCHEMA_VERSION,
+      catalogSha256: catalog?.catalogSha256 ?? "",
+      updatedAt: catalog?.updatedAt ?? firstBundled.updatedAt,
+      plugins: withBundledPlugins(catalog?.plugins ?? [], this.#bundledPlugins),
+    };
   }
 
   refreshLoop(): Effect.Effect<never> {

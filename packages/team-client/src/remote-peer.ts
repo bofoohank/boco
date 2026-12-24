@@ -766,6 +766,7 @@ export function createRemoteTeamPeer(
       if (!value && active) inactiveSince = now;
       if (value) inactiveSince = null;
       active = value;
+      files.setActive(value);
       const state = peer;
       if (!state) return;
       if (!active) {
@@ -2159,6 +2160,7 @@ export function createRemoteTeamPeer(
                       channelPicture: true,
                       channelBrowser: true,
                       channelTaskRetry: true,
+                      channelParallelLimit: true,
                       channelSeenSubtasks: true,
                       channelTaskWaits: true,
                       channelTaskWaitsV2: true,
@@ -2474,6 +2476,7 @@ export function createRemoteTeamPeer(
                   channelPicture: true,
                   channelBrowser: true,
                   channelTaskRetry: true,
+                  channelParallelLimit: true,
                   providerManyAccounts: true,
                   providerManyAccountsV2: true,
                 }),

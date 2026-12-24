@@ -1197,6 +1197,10 @@ export const messages = {
   "mobile.server.connectors.whatsapp.workingMessage": "“正在处理…”消息",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
     "代理工作时，BO&CO 会发送这条消息，随后用回答替换它。等待之前请求的新请求也会收到一条等待消息。只有你的“给自己发消息”聊天会收到这些消息，其他聊天和群组不会收到。关闭后只发送回答。",
+  "mobile.server.connectors.whatsapp.privateGroupFailures": "私下发送群组失败通知",
+  "mobile.server.connectors.whatsapp.privateGroupFailuresDescription":
+    "BO&CO 将通知、群组名称和时间发送到“给自己发消息”。群组不会收到通知或 ❌ 表情回应。",
+  "mobile.server.connectors.whatsapp.failureLanguage": "通知语言",
   "mobile.server.connectors.whatsapp.statusReactions": "状态表情回应",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
     "消息到达时，BO&CO 会用 👀 回应；回答准备好后用 ✅ 回应。关闭后不发送任何表情回应。",
@@ -2185,4 +2189,10 @@ export const messages = {
   "mobile.server.dashboard.tryAgain": "请重试。",
   "mobile.server.providers.updateAllFailedTitle": "部分更新未能开始",
   "mobile.server.googleApps.unsupported": "此服务器无法显示 Google 应用用量。请更新服务器上的 BO&CO。",
+  "mobile.server.mcp.fromLink": "这些值来自外部链接。添加服务器前，请检查名称和地址。",
+  "mobile.server.settings.experimentalSection": "实验功能",
+  "mobile.server.route.experimental": "实验功能",
+  "mobile.server.experimental.empty": "此服务器没有可供手机使用的实验功能。",
+  "mobile.server.experimental.footer": "这些功能尚未完成，可能会更改或移除。",
+  "mobile.server.experimental.email": "电子邮件",
 } as const satisfies PartialTranslation<typeof source>;

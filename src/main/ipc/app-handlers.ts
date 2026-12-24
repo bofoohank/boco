@@ -33,6 +33,7 @@ import { listInstalledFonts } from "../installed-fonts";
 import type { InterfaceSizeService } from "../interface-size-service";
 import type { LanguageService } from "../language-service";
 import { aboveAppsScreenSupport } from "../linux-wayland-output";
+import { localChangelogPage } from "../local-changelog-page";
 import type { LogoColorService } from "../logo-color-service";
 import { MAC_PERMISSION_URLS } from "../mac-permission-urls";
 import { exportDiagnostics, exportOpenBotData } from "../maintenance-service";
@@ -70,7 +71,10 @@ function draftPost(translate: AppTranslate): string {
   return encodeURIComponent(translate("app.socialFollow.draftPost", { site: "github.com/bofoohank/boco" }));
 }
 
-const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: AppTranslate) => string)> = {
+const EXTERNAL_DESTINATIONS: Record<
+  Exclude<ExternalDestination, "changelog">,
+  string | ((translate: AppTranslate) => string)
+> = {
   "agent-setup": "https://github.com/bofoohank/boco/blob/dev/docs/TROUBLESHOOTING.md",
   "opencode-install": "https://opencode.ai/docs/",
   "opencode-auth": "https://opencode.ai/auth",
@@ -79,7 +83,6 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   feedback: "https://github.com/bofoohank/boco/issues/new",
   "report-problem": "https://github.com/bofoohank/boco/issues/new",
   message: "https://github.com/bofoohank/boco/discussions",
-  changelog: "https://github.com/bofoohank/boco/blob/dev/docs/boco-migration.md",
   guides: "https://github.com/bofoohank/boco/tree/dev/docs",
   discord: "https://github.com/bofoohank/boco/discussions",
   github: "https://github.com/bofoohank/boco",
@@ -211,6 +214,7 @@ export function appIpcHandlers({
           ...(analyticsInstallId ? { analyticsInstallId } : {}),
           ...(telemetryOff ? { telemetryOff } : {}),
           ...(softwareRendering ? { softwareRendering } : {}),
+          ...(service.meetEnabled ? { meetEnabled: true } : {}),
           ...(hourCycle ? { hourCycle } : {}),
           ...(aboveAppsSupport ? { aboveAppsSupport } : {}),
           ...(dynamicIslandAvailable ? {} : { dynamicIslandUnavailable: true }),
@@ -295,8 +299,9 @@ export function appIpcHandlers({
         await initializeAgent();
         return state;
       }),
-      openExternal: payloadHandler(parseExternalDestination, (parsed) => {
+      openExternal: payloadHandler(parseExternalDestination, async (parsed) => {
         if (parsed === "chrome-extension") return runCauseEffect(externalLinks.openInChrome(CHROME_EXTENSION_URL));
+        if (parsed === "changelog") return openLink(await localChangelogPage.url());
         const target = EXTERNAL_DESTINATIONS[parsed];
         return openLink(typeof target === "string" ? target : target(language.translate));
       }),

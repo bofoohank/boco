@@ -16,6 +16,7 @@ import {
   type AvatarColor,
   agentFastModeSettings,
   CHANNEL_CHATS_CAPABILITY,
+  CHANNEL_PARALLEL_LIMIT_CAPABILITY,
   CHANNEL_TASK_CANCEL_CAPABILITY,
   CHANNEL_TASK_RETRY_CAPABILITY,
   type ChannelSummary,
@@ -48,6 +49,7 @@ import {
 } from "@openbot/contracts/ipc";
 import type { PricingOrder } from "@openbot/contracts/license";
 import type { MarketplaceListingLink } from "@openbot/contracts/marketplace-links";
+import type { McpInstallRequest, McpInstallServer } from "@openbot/contracts/mcp-install-links";
 import { AGENT_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-access-v1";
 import { AGENT_BACKUP_MODELS_ROUTES } from "@openbot/contracts/team-protocol/agent-backup-models-v1";
 import { AGENT_BUILTIN_MEMORY_ROUTES } from "@openbot/contracts/team-protocol/agent-builtin-memory-v1";
@@ -87,7 +89,6 @@ import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
 import { AGENT_HIDDEN_CAPABILITY, AGENT_HIDDEN_WORK_CAPABILITY } from "@openbot/contracts/team-protocol/current";
 import { DASHBOARD_PAGES_CAPABILITY } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import { DASHBOARD_CAPABILITY } from "@openbot/contracts/team-protocol/dashboard-v1";
-import { DISCORD_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/discord-access-v1";
 import { EMAIL_DRAFTS_CAPABILITY } from "@openbot/contracts/team-protocol/email-drafts-v1";
 import {
   EMAIL_BCC_CAPABILITY,
@@ -154,7 +155,12 @@ import { WHATSAPP_CONNECTOR_CAPABILITY } from "@openbot/contracts/team-protocol/
 import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
 import { runTeamEffect } from "@openbot/team-client";
 import { channelForThread } from "@openbot/team-client/channel-notifications";
-import { requestFollowUpServer, requestFollowUpStatus, requestFollowUps } from "@openbot/team-client/follow-ups";
+import {
+  requestAssistance,
+  requestFollowUpServer,
+  requestFollowUpStatus,
+  requestFollowUps,
+} from "@openbot/team-client/follow-ups";
 import { REMOTE_ACCOUNT_CHECK_INTERVAL_MS } from "@openbot/team-client/remote-directory";
 import {
   cancelHostUpdate,
@@ -191,6 +197,7 @@ import {
   listHostBackgroundProcesses,
   listHostedSites,
   manageOpenBotMcp,
+  meetModelSettings,
   requestHostRestart,
   setHostAgentAccess,
   setHostAgentMemoryLimit,
@@ -266,7 +273,7 @@ import type { SettingsPagePlacement } from "@openbot/ui/features/settings/Settin
 import { createSettingsHostedServersStore } from "@openbot/ui/features/settings/stores/hosted-servers-store";
 import { Sidebar } from "@openbot/ui/features/sidebar/Sidebar";
 import { SidebarPromoDeck } from "@openbot/ui/features/sidebar/SidebarPromoDeck";
-import { sidebarAgentOrder } from "@openbot/ui/features/sidebar/sidebar-agent-order";
+import { sidebarAgentJumpOrder, sidebarAgentOrder } from "@openbot/ui/features/sidebar/sidebar-agent-order";
 import {
   computeSidebarAgentStates,
   sidebarAgentWaits,
@@ -449,6 +456,7 @@ import {
 } from "../servers/server-update-flow";
 import { LicenseReminder } from "../settings/LicenseReminder";
 import { licenseContactUs, trackLicenseEvent } from "../settings/license-analytics";
+import { McpInstallLinkPrompt } from "../settings/McpInstallLinkPrompt";
 import type { HostClaudeUserSetupCalls } from "../settings/provider-claude-user-setup";
 import type { HostContextCompactionSizesCalls } from "../settings/provider-context-compaction-sizes";
 import type { HostProviderEnvironmentCalls } from "../settings/provider-environment";
@@ -476,7 +484,7 @@ import {
 } from "../window/SettingsPageFrame";
 import { WindowBackdrop } from "../window/WindowBackdrop";
 import type { SettingsKind, WindowPage } from "../window/window-page-context";
-import { useWorkspaceShortcuts } from "../window/workspace-shortcuts";
+import { createNeighborAgentShortcuts, useWorkspaceShortcuts } from "../window/workspace-shortcuts";
 import { workflowAgentProgress } from "../workflows/workflow-agent-progress";
 import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits";
 import { createWrappedController } from "../wrapped/wrapped-controller";
@@ -584,6 +592,8 @@ type WebWorkspaceProps = {
   onPluginSlugConsumed?: () => void;
   marketplaceListing?: MarketplaceListingLink | null;
   onMarketplaceListingConsumed?: () => void;
+  mcpInstallRequest?: McpInstallRequest | null;
+  onMcpInstallRequestConsumed?: () => void;
   emailLink?: EmailLink | null;
   onEmailLinkConsumed?: () => void;
   start?: WebAppStart | null;
@@ -908,6 +918,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       : null;
   });
   const planScreenShown = () => !props.localOnly && serverPlanScreenShown(blockedServer(), hostedServers.planDeletesAt);
+  const sidebarShown = () => !planScreenShown() && !paywall.server();
   if (!props.localOnly)
     refreshMissingPlanDates(servers, hostedServers.loaded, hostedServers.planDeletesAt, hostedServers.refresh);
   const connectionShown = () => !noHost() && workspace.state.status !== "online" && !blockedServer();
@@ -951,12 +962,11 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   const closeSidebar = () => layout.setSidebarClosed(true);
   const collapseSidebar = () => (phone() ? undefined : closeSidebar);
   const topRowControls = () => {
-    const sidebarShown = !planScreenShown() && !paywall.server();
     const id = server()?.id;
     return {
       history: false,
-      toggle: sidebarShown && (compact() || collapseSidebar() !== undefined),
-      update: sidebarShown && !phone() && id !== undefined && serverUpdateBadge(id) !== null,
+      toggle: sidebarShown() && (compact() || collapseSidebar() !== undefined),
+      update: sidebarShown() && !phone() && id !== undefined && serverUpdateBadge(id) !== null,
     };
   };
   const [marketplaceOpen, setMarketplaceOpen] = createSignal(false);
@@ -1037,6 +1047,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     format: text.format,
     onOpen: (hostId, agentId) => void openNotified(hostId, agentId),
     onOpenFollowUps: (hostId) => followUps.openAlert(hostId),
+    onFollowUpNotice: (hostId) => followUps.notice(hostId),
     onOpenChannel: (hostId, channelId) => void openNotifiedChannel(hostId, channelId),
     channelForThread: (hostId, threadId) =>
       hostId === workspace.state.host?.hostId
@@ -1762,9 +1773,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   const onePasswordPort = webOnePasswordConnectorPort(() => hostRequest());
   const bitwardenPort = webBitwardenConnectorPort(() => hostRequest());
   const passwordManagersPort = webPasswordManagersPort(() => hostRequest());
-  const webMessaging = webHostMessaging(hostRequest, () =>
-    workspace.state.capabilities.includes(DISCORD_ACCESS_CAPABILITY),
-  );
+  const webMessaging = webHostMessaging(hostRequest, (capability) => workspace.state.capabilities.includes(capability));
   onCleanup(webMessaging.dispose);
   const webWhatsApp = webHostWhatsApp(hostRequest, (capability) => workspace.state.capabilities.includes(capability));
   const whatsappPort = hostWhatsAppPort(
@@ -1817,6 +1826,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       if (link) openMarketplace();
     },
   );
+  const [mcpInstallServer, setMcpInstallServer] = createSignal<McpInstallServer | null>(null);
+  const mcpInstallTargetsKnown = () => {
+    if (!workspace.state.hostsLoaded) return false;
+    const state = server()?.state;
+    return workspace.state.capabilities.length > 0 || (state !== "connecting" && state !== "online");
+  };
   async function openLinkedEmail(link: EmailLink): Promise<void> {
     if (!workspace.state.hosts.some((host) => host.hostId === link.serverId)) {
       actionToast.error(t("email.link.noServer"));
@@ -2570,6 +2585,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     deletionSupported: () => canAdministerServer(workspace.state.host?.role),
     taskCancelSupported: () => workspace.state.capabilities.includes(CHANNEL_TASK_CANCEL_CAPABILITY),
     taskRetrySupported: () => workspace.state.capabilities.includes(CHANNEL_TASK_RETRY_CAPABILITY),
+    parallelLimitSupported: () => workspace.state.capabilities.includes(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
     isolationSupported: () => workspace.state.capabilities.includes(CHANNEL_ISOLATION_CAPABILITY),
     browserSupported: () => workspace.state.capabilities.includes(CHANNEL_BROWSER_CAPABILITY),
     messageDeletionSupported: () => workspace.state.capabilities.includes(MESSAGE_DELETE_CAPABILITY),
@@ -3372,6 +3388,21 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     userOpensChat("agent", id);
     return openAgentChat(id);
   }
+  function openSidebarAgent(id: string): void {
+    const threads = agentThreads();
+    const tabId =
+      id === sidebarActiveAgentId() && !pageCovered()
+        ? MAIN_THREAD_ID
+        : sideThreadToOpen(
+            threads?.tasks,
+            workspace.state.agents.find((agent) => agent.id === id),
+            threadWaits(),
+            sidebarAgentStates()[id],
+          )?.id;
+    if (tabId) threads?.tabs.open(id, tabId);
+    setMobilePane("conversation");
+    void select(id);
+  }
   async function openAgentChat(id: string) {
     setCreating(false);
     setHeldUnreadAgentId(null);
@@ -3408,10 +3439,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     },
   );
   function selectServer(id: string) {
+    void openServer(id);
+  }
+  async function openServer(id: string): Promise<boolean> {
     const current = workspace.state.host?.hostId;
     if (current !== id) chatHistory.userOpensServer(id);
     if (current && current !== id) serverOpenTiming.begin(servers().find((server) => server.id === id));
-    void connectServer(id);
+    await connectServer(id);
+    return workspace.state.host?.hostId === id;
   }
   async function connectServer(id: string): Promise<void> {
     const host = workspace.state.hosts.find((item) => item.hostId === id);
@@ -3520,14 +3555,30 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       openAccountSettings();
     },
   });
-  const followUpRequest = (id: string) => {
-    const request = workspace.runtime.followUpRequest?.(id);
+  createNeighborAgentShortcuts({
+    order: () =>
+      sidebarAgentJumpOrder(
+        searchAgents().filter((agent) => !hiddenAgentIds().has(agent.id)),
+        {
+          layout: workspace.state.sidebarLayout,
+          pinnedItems: workspace.preferences.pinnedSidebarItems(),
+          collapsedSectionIds: workspace.preferences.collapsedSidebarSectionIds(),
+        },
+      ),
+    activeId: sidebarActiveAgentId,
+    open: openSidebarAgent,
+    enabled: sidebarShown,
+  });
+  const followUpRequest = (id: string, assistance = false) => {
+    const request = workspace.runtime.followUpRequest?.(id, assistance);
     if (!request) throw new Error(t("webClient.error.connectionUnavailable"));
     return request;
   };
   const followUps = createFollowUps({
     servers,
     supported: (server) => !!workspace.runtime.followUpRequest?.(server.id),
+    hasAssistance: (server) => !!workspace.runtime.followUpRequest?.(server.id, true),
+    assistance: (id, change) => requestAssistance(followUpRequest(id, true), change),
     account: () => (props.localOnly ? null : { id: props.accountId, followUpPreferences: props.followUpPreferences }),
     save: accountCalls.setFollowUpPreferences,
     syncPreferences: async (id, preferences) => {
@@ -3573,6 +3624,11 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       openAccountSettings();
     },
   });
+  const webSettingOpener = (id: string) => {
+    const active = server();
+    if (id !== "proactivity.enabled" || !active || !workspace.runtime.followUpRequest?.(active.id)) return;
+    return () => followUps.search()?.open();
+  };
   const railPage = (): PageRailPage | null => {
     const current = page();
     if (current === "agents") return "agents";
@@ -3894,6 +3950,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                                 }}
                                 marketplaceListing={props.marketplaceListing}
                                 onMarketplaceListingConsumed={props.onMarketplaceListingConsumed}
+                                mcpInstall={mcpInstallServer()}
+                                onMcpInstallConsumed={() => setMcpInstallServer(null)}
                                 mcpSignInRequest={mcpSignInRequest()}
                                 onMcpSignInRequestHandled={() => setMcpSignInRequest(null)}
                                 onMcpSignIns={(serverId, states) => setMcpSignIns({ serverId, states })}
@@ -4144,7 +4202,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     />
                   </Show>
                   {sidebarPublishAgent.dialog()}
-                  <Show when={!planScreenShown() && !paywall.server()}>
+                  <Show when={sidebarShown()}>
                     <Sidebar
                       agentsConnecting={!noHost() && !workspace.state.agentsLoaded}
                       channels={sidebarChannels().filter((channel) => !channel.archived)}
@@ -4257,21 +4315,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       }
                       onReorderPinned={workspace.preferences.reorderPinnedSidebarItems}
                       onReorderPeople={() => {}}
-                      onSelectAgent={(id) => {
-                        const threads = agentThreads();
-                        const tabId =
-                          id === sidebarActiveAgentId() && !pageCovered()
-                            ? MAIN_THREAD_ID
-                            : sideThreadToOpen(
-                                threads?.tasks,
-                                workspace.state.agents.find((agent) => agent.id === id),
-                                threadWaits(),
-                                sidebarAgentStates()[id],
-                              )?.id;
-                        if (tabId) threads?.tabs.open(id, tabId);
-                        setMobilePane("conversation");
-                        void select(id);
-                      }}
+                      onSelectAgent={openSidebarAgent}
                       onSelectPerson={() => {}}
                       onCreateAgent={startCreate}
                       createSupported={createSupported()}
@@ -4511,6 +4555,25 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       />
                     </Loading>
                   </Show>
+                  <Show when={mcpInstallTargetsKnown() ? props.mcpInstallRequest : null} keyed>
+                    {(request) => (
+                      <McpInstallLinkPrompt
+                        request={request}
+                        servers={servers()}
+                        canAdd={(target) =>
+                          target.active ? serverCanManageMcp(target) : serverRoleCanAdminister(target)
+                        }
+                        activeServerId={untrack(server)?.id}
+                        selectServer={(serverId) => openServer(serverId).catch(() => false)}
+                        onOpen={(target) => {
+                          props.onMcpInstallRequestConsumed?.();
+                          setMcpInstallServer(target);
+                          openMarketplace();
+                        }}
+                        onClose={() => props.onMcpInstallRequestConsumed?.()}
+                      />
+                    )}
+                  </Show>
                   <Show when={!props.localOnly}>
                     <SharedAgentInstallOverlay
                       templateId={props.agentTemplateId}
@@ -4600,7 +4663,15 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                           ? {}
                           : { hostUpdate: { calls: hostUpdateCalls, earlyAccess: hostUpdateEarlyAccess() } })}
                         hostTimezone={{ calls: hostTimezoneCalls }}
-                        hostVoiceModel={{ calls: hostVoiceModelCalls }}
+                        hostVoiceModel={{
+                          calls: hostVoiceModelCalls,
+                          meetModelSettings: (input, serverId) =>
+                            runTeamEffect(
+                              meetModelSettings(hostRequest(serverId), input).pipe(
+                                Effect.mapError((error) => error.cause),
+                              ),
+                            ),
+                        }}
                         geminiLiveKey={{ calls: geminiLiveKeyCalls }}
                         hostSignalHome={props.localOnly ? undefined : { calls: hostSignalHomeCalls }}
                         hostTurnLimits={{
@@ -4885,6 +4956,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     return (
                       <Conversation
                         runtime={runtime}
+                        appSettingOpener={webSettingOpener}
                         channel={channelView.source}
                         notice={<ChannelErrorNotice />}
                         connectors={connectors}
@@ -5001,6 +5073,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               <Show when={agentChatOpen()}>
                 <Conversation
                   runtime={runtime}
+                  appSettingOpener={webSettingOpener}
                   onOpenMarketplace={openMarketplace}
                   connectors={connectors}
                   onOpenMarketplaceApp={(request) => {
@@ -5171,7 +5244,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   }}
                   onSearchThreads={threadSearch()}
                   onOpenSearchMessage={async (messageId) => {
-                    await workspace.openSearchMessage(messageId);
+                    const id = workspace.state.selectedId;
+                    if (id) await openSelectedMessage(id, messageId);
                   }}
                   onTypingChange={setTyping}
                   onAnswerPrompt={view.answerPrompt}

@@ -165,7 +165,11 @@ export const messages = defineMessages("error.backend", {
   "error.backend.routineGone": "This routine no longer exists.",
   "error.backend.routineCheckScriptInvalid":
     "The check script must be the name of a file in the agent's scripts folder.",
+  "error.backend.routineEndTimeInvalid": "The end time must be a valid date and time.",
+  "error.backend.routineEndTimePassed": "The end time must be in the future.",
   "error.backend.routineRunGone": "This routine run no longer exists.",
+  "error.backend.routineProviderFailures":
+    "Provider requests failed in the last three scheduled runs of “{name}”. The schedule is still active. Check the run history and the agent’s model.",
   "error.backend.routineRunFailedNoReason":
     "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
   "error.backend.turnNotStarted": "The provider did not start this turn.",
@@ -180,6 +184,10 @@ export const messages = defineMessages("error.backend", {
   "error.backend.agentMemoryLimit": "An agent can have up to {limit} memories.",
   "error.backend.agentMemoryLimitReached":
     "You have {saved} of {limit} memories. To make room, update one memory by memoryId with the combined text of two related memories, then forget the other one, or forget a memory that is no longer true. Then try again.",
+  "error.backend.agentMemoryArchivesLeastUsed":
+    "You have {saved} of {limit} memories. When this memory is saved, your least recently used memory moves to the archive. search_memories also finds archived memories and restores them.",
+  "error.backend.agentMemoryArchiveFull":
+    "This agent has {limit} memories, and none of them can move to the archive. Delete or archive a memory first.",
   "error.backend.agentMemoryLimitExceeded":
     "You have {saved} memories, and the limit is {limit}. The user set the limit below the number of saved memories. Do not forget memories to make room. Tell the user that this memory was not saved.",
   "error.backend.channelHistoryArriving": "A shared message is still arriving. Resume when it is complete.",
@@ -227,6 +235,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.grokVideoNoQuota": "Your Grok account cannot make videos. Generate the video with credits instead.",
   "error.backend.attachmentNotRegularFile": "Only regular files can be attached: {name}",
   "error.backend.attachmentCopyFailed": "BO&CO could not copy {name}.",
+  "error.backend.attachmentOutsideFolders":
+    "Attachment files must exist inside this agent's workspace, the BO&CO shared directory, or a folder that the user added in this agent's settings, under Folders. Reason: {reason}.",
   "error.backend.routineNameRequired": "A routine name is required.",
   "error.backend.routineNameTooLong": "The routine name is too long.",
   "error.backend.routineInstructionRequired": "A routine instruction is required.",
@@ -274,6 +284,9 @@ export const messages = defineMessages("error.backend", {
   "error.backend.agentWaitOwnChatOnly":
     "Open a wait in your own chat or in a side thread. A channel or messaging conversation cannot wait.",
   "error.backend.agentWaitNoteRequired": "Give a short note that says what the wait is for.",
+  "error.backend.agentWaitUnknownFields":
+    "Unknown fields for openbot.await_event include {fields}. Give only note and, if necessary, routineId. BO&CO creates waitId and returns it in the result.",
+  "error.backend.agentWaitInvalidRoutine": "Give a valid routineId or omit it.",
   "error.backend.agentWaitRoutineGone": "This agent has no routine with this id.",
   "error.backend.agentWaitNoRoutine":
     "Only a run of one of your routines wakes a wait, and you have no routine. Create one with openbot.create_routine, then open the wait.",
@@ -397,6 +410,8 @@ export const messages = defineMessages("error.backend", {
     "The MCP server refused this request, but the sign-in to it is still active. Possibly the account cannot use this tool, or the sign-in did not give all the necessary access. The user can examine the plan and the access of the account at the service, or sign in to the server again in BO&CO and allow all the access that it asks for.",
   "error.backend.mcpOAuthScopeNeeded":
     "The MCP server needs more access for this request than the sign-in gives. The sign-in is kept for the other tools. The user must sign in to the server again in BO&CO and allow the access that it asks for.",
+  "error.backend.mcpOAuthScopeUnavailable":
+    "The MCP server needs more access for this request than the BO&CO Google sign-in can give. The sign-in is kept for the other tools, and a new sign-in cannot give this access. The user can do this action in the app itself, for example on its web page, or save their own sign-in app for this server in BO&CO.",
   "error.backend.mcpApprovalDeclined":
     "The user did not approve this action in BO&CO, so the app did not do it. Do not try it again unless the user asks for it.",
   "error.backend.mcpApprovalClosed":
@@ -463,6 +478,9 @@ export const messages = defineMessages("error.backend", {
   "error.backend.readBoundaryUnavailable": "The read boundary is no longer available.",
   "error.backend.sharedFileOutside": "Shared file must be inside the shared directory.",
   "error.backend.sharedPathIsFolder": "Shared path is a folder, not a file.",
+  "error.backend.spreadsheetTooLarge": "This workbook is too large to edit here. Open it in another app.",
+  "error.backend.spreadsheetSheetMissing": "This sheet is no longer in the workbook. Open the file again.",
+  "error.backend.spreadsheetEditFailed": "BO&CO could not change this workbook.",
   "error.backend.pathIsFolder":
     "This link points to a folder, not a file. Ask the agent for a link to a file in the folder.",
   "error.backend.sharedPathNotFile": "Shared path is not a file.",
@@ -614,8 +632,11 @@ export const messages = defineMessages("error.backend", {
   "error.backend.gmailDraftChanged":
     "The draft changed after BO&CO showed it, so it was not sent. Ask the agent to show it again.",
   "error.backend.gmailSendFailed": "Gmail did not send the draft: {reason}",
+  "error.backend.outlookSendFailed": "Outlook did not send the draft: {reason}",
   "error.backend.memorySourceSignedOut":
     "{name} is not signed in for this agent. Ask the user to sign in again in your settings.",
+  "error.backend.memorySourceUnavailable":
+    "{name} is not available for this agent. Ask the user to reconnect it in your settings.",
   "error.backend.webhookDomainInvalid": "Enter a domain name, for example hooks.example.com.",
   "error.backend.webhookDomainUnreachable":
     "BO&CO could not reach https://{domain}. Check the DNS record and the TLS certificate, then try again.",

@@ -1,5 +1,6 @@
 import { WhatsNewDialog } from "@openbot/ui/features/updates/WhatsNewDialog";
 import { createEffect, untrack } from "solid-js";
+import { appPort } from "../../app-port";
 import { useWhatsNew } from "./whats-new-context";
 
 export function WhatsNewOverlay(props: { ready: boolean }) {
@@ -20,6 +21,7 @@ export function WhatsNewOverlay(props: { ready: boolean }) {
         if (!open) whatsNew.close();
       }}
       onRetry={whatsNew.retry}
+      onOpenChangelog={() => void appPort().openExternal("changelog")}
     />
   );
 }

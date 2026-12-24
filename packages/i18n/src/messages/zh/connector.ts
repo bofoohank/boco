@@ -319,6 +319,10 @@ export const messages = {
   "connector.whatsapp.workingMessage": "“正在处理…”消息",
   "connector.whatsapp.workingMessageDescription":
     "代理工作时，BO&CO 会发送这条消息，随后用回答替换它。等待之前请求的新请求也会收到一条等待消息。只有你的“给自己发消息”聊天会收到这些消息，其他聊天和群组不会收到。关闭后只发送回答。",
+  "connector.whatsapp.privateGroupFailures": "私下发送群组失败通知",
+  "connector.whatsapp.privateGroupFailuresDescription":
+    "BO&CO 将通知、群组名称和时间发送到“给自己发消息”。群组不会收到通知或 ❌ 表情回应。",
+  "connector.whatsapp.failureLanguage": "通知语言",
   "connector.whatsapp.statusReactions": "状态表情回应",
   "connector.whatsapp.statusReactionsDescription":
     "消息到达时，BO&CO 会用 👀 回应；回答准备好后用 ✅ 回应。关闭后不发送任何表情回应。",

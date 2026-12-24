@@ -1,5 +1,14 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -9,7 +18,7 @@ import { bootedSimulatorIds, hasMobileRuntime } from "./dev-mobile";
 const BUNDLE_ID = "run.boco.mobile";
 const APP_GROUP = "group.run.boco.mobile";
 const PAYLOAD_KEY = "expo-sharing";
-const SHARE_LINK = "openbot://expo-sharing";
+const SHARE_LINK = "boco://expo-sharing";
 const OUT = resolve(import.meta.dirname, "../.boco-build/mobile-share-e2e");
 const RUNTIME_TIMEOUT_MS = 5 * 60_000;
 const TAKE_TIMEOUT_MS = 2 * 60_000;
@@ -34,6 +43,7 @@ interface ShareCase {
   coldStart: boolean;
   text: { type: "text" | "url"; value: string }[];
   file?: { source: string; name: string; type: "image" | "file"; mimeType: string; expected: string };
+  sameNameSource?: string;
 }
 
 interface CaseResult {
@@ -41,7 +51,7 @@ interface CaseResult {
   coldStart: boolean;
   payloadTaken: boolean;
   appGroupCopyRemoved: boolean | null;
-  receivedFile: string | null;
+  receivedFiles: string[];
   screenshot: string;
 }
 
@@ -99,17 +109,28 @@ async function appRunning(metroPort: number): Promise<boolean> {
   }
 }
 
-function findReceived(cacheRoot: string, name: string): string | null {
+function findReceived(cacheRoot: string, name: string, count: number): string[] | null {
   const root = join(cacheRoot, "incoming-share");
   if (!existsSync(root)) return null;
+  const received: string[] = [];
   for (const folder of readdirSync(root)) {
-    const file = join(root, folder, name);
-    if (existsSync(file) && statSync(file).size > 0) return file;
+    const share = join(root, folder);
+    for (const item of readdirSync(share, { withFileTypes: true })) {
+      if (!item.isDirectory()) continue;
+      const file = join(share, item.name, name);
+      if (existsSync(file) && statSync(file).size > 0) received.push(file);
+    }
   }
-  return null;
+  return received.length === count ? received : null;
 }
 
-async function makeFixtures(): Promise<{ png: string; heic: string; pdf: string; folder: string }> {
+async function makeFixtures(): Promise<{
+  png: string;
+  heic: string;
+  pdf: string;
+  sameNamePdf: string;
+  folder: string;
+}> {
   const folder = mkdtempSync(join(tmpdir(), "openbot-share-e2e-"));
   const tiny = join(folder, "tiny.png");
   writeFileSync(tiny, Buffer.from(PNG_1PX, "base64"));
@@ -119,7 +140,9 @@ async function makeFixtures(): Promise<{ png: string; heic: string; pdf: string;
   await run("sips", ["-s", "format", "heic", png, "--out", heic]);
   const pdf = join(folder, "share-e2e.pdf");
   writeFileSync(pdf, PDF);
-  return { png, heic, pdf, folder };
+  const sameNamePdf = join(folder, "same-name.pdf");
+  writeFileSync(sameNamePdf, `${PDF}\n`);
+  return { png, heic, pdf, sameNamePdf, folder };
 }
 
 async function main(): Promise<void> {
@@ -172,6 +195,7 @@ async function main(): Promise<void> {
         mimeType: "application/pdf",
         expected: "share-e2e.pdf",
       },
+      sameNameSource: fixtures.sameNamePdf,
     },
     {
       name: "cold-start",
@@ -204,16 +228,23 @@ async function main(): Promise<void> {
         value,
         mimeType: type === "url" ? "text/html" : "text/plain",
       }));
-      let groupCopy: string | null = null;
+      const groupCopies: string[] = [];
       if (shareCase.file) {
-        groupCopy = join(group, shareCase.file.name);
-        await run("cp", [shareCase.file.source, groupCopy]);
-        payloads.push({
-          type: shareCase.file.type,
-          value: `file://${encodeURI(groupCopy)}`,
-          mimeType: shareCase.file.mimeType,
-          metadata: { originalName: shareCase.file.name, size: statSync(groupCopy).size },
-        });
+        const sources = [shareCase.file.source];
+        if (shareCase.sameNameSource) sources.push(shareCase.sameNameSource);
+        for (const [index, source] of sources.entries()) {
+          const folder = join(group, "share-items", `e2e-${index}`);
+          mkdirSync(folder, { recursive: true });
+          const groupCopy = join(folder, shareCase.file.name);
+          await run("cp", [source, groupCopy]);
+          groupCopies.push(groupCopy);
+          payloads.push({
+            type: shareCase.file.type,
+            value: `file://${encodeURI(groupCopy)}`,
+            mimeType: shareCase.file.mimeType,
+            metadata: { originalName: shareCase.file.name, size: statSync(groupCopy).size },
+          });
+        }
       }
       const hex = Buffer.from(JSON.stringify(payloads)).toString("hex");
       if (
@@ -227,19 +258,26 @@ async function main(): Promise<void> {
         (await defaults(udid, ["read", domain, PAYLOAD_KEY])) ? null : true,
       );
       const expected = shareCase.file?.expected;
-      const receivedFile = expected
+      const receivedFiles = expected
         ? await waitFor(`${expected} in the app's share folder`, TAKE_TIMEOUT_MS, async () =>
-            findReceived(cacheRoot, expected),
+            findReceived(cacheRoot, expected, groupCopies.length),
           )
-        : null;
+        : [];
+      if (shareCase.file && shareCase.sameNameSource) {
+        const copies = receivedFiles.map((path) => readFileSync(path));
+        for (const source of [shareCase.file.source, shareCase.sameNameSource]) {
+          const bytes = readFileSync(source);
+          if (!copies.some((copy) => copy.equals(bytes))) throw new Error(`A shared copy lost its contents: ${source}`);
+        }
+      }
       const screenshot = join(OUT, `${shareCase.name}.png`);
       await run("xcrun", ["simctl", "io", udid, "screenshot", screenshot]);
       results.push({
         name: shareCase.name,
         coldStart: shareCase.coldStart,
         payloadTaken: true,
-        appGroupCopyRemoved: groupCopy ? !existsSync(groupCopy) : null,
-        receivedFile,
+        appGroupCopyRemoved: groupCopies.length ? groupCopies.every((copy) => !existsSync(copy)) : null,
+        receivedFiles,
         screenshot,
       });
     }

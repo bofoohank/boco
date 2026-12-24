@@ -5,6 +5,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { confirmOwner } from "@/features/app-lock/model/app-lock";
+import { useEmailEntry } from "@/features/email/hooks/use-email-access";
+import { MeetModelMenu } from "@/features/servers/components/meet-model-menu";
 import { ServerAgentDefaultsSections } from "@/features/servers/components/server-agent-defaults-sections";
 import {
   ServerBrowsingMemoryRow,
@@ -52,6 +54,7 @@ import {
   Download,
   Earth,
   Fingerprint,
+  FlaskConical,
   HardDrive,
   KeyRound,
   RadioTower,
@@ -110,7 +113,8 @@ interface LinkRowProps {
     | "/server-settings/vault"
     | "/server-settings/storage"
     | "/server-settings/import"
-    | "/server-settings/transfer";
+    | "/server-settings/transfer"
+    | "/server-settings/experimental";
   serverId: string;
   trailing?: ReactNode;
   availableOffline?: boolean;
@@ -207,6 +211,22 @@ export function ServerDataSections({ serverId }: { serverId: string }) {
         />
       </SettingsSection>
     </>
+  );
+}
+
+export function ServerExperimentalSection({ serverId }: { serverId: string }) {
+  const { t } = useText();
+  const emailShown = useEmailEntry(serverId) !== "hidden";
+  if (!emailShown) return null;
+  return (
+    <SettingsSection title={t("mobile.server.settings.experimentalSection")}>
+      <LinkRow
+        label={t("mobile.server.route.experimental")}
+        icon={FlaskConical}
+        pathname="/server-settings/experimental"
+        serverId={serverId}
+      />
+    </SettingsSection>
   );
 }
 
@@ -314,6 +334,7 @@ export function permitsAgentSettings(checks: ServerChecks, serverId: string): bo
     checks.canManageRemoteChatContent(serverId) ||
     checks.canManageMediaApprovalCredits(serverId) ||
     checks.canManageServerVoiceModel(serverId) ||
+    checks.canManageMeetModel(serverId) ||
     checks.canManageAgentDefaults(serverId)
   );
 }
@@ -438,6 +459,7 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
         const [first] = shown;
         return first ? <SettingsSection key={first.key}>{shown}</SettingsSection> : null;
       })}
+      <MeetModelMenu serverId={serverId} callId={null} />
       <ServerAgentDefaultsSections serverId={serverId} />
     </>
   );

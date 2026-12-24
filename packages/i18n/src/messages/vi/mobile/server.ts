@@ -1314,6 +1314,10 @@ export const messages = {
   "mobile.server.connectors.whatsapp.workingMessage": "Thông báo “Đang xử lý…”",
   "mobile.server.connectors.whatsapp.workingMessageDescription":
     "BO&CO đăng nó trong khi tác nhân làm việc, sau đó thay thế bằng câu trả lời. Một yêu cầu chờ yêu cầu trước đó cũng nhận được một tin nhắn đang chờ. Chỉ cuộc trò chuyện “Nhắn tin cho chính bạn” mới nhận được những tin nhắn này. Các cuộc trò chuyện và nhóm khác không nhận được chúng. Tắt để chỉ đăng câu trả lời.",
+  "mobile.server.connectors.whatsapp.privateGroupFailures": "Gửi thông báo lỗi của nhóm riêng tư",
+  "mobile.server.connectors.whatsapp.privateGroupFailuresDescription":
+    "BO&CO gửi thông báo, tên nhóm và thời gian vào “Nhắn tin cho chính bạn”. Nhóm không nhận thông báo hay phản ứng ❌.",
+  "mobile.server.connectors.whatsapp.failureLanguage": "Ngôn ngữ thông báo",
   "mobile.server.connectors.whatsapp.statusReactions": "Phản ứng trạng thái",
   "mobile.server.connectors.whatsapp.statusReactionsDescription":
     "BO&CO phản ứng bằng 👀 khi có tin nhắn đến và với ✅ khi câu trả lời đã sẵn sàng. Tắt để không gửi phản hồi.",
@@ -2377,4 +2381,11 @@ export const messages = {
   "mobile.server.providers.updateAllFailedTitle": "Một số cập nhật không bắt đầu",
   "mobile.server.googleApps.unsupported":
     "Server này không thể hiển thị sử dụng ứng dụng Google. Cập nhật BO&CO trên server.",
+  "mobile.server.mcp.fromLink":
+    "Các giá trị này đến từ liên kết bên ngoài. Hãy kiểm tra tên và địa chỉ trước khi thêm máy chủ.",
+  "mobile.server.settings.experimentalSection": "Thử nghiệm",
+  "mobile.server.route.experimental": "Thử nghiệm",
+  "mobile.server.experimental.empty": "Máy chủ này chưa có tính năng thử nghiệm cho điện thoại.",
+  "mobile.server.experimental.footer": "Các tính năng này chưa hoàn thiện và có thể thay đổi hoặc bị gỡ bỏ.",
+  "mobile.server.experimental.email": "Email",
 } as const satisfies PartialTranslation<typeof source>;

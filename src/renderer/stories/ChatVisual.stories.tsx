@@ -21,6 +21,7 @@ interface StageProps {
   onOpenLink: (url: string) => void;
   onMessage?: ((text: string) => void) | undefined;
   onContext?: ((text: string) => void) | undefined;
+  onUseAsBackdrop?: (() => void) | undefined;
 }
 
 function VisualStage(props: StageProps) {
@@ -50,6 +51,7 @@ function VisualStage(props: StageProps) {
       onOpenLink={props.onOpenLink}
       onMessage={props.onMessage}
       onContext={props.onContext}
+      onUseAsBackdrop={props.onUseAsBackdrop}
     />
   );
 }
@@ -71,6 +73,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const InlineSvgChart: Story = {};
+
+export const BackdropActions: Story = {
+  args: { onUseAsBackdrop: fn() },
+};
 
 export const CdnChart: Story = {
   args: { html: CDN_CHART, title: "Tokens per week" },

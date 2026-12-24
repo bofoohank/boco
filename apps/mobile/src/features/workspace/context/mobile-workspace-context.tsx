@@ -2,6 +2,7 @@ import { FEEDBACK_CHECK_CAPABILITY, feedbackChatPath } from "@openbot/contracts/
 import {
   type AgentPendingRuntime,
   type AvatarColor,
+  CHANNEL_CHATS_CAPABILITY,
   canAdministerServer,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   type HostRemoteChatContent,
@@ -31,8 +32,12 @@ import { AGENT_HOST_SETTINGS_CAPABILITY } from "@openbot/contracts/team-protocol
 import { AGENT_IMPORT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-import-v1";
 import { AGENT_INSTALL_CAPABILITY } from "@openbot/contracts/team-protocol/agent-install-v1";
 import { AGENT_INSTRUCTIONS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-instructions-v1";
+import { AGENT_MEET_MODEL_CAPABILITY } from "@openbot/contracts/team-protocol/agent-meet-model-v1";
 import { AGENT_MEMORY_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-limit-v1";
-import { AGENT_MEMORY_SOURCE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-source-v1";
+import {
+  AGENT_MEMORY_SOURCE_CAPABILITY,
+  AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY,
+} from "@openbot/contracts/team-protocol/agent-memory-source-v1";
 import { AGENT_NEW_CHAT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-new-chat-v1";
 import {
   AGENT_PENDING_RUNTIME_CAPABILITY,
@@ -64,12 +69,15 @@ import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/cha
 import { CONNECTORS_CAPABILITY } from "@openbot/contracts/team-protocol/connectors-v1";
 import {
   AGENT_HIDDEN_WORK_CAPABILITY,
+  AGENT_MEET_CAPABILITY,
+  AGENT_MEET_RECOVERY_CAPABILITY,
   AGENT_WELCOME_CAPABILITY,
   MCP_MEMBER_ACCESS_CAPABILITY,
   readTeamHostCompatibility,
   TEAM_AGENT_CREATE_MODEL_CAPABILITY,
   TEAM_WEB_CLIENT_PROTOCOL,
 } from "@openbot/contracts/team-protocol/current";
+import { EMAIL_CAPABILITY } from "@openbot/contracts/team-protocol/email-v1";
 import { EVENTS_CAPABILITY } from "@openbot/contracts/team-protocol/events-v1";
 import { FOCUS_USE_CAPABILITY, FOCUS_USE_ROUTES } from "@openbot/contracts/team-protocol/focus-use-v1";
 import { GOOGLE_APPS_USAGE_CAPABILITY } from "@openbot/contracts/team-protocol/google-apps-usage-v1";
@@ -102,6 +110,7 @@ import { MEDIA_APPROVAL_CREDITS_CAPABILITY } from "@openbot/contracts/team-proto
 import { MEMORY_REVIEW_CAPABILITY } from "@openbot/contracts/team-protocol/memory-review-v1";
 import { ONEPASSWORD_CONNECTOR_CAPABILITY } from "@openbot/contracts/team-protocol/onepassword-connector-v1";
 import { OPENBOT_MCP_CAPABILITY } from "@openbot/contracts/team-protocol/openbot-mcp-v1";
+import { OUTLOOK_MCP_CAPABILITY } from "@openbot/contracts/team-protocol/outlook-mcp-v1";
 import { OWNER_TRANSFER_CAPABILITY } from "@openbot/contracts/team-protocol/owner-transfer-v1";
 import { PASSWORD_MANAGERS_CAPABILITY } from "@openbot/contracts/team-protocol/password-managers-v1";
 import { PENDING_APPROVAL_CAPABILITY } from "@openbot/contracts/team-protocol/pending-approval-v1";
@@ -122,6 +131,8 @@ import {
   REMOTE_CHAT_CONTENT_CAPABILITY,
   remoteChatContentEvent,
 } from "@openbot/contracts/team-protocol/remote-chat-content-v1";
+import { ROUTINE_CALENDAR_PAGES_CAPABILITY } from "@openbot/contracts/team-protocol/routine-calendar-pages-v1";
+import { ROUTINE_CALENDAR_CAPABILITY } from "@openbot/contracts/team-protocol/routine-calendar-v1";
 import { ROUTINE_CHECK_SCRIPTS_CAPABILITY } from "@openbot/contracts/team-protocol/routine-check-scripts-v1";
 import { ROUTINE_RECOVERY_CAPABILITY } from "@openbot/contracts/team-protocol/routine-recovery-v1";
 import { ROUTINE_RESULTS_CAPABILITY } from "@openbot/contracts/team-protocol/routine-results-v1";
@@ -174,6 +185,7 @@ import { verifyEd25519Base64Url } from "@openbot/team-client/ed25519";
 import { feedbackApproval } from "@openbot/team-client/feedback-approval";
 import { createFocusUsePing } from "@openbot/team-client/focus-use";
 import { createHostedServerWake, WAKE_RECONNECT_DELAY_MS } from "@openbot/team-client/hosted-server-wake";
+import { meetActionSupported, meetCommand } from "@openbot/team-client/meet-transcript";
 import type {
   RemoteDownloadWatch,
   RemoteFileUpload,
@@ -240,6 +252,7 @@ import {
   retainLocationAlwaysAllowed,
 } from "@/features/chat/model/location-always-allowed";
 import { deleteServerSideQuestions } from "@/features/chat/model/side-questions";
+import { publishEmailEvent } from "@/features/email/model/email-events";
 import { useLiveActivity } from "@/features/live-activity/use-live-activity";
 import { AppBadgeSync } from "@/features/push-notifications/app-badge-sync";
 import { NotificationAvatarSync } from "@/features/push-notifications/notification-avatar-sync";
@@ -349,7 +362,6 @@ import {
 import { NO_PROMPT_SUGGESTIONS, reducePromptSuggestions } from "@/features/workspace/model/prompt-suggestions";
 import { type QueryScope, queryKeys } from "@/features/workspace/model/query-keys";
 import { createDownloadQueue, SMALL_DOWNLOADS_IN_FLIGHT } from "@/features/workspace/model/request-lanes";
-import { forgetRoutineReads } from "@/features/workspace/model/routine-read-cache";
 import {
   hasCapability,
   requireCapability,
@@ -380,6 +392,7 @@ import {
   applyAgentError,
   applyBrowserEvent,
   invalidateAgentsChangedQueries,
+  resetRoutineQueries,
   syncEventQueries,
 } from "@/features/workspace/model/team-events";
 import { runTeamRequest } from "@/features/workspace/model/team-request";
@@ -528,6 +541,13 @@ function startWorkspaceReads(
 function sameCapabilities(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((capability) => b.includes(capability));
 }
+
+const CALENDAR_CAPABILITIES = [
+  ROUTINE_CALENDAR_PAGES_CAPABILITY,
+  ROUTINE_CALENDAR_CAPABILITY,
+  ROUTINES_ONCE_CAPABILITY,
+  CHANNEL_CHATS_CAPABILITY,
+];
 
 function colorList(colors: Readonly<Record<string, AvatarColor>> | undefined) {
   return colors ? Object.entries(colors).map(([agentId, color]) => ({ agentId, color })) : null;
@@ -683,6 +703,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
   const removedServers = useRef(new Set<string>());
   const readRefresh = useMemo(() => createRemoteReadRefresh(), []);
   const serverCapabilities = useRef(new Map<string, readonly string[]>());
+  const calendarChannels = useRef(new Map<string, string>());
   const [folderPinServers, setFolderPinServers] = useState<ReadonlySet<string>>(() => new Set());
   const { serverOrder, defaultServerId, orderedServers, sortByPreference, reorderServers } = useServerOrder(
     session.apiUrl,
@@ -844,6 +865,9 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         serverAgentIds.current.delete(serverId);
         cachedSummaries.current.delete(serverId);
         keptCapabilities.current.delete(serverId);
+        serverCapabilities.current.delete(serverId);
+        calendarChannels.current.delete(serverId);
+        resetRoutineQueries(queryClient, queryScope, serverId, "remove");
         void workspaceCache?.remove(serverId).catch(() => undefined);
         removePushNotificationInboxForServer(serverId);
         persistedInputs.current.delete(serverId);
@@ -1206,7 +1230,6 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
       retained.clear();
     };
   }, []);
-  const calendarChannels = useRef(new Map<string, string>());
   const channelStore = useMemo(
     () =>
       new MobileChannelStore(
@@ -1220,8 +1243,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
           const previous = calendarChannels.current.get(serverId);
           calendarChannels.current.set(serverId, open);
           if (previous !== undefined && previous !== open) {
-            forgetRoutineReads(serverId);
-            void queryClient.invalidateQueries({ queryKey: queryKeys.serverRoutines(queryScope, serverId) });
+            resetRoutineQueries(queryClient, queryScope, serverId);
           }
           const pinned = preferencesRef.current[serverId]?.pinnedChannels;
           if (!pinned?.length) return;
@@ -1258,8 +1280,14 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
       const knownIds = serverAgentIds.current.get(serverId) ?? new Set<string>();
       for (const agent of summaries) knownIds.add(agent.id);
       serverAgentIds.current.set(serverId, knownIds);
-      const keptSummaries = replaceEqualDeep(cachedSummaries.current.get(serverId), summaries);
+      const previousSummaries = cachedSummaries.current.get(serverId);
+      const keptSummaries = replaceEqualDeep(previousSummaries, summaries);
       cachedSummaries.current.set(serverId, keptSummaries);
+      if (previousSummaries && previousSummaries !== keptSummaries) {
+        const visible = new Set(keptSummaries.map((agent) => agent.id));
+        if (previousSummaries.length !== visible.size || previousSummaries.some((agent) => !visible.has(agent.id)))
+          resetRoutineQueries(queryClient, queryScope, serverId);
+      }
       setAgents((current) => {
         const previous = new Map(
           current.filter((agent) => agent.serverId === serverId).map((agent) => [agent.id, agent]),
@@ -1274,7 +1302,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         return withServerAgents(current, serverId, projected);
       });
     },
-    [preferenceStore, agentProjections],
+    [preferenceStore, agentProjections, queryClient, queryScope],
   );
 
   const pinChanges = useRef(new Map<string, number>());
@@ -1897,7 +1925,13 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
               ),
         );
       }
+      const calendarChanged =
+        known &&
+        CALENDAR_CAPABILITIES.some(
+          (capability) => known.includes(capability) !== compatibility.capabilities.includes(capability),
+        );
       serverCapabilities.current.set(serverId, compatibility.capabilities);
+      if (calendarChanged) resetRoutineQueries(queryClient, queryScope, serverId);
       const pinsInFolders = compatibility.capabilities.includes(SIDEBAR_FOLDER_PINS_CAPABILITY);
       setFolderPinServers((current) =>
         current.has(serverId) === pinsInFolders ? current : withMember(current, serverId, pinsInFolders),
@@ -2295,6 +2329,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         publishLiveVoiceEvent(serverId, event);
         return;
       }
+      publishEmailEvent(serverId, event);
       applyLiveActivityEvent(serverId, event);
       liveState.update("approvalRequests", (current) => {
         const previous = current[serverId] ?? [];
@@ -2511,8 +2546,11 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         if (kept(serverId)) void refreshConversationReads(serverId).catch(() => undefined);
       },
       routines: (serverId, agentId, routines) => {
-        if (kept(serverId))
-          queryClient.setQueryData(queryKeys.agentRecord(queryScope, serverId, agentId, "routines"), [...routines]);
+        if (!kept(serverId)) return;
+        queryClient.setQueryData(queryKeys.agentRecord(queryScope, serverId, agentId, "routines"), [...routines]);
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.agentRoutineEndTimes(queryScope, serverId, agentId),
+        });
       },
       workflows: (serverId, list) => {
         if (!kept(serverId)) {
@@ -2623,6 +2661,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
   const hostRequests = useMemo(
     () =>
       createHostRequestActions({
+        whenConnected: connectionWaits.whenConnected,
         request,
         teamApi,
         queryClient,
@@ -2632,7 +2671,16 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         largeAttachmentDownloads,
         synced: syncCollections,
       }),
-    [request, teamApi, queryClient, queryScope, attachmentDownloads, largeAttachmentDownloads, syncCollections],
+    [
+      connectionWaits,
+      request,
+      teamApi,
+      queryClient,
+      queryScope,
+      attachmentDownloads,
+      largeAttachmentDownloads,
+      syncCollections,
+    ],
   );
   useSyncedNotificationLevelsLoader({
     servers,
@@ -3233,6 +3281,12 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
           attachmentDraftIds.length === 0 &&
           replyToMessageId === null &&
           hasCapability(serverCapabilities.current, serverId, SPOKEN_MESSAGE_CAPABILITY);
+        if (
+          hasCapability(serverCapabilities.current, serverId, AGENT_MEET_CAPABILITY) &&
+          meetCommand({ text, replyToMessageId, attachmentDraftIds }) &&
+          !meetActionSupported(text, (capability) => hasCapability(serverCapabilities.current, serverId, capability))
+        )
+          throw new Error(sourceText("status.agent.meetDisabled"));
         const receipt = await request(
           "POST",
           spokenRoute ? SPOKEN_MESSAGE_ROUTES.send : TEAM_API_ROUTES.agent.messages(agentId),
@@ -3541,6 +3595,9 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
             server && online(server) && hasCapability(capabilities, serverId, MEDIA_APPROVAL_CHOICE_CAPABILITY),
           );
         },
+        canControlMeet: (serverId) => administers(serverId, AGENT_MEET_CAPABILITY),
+        canRetryMeet: (serverId) => administers(serverId, AGENT_MEET_RECOVERY_CAPABILITY),
+        canManageMeetModel: (serverId) => administers(serverId, AGENT_MEET_MODEL_CAPABILITY),
         canRetryTurn: (serverId) => {
           const server = servers.find((candidate) => candidate.id === serverId);
           return Boolean(
@@ -3624,6 +3681,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
           servers.some((server) => server.id === serverId && online(server)) &&
           hasCapability(capabilities, serverId, HOSTED_SITES_CAPABILITY),
         canDeleteHostedSites: (serverId) => administers(serverId, HOSTED_SITES_CAPABILITY),
+        canManageEmail: (serverId) => administers(serverId, EMAIL_CAPABILITY),
         canManageProviders: (serverId) => administers(serverId, PROVIDERS_ADMIN_CAPABILITY),
         canManageOpenBotMcp: (serverId) => administers(serverId, OPENBOT_MCP_CAPABILITY),
         canManageMcpServers: managesMcp,
@@ -3631,6 +3689,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
           managesMcp(serverId) && hasCapability(capabilities, serverId, SIGN_IN_RELAY_CAPABILITY),
         macAppsUnavailable: (serverId) => hasCapability(capabilities, serverId, MAC_APPS_LIMIT_CAPABILITY),
         hostLoadsPluginCatalog: (serverId) => hasCapability(capabilities, serverId, PLUGIN_CATALOG_CAPABILITY),
+        hostSupportsOutlookMcp: (serverId) => hasCapability(capabilities, serverId, OUTLOOK_MCP_CAPABILITY),
         canEditUiBlockPreview: (serverId) => hasCapability(capabilities, serverId, UI_BLOCK_PREVIEW_EDIT_CAPABILITY),
         canManageMcpAccess: (serverId) => administers(serverId, MCP_ACCESS_CAPABILITY),
         canAddMarketplaceAgents: (serverId) => administers(serverId, AGENT_INSTALL_CAPABILITY),
@@ -3657,6 +3716,7 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
         canManageAgentEmailSend: (serverId) => administers(serverId, AGENT_EMAIL_SEND_CAPABILITY),
         canManageAgentBuiltinMemory: (serverId) => administers(serverId, AGENT_BUILTIN_MEMORY_CAPABILITY),
         canManageAgentMemorySource: (serverId) => administers(serverId, AGENT_MEMORY_SOURCE_CAPABILITY),
+        canUseSelfHostedMemorySource: (serverId) => administers(serverId, AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY),
         canManageAgentDefaults: (serverId) => administers(serverId, AGENT_DEFAULTS_CAPABILITY),
         canManageBackgroundProcesses: (serverId) => administers(serverId, BACKGROUND_PROCESSES_CAPABILITY),
         canManageAgentInstructions: (serverId) => administers(serverId, AGENT_INSTRUCTIONS_CAPABILITY),

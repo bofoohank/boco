@@ -73,11 +73,11 @@ message tags the account with `@<row name>`.
 
 | Part | Rule |
 | --- | --- |
-| Address | The first account keeps the listing URL and name, so a released client still finds it. Add account adds `#account-<id>` to the URL ([`mcp-accounts.ts`](../../packages/contracts/src/mcp-accounts.ts)). A row from before accounts has no fragment and keeps its sign-in. |
+| Address | The first account keeps the listing URL. It keeps the catalog name until the user renames it. Add account adds `#account-<id>` to the URL ([`mcp-accounts.ts`](../../packages/contracts/src/mcp-accounts.ts)). A row from before accounts has no fragment and keeps its sign-in. |
 | Sign-in | `McpOAuth` keeps one record for each address with its fragment (`mcpOAuthAccountKey`). Discovery, registration, tokens and revocation use the address without the fragment, so the fragment never leaves the computer. |
 | Provider | `McpGateway.endpoint` removes the fragment. The proxy target keeps it, so a token refresh reads the sign-in of that account, and the proxy removes it before each request. The proxy route is a digest of the row id and its URL, so each account has its own route. |
 | Own sign-in | A new row on an address that another row signs in with gets its own `#account-<id>`, so it never takes the sign-in of the other row. The MCP server form and the Marketplace install add it to the draft before the first test or sign-in (`withOwnMcpAccount`). `McpGateway.accountConfig` applies the same rule at each save and before the agent tool `save_mcp_server` tests a server, so a plain address from an older client also gets its own account. An edit keeps the account of the row unless the row moves to an address that another row uses. Rows that already share an address keep their shared sign-in. To split them, edit one row and add `#account-<name>` to its address. |
-| Catalog | `isPluginAppConfig` gives each row with an account fragment to the catalog app, whatever its name. A row with no fragment needs the catalog name, so it has no Rename. Disconnect removes all accounts of the app. |
+| Catalog | `isPluginAppConfig` gives the catalog app each row on the listing URL and each row with an account fragment, whatever its name. A row with no fragment on another address (an earlier URL or a user link) needs the catalog name, so it has no Rename. The phone app and the host (`catalogPluginSlug`, for app suggestions and analytics) use the same rule. A custom server that the user added on the listing URL is also an account of the app, because it shares the sign-in of that address. A client before this rule does not find a renamed first account and shows it as a separate server. Both were decided by the developer on 2026-12-21. Disconnect removes all accounts of the app. |
 | Joined server | The client offers Add account only when the host sends `mcp-accounts-v1`. An older host keys sign-ins by the address without the fragment, so two accounts would share one sign-in. |
 
 Run `bun scripts/mcp-oauth-store-e2e.ts` to check that two accounts keep separate sign-ins, and
@@ -472,6 +472,12 @@ Google page; it can still save its own sign-in app. To add a
 Google server, add its URL and scopes to `GOOGLE_MCP_SCOPES` and its scopes to the OAuth consent
 screen of the OpenBot Google Cloud project. `bun run test:mcp-google-broker` checks the sign-in.
 
+The built-in Google app can grant only the scopes in `GOOGLE_MCP_SCOPES`. If an MCP tool asks for
+another scope, BO&CO keeps the existing sign-in and returns
+`error.backend.mcpOAuthScopeUnavailable`. Signing in again with the built-in app cannot grant that
+scope. A saved custom sign-in app can still request it. BO&CO also filters scopes left by older
+versions when it reads an account. `bun scripts/mcp-google-scope-refusal-e2e.ts` checks these paths.
+
 All accounts that use the OpenBot app share the daily quota of that project, and Google bills each
 call of the Scaled Tier. So [`google-mcp-usage.ts`](../../src/backend/google-mcp-usage.ts) gives each
 account with the OpenBot app a number of units a day for each Google server, counted on the host and
@@ -559,6 +565,17 @@ When the balance or the usage store shows that the stop no longer applies, the c
 and Try again sends a message to the agent. The mobile app hides the system message; the agent's
 reply carries the refusal there.
 
+Two BO&CO tools use the Gmail REST API (`gmail.googleapis.com`) with the token of the Gmail MCP
+sign-in, on the host, so they also work on a joined server: `send_gmail_draft`
+([`gmail-drafts.ts`](../../src/backend/gmail-drafts.ts)) and `save_gmail_attachments`
+([`gmail-attachments.ts`](../../src/backend/gmail-attachments.ts)). Before it reads a token for an
+attachment, the host checks that the agent has access to that Gmail account. The tool reads a
+thread or, if no thread has the ID, a message. It saves up to 10 files and 50 MB in `email-files/`
+in the agent's workspace. Each call also limits separate attachment downloads to 10 requests and
+50 MB. Repeated files count toward the download limits. Files with the same name and content are
+saved once per call. The MCP meter excludes these REST calls. Both tools refuse requests
+from external chats. `bun scripts/gmail-attachments-e2e.ts` checks the download.
+
 A server that does not register OpenBot by itself needs a **sign-in app**: an OAuth app that the
 admin registers with the provider. The user enters its client ID in the "Sign-in app" section of the
 MCP server ([`McpSignInAppSection.tsx`](../../src/renderer/src/features/servers/McpSignInAppSection.tsx)).
@@ -612,6 +629,34 @@ Connect opens a wizard (`packages/ui/src/features/marketplace/T3CodeConnect.tsx`
 
 A host without `t3-code-v1` still connects T3 Code through the address field. When the row's
 address changes, Connect asks to replace the old row, as for other apps.
+
+### Outlook Mail and Calendar in BO&CO
+
+`packages/contracts/src/outlook-mcp.ts` defines two built-in MCP addresses under the reserved
+`boco.invalid` domain. `src/backend/microsoft-graph-mcp.ts` handles them in the host and sends
+requests directly to Microsoft Graph. The host does not call an OpenBot service for these apps.
+
+BO&CO uses its own Microsoft Entra public client ID, `6216b575-8627-4351-9153-43f0b3a8c1d4`.
+`BOCO_MICROSOFT_CLIENT_ID` can override it for development. Register
+`http://127.0.0.1:28417/mcp-auth` as a loopback redirect URI. The BO&CO app does not use the
+upstream OpenBot Client ID. A port conflict can make the
+local callback listener use another port, which also needs a registered redirect URI.
+Microsoft Entra currently requires an `http://127.0.0.1` redirect to be added through the app
+manifest. In the Microsoft Graph format, add it to `publicClient.redirectUris`; in the older Azure
+AD Graph format, add it to `replyUrlsWithType` with type `InstalledClient`. Keep the other manifest
+values intact. The app supports organizational and personal Microsoft accounts and needs delegated
+Microsoft Graph scopes `User.Read`, `Mail.ReadWrite`, `Mail.Send`, and `Calendars.ReadWrite`.
+
+App registration requires a Microsoft Entra tenant and permission to register applications in it.
+A personal Microsoft account without a tenant cannot register an app. Use an existing work or school
+tenant with the required permission, or create a tenant through an Azure account. The Microsoft 365
+Developer Program sandbox is another option only for eligible members; it is for development and
+testing, not a production app registration. See [Microsoft's registration requirements](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)
+and [Developer Program eligibility](https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq).
+
+Outlook Mail exposes drafts, but an agent cannot send one directly. `openbot.send_outlook_draft`
+shows the draft and sends it only after owner or admin approval. The host checks the draft's
+`changeKey` again before sending. Joined clients use the existing MCP sign-in and access routes.
 
 ## Add a connector
 

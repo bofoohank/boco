@@ -17,6 +17,7 @@ export const SETTING_LINK_SCOPES = {
   "appearance.bubble-style": "app",
   "appearance.chat-background": "app",
   "appearance.logo-color": "app",
+  "proactivity.enabled": "app",
   "notifications.desktop": "app",
   "notifications.preview": "app",
   "notifications.task-sound": "app",

@@ -255,7 +255,7 @@ export const RoutineRunSummary: Story = {
       <Heading as="h1" size="lg">
         Completed routine run
       </Heading>
-      <Text tone="secondary">The latest state stays visible. Earlier states are available on demand.</Text>
+      <Text tone="secondary">A completed run from an older host shows the routine, status and time.</Text>
       <section class="chat-primitives-stage chat-primitives-stage-narrow" aria-label="Routine run summary">
         <ChatActionMarker
           marker={{

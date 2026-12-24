@@ -33,16 +33,32 @@ import type { FetchLike } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { MCP_SIGN_IN_TIMEOUT_MS, relayCallbackQuery } from "@openbot/contracts/ipc";
 import { mcpAccountFragment } from "@openbot/contracts/mcp-accounts";
 import { isMcpSignInReturnUrl } from "@openbot/contracts/mcp-sign-in-return";
+import { isOutlookMcpUrl } from "@openbot/contracts/outlook-mcp";
 import { sourceText } from "@openbot/i18n/source";
 import type { Logger } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Result, Scope } from "effect";
 import { getDomain } from "tldts";
 import { z } from "zod";
 import { runCauseEffect } from "./effect-boundary";
-import { GOOGLE_MCP_SCOPES, type GoogleSignIn, isGoogleSignInApp, withGoogleTokenBroker } from "./google-mcp-sign-in";
+import {
+  GOOGLE_MCP_SCOPES,
+  type GoogleSignIn,
+  grantableScope,
+  isGoogleSignInApp,
+  withGoogleTokenBroker,
+} from "./google-mcp-sign-in";
 import type { GoogleMcpUsage } from "./google-mcp-usage";
 import { readLimitedBody } from "./limited-body";
 import { McpOperationError, mcpCall, mcpFailure, mcpSync, toMcpOperationError } from "./mcp-effects";
+import {
+  isMicrosoftEntraIssuer,
+  isMicrosoftSignInApp,
+  MICROSOFT_AUTHORIZATION_SERVER,
+  type MicrosoftSignIn,
+  microsoftIssuersMatch,
+  microsoftScopeForResource,
+  withMicrosoftProtectedResourceMetadata,
+} from "./microsoft-mcp-sign-in";
 import {
   type AddressLookup,
   type AddressLookupError,
@@ -154,6 +170,7 @@ export interface McpOAuthOptions {
   logger?: Pick<Logger, "warn">;
   lookup?: AddressLookup;
   googleSignIn?: GoogleSignIn;
+  microsoftSignIn?: MicrosoftSignIn;
   hostedRelay?: boolean;
 }
 
@@ -191,11 +208,17 @@ export type McpSignInOpener = (url: string) => Promise<void>;
 
 export type McpSignInAddressOutcome = "received" | "ended" | "invalid";
 
+export type McpScopeRefusal = "sign-in" | "unavailable";
+
 export interface McpOAuthAuthority {
   accessToken: (url: string) => Effect.Effect<string | null, McpOperationError>;
   refreshAccessToken: (url: string, rejected: string) => Effect.Effect<string | null, McpOperationError>;
   endRefusedSignIn: (url: string, rejected: string) => Effect.Effect<boolean, McpOperationError>;
-  recordScopeRefusal: (url: string, rejected: string, scope: string | null) => Effect.Effect<void, McpOperationError>;
+  recordScopeRefusal: (
+    url: string,
+    rejected: string,
+    scope: string | null,
+  ) => Effect.Effect<McpScopeRefusal, McpOperationError>;
   signIn: (url: string, open?: McpSignInOpener, deepLinkRedirectUrl?: string) => McpSignIn | null;
   cancelSignIn: (url: string) => boolean;
   signInLink: (url: string) => string | null;
@@ -234,9 +257,9 @@ export class McpOAuth implements McpOAuthAuthority {
     const refusal = describeUnusableRedirectUrl(options.redirectUrl);
     if (refusal) throw new Error(refusal);
     this.googleMcpUsage = options.googleSignIn?.usage;
-    this.#options = options.googleSignIn
-      ? { ...options, storage: withGoogleSignInApp(options.storage, options.googleSignIn) }
-      : options;
+    let storage = withMicrosoftSignInApp(options.storage, options.microsoftSignIn);
+    if (options.googleSignIn) storage = withGoogleSignInApp(storage, options.googleSignIn);
+    this.#options = { ...options, storage };
   }
 
   readonly accessToken = Effect.fn("McpOAuth.accessToken")(function* (
@@ -300,14 +323,24 @@ export class McpOAuth implements McpOAuthAuthority {
     url: string,
     rejected: string,
     scope: string | null,
-  ): Effect.fn.Return<void, McpOperationError> {
+  ): Effect.fn.Return<McpScopeRefusal, McpOperationError> {
     const key = mcpOAuthAccountKey(url);
     const stored = key === null ? null : yield* mcpSync(() => this.#options.storage.read(key));
-    if (key === null || stored?.tokens?.access_token !== rejected) return;
-    const union = scopeUnion(stored.neededScope, scope);
+    const appScope = key === null ? undefined : this.#googleSignInAppScope(mcpOAuthServerUrl(key), stored?.app);
+    const named =
+      scope !== null && appScope !== undefined ? grantableScope(scope, appScope, stored?.tokens?.scope) : scope;
+    if (named === "") return "unavailable";
+    if (key === null || stored?.tokens?.access_token !== rejected) return "sign-in";
+    const union = scopeUnion(stored.neededScope, named);
     const neededScope = union.length <= MAX_NEEDED_SCOPE_LENGTH ? union : (stored.neededScope ?? "");
     if (neededScope !== stored.neededScope) yield* this.#options.storage.write(key, { ...stored, neededScope });
+    return "sign-in";
   }).bind(this);
+
+  #googleSignInAppScope(server: string, app: McpOAuthApp | undefined): string | undefined {
+    if (!this.#options.googleSignIn || !app || !isGoogleSignInApp(server, app)) return undefined;
+    return GOOGLE_MCP_SCOPES[server];
+  }
 
   readonly #end = Effect.fn("McpOAuth.end")(function* (this: McpOAuth, key: string, rejected: string) {
     const stored = yield* mcpSync(() => this.#options.storage.read(key));
@@ -341,8 +374,12 @@ export class McpOAuth implements McpOAuthAuthority {
   #fetch(key: string, signal: AbortSignal): FetchLike {
     const { lookup, googleSignIn } = this.#options;
     const resource = mcpOAuthServerUrl(key);
-    const fetch = secureOAuthFetch({ signal, resource, ...(lookup ? { lookup } : {}) });
-    return googleSignIn ? withGoogleTokenBroker(fetch, googleSignIn, signal, { account: key, resource }) : fetch;
+    const guardedResource = isOutlookMcpUrl(resource) ? MICROSOFT_AUTHORIZATION_SERVER : resource;
+    const base = withMicrosoftProtectedResourceMetadata(
+      secureOAuthFetch({ signal, resource: guardedResource, ...(lookup ? { lookup } : {}) }),
+      resource,
+    );
+    return googleSignIn ? withGoogleTokenBroker(base, googleSignIn, signal, { account: key, resource }) : base;
   }
 
   readonly #awaitRefresh = Effect.fn("McpOAuth.awaitRefresh")((exchange: Fiber.Fiber<McpRefreshOutcome>) =>
@@ -704,7 +741,9 @@ export class McpOAuth implements McpOAuthAuthority {
   signInApp(url: string): McpOAuthAppSummary | null {
     const key = mcpOAuthAccountKey(url);
     const app = key ? this.#options.storage.read(key)?.app : undefined;
-    if (key && app && isGoogleSignInApp(mcpOAuthServerUrl(key), app)) return null;
+    const server = key ? mcpOAuthServerUrl(key) : null;
+    if (server && app && isGoogleSignInApp(server, app)) return null;
+    if (server && app && isMicrosoftSignInApp(server, app, this.#options.microsoftSignIn)) return null;
     return app ? { clientId: app.clientId, secretSaved: app.clientSecret !== undefined, scope: app.scope ?? "" } : null;
   }
 
@@ -749,7 +788,15 @@ export class McpOAuth implements McpOAuthAuthority {
   ): Effect.fn.Return<boolean, McpOperationError> {
     const key = mcpOAuthAccountKey(url);
     const record = key ? this.#options.storage.read(key) : null;
-    if (!key || !record?.app || isGoogleSignInApp(mcpOAuthServerUrl(key), record.app)) return false;
+    const server = key ? mcpOAuthServerUrl(key) : null;
+    if (
+      !key ||
+      !server ||
+      !record?.app ||
+      isGoogleSignInApp(server, record.app) ||
+      isMicrosoftSignInApp(server, record.app, this.#options.microsoftSignIn)
+    )
+      return false;
     this.#invalidate(key);
     yield* this.#options.storage.write(key, record.discovery ? { discovery: record.discovery } : {});
     return true;
@@ -808,6 +855,7 @@ export class McpOAuth implements McpOAuthAuthority {
       hasUnboundCredentials: hasUnboundCredentials(stored),
       unansweredRedirectUrl,
       googleSignIn: this.#options.googleSignIn,
+      microsoftSignIn: this.#options.microsoftSignIn,
       hostedRelay: this.#options.hostedRelay,
     });
   }
@@ -837,6 +885,7 @@ interface ClientProviderOptions {
   hasUnboundCredentials: boolean;
   unansweredRedirectUrl?: string | undefined;
   googleSignIn?: GoogleSignIn | undefined;
+  microsoftSignIn?: MicrosoftSignIn | undefined;
   hostedRelay?: boolean | undefined;
 }
 
@@ -850,12 +899,14 @@ class McpOAuthClientProvider implements OAuthClientProvider {
   #activeIssuer: string | undefined;
   #discoveryState: OAuthDiscoveryState | undefined;
   clientMetadataUrl?: string;
+  validateResourceURL?: (serverUrl: string | URL, resource?: string) => Promise<URL | undefined>;
   #registrationPending = false;
   #registrationStatus: number | null = null;
   #redirectRefused = false;
 
   constructor(options: ClientProviderOptions) {
     this.#options = options;
+    if (isOutlookMcpUrl(options.resource)) this.validateResourceURL = async () => undefined;
     this.#localhostRedirectUrl = localhostRedirectUrl(options.redirectUrl);
     const { unansweredRedirectUrl: unanswered } = options;
     const localhostNames = [this.#localhostRedirectUrl, localhostRedirectUrl(options.firstRedirectUrl)];
@@ -1243,6 +1294,7 @@ class McpOAuthClientProvider implements OAuthClientProvider {
       (typeof stored.tokens?.issuer === "string" ? stored.tokens.issuer : undefined);
     if (!issuer) return "unusable";
     this.#activeIssuer = issuer;
+    this.#syncResourceValidation(issuer);
     const tokens = this.tokens();
     const refreshToken = tokens?.refresh_token;
     if (!refreshToken) return "kept";
@@ -1301,7 +1353,14 @@ class McpOAuthClientProvider implements OAuthClientProvider {
 
   appSecretMissing(cause: unknown): boolean {
     const { app } = this.#record();
-    return cause instanceof InvalidRequestError && app !== undefined && app.clientSecret === undefined;
+    if (!app || app.clientSecret !== undefined) return false;
+    if (
+      this.#options.microsoftSignIn !== undefined &&
+      microsoftScopeForResource(this.#options.resource) !== undefined &&
+      app.clientId === this.#options.microsoftSignIn.clientId
+    )
+      return false;
+    return cause instanceof InvalidRequestError;
   }
 
   recordSecret(value: string | undefined): void {
@@ -1362,6 +1421,7 @@ class McpOAuthClientProvider implements OAuthClientProvider {
     return runCauseEffect(
       Effect.gen({ self: this }, function* () {
         this.#activeIssuer = discovery.authorizationServerUrl;
+        this.#syncResourceValidation(discovery.authorizationServerUrl);
         this.#discoveryState = discovery;
         const metadata = discovery.authorizationServerMetadata;
         if (this.#options.hostedRelay !== false && metadata && !metadata.registration_endpoint)
@@ -1393,7 +1453,16 @@ class McpOAuthClientProvider implements OAuthClientProvider {
         : undefined);
     this.#discoveryState = discovery;
     this.#activeIssuer = discovery?.authorizationServerUrl;
+    this.#syncResourceValidation(discovery?.authorizationServerUrl);
     return discovery;
+  }
+
+  #syncResourceValidation(issuer: string | undefined): void {
+    if (isOutlookMcpUrl(this.#options.resource) || isMicrosoftEntraIssuer(issuer)) {
+      this.validateResourceURL = async () => undefined;
+    } else {
+      delete this.validateResourceURL;
+    }
   }
 
   saveCodeVerifier(codeVerifier: string): void {
@@ -1578,6 +1647,7 @@ function refreshCanPass(cause: unknown): boolean {
 }
 
 function issuersMatch(left: string, right: string): boolean {
+  if (microsoftIssuersMatch(left, right)) return true;
   try {
     const a = new URL(left).toString();
     const b = new URL(right).toString();
@@ -1646,6 +1716,33 @@ function withOfflineAccess(authorizationUrl: URL, metadata: OAuthDiscoveryState[
   return url;
 }
 
+function withMicrosoftSignInApp(storage: McpOAuthStorage, microsoft: MicrosoftSignIn | undefined): McpOAuthStorage {
+  return {
+    read: (key) => {
+      const record = storage.read(key);
+      const server = mcpOAuthServerUrl(key);
+      const scope = microsoftScopeForResource(server);
+      if (!scope) return record;
+      const app = record?.app;
+      if (app && !isMicrosoftSignInApp(server, app, microsoft)) {
+        return app.scope ? record : { ...record, app: { ...app, scope } };
+      }
+      if (!microsoft) return record;
+      return { ...record, app: { ...app, clientId: microsoft.clientId, scope } };
+    },
+    write: (key, record) => {
+      const server = mcpOAuthServerUrl(key);
+      if (record.app && isMicrosoftSignInApp(server, record.app, microsoft)) {
+        const { app: _app, ...rest } = record;
+        const hasRemaining = Object.values(rest).some((value) => value !== undefined);
+        return hasRemaining ? storage.write(key, rest) : storage.clear(key);
+      }
+      return storage.write(key, record);
+    },
+    clear: (key) => storage.clear(key),
+  };
+}
+
 function withGoogleSignInApp(storage: McpOAuthStorage, google: GoogleSignIn): McpOAuthStorage {
   return {
     read: (key) => {
@@ -1655,7 +1752,14 @@ function withGoogleSignInApp(storage: McpOAuthStorage, google: GoogleSignIn): Mc
       if (!scope) return record;
       const app = record?.app;
       if (app && !isGoogleSignInApp(server, app)) return record;
-      return { ...record, app: { ...app, clientId: google.clientId, scope } };
+      const current: McpOAuthRecord = record ?? {};
+      const { neededScope, ...rest } = current;
+      const grantable = neededScope ? grantableScope(neededScope, scope, rest.tokens?.scope) || undefined : neededScope;
+      return {
+        ...rest,
+        app: { ...app, clientId: google.clientId, scope },
+        ...(grantable === undefined ? {} : { neededScope: grantable }),
+      };
     },
     write: (key, record) => storage.write(key, record),
     clear: (key) => storage.clear(key),

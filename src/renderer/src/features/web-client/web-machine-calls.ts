@@ -2,6 +2,7 @@ import {
   type DashboardPageView,
   decodeDashboardPageList,
   decodeDashboardPageView,
+  decodeDashboardRefreshResult,
   decodeDashboardSnapshot,
   decodeLibraryFoldersSnapshot,
   decodeMachineAlertSettings,
@@ -15,7 +16,11 @@ import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
 } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
-import { DASHBOARD_CAPABILITY, DASHBOARD_ROUTES } from "@openbot/contracts/team-protocol/dashboard-v1";
+import {
+  DASHBOARD_CAPABILITY,
+  DASHBOARD_REFRESH_CAPABILITY,
+  DASHBOARD_ROUTES,
+} from "@openbot/contracts/team-protocol/dashboard-v1";
 import {
   LIBRARY_FOLDERS_CAPABILITY,
   LIBRARY_FOLDERS_ROUTES,
@@ -56,6 +61,7 @@ export function webMachineCalls(
     | "getDashboard"
     | "getMachineResourceBreakdown"
     | "changeDashboard"
+    | "refreshDashboardCard"
     | "listDashboardPages"
     | "getDashboardPage"
     | "changeDashboardPages"
@@ -116,6 +122,11 @@ export function webMachineCalls(
           decodeDashboardSnapshot,
           decodeTeamProtocolV2Json(action),
         );
+      },
+      refreshDashboardCard: async ({ cardId }, serverId) => {
+        if (!hasCapability(DASHBOARD_REFRESH_CAPABILITY))
+          throw new Error(currentText().t("error.team.dashboardUnsupported"));
+        return request(serverId)("POST", DASHBOARD_ROUTES.refresh, decodeDashboardRefreshResult, { cardId });
       },
       listDashboardPages: async (serverId) =>
         hasCapability(DASHBOARD_PAGES_CAPABILITY)

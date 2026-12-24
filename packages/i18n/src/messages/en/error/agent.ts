@@ -10,6 +10,8 @@ export const messages = defineMessages("error.agent", {
     "Incorrect history arguments: {detail} Correct the arguments and try again. openbot.tool_describe gives the schema.",
   "error.agent.toolRequestInvalid":
     "Invalid tool discovery arguments. Use the declared schema and an original qualified tool name.",
+  "error.agent.mcpTaskToolsOff":
+    "The tool did not run. BO&CO tools are off in a task that another server or an app sent. Only delegation runs when the sender's access permits it. Do not try other BO&CO tools in this task. Give your answer as text. If a tool of the sending server takes files, you can send files with it.",
   "error.agent.toolCallArgumentsNotObject":
     "The tool did not run. In tool_call, arguments must be a JSON object, not text. Send the call again with arguments as an object.",
   "error.agent.toolCallDiscoveryTool":

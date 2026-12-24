@@ -135,6 +135,7 @@ export const messages = {
   "routine.delivery.resend": "Gửi lại",
   "routine.delivery.resending": "Đang gửi…",
   "routine.delivery.resendFailed": "Không thể gửi lại câu trả lời.",
+  "routine.card.showEarlier": { other: "Xem {count} lượt chạy cũ hơn" },
   "routine.card.nextRun": "Lần chạy tiếp theo {when}",
   "routine.card.nextRunAt": "{day} và {time}",
   "routine.card.timeZone": "thời gian {city}",
@@ -386,5 +387,15 @@ export const messages = {
   "routine.webhook.domainHint":
     "Proxy trên miền này phải gửi từng yêu cầu không thay đổi tới hooks.openbot.run. Tất cả các điểm cuối webhook trên máy chủ này đều sử dụng nó. Để trống để sử dụng mặc định.",
   "routine.webhook.domainChecking": "Đang kiểm tra miền…",
+  "routine.end.cutoffNotice": "Routine “{name}” đã đến thời hạn kết thúc và dừng. Sẽ không kiểm tra thêm.",
+  "routine.settings.endTime.label": "Thời hạn kết thúc",
+  "routine.settings.endTime.help":
+    "Đến thời hạn này, BO&CO dừng routine và đăng một thông báo trong chat. Tác nhân có thể kết thúc sớm khi công việc đã xong.",
+  "routine.settings.endTime.add": "Thêm thời hạn kết thúc",
+  "routine.settings.endTime.remove": "Bỏ thời hạn kết thúc",
+  "routine.settings.endsAt": "Kết thúc {time}",
+  "routine.settings.endedDone": "Đã hoàn tất · {time}",
+  "routine.settings.endedCutoff": "Đã dừng khi hết hạn · {time}",
+  "routine.settings.endTime.resumeHint": "Để chạy lại routine, hãy đặt thời hạn muộn hơn hoặc bỏ thời hạn.",
   "routine.webhook.domainFailed": "Không thể lưu miền.",
 } as const satisfies PartialTranslation<typeof source>;

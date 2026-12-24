@@ -9,6 +9,7 @@ function compileCss(text: string): string {
 const config: KnipConfig = {
   compilers: { css: compileCss },
   ignoreIssues: {
+    "apps/mobile/src/features/email/components/email-reader-page.ts": ["files"],
     "apps/mobile/src/features/auth/components/use-shake.ts": ["files"],
     "apps/mobile/src/features/servers/components/host-amount-form.tsx": ["files"],
     "apps/mobile/src/features/settings/components/rolling-digits.tsx": ["files"],

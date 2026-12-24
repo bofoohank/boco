@@ -14,7 +14,7 @@ export const messages = {
   "prompt.question.customAnswerFor": "Câu trả lời tùy chỉnh cho: {question}",
   "prompt.question.skip": "Bỏ qua",
   "prompt.question.chooseAll": "Chọn tất cả những gì áp dụng.",
-  "prompt.question.somethingElse": "Cái gì khác",
+  "prompt.question.somethingElse": "Khác",
   "prompt.question.typeAnswer": "Nhập câu trả lời của bạn",
   "prompt.question.emptyTitle": "Không có câu hỏi đang chờ đợi.",
   "prompt.question.emptyBody": "Tác nhân sẽ tiếp tục khi cần một quyết định khác.",

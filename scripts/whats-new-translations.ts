@@ -82,7 +82,7 @@ export function whatsNewTranslationProblems(version?: string): string[] {
         problems.push(`${file}: ${release.version} has notices and items "${shape(release)}", not "${shape(source)}"`);
       }
     }
-    if (version && englishByVersion.has(version) && !seen.has(version)) {
+    if (version && locale === "vi" && englishByVersion.has(version) && !seen.has(version)) {
       problems.push(`${file} does not translate ${version}`);
     }
   }

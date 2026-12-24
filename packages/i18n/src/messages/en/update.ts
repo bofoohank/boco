@@ -55,6 +55,8 @@ export const messages = defineMessages("update", {
 
   "update.whatsNew.title": "What’s new in BO&CO",
   "update.whatsNew.description": "The new features and changes in this version of BO&CO.",
+  "update.changelog.language": "Language",
+  "update.changelog.releases": "Releases",
   "update.whatsNew.version": "Version {version}",
   "update.whatsNew.updatedFrom": "Updated from {from} to {to}",
   "update.whatsNew.group.added": "New",

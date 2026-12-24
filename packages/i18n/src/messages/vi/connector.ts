@@ -392,6 +392,10 @@ export const messages = {
   "connector.whatsapp.workingMessage": "Thông báo “Đang xử lý…”",
   "connector.whatsapp.workingMessageDescription":
     "BO&CO đăng nó trong khi tác nhân làm việc, sau đó thay thế bằng câu trả lời. Một yêu cầu chờ yêu cầu trước đó cũng nhận được một tin nhắn đang chờ. Chỉ cuộc trò chuyện “Nhắn tin cho chính bạn” mới nhận được những tin nhắn này. Các cuộc trò chuyện và nhóm khác không nhận được chúng. Tắt để chỉ đăng câu trả lời.",
+  "connector.whatsapp.privateGroupFailures": "Gửi thông báo lỗi của nhóm riêng tư",
+  "connector.whatsapp.privateGroupFailuresDescription":
+    "BO&CO gửi thông báo, tên nhóm và thời gian vào “Nhắn tin cho chính bạn”. Nhóm không nhận thông báo hay phản ứng ❌.",
+  "connector.whatsapp.failureLanguage": "Ngôn ngữ thông báo",
   "connector.whatsapp.statusReactions": "Phản ứng trạng thái",
   "connector.whatsapp.statusReactionsDescription":
     "BO&CO phản ứng bằng 👀 khi có tin nhắn đến và với ✅ khi câu trả lời đã sẵn sàng. Tắt để không gửi phản hồi.",

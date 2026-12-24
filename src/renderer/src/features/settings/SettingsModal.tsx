@@ -222,7 +222,12 @@ export function SettingsModal(props: SettingsModalProps) {
   createEffect(
     () => {
       const tab = props.open ? props.openTab : undefined;
-      return tab && settingsTabShown(tab, { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true })
+      return tab &&
+        settingsTabShown(tab, {
+          platform: props.appInfo?.platform,
+          chatWindow: props.chatWindow === true,
+          proactivity: props.followUpSettings !== undefined,
+        })
         ? { tab, request: props.openRequest }
         : undefined;
     },
@@ -380,7 +385,7 @@ export function SettingsModal(props: SettingsModalProps) {
         <Show when={props.followUpSettings}>
           {(settings) => (
             <Tabs.Content value="proactivity" class="settings-modal-tab-panel" data-tab="proactivity">
-              <FollowUpSettingsPanel settings={settings()} />
+              <FollowUpSettingsPanel settings={settings()} selectMount={modalElement} />
             </Tabs.Content>
           )}
         </Show>
@@ -412,6 +417,7 @@ export function SettingsModal(props: SettingsModalProps) {
 
         <Tabs.Content value="voice" class="settings-modal-tab-panel" data-tab="voice">
           <SettingsVoiceTab
+            meetEnabled={props.appInfo?.meetEnabled}
             store={voice}
             selectMount={modalElement}
             codexLiveAccess={props.codexLiveAccess}
@@ -422,7 +428,7 @@ export function SettingsModal(props: SettingsModalProps) {
         </Tabs.Content>
 
         <Tabs.Content value="keyboard" class="settings-modal-tab-panel" data-tab="keyboard">
-          <SettingsKeyboardTab />
+          <SettingsKeyboardTab selectMount={modalElement} />
         </Tabs.Content>
 
         <Show when={dynamicIslandShown()}>
@@ -449,7 +455,7 @@ export function SettingsModal(props: SettingsModalProps) {
         </Show>
 
         <Tabs.Content value="computer-use" class="settings-modal-tab-panel" data-tab="computer-use">
-          <ComputerUseSetup variant="settings" />
+          <ComputerUseSetup variant="settings" canChangeBrowserProfileAccess={!props.chatWindow} />
         </Tabs.Content>
 
         <Tabs.Content value="profile" class="settings-modal-tab-panel profile-panel" data-tab="profile">

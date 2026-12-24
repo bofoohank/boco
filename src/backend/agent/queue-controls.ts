@@ -343,6 +343,10 @@ export class QueueControls {
           input: [
             ...(note ? [{ type: "text" as const, text: note }] : []),
             ...deliveryPromptInput(context, {
+              meetingContext:
+                context.delivery.sender.kind === "user" && publicThreadId !== agent.threadId
+                  ? this.#drain.meetingContext(agent, publicThreadId, context.delivery.text)
+                  : undefined,
               agentNames: agentNamesById(this.#store.list()),
               snapshot,
               routineRun: routineRun ?? this.#routines.linkedRunForDelivery(input.deliveryId),
@@ -357,6 +361,10 @@ export class QueueControls {
               routineTimezone:
                 context.delivery.sender.kind === "routine"
                   ? this.#routines.timezoneForDelivery(input.deliveryId)
+                  : undefined,
+              routineEndsAt:
+                context.delivery.sender.kind === "routine"
+                  ? this.#routines.endTimeForDelivery(input.deliveryId)
                   : undefined,
               answeredRoutine: this.#drain.answeredRoutine(context.delivery),
               followsUpOwnAnswer: this.#mailbox.followsUpOwnAnswer(context.delivery),

@@ -1,6 +1,7 @@
 import { createScrollFades } from "@openbot/ui/components/createScrollFades";
 import type { AgentMessage } from "@openbot/ui/data";
 import type { RoutineRunToggleMarkerModel } from "@openbot/ui/features/conversation/ChatActionMarker";
+import { ROUTINE_RUN_PREVIEW_ROWS } from "@openbot/ui/features/conversation/chat-grouping";
 import {
   calculateChatScrollMargin,
   chatHistoryBoundaryReached,
@@ -21,11 +22,18 @@ import {
 import { currentText } from "@openbot/ui/text";
 import type { VirtualItem } from "@tanstack/virtual-core";
 import { createEffect, createMemo, createSignal, mapArray, onCleanup, untrack } from "solid-js";
-import { groupAgentMessageMarkers, markOpenAgentMessages, teammateTurnAnswers } from "../agent-message-timeline";
+import { useShowAcpNotes } from "../../../acp-notes-preference";
+import {
+  groupAgentMessageMarkers,
+  groupMeetTranscripts,
+  isMeetSpeech,
+  markOpenAgentMessages,
+  teammateTurnAnswers,
+} from "../agent-message-timeline";
 import type { ConversationProps, ConversationTarget } from "../conversation-types";
 import { summarizeHostedSiteMessages } from "../hosted-site-timeline";
 import {
-  chatProgressOrVisualUpdate,
+  agentChatUpdate,
   type NarrationItemFilter,
   narrationRows,
   placeTurnRowsByTime,
@@ -51,6 +59,7 @@ import { conversationOwnerId } from "./composer-store";
 
 const PROMPT_SEND_HOLD_MS = 2000;
 const LATEST_REST_MS = 1500;
+const UNREAD_DIVIDER_DRAW_FRAMES = 4;
 
 interface ScrollElements {
   scrollElement: () => HTMLDivElement | undefined;
@@ -96,16 +105,19 @@ export function createScrollStore(deps: ScrollStoreDeps) {
   let firstRenderedIndex = 0;
   let newMessages: NewMessageTally = { count: 0, anchorId: undefined };
   let talliedConversationIdentity: string | undefined;
+  let unreadJumpMessageId: string | undefined;
 
   const [openRoutineRuns, setOpenRoutineRuns] = createSignal<RoutineRunOpenState>(new Map());
+  const chatMessages = createMemo(() => groupMeetTranscripts(deps.props.messages, deps.props.discontinuous));
+  const [openRoutineGroups, setOpenRoutineGroups] = createSignal<ReadonlyMap<string, number>>(new Map());
   const answeredTurns = createMemo(
-    () => new Set(deps.props.messages.flatMap((message) => (isTurnAnswer(message) ? [message.turnId] : []))),
+    () => new Set(chatMessages().flatMap((message) => (isTurnAnswer(message) ? [message.turnId] : []))),
   );
   const thinkingRowHiddenTurns = createMemo(
     () =>
       new Set([
         ...answeredTurns(),
-        ...deps.props.messages.flatMap((message) =>
+        ...chatMessages().flatMap((message) =>
           message.kind === "memory-changes" || silentAgentAnswer(message) ? [message.turnId] : [],
         ),
         deps.props.activeTurnId ?? undefined,
@@ -115,7 +127,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
   const channelAnswerTimes = createMemo(() => {
     const times = new Map<string, string>();
     if (!deps.props.channel) return times;
-    for (const message of deps.props.messages)
+    for (const message of chatMessages())
       if (
         message.turnId &&
         message.createdAt &&
@@ -126,7 +138,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
         times.set(message.turnId, message.createdAt);
     return times;
   });
-  const answerTexts = createTurnAnswers(() => deps.props.messages);
+  const answerTexts = createTurnAnswers(chatMessages);
   const progressRows = (thinking: AgentMessage, shownItem: NarrationItemFilter): AgentMessage[] => {
     const channel = deps.props.channel;
     if (!channel) return narrationRows(thinking, deps.props.agent?.provider, shownItem, answerTexts);
@@ -147,28 +159,27 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     deps.props.channel
       ? heldWhileWritten(message) && message.senderAgentId !== undefined && channelWriters().has(message.senderAgentId)
       : turnHeld(message);
-  const updateAnswers = createMemo(() => teammateTurnAnswers(deps.props.messages));
+  const updateAnswers = createMemo(() => teammateTurnAnswers(chatMessages()));
   const foldedAnswerIds = createMemo(
     () => new Set([...updateAnswers().values()].flatMap((answers) => answers.map((answer) => answer.id))),
   );
+  const showAcpNotes = useShowAcpNotes();
   const shownUpdate = (progressUpdates: boolean): NarrationItemFilter => {
     if (!progressUpdates) return visualUpdate;
-    return deps.props.channel ? progressOrVisualUpdate : chatProgressOrVisualUpdate;
+    return deps.props.channel ? progressOrVisualUpdate : agentChatUpdate(showAcpNotes());
   };
   const shownProgressRows = (message: AgentMessage) =>
     progressRows(message, shownUpdate(deps.props.responseStyle === "natural"));
-  const rowNarration = mapArray(
-    () => deps.props.messages,
-    (message) =>
-      createMemo(() => (message.kind === "thinking" ? shownProgressRows(message) : undefined), {
-        equals: (previous, next) => previous === next || (!!previous && !!next && sameList(previous, next)),
-      }),
+  const rowNarration = mapArray(chatMessages, (message) =>
+    createMemo(() => (message.kind === "thinking" ? shownProgressRows(message) : undefined), {
+      equals: (previous, next) => previous === next || (!!previous && !!next && sameList(previous, next)),
+    }),
   );
   const shownMessages = createMemo(() => {
     const progressUpdates = deps.props.responseStyle === "natural";
     const narration = rowNarration();
     const turnRowsList: AgentMessage[][] = [];
-    const listed = deps.props.messages.flatMap((message, index) => {
+    const listed = chatMessages().flatMap((message, index) => {
       if (message.kind === "thinking") {
         const rows = narration[index]?.() ?? shownProgressRows(message);
         const showsSteps =
@@ -187,10 +198,10 @@ export function createScrollStore(deps: ScrollStoreDeps) {
       : placeUpdatesAfterSteers(listed, turnRowsList);
     const complete = progressUpdates ? shown.filter((message) => !held(message)) : shown;
     return summarizeHostedSiteMessages(
-      withQuestionContext(complete, deps.props.messages, deps.props.prompt?.turnId, turnQuestionContext),
+      withQuestionContext(complete, chatMessages(), deps.props.prompt?.turnId, turnQuestionContext),
     );
   });
-  const routineRunTurns = createMemo(() => routineRunTurnMessages(deps.props.messages, shownMessages()));
+  const routineRunTurns = createMemo(() => routineRunTurnMessages(chatMessages(), shownMessages()));
   const userRowSeenAt = new Map<string, number>();
   let waitingQuestion:
     | { key: string; owner: string; turnId: string; requestId: string; at: number; closedAt: number | undefined }
@@ -293,7 +304,25 @@ export function createScrollStore(deps: ScrollStoreDeps) {
   });
   function toggleRoutineRun(marker: RoutineRunToggleMarkerModel): void {
     const key = routineRunToggleKey(marker);
+    if (marker.kind === "routine-run-group") {
+      setOpenRoutineGroups((current) => {
+        const next = new Map(current);
+        if (marker.expanded) next.delete(key);
+        else next.set(key, ROUTINE_RUN_PREVIEW_ROWS);
+        return next;
+      });
+      return;
+    }
     setOpenRoutineRuns((open) => new Map(open).set(key, marker.expanded !== true));
+  }
+
+  function showEarlierRoutineRuns(
+    marker: Extract<RoutineRunToggleMarkerModel, { kind: "routine-run-group" }>,
+    count: number,
+  ): void {
+    const key = routineRunToggleKey(marker);
+    const shown = marker.shownRunCount ?? ROUTINE_RUN_PREVIEW_ROWS;
+    setOpenRoutineGroups((current) => new Map(current).set(key, shown + count));
   }
   const [openAgentMessages, setOpenAgentMessages] = createSignal<ReadonlySet<string>>(new Set());
   function toggleAgentMessage(messageId: string): void {
@@ -311,9 +340,24 @@ export function createScrollStore(deps: ScrollStoreDeps) {
   });
   const unreadBoundaryMessageId = createMemo(() => {
     const firstUnreadMessageId = visitUnread().messageId;
+    if (!firstUnreadMessageId) return firstUnreadMessageId;
     const start = deps.props.messages.findIndex((message) => message.id === firstUnreadMessageId);
     if (start < 0) return firstUnreadMessageId;
-    const drawn = new Set(drawnMessages().map((message) => message.id));
+    const rows = drawnMessages();
+    const meeting = rows.find((row) => row.meetTranscript?.ids.includes(firstUnreadMessageId));
+    if (meeting) return meeting.id;
+    const index = rows.findIndex((row) => row.id === firstUnreadMessageId);
+    const answer = rows[index];
+    if (answer?.turnId && isTurnAnswer(answer)) {
+      let boundary = answer;
+      for (let i = index - 1; i >= 0; i--) {
+        const update = rows[i];
+        if (update?.itemType !== "commentary" || update.turnId !== answer.turnId) break;
+        boundary = update;
+      }
+      return boundary.id;
+    }
+    const drawn = new Set(rows.map((message) => message.id));
     return deps.props.messages.slice(start).find((message) => drawn.has(message.id))?.id ?? null;
   });
   const timelineMessages = createMemo(() => {
@@ -337,19 +381,23 @@ export function createScrollStore(deps: ScrollStoreDeps) {
         : messages.findIndex((message) => message.createdAt && Date.parse(message.createdAt) > startedAt);
     const rows =
       boundary < 0 ? group(messages) : [...group(messages.slice(0, boundary)), ...group(messages.slice(boundary))];
-    return expandRoutineRunGroups(rows, messages, routineRunTurns(), openRoutineRuns());
+    return expandRoutineRunGroups(rows, messages, routineRunTurns(), openRoutineGroups());
   });
-  const rowKey = (message: AgentMessage): string => deps.handedOverRowKeys().get(message.id) ?? message.id;
+  const rowKey = (message: AgentMessage): string =>
+    message.meetTranscript ? message.id : (deps.handedOverRowKeys().get(message.id) ?? message.id);
   const timelineIndexById = createMemo(() => {
     const indexes = new Map<VirtualItem["key"], number>();
     timelineMessages().forEach((message, index) => {
       indexes.set(message.id, index);
+      for (const id of message.meetTranscript?.ids ?? []) indexes.set(id, index);
       indexes.set(rowKey(message), index);
     });
     return indexes;
   });
   const timelineRows = createMemo(() =>
-    deps.props.messages.map((message) => ({ id: message.id, countable: countableTimelineMessage(message) })),
+    chatMessages()
+      .filter((message) => !message.meetTranscript && message.itemType !== "call-status")
+      .map((message) => ({ id: message.id, countable: countableTimelineMessage(message) })),
   );
 
   function clearNewMessages(): void {
@@ -476,7 +524,8 @@ export function createScrollStore(deps: ScrollStoreDeps) {
       !deps.props.activeTurnId &&
       !deps.props.loadingOlder &&
       !deps.props.discontinuous &&
-      !deps.keepsLoadedRows()
+      !deps.keepsLoadedRows() &&
+      !deps.props.messages.slice(-50).some(isMeetSpeech)
         ? latestScrollAt()
         : null,
     (scrolledAt) => {
@@ -535,6 +584,30 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     }
   }
 
+  function storedUnreadMessageId(boundary: string): string {
+    if (deps.props.messages.some((message) => message.id === boundary)) return boundary;
+    return visitUnread().messageId ?? boundary;
+  }
+
+  function takeUnreadJump(messageId: string): boolean {
+    if (unreadJumpMessageId !== messageId) return false;
+    unreadJumpMessageId = undefined;
+    return true;
+  }
+
+  async function drawUnreadDivider(boundary: string): Promise<HTMLDivElement | undefined> {
+    const rowIndex = timelineIndexById().get(boundary);
+    if (rowIndex === undefined) return undefined;
+    deps.sticky.setStickToLatest(false);
+    for (let frame = 0; frame < UNREAD_DIVIDER_DRAW_FRAMES; frame += 1) {
+      messageVirtualizer.scrollToIndex(rowIndex);
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const divider = deps.elements.unreadMessagesDivider();
+      if (divider) return divider;
+    }
+    return undefined;
+  }
+
   async function jumpToUnreadMessages(): Promise<void> {
     const scrollElement = deps.elements.scrollElement();
     const unreadMessagesDivider = deps.elements.unreadMessagesDivider();
@@ -544,18 +617,29 @@ export function createScrollStore(deps: ScrollStoreDeps) {
       if (deps.props.firstUnreadMessageId) await markUnreadMessages();
       return;
     }
+    const identity = visitUnread().identity;
     if (!unreadMessagesDivider && deps.props.onOpenSearchMessage) {
-      await deps.props.onOpenSearchMessage(unreadBoundary);
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      unreadJumpMessageId = storedUnreadMessageId(unreadBoundary);
+      try {
+        await deps.props.onOpenSearchMessage(unreadJumpMessageId);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      } finally {
+        unreadJumpMessageId = undefined;
+      }
+      if (visitUnread().identity === identity) await markUnreadMessages();
+      return;
     }
-    if (!unreadMessagesDivider) return;
-    const divider = unreadMessagesDivider;
+    const divider = unreadMessagesDivider ?? (await drawUnreadDivider(unreadBoundary));
+    if (visitUnread().identity !== identity) return;
+    if (!divider) {
+      await markUnreadMessages();
+      return;
+    }
     const firstUnreadMessage = divider.nextElementSibling instanceof HTMLElement ? divider.nextElementSibling : divider;
     deps.sticky.setStickToLatest(false);
     scrollToUnreadBoundary(scrollElement, firstUnreadMessage);
     await markUnreadMessages();
     requestAnimationFrame(() => {
-      if (!scrollElement) return;
       const settledBoundary = divider.isConnected ? divider : firstUnreadMessage;
       if (settledBoundary.isConnected) {
         scrollToUnreadBoundary(scrollElement, settledBoundary);
@@ -588,6 +672,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     messageVirtualizer,
     timelineMessages,
     toggleRoutineRun,
+    showEarlierRoutineRuns,
     toggleAgentMessage,
     updateAnswers,
     timelineIndexById,
@@ -599,6 +684,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     scheduleUnreadDividerVisibilityUpdate,
     markUnreadMessages,
     jumpToUnreadMessages,
+    takeUnreadJump,
     jumpToLatestMessage,
   };
 }
