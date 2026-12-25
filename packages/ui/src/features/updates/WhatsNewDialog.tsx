@@ -25,7 +25,6 @@ export interface WhatsNewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   version: string;
-  previousVersion: string | null;
   notes: WhatsNewNotes;
   onRetry: () => void;
   onOpenChangelog?: () => void;
@@ -72,11 +71,7 @@ export function WhatsNewDialog(props: WhatsNewDialogProps) {
                 {t("update.whatsNew.title")}
               </Dialog.Title>
               <Text tone="muted" variant="body-sm">
-                <WhatsNewVersionLine
-                  version={props.version}
-                  previousVersion={props.previousVersion}
-                  date={releases()[0]?.date ?? ""}
-                />
+                <WhatsNewVersionLine version={props.version} date={releases()[0]?.date ?? ""} />
               </Text>
             </header>
 
@@ -173,21 +168,16 @@ export function WhatsNewBody(props: {
   );
 }
 
-function WhatsNewVersionLine(props: { version: string; previousVersion: string | null; date: string }) {
+function WhatsNewVersionLine(props: { version: string; date: string }) {
   const { t, format } = useText();
   const date = () => {
     const [year, month, day] = props.date.split("-").map(Number);
     if (!year || !month || !day) return "";
     return format.date(Date.UTC(year, month - 1, day), { dateStyle: "long", timeZone: "UTC" });
   };
-  const line = () =>
-    props.previousVersion
-      ? t("update.whatsNew.updatedFrom", { from: props.previousVersion, to: props.version })
-      : t("update.whatsNew.version", { version: props.version });
-
   return (
     <>
-      {line()}
+      {t("update.whatsNew.version", { version: props.version })}
       <Show when={date()}>
         {(value) => (
           <>

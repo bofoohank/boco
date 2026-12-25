@@ -55,7 +55,6 @@ export const messages = {
   "update.changelog.language": "Ngôn ngữ",
   "update.changelog.releases": "Phiên bản",
   "update.whatsNew.version": "Phiên bản {version}",
-  "update.whatsNew.updatedFrom": "Cập nhật từ {from} sang {to}",
   "update.whatsNew.group.added": "Mới",
   "update.whatsNew.group.changed": "Cải tiến",
   "update.whatsNew.group.fixed": "Đã sửa",

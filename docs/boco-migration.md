@@ -20,13 +20,17 @@ Bản desktop dùng `boco://` và không cần domain để chạy local. Web, m
 
 Quy trình phát hành desktop yêu cầu `BOCO_WEB_ORIGIN`, Apple Team ID và hồ sơ ký riêng của BO&CO. Nó sẽ dừng trước khi tạo bản phát hành nếu các giá trị này chưa có. Không dùng chứng chỉ, domain hoặc hồ sơ ký của OpenBot cho BO&CO.
 
+Ngày 25 tháng 12 năm 2026, hai workflow GitHub Actions `Release desktop` (`release.yml`) và `Release browser extension` (`release-extension.yml`) đã được tắt thủ công trong repo `bofoohank/boco`. Tag phiên bản `vMAJOR.MINOR.PATCH`, kể cả bản vá, hiện chỉ đánh dấu mã nguồn nội bộ và không phát hành gói cài đặt. Trước khi phát hành chính thức, kiểm tra điều kiện phát hành BO&CO, cấu hình lại quy trình riêng và bật lại từng workflow bằng `gh workflow enable release.yml -R bofoohank/boco` và `gh workflow enable release-extension.yml -R bofoohank/boco`. Kiểm tra trạng thái bằng `gh workflow list -R bofoohank/boco --all` trước khi đẩy tag phát hành.
+
+Tag BO&CO dạng `v0.1.0`, `v0.2.0` và `v0.3.0` trùng tên tag OpenBot đã kế thừa trong bản sao Git local. Khi lấy bản OpenBot mới, dùng ref và commit của remote `upstream` để phân biệt; không dùng `git fetch upstream --tags` trong bản sao chứa tag BO&CO cùng tên.
+
 Các workflow triển khai Cloudflare, OTA mobile, phát hành mobile và đăng thông báo lên kênh OpenBot chỉ chạy trong repo OpenBot. CI của BO&CO không triển khai dịch vụ production OpenBot khi cập nhật `main`. Cần cấu hình hạ tầng BO&CO riêng trước khi bật lại các workflow này.
 
 Giấy phép và thông báo bản quyền của OpenBot nằm trong `LICENSE` và `NOTICE`.
 
 ## Nhận bản cập nhật OpenBot
 
-Chạy `git fetch upstream --tags` để lấy tag mới. Kiểm tra bản phát hành ổn định trên GitHub, rồi hợp nhất tag đó vào `dev` để xử lý xung đột với nhận diện và bản dịch của BO&CO. Chạy các kiểm tra liên quan trước khi đưa thay đổi đã kiểm tra sang `main`. Không tự động hợp nhất `upstream/main`, vì nhánh đó có thể đi trước bản phát hành ổn định.
+Chạy `git fetch upstream --no-tags` để lấy nhánh mới. Kiểm tra bản phát hành ổn định trên GitHub và lấy commit của tag OpenBot từ remote `upstream`, rồi hợp nhất commit đó vào `dev` để xử lý xung đột với nhận diện và bản dịch của BO&CO. Chạy các kiểm tra liên quan trước khi đưa thay đổi đã kiểm tra sang `main`. Không tự động hợp nhất `upstream/main`, vì nhánh đó có thể đi trước bản phát hành ổn định.
 
 # BO&CO: development status
 
@@ -50,10 +54,14 @@ Desktop uses `boco://` and needs no domain for local use. Web, mobile, and integ
 
 The desktop release workflow requires `BOCO_WEB_ORIGIN`, an Apple Team ID, and a BO&CO signing profile. It stops before a release when these values are missing. Do not use OpenBot certificates, domains, or signing profiles for BO&CO.
 
+On December 25, 2026, the `Release desktop` (`release.yml`) and `Release browser extension` (`release-extension.yml`) GitHub Actions workflows were manually disabled in `bofoohank/boco`. Version tags in the form `vMAJOR.MINOR.PATCH`, including patch versions, currently mark internal source milestones only. Before an official release, check BO&CO release requirements, configure its own release path, and enable each workflow with `gh workflow enable release.yml -R bofoohank/boco` and `gh workflow enable release-extension.yml -R bofoohank/boco`. Check their state with `gh workflow list -R bofoohank/boco --all` before pushing a release tag.
+
+BO&CO tags `v0.1.0`, `v0.2.0` and `v0.3.0` share names with inherited OpenBot tags in local Git copies. Identify new OpenBot releases by the `upstream` remote ref and commit. Do not run `git fetch upstream --tags` in a copy that has BO&CO tags with the same names.
+
 Cloudflare deployment, mobile OTA, mobile publishing, and OpenBot channel announcement workflows run only in the OpenBot repository. BO&CO CI does not deploy OpenBot production services when `main` changes. Set up BO&CO infrastructure before enabling these workflows for this repository.
 
 The OpenBot license and copyright notices remain in `LICENSE` and `NOTICE`.
 
 ## Getting OpenBot updates
 
-Run `git fetch upstream --tags` to get new tags. Check the latest stable GitHub release, then merge that tag into `dev` and resolve conflicts with BO&CO branding and translations. Run the relevant checks before moving the verified change to `main`. Do not merge `upstream/main` automatically; it may be ahead of the stable release.
+Run `git fetch upstream --no-tags` to get new branches. Check the latest stable GitHub release and get its tag commit from the `upstream` remote. Merge that commit into `dev` and resolve conflicts with BO&CO branding and translations. Run the relevant checks before moving the verified change to `main`. Do not merge `upstream/main` automatically; it may be ahead of the stable release.

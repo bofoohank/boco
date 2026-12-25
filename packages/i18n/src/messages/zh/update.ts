@@ -57,7 +57,6 @@ export const messages = {
   "update.changelog.language": "语言",
   "update.changelog.releases": "版本",
   "update.whatsNew.version": "{version} 版",
-  "update.whatsNew.updatedFrom": "已从 {from} 升级到 {to}",
   "update.whatsNew.group.added": "新功能",
   "update.whatsNew.group.changed": "优化",
   "update.whatsNew.group.fixed": "问题修复",
