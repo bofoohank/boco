@@ -22,3 +22,19 @@ ecosystem = "npm"
 vulnerability.ignore = true
 effectiveUntil = 2027-03-01
 reason = "Mobile bundler only (metro); reads repository assets at build time; fix is only in the 2.x major that metro does not allow."
+
+[[PackageOverrides]]
+name = "parse5"
+version = "7.3.0"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-01
+reason = "Solid JSX build plugin only; parses repository source during builds; its CommonJS plugin requires parse5 7 and has no compatible fixed version."
+
+[[PackageOverrides]]
+name = "domutils"
+version = "3.2.2"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-01
+reason = "Indirect dependency of react-native-svg through css-select; the mobile app uses declarative SVG elements, not SVG XML or CSS parsing, and react-native-svg passes a custom adapter instead of domutils."

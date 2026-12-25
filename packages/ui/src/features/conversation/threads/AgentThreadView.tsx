@@ -271,6 +271,7 @@ export interface AgentThreadViewProps {
   factsAbove?: ((messageId: string) => AgentStepsFacts | undefined) | undefined;
   traceAbove?: ((messageId: string) => AgentStepsTrace) | undefined;
   activeSteps?: readonly AgentStep[] | undefined;
+  graphifySince?: number | undefined;
   backgroundWorkSince?: number | undefined;
   stepsOpenByDefault?: boolean | undefined;
   scrollRef?: ((element: HTMLElement) => void) | undefined;
@@ -1172,6 +1173,18 @@ export function AgentThreadView(props: AgentThreadViewProps) {
               );
             }}
           </For>
+          <Show when={props.graphifySince}>
+            {(since) => (
+              <div class="virtual-chat-row virtual-chat-row-activity">
+                <AgentActivityIndicator
+                  agent={props.agent}
+                  detail={t("chat.activity.graphify")}
+                  label={rotatingActivityLabel}
+                  since={since()}
+                />
+              </div>
+            )}
+          </Show>
           <Show when={running()}>
             {(task) => (
               <div class="virtual-chat-row virtual-chat-row-activity">

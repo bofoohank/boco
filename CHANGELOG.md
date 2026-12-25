@@ -11,6 +11,16 @@ BO&CO bắt đầu lịch sử phiên bản riêng tại `0.1.0`. Lịch sử Op
 
 ### [Unreleased]
 
+### [0.3.1] - 2026-12-24
+
+#### Sửa lỗi
+
+- Cập nhật các thư viện phân tích HTML, lưu bộ nhớ đệm HTTP và biểu đồ để dùng các bản vá bảo mật đã có.
+- Giữ lệnh slash như `/graphify`, trợ giúp Git và thao tác cuộc họp trong lịch sử chat để xem lại.
+- Hiện trạng thái tạo sơ đồ trong lúc `/graphify` xử lý dự án lớn.
+- Hiện Google Drive, Docs, Sheets và Slides trong Kho ứng dụng khi bản build có OAuth client BO&CO.
+- Cho phép đăng nhập từng ứng dụng Google bằng tài khoản Google qua OAuth client BO&CO.
+
 ### [0.3.0] - 2026-12-23
 
 #### Mới
@@ -177,6 +187,16 @@ BO&CO starts its own version history at `0.1.0`. The OpenBot history before the 
 [the upstream changelog archive](docs/upstream-openbot-changelog.md).
 
 ### [Unreleased]
+
+### [0.3.1] - 2026-12-24
+
+#### Fixed
+
+- Update HTML parsing, HTTP caching, and diagram dependencies to include available security fixes.
+- Keep slash commands such as `/graphify`, Git help, and meeting actions in chat history for later review.
+- Show graph creation status while `/graphify` processes a large project.
+- Show Google Drive, Docs, Sheets and Slides in the Marketplace when the build has BO&CO's OAuth client.
+- Let users sign in to each Google app with their Google account through BO&CO's OAuth client.
 
 ### [0.3.0] - 2026-12-23
 

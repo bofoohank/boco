@@ -14,6 +14,7 @@ export const messages = defineMessages("chat", {
   "chat.activity.status": "{name} is working: {label}",
   "chat.activity.waitingFor": "Waiting for {provider}…",
   "chat.activity.backgroundWork": "Waiting for background work…",
+  "chat.activity.graphify": "Creating the graph…",
   "chat.activity.waitingStatus": "{name} is waiting for {provider}",
   "chat.activity.retryWait": "{provider} is busy. Next try in {time}",
   "chat.activity.retryNow": "Trying {provider} again…",

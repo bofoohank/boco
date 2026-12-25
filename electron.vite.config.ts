@@ -4,6 +4,7 @@ import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import type { Plugin } from "vite";
+import { GOOGLE_CLIENT_ID_PATTERN } from "./packages/contracts/src/signal-protocol/google-oauth";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
 import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
 
@@ -13,6 +14,14 @@ const devWatch = { exclude: ["**/node_modules/**"] };
 
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
 const perfProbesDefine = { __OPENBOT_PERF_PROBES__: JSON.stringify(benchBuild) };
+const bocoGoogleClientId = process.env.BOCO_GOOGLE_CLIENT_ID?.trim() ?? "";
+const bocoGoogleClientSecret = process.env.BOCO_GOOGLE_CLIENT_SECRET?.trim() ?? "";
+const bocoGoogleReady =
+  GOOGLE_CLIENT_ID_PATTERN.test(bocoGoogleClientId) && /^[A-Za-z0-9_-]{8,128}$/u.test(bocoGoogleClientSecret);
+const bocoGoogleDefine = {
+  "process.env.BOCO_GOOGLE_CLIENT_ID": JSON.stringify(bocoGoogleClientId),
+  "process.env.BOCO_GOOGLE_CLIENT_SECRET": JSON.stringify(bocoGoogleClientSecret),
+};
 
 const SIGNALS_CHUNK = "signals";
 
@@ -24,7 +33,7 @@ const benchRendererOutput = {
 
 export default defineConfig({
   main: {
-    define: perfProbesDefine,
+    define: { ...perfProbesDefine, ...bocoGoogleDefine },
     plugins: [
       benchBuildMarker(),
       externalizeDepsPlugin({
@@ -78,7 +87,7 @@ export default defineConfig({
     },
   },
   renderer: {
-    define: perfProbesDefine,
+    define: { ...perfProbesDefine, __BOCO_GOOGLE_OAUTH_READY__: JSON.stringify(bocoGoogleReady) },
     plugins: [
       solidPlugin({
         performanceTracks: false,

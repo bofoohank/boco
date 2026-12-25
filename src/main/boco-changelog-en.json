@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.3.1",
+    "date": "2026-12-24",
+    "notices": [],
+    "groups": [
+      {
+        "type": "fixed",
+        "items": [
+          "Update HTML parsing, HTTP caching, and diagram dependencies to include available security fixes.",
+          "Keep slash commands such as `/graphify`, Git help, and meeting actions in chat history for later review.",
+          "Show graph creation status while `/graphify` processes a large project.",
+          "Show Google Drive, Docs, Sheets and Slides in the Marketplace when the build has BO&CO's OAuth client.",
+          "Let users sign in to each Google app with their Google account through BO&CO's OAuth client."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-23",
     "notices": [],

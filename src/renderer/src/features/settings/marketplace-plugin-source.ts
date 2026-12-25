@@ -6,17 +6,19 @@ import {
   pluginsForHost,
   withBundledPlugins,
 } from "@openbot/contracts/plugin-catalog";
+import { MCP_SIGN_IN_APP_CAPABILITY } from "@openbot/contracts/team-protocol/mcp-sign-in-app-v1";
 import { OUTLOOK_MCP_CAPABILITY } from "@openbot/contracts/team-protocol/outlook-mcp-v1";
 import type { MarketplacePluginDetail } from "@openbot/ui/features/settings/marketplace-plugins";
 import { createSignal } from "solid-js";
 import { serverSupportsCapability } from "../servers/server-capabilities";
 import { MARKETPLACE_PLUGINS } from "./marketplace-plugin-catalog";
 
+declare const __BOCO_GOOGLE_OAUTH_READY__: boolean;
+
 const CATALOG_LIFETIME_MS = 30 * 60 * 1000;
 
-const SERVICE_SIGN_IN_SLUGS: ReadonlySet<string> = new Set([
-  "gmail",
-  "google-calendar",
+const SERVICE_SIGN_IN_SLUGS: ReadonlySet<string> = new Set(["gmail", "google-calendar"]);
+const GOOGLE_WORKSPACE_SLUGS: ReadonlySet<string> = new Set([
   "google-docs",
   "google-drive",
   "google-sheets",
@@ -39,9 +41,17 @@ export function marketplacePlugins(): readonly MarketplacePluginDetail[] {
   return loadedPlugins() ?? BUNDLED_PLUGINS;
 }
 
-export function marketplacePluginsForServer(server: ServerSummary | undefined): MarketplacePluginDetail[] {
+export function marketplacePluginsForServer(
+  server: ServerSummary | undefined,
+  bocoGoogleReady = typeof __BOCO_GOOGLE_OAUTH_READY__ !== "undefined" && __BOCO_GOOGLE_OAUTH_READY__,
+): MarketplacePluginDetail[] {
   const hostLoadsCatalog = server?.kind !== "remote" || serverSupportsCapability(server, "plugin-catalog-v1");
-  const base = pluginsForHost(marketplacePlugins(), BUNDLED_SLUGS, hostLoadsCatalog);
+  const supportsSignInApp = server?.kind !== "remote" || serverSupportsCapability(server, MCP_SIGN_IN_APP_CAPABILITY);
+  const plugins = marketplacePlugins().filter(
+    (plugin) =>
+      (server?.kind === "remote" ? supportsSignInApp : bocoGoogleReady) || !GOOGLE_WORKSPACE_SLUGS.has(plugin.slug),
+  );
+  const base = pluginsForHost(plugins, BUNDLED_SLUGS, hostLoadsCatalog);
   if (server?.kind === "remote" && !serverSupportsCapability(server, OUTLOOK_MCP_CAPABILITY)) return base;
   const outlookSlugs = new Set(OUTLOOK_PLUGINS.map((plugin) => plugin.slug));
   return [...OUTLOOK_PLUGINS, ...base.filter((plugin) => !outlookSlugs.has(plugin.slug))];
