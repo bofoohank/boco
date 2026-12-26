@@ -357,6 +357,9 @@ export const messages = {
     "ChatGPT sử dụng chìa khóa này, không phải kế hoạch ChatGPT của bạn. OpenAI tính phí cho mỗi yêu cầu đến chìa khóa. Sử dụng của kế hoạch không được hiển thị.",
   "provider.settings.codexKeyAlternative":
     "Hoặc đăng nhập bằng chìa khóa API OpenAI. OpenAI tính phí cho mỗi yêu cầu đến chìa khóa.",
+  "provider.settings.claudeKeyAlternative":
+    "Hoặc dùng khóa API Anthropic. Bạn không cần gói Claude; Anthropic tính phí theo từng yêu cầu dùng khóa.",
+  "provider.settings.claudePlanHint": "Đăng nhập Claude cần gói Claude có Claude Code.",
   "provider.settings.museKeyInUse":
     "Muse sử dụng chìa khóa này, không phải đăng nhập của bạn. Để sử dụng đăng nhập của bạn, hãy xóa chìa khóa.",
   "provider.settings.addKey": "Thêm chìa khóa",

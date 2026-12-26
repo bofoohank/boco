@@ -338,6 +338,9 @@ export const messages = {
   "provider.settings.codexKeyInUse":
     "ChatGPT使用该密钥，而非您的ChatGPT计划。OpenAI将每次请求的费用计入该密钥。该计划的使用情况不会显示。",
   "provider.settings.codexKeyAlternative": "或使用OpenAI API密钥登录。OpenAI将每次请求的费用计入该密钥。",
+  "provider.settings.claudeKeyAlternative":
+    "或使用 Anthropic API 密钥。没有 Claude 套餐也能用，Anthropic 按密钥对每个请求计费。",
+  "provider.settings.claudePlanHint": "登录 Claude 需要包含 Claude Code 的 Claude 套餐。",
   "provider.settings.museKeyInUse": "Muse 使用此密钥，而不是你的登录。要使用你的登录，请移除该密钥。",
   "provider.settings.addKey": "新增密钥",
   "provider.settings.changeKey": "更改密钥",

@@ -77,6 +77,7 @@ import {
 } from "../speech/speech-replies";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
 import { groupedMessageIds } from "./agent-message-timeline";
+import { createApprovalProgress } from "./approval-progress";
 import { ChatVisualReply, shownVisualReply } from "./ChatVisualReply";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
 import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
@@ -455,6 +456,11 @@ export function ConversationTimeline() {
       return found ?? (answeredApproval() === approval ? last : undefined);
     };
   };
+  const approvalProgress = createApprovalProgress(
+    () => props.approval,
+    () => props.threadApprovals,
+    () => props.threadApprovalsComplete !== false,
+  );
   const approvalCard = (approval: AgentApproval) => (
     <ApprovalCard
       approval={approval}
@@ -465,6 +471,7 @@ export function ConversationTimeline() {
       onAlwaysAllow={props.onAlwaysAllowApproval}
       onAllowForRequest={props.onAllowForRequestApproval}
       media={props.mediaApproval}
+      mediaProgress={approval === props.approval ? approvalProgress() : undefined}
       onHold={holdAnswered(approval)}
     />
   );
@@ -807,6 +814,13 @@ export function ConversationTimeline() {
   };
   const bubbleStyle = useChatBubbleStyle();
   const turnTrace = useTurnTrace({ turnSteps, agentName: () => props.agent?.name, agents: () => props.agents });
+  const historyLine = createMemo<{ chat: string; kept: boolean }>((previous) => {
+    const chat = `${props.server?.id ?? "local"}:${props.agent?.id ?? ""}:${props.agent?.threadId ?? ""}`;
+    const kept =
+      Boolean(props.hasOlder || props.olderError) ||
+      (previous?.chat === chat && previous.kept && props.messages.length > 0);
+    return { chat, kept };
+  });
   const traceAbove = (messageId: string | undefined, agentName?: string): AgentStepsTrace => ({
     ...turnTrace(messageId, agentName),
     canSelectSpan: (id) => id.startsWith(SUBAGENT_SPAN_PREFIX),
@@ -946,9 +960,12 @@ export function ConversationTimeline() {
           </div>
         </Show>
         <Show when={props.loaded}>
-          <Show when={props.loadingOlder || props.olderError}>
-            <div class="conversation-history-status" role={props.olderError ? "alert" : "status"}>
-              <Show when={props.olderError} fallback={t("chat.history.loadingOlder")}>
+          <Show when={!channel && historyLine().kept}>
+            <div
+              class="conversation-history-status"
+              role={props.olderError ? "alert" : props.loadingOlder ? "status" : undefined}
+            >
+              <Show when={props.olderError} fallback={props.loadingOlder ? t("chat.history.loadingOlder") : undefined}>
                 <span>{props.olderError}</span>
                 <Button type="button" variant="ghost" size="xs" onClick={() => props.onLoadOlder?.()}>
                   {t("common.retry")}
@@ -2024,6 +2041,7 @@ export function ConversationTimeline() {
                           detail={t("chat.activity.backgroundWork")}
                           label={backgroundWorkLabel}
                           since={since()}
+                          onStopBackgroundWork={props.onStopBackgroundWork}
                         />
                       )}
                     </Show>

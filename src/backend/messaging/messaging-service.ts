@@ -1647,7 +1647,7 @@ export class MessagingService {
           .pipe(Effect.catch(() => Effect.void));
       if (workflows !== "none") return;
     }
-    if (live.record.platform === "telegram" && !message.isDirect && !existing) {
+    if (live.record.platform === "telegram" && (message.isDirect || !existing)) {
       const workflows = yield* this.#threads.workflowTelegramMention({
         connectionId: live.record.connectionId,
         chatName: live.record.workspaceName,
@@ -1657,6 +1657,7 @@ export class MessagingService {
         authorId: message.authorId,
         authorName,
         text: named,
+        direct: message.isDirect,
         receivedAt: new Date().toISOString(),
       });
       if (workflows === "skipped")

@@ -218,6 +218,7 @@ type TeamApiAgentMethods = Pick<
   | "reorderQueue"
   | "interrupt"
   | "retryTurn"
+  | "stopBackgroundWork"
   | "clearAgentContext"
   | "deleteAgentHistory"
   | "clearChannelContext"

@@ -65,7 +65,7 @@ import {
   type OpenBotToolResponse,
   openBotToolFailure,
   openBotToolResult,
-  ROUTINE_LIST_TRUNCATION_NOTE,
+  ROUTINE_LIST_OMITTED_NOTE,
   routineListInstruction,
   routineToolAgentId,
   routineToolArguments,
@@ -111,6 +111,7 @@ export interface RoutineHooks {
   excludedAgents(): ReadonlySet<string>;
   isRunning(): boolean;
   usageLimited(agentId: string): boolean;
+  awaitsRecovery?(deliveryId: string): boolean;
   routineThread(agentId: string, routineId: string, routineName: string): { taskId: string; threadId: string } | null;
   waitThread(agentId: string, taskId: string): { taskId: string; threadId: string } | null;
   queueHold(agentId: string, taskId: string | null): string | null;
@@ -138,6 +139,7 @@ const QUEUED_RUN_REASONS: Record<string, string> = {
   "active-turn": "Waiting: another turn still runs in the same chat. This run starts when that turn ends.",
   "provider-start": "Waiting: the provider did not start a new chat in time. BO&CO tries again later.",
   "usage-limit": "Waiting: the provider usage limit is reached. This run starts when the limit resets.",
+  "provider-failover": sourceText("status.agent.routineProviderFailover"),
   "sign-in": "Waiting: the provider needs sign-in on the computer that runs BO&CO. This run starts after sign-in.",
   "stopped-turn":
     "Waiting: the provider restarts when its running tasks end. This run starts after the other agents finish their turns.",
@@ -761,15 +763,15 @@ export class RoutineScheduler implements RoutineDueSource {
       const shown = (routine: { id: string }) => onlyId === null || routine.id === onlyId;
       const routines = this.list(agentId)
         .filter(shown)
-        .map((routine) => ({
+        .map(({ instruction, ...routine }) => ({
           ...routine,
-          ...(onlyId === null ? routineListInstruction(routine.instruction) : {}),
+          ...(onlyId === null ? routineListInstruction(instruction) : { instruction }),
           lastRun: this.#lastRun(agentId, routine.id),
         }));
       return openBotToolResult({
         routines,
-        ...(routines.some((routine) => "instructionTruncated" in routine)
-          ? { truncatedInstructions: ROUTINE_LIST_TRUNCATION_NOTE }
+        ...(routines.some((routine) => "instructionLength" in routine)
+          ? { omittedInstructions: ROUTINE_LIST_OMITTED_NOTE }
           : {}),
         webhookRoutines: this.#routines.listRecords(agentId).flatMap((routine) =>
           routine.trigger.kind === "webhook" && shown(routine)
@@ -1265,7 +1267,8 @@ export class RoutineScheduler implements RoutineDueSource {
       if (this.#dispatching.has(run.id)) return true;
       if (!run.deliveryId) return false;
       const status = this.#mailbox.getDelivery(run.deliveryId)?.delivery.status;
-      return status === "queued" || status === "starting" || status === "running";
+      if (status === "queued") return true;
+      return (status === "starting" || status === "running") && !this.#hooks.awaitsRecovery?.(run.deliveryId);
     });
   }
 

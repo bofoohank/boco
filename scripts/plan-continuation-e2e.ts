@@ -55,6 +55,7 @@ interface FakeTurn {
   subagent?: string;
   later?: string;
   commands?: string[];
+  searches?: string[];
   screenshots?: string[];
   calls?: { tool: string; arguments: Record<string, string | string[] | boolean> }[];
 }
@@ -63,7 +64,12 @@ const plan = (...turns: FakeTurn[]) =>
   `<<PLAN${JSON.stringify(turns).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e")}PLAN>>`;
 
 type Verdict =
-  | { verdict: "done" | "continue" | "user" | "blocked" | "waiting"; missing?: string; delayMs?: number }
+  | {
+      verdict: "done" | "continue" | "user" | "blocked" | "waiting";
+      missing?: string;
+      onlyMoreSources?: boolean;
+      delayMs?: number;
+    }
   | string;
 
 const verdicts = (...answers: Verdict[]) => `<<VERDICT${JSON.stringify(answers)}VERDICT>>`;
@@ -97,6 +103,10 @@ const finish = (turn) => {
   if (turn.script.planUpdate === "untracked") write({ method: "turn/plan/updated", params: { threadId: turn.threadId, turnId: turn.turnId, untracked: true } });
   (turn.script.commands || []).forEach((command, index) => {
     const step = { type: "commandExecution", id: "command-" + turn.turnId + "-" + index, command, cwd: "/tmp", status: "completed", aggregatedOutput: "", exitCode: 0 };
+    write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item: step } });
+  });
+  (turn.script.searches || []).forEach((query, index) => {
+    const step = { type: "webSearch", id: "search-" + turn.turnId + "-" + index, query, action: { type: "search", query } };
     write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item: step } });
   });
   (turn.script.screenshots || []).forEach((imageUrl, index) => {
@@ -2365,6 +2375,30 @@ try {
       "A gap with no routine-only tool still continues.",
     );
     return { turns: [...results, turnsSince(mark).length] };
+  });
+
+  await check("a wide search ends when only more sources remain", async () => {
+    const searcher = await createAgent("Searcher");
+    const mark = loggedTurns().length;
+    const checks = loggedChecks().length;
+    const id = await send(
+      searcher.id,
+      `Find every flat below 900 euros. ${verdicts({ verdict: "continue", missing: "Search more sites.", onlyMoreSources: true })} ${plan(
+        {
+          steps: [],
+          searches: ["flats site-a", "flats site-b", "flats site-c"],
+          answer: "I checked three sites. The last sites gave no new flat.",
+        },
+      )}`,
+    );
+    assert.equal(await settled(id), "completed");
+    assert.deepEqual(
+      turnsSince(mark).map((turn) => turn.note),
+      [false],
+    );
+    assert.equal(loggedChecks().length - checks, 1);
+    assert.match(loggedChecks().at(-1)?.text ?? "", /onlyMoreSources/);
+    return { turns: 1, checks: 1 };
   });
 
   await check(

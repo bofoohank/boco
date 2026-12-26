@@ -47,7 +47,7 @@ export interface QueueControlsHooks {
   closedQuestions(deliveryId: string): readonly string[];
   chatGuidance: ChatGuidance;
   turnSession(turnId: string): string | undefined;
-  asksUserInTurn(agentId: string, threadId: string, turnId: string): boolean;
+  asksUserInTurn(agentId: string, threadId: string, turnId: string, messageId: string): boolean;
 }
 
 export interface QueueControlsOptions {
@@ -337,7 +337,8 @@ export class QueueControls {
           ...(providerForAgent(agent) === "claude" &&
           busyModeSteer &&
           (context.delivery.sender.kind !== "user" ||
-            (publicThreadId !== null && this.#hooks.asksUserInTurn(agent.id, publicThreadId, turnId)))
+            (publicThreadId !== null &&
+              this.#hooks.asksUserInTurn(agent.id, publicThreadId, turnId, context.delivery.messageId)))
             ? { waitsForRunningTools: true }
             : {}),
           input: [
@@ -349,6 +350,7 @@ export class QueueControls {
                   : undefined,
               agentNames: agentNamesById(this.#store.list()),
               snapshot,
+              referencedMessage: this.#conversation.messageRepliedToByUser(snapshot, context.delivery),
               routineRun: routineRun ?? this.#routines.linkedRunForDelivery(input.deliveryId),
               skippedRoutineRuns: routineRun ? this.#routines.skippedBefore(routineRun) : null,
               workflowRunSource:

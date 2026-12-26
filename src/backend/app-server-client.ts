@@ -41,7 +41,7 @@ import {
   type ProviderHistoryFragment,
   type ProviderHistoryRequest,
 } from "./provider-history";
-import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP } from "./provider-process-group";
+import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP, withParentDeathSignal } from "./provider-process-group";
 import { registerProviderProcess } from "./provider-processes";
 import { createDiagnosticStream } from "./stderr-diagnostics";
 import { endProcessTree } from "./windows-process-tree";
@@ -170,6 +170,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
   readonly #hearingModels = new Set<string>();
   readonly #turnModels = new Map<string, string>();
   readonly #userInputs = new Map<string, Set<string>>();
+  readonly #hostNotes = new Map<string, string[]>();
   readonly #threadClosings = new Map<string, Deferred.Deferred<void>>();
   #stallCheck: { timer: ReturnType<typeof setInterval>; at: number } | null = null;
   #threadWork = 0;
@@ -585,6 +586,11 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
       !isString(params.clientUserMessageId)
     )
       return null;
+    if (params.hostNote === true) {
+      const key = JSON.stringify([params.threadId, params.expectedTurnId]);
+      this.#hostNotes.set(key, [...(this.#hostNotes.get(key) ?? []), inputText(params.input)]);
+      return null;
+    }
     const steer: SteerInFlight = {
       threadId: params.threadId,
       turnId: params.expectedTurnId,
@@ -622,9 +628,15 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     if (inputs.has(item.id)) return;
     inputs.add(item.id);
     this.#userInputs.set(turnKey, inputs);
+    const text = inputText(item.content);
+    const notes = this.#hostNotes.get(turnKey);
+    const note = notes?.indexOf(text) ?? -1;
+    if (notes && note >= 0) {
+      notes.splice(note, 1);
+      return;
+    }
     const steers = this.#steers.get(turnKey);
     if (!steers) return;
-    const text = inputText(item.content);
     const matched = steers.findIndex((steer) => steer.text === text);
     const taken = matched >= 0 ? matched : inputs.size > 1 ? 0 : -1;
     if (taken >= 0) steers.splice(taken, 1);
@@ -635,6 +647,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     const steers = this.#steers.get(turnKey) ?? [];
     this.#steers.delete(turnKey);
     this.#userInputs.delete(turnKey);
+    this.#hostNotes.delete(turnKey);
     const stopped = this.#interruptedTurns.has(turnKey);
     for (const steer of steers) steer.turnEnd = stopped ? "stopped" : "unread";
     const unreadSteers = stopped ? [] : steers.filter((steer) => steer.accepted).map((steer) => steer.deliveryId);
@@ -660,8 +673,10 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     if (method === "thread/start") return withoutTurnContextParams(params);
     if (method === "thread/resume") return { ...withoutTurnContextParams(params), excludeTurns: true };
     if (!isRecord(params) || !isString(params.threadId) || !Array.isArray(params.input)) return params;
-    if (method === "turn/steer")
-      return { ...params, input: this.#heardInput(this.#turnModels.get(params.threadId), params.input) };
+    if (method === "turn/steer") {
+      const { hostNote: _hostNote, ...steer } = params;
+      return { ...steer, input: this.#heardInput(this.#turnModels.get(params.threadId), params.input) };
+    }
     if (method !== "turn/start") return params;
     if (isString(params.model)) this.#turnModels.set(params.threadId, params.model);
     const blocks = this.#turnContext.take(params.threadId, params);
@@ -1141,6 +1156,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     this.#hostRequests.clear();
     this.#steers.clear();
     this.#userInputs.clear();
+    this.#hostNotes.clear();
     for (const threadId of [...this.#threadClosings.keys()]) this.#threadClosed(threadId);
     if (this.#stallCheck) clearInterval(this.#stallCheck.timer);
     this.#stallCheck = null;
@@ -1223,7 +1239,8 @@ function startCodexProcess(
     child.once("spawn", () => registerProviderProcess(child, "codex"));
     return child;
   }
-  const child = spawn(target.command, target.args, {
+  const launch = withParentDeathSignal(target.command, target.args, { env });
+  const child = spawn(launch.command, launch.args, {
     stdio: ["pipe", "pipe", "pipe"],
     env,
     windowsVerbatimArguments: target.windowsVerbatimArguments,

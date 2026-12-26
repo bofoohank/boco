@@ -107,6 +107,8 @@ export interface ComposerActionsDeps {
   submitting: () => boolean;
   setSubmitting: (submitting: boolean) => void;
   voicePhase: () => string;
+  voiceDownloading: () => boolean;
+  dropVoiceStart: () => void;
   voiceThreadKey: () => string | undefined;
   setComposerError: (error: string | null, targetOverride?: ConversationTarget, cause?: unknown) => void;
   setComposerFocusRequest: (update: (current: number) => number) => void;
@@ -810,6 +812,10 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       deps.props.agentStatus.providers?.some((status) => status.id === provider && status.state === "outdated")
     )
       return false;
+    if (draft.attachments.length > INPUT_LIMITS.attachments) {
+      deps.setComposerError(t("composer.error.attachmentLimit", { limit: INPUT_LIMITS.attachments }), target);
+      return false;
+    }
     if (
       !keyChoiceMade &&
       !voice &&
@@ -966,14 +972,24 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       deps.stopVoiceRecording();
       return;
     }
-    if (phase !== "idle" || !deps.agentReady()) return;
+    if (voiceHoldsSend() || !deps.agentReady()) return;
+    dropVoiceStartBeforeSend(deps.currentDraft());
     void submitMessage();
+  }
+
+  function voiceHoldsSend(): boolean {
+    return deps.voicePhase() !== "idle" && !deps.voiceDownloading();
+  }
+
+  function dropVoiceStartBeforeSend(draft: ComposerDraft): void {
+    const hasContent = draft.text.trim().length > 0 || draft.attachments.length > 0;
+    if (hasContent && deps.voiceDownloading() && deps.voiceThreadKey() === undefined) deps.dropVoiceStart();
   }
 
   function contextSendHold() {
     if (deps.attachmentBusy()) return "uploading";
     if (deps.uploadFailed()) return "upload-failed";
-    if (deps.voicePhase() !== "idle") return "voice";
+    if (voiceHoldsSend()) return "voice";
     if (!deps.agentReady()) return "agent";
     if (deps.submitting()) return "sending";
     return undefined;
@@ -1002,6 +1018,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       onHeld("too-long");
       return true;
     }
+    dropVoiceStartBeforeSend({ ...draft, text });
     void submitMessage({ ...draft, text }, undefined, draft, undefined, false, true).then((sent) => {
       if (sent) onSent();
       else onHeld("sending");
@@ -1018,7 +1035,8 @@ export function createComposerActions(deps: ComposerActionsDeps) {
   }
 
   function steerComposer(): void {
-    if (deps.attachmentBusy() || deps.uploadFailed() || deps.voicePhase() !== "idle" || !deps.agentReady()) return;
+    if (deps.attachmentBusy() || deps.uploadFailed() || voiceHoldsSend() || !deps.agentReady()) return;
+    dropVoiceStartBeforeSend(deps.currentDraft());
     void submitMessage(undefined, undefined, undefined, undefined, !hostSteers());
   }
 
