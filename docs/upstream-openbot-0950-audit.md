@@ -2,7 +2,7 @@
 
 Nguồn công khai: [OpenBot 0.95.0](https://openbot.run/changelog#v0-95-0). Khoảng phát triển chính: `6d70e888edf0856c87deb914bf1db5b4f2a4406f` → `13c95167f19780a485063d68ea361b48b1b5c4c5` (commit chuẩn bị 0.95.0). Mười mô tả trong changelog 0.95.0 trỏ tới commit đã nằm trong lịch sử nền 0.94.1; xem kết quả rà soát lại bên dưới. Không nhập 0.96.x.
 
-Nhánh `feature/upstream-openbot-0950` bắt đầu tại BO&CO `75f51add88`, phụ thuộc PR #13 của 0.94.1. Phiên bản ứng dụng giữ ở 0.3.1. Sau khi PR #13 được sửa hoặc merge, phải kiểm tra lại nền trước khi tích hợp nhánh này.
+Nhánh `feature/upstream-openbot-0950` bắt đầu tại BO&CO `75f51add88`, phụ thuộc PR #13 của 0.94.1. Các đợt port và audit giữ phiên bản 0.3.1. Khi chuẩn bị PR theo yêu cầu đã duyệt, nhánh được nâng lên 0.3.2 để CI kiểm tra; đây là ngoại lệ cho quy tắc chỉ nâng version sau khi tích hợp dev. PR #13 vẫn mở và có Check thất bại; phải kiểm tra lại nền trước khi tích hợp nhánh này.
 
 Đã liệt kê đủ **192 mục: 14 Added, 16 Changed, 162 Fixed**. Mô tả dưới đây lấy từ CHANGELOG nguồn trong Git để đối chiếu. “Phù hợp” là quyết định về phạm vi, chưa chứng minh bản vá đã có hoặc đã chạy đúng. “Có điều kiện” và “Cần điều chỉnh” không được nhập nguyên trạng. Các hàng chưa cập nhật vẫn cần xem toàn bộ patch, kiểm tra dữ liệu và chạy kiểm tra tập trung.
 
@@ -484,3 +484,9 @@ Bằng chứng: `.boco-build/0950-final-audit-release.json`, `0950-final-audit-h
 - Giữ version **0.3.1**, không stage/commit/push/merge/tag/phát hành. Changelog Anh/Việt cập nhật cùng ghi chú Fixed 14, không thêm bản trùng. Chưa có đánh giá độc lập; cần kiểm tra lại nền PR #13 trước khi tích hợp.
 
 Bằng chứng đợt 13: `.boco-build/0950-batch13-evidence.json`, `0950-batch13-ci.json`, `batch13-topic-before-report.json`, `batch13-plan-continuation-report.json`, `batch13-backup-model-failover-report.json` và các log `batch13-*`. Các artifact audit cuối/đợt 12 là lịch sử, không thay bằng kết quả mới.
+
+## Chuẩn bị PR BO&CO 0.3.2
+
+- Đã tạo commit cập nhật 0.95.0, giữ tác giả và committer bofoohank. Hook ban đầu chặn một khai báo kiểu quá rộng trong fixture failover; đã giữ suy luận kiểu cùng runtime guard, kiểm tra lại fixture kênh đạt. Hook lint/UI/typecheck sau đó đạt, không bỏ qua hook.
+- Nâng 0.3.1 → 0.3.2 ngay trên nhánh theo yêu cầu đã duyệt để CI kiểm tra. Gom ghi chú desktop 0.94.1 và 0.95.0 vào CHANGELOG Anh/Việt: 11 Added, 18 Changed, 287 Fixed. Hai mục Removed của 0.94.1 được giữ nội dung trong Changed để phù hợp các nhóm mà hộp cập nhật hỗ trợ. Xóa bốn fragment desktop đã gom; giữ fragment mobile cho đợt phát hành mobile riêng.
+- Đồng bộ README và bốn tệp What's New/changelog local từ CHANGELOG; kiểm tra đồng bộ đạt. Không coi đây là đã phát hành hoặc đã vượt CI. Không merge, tag hoặc tạo bản cài đặt trong yêu cầu này.
