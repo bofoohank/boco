@@ -2,6 +2,14 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.routineBackupWait":
+    "Đang đợi: provider từ chối do giới hạn tần suất và model dự phòng chưa sẵn sàng. Lượt chạy sẽ bắt đầu sau vài phút.",
+  "status.agent.routineSkippedRunQueued": "Đã bỏ qua: lượt trước vẫn đang đợi trong hàng đợi",
+  "status.agent.routineSkippedRunWaitsOtherWork": "Đã bỏ qua: lượt trước đợi tác nhân hoàn thành công việc khác",
+  "status.agent.routineSkippedRunWaitsUsageLimit": "Đã bỏ qua: lượt trước đợi hết giới hạn sử dụng",
+  "status.agent.routineSkippedRunWaitsSignIn": "Đã bỏ qua: lượt trước đợi đăng nhập provider",
+  "status.agent.routineSkippedRunWaitsComputer": "Đã bỏ qua: lượt trước đợi máy chạy BO&CO còn tài nguyên trống",
+  "status.agent.routineSkippedRunWaitsProvider": "Đã bỏ qua: lượt trước đợi provider khởi động",
   "status.agent.gitSlashHelp":
     "| Thứ tự | Lệnh | Việc thực hiện |\n| --- | --- | --- |\n| 1 | `/git audit` | Đọc branch, status, diff, lịch sử, version; kiểm tra file nhạy cảm và kết quả kiểm thử. Không ghi gì. |\n| 2 | `/git plan` | Đề xuất branch, các file sẽ commit, Conventional Commit, version, ghi chú thay đổi và các bước Git. Dừng chờ bạn duyệt. |\n| 3 | `/git approve` | Bạn chọn rõ các bước được phép: branch, stage, commit, push, PR, merge, tag hoặc release. |\n| 4 | `/git branch` | Tạo branch đã duyệt nếu cần. |\n| 5 | `/git stage` | Stage đúng các file trong kế hoạch; kiểm tra diff đã stage. |\n| 6 | `/git commit` | Xác nhận Git identity và lựa chọn đồng tác giả BoCoGit, rồi tạo commit đã duyệt. |\n| 7 | `/git push` | Đẩy branch đã duyệt và kiểm tra trên remote. |\n| 8 | `/git pr` | Tạo draft PR đã duyệt. |\n\nCác bước phát hành tùy chọn: `/git merge`, `/git tag`, `/git release`. Từng bước phải được duyệt bằng `/git approve`. Ví dụ: `/git approve branch,stage,commit,push,pr`. Chạy từng lệnh một.",
   "status.agent.gitSlashInvalid": "Lệnh /git hoặc đối số không hợp lệ. Dùng /git help.",
@@ -87,6 +95,8 @@ export const messages = {
     "Chụp vùng màn hình tại các điểm {x}, {y}, {width} × {height} và gửi hình ảnh về mô hình của tác nhân.",
   "status.agent.vaultCardFill":
     "Điền vào thẻ đã lưu {card} trên {site}. Sau khi bạn phê duyệt, tác nhân có thể điền vào thẻ này trên trang này mà không cần phê duyệt. Xóa trang web trong Cài đặt máy chủ > Vault.",
+  "status.agent.solveSecurityCheck":
+    "Cho phép tác nhân này tự giải kiểm tra bảo mật (CAPTCHA) của {site}, kể cả trong các tác vụ và lịch chạy sau này. Để dừng, xóa bộ nhớ cho {site} trong cài đặt tác nhân. Chọn Từ chối nếu bạn muốn tự giải.",
   "status.agent.reportProblem":
     "Điều này trở thành sự cố GitHub công khai với phiên bản ứng dụng và hệ thống của bạn. Tên của bạn không được hiển thị.",
   "status.agent.reportPhoneProblem":
@@ -369,4 +379,7 @@ export const messages = {
   "status.agent.meetReplyFailed":
     "Tôi không thể trả lời trong chat Google Meet. Kiểm tra quyền chat và mô hình của agent.",
   "status.agent.meetUnavailable": "Bạn không thể bắt đầu cuộc gọi từ cuộc trò chuyện này.",
+  "status.agent.channelAssignedTo": "Đã giao cho {name}.",
+
+  "status.agent.channelContinuedWith": "Tiếp tục công việc hiện có với {name}.",
 } as const satisfies PartialTranslation<typeof source>;

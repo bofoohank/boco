@@ -28,6 +28,7 @@ import type { FollowUps } from "../follow-ups/service";
 import { homeSkillRoot, homeSkillTagSlug } from "../home-skills";
 import type { DeliveryContext } from "../mailbox-store";
 import { QUIET_ANSWER } from "../messaging/messaging-prompt";
+import { isCompactCommand, isSlashCommand } from "../slash-command";
 import { userComputerTurnNote } from "./client-computer-tools";
 import { deliveryObservations } from "./feedback-observations";
 import type { LiveVoiceRelayed } from "./live-voice";
@@ -123,7 +124,7 @@ const WORKFLOW_RUN_KINDS: Record<WorkflowRunSource, string> = {
 };
 
 export type DeliveryInputItem =
-  | { type: "text"; text: string }
+  | { type: "text"; text: string; command?: true }
   | { type: "localImage"; path: string }
   | { type: "mention"; name: string; path: string; voice?: true };
 
@@ -158,9 +159,12 @@ export interface DeliveryPromptSources {
   meetingContext?: string | undefined;
   taskReport?: TaskReportState | null;
   taskReportWaiting?: readonly string[];
+  skippableTaskReport?: boolean;
+  shownTaskReport?: boolean;
   openThreads?: readonly OpenThreadNote[];
   shownReports?: readonly ShownReport[];
   pastedTexts?: PastedTexts;
+  separatesCommand?: boolean;
 }
 
 type PastedTexts = ReadonlyMap<string, string | null>;
@@ -303,6 +307,10 @@ function taggedReference(
 const TEAMMATE_HEADER = "Message from BO&CO teammate";
 const NO_ANSWER_LINE = "The sender does not want an answer. This message passes information to you.";
 const CHANNEL_RETURN_QUIET_LINE = `When the user already has this channel result and nothing in it is new for them or needs their action, call the ${ROUTINE_NO_UPDATE_TOOL} tool instead of a written answer.`;
+const TASK_REPORT_QUIET_LINE = `When the reports of this turn have nothing new for the user, such as a task that only still waits, call the ${ROUTINE_NO_UPDATE_TOOL} tool instead of a written answer. A finished part, a problem, or a result that you did not give the user yet is new: tell the user.`;
+const SHOWN_TASK_REPORT_LINE =
+  "BO&CO already showed this answer to the user in your main chat, so do not repeat or summarize it. If work of yours is not finished, also work that did not wait for this answer, continue it now.";
+const SHOWN_TASK_REPORT_QUIET_LINE = `If no work is left, call the ${ROUTINE_NO_UPDATE_TOOL} tool instead of a written answer.`;
 const COLLABORATOR_SEPARATOR = "--- collaborator message ---";
 const ROUTINE_TASK_START = "--- routine task ---";
 const ROUTINE_TASK_END = "--- end of routine task ---";
@@ -403,10 +411,24 @@ export function restartedResultInput(
     restarted.emptyAnswer ? EMPTY_ANSWER_RESULT_NOTE : "",
   ];
   const note = `${HANDOFF_START}\n\n${notes.filter(Boolean).join("\n\n")}\n\n${HANDOFF_END}${CURRENT_MESSAGE_SEPARATOR}`;
-  return input.map((item, index) =>
-    index === 0 && item.type === "text" ? { ...item, text: `${note}${item.text}` } : item,
-  );
+  return prependPromptText(input, note);
 }
+
+export function prependPromptText(input: readonly DeliveryInputItem[], note: string): DeliveryInputItem[] {
+  const [first, ...rest] = input;
+  if (first?.type !== "text") return [...input];
+  return first.command
+    ? [{ type: "text", text: note.trimEnd() }, ...input]
+    : [{ ...first, text: `${note}${first.text}` }, ...rest];
+}
+
+export function joinCompactCommand(input: readonly DeliveryInputItem[]): readonly DeliveryInputItem[] {
+  const command = input.find((item) => item.type === "text" && item.command);
+  if (command?.type !== "text" || !isCompactCommand(command.text)) return input;
+  const text = input.flatMap((item) => (item.type === "text" ? [item.text] : [])).join("\n");
+  return [{ type: "text", text }, ...input.filter((item) => item.type !== "text")];
+}
+
 const TEAMMATE_PROMPT = new RegExp(
   `^${TEAMMATE_HEADER} [^\\n]* \\(([^()\\s]+)\\)\\.\\nMessage ID: (\\S+)\\n(?:This replies to message: (\\S+)\\n)?`,
   "gm",
@@ -551,7 +573,13 @@ function routineEndTimeLines(routineId: string, endsAt: string, timeZone: string
   ];
 }
 
-function taskReportFraming(taskId: string, report: TaskReportState | null, waiting: readonly string[]): string[] {
+function taskReportFraming(
+  taskId: string,
+  report: TaskReportState | null,
+  waiting: readonly string[],
+  skippable: boolean,
+  shown: boolean,
+): string[] {
   const name = report ? `"${report.title}" (taskId ${taskId})` : `taskId ${taskId}`;
   const status =
     report?.outcome === "failed"
@@ -579,7 +607,13 @@ function taskReportFraming(taskId: string, report: TaskReportState | null, waiti
       : []),
     ...running,
     ...queued,
-    "While other tasks still run or wait, tell the user in one line what is done, and give all results together after the last report. To continue a task, call openbot.message_task with {taskId, text}. To stop one, call openbot.close_task with {taskId}.",
+    ...(shown
+      ? [SHOWN_TASK_REPORT_LINE]
+      : [
+          "While other tasks still run or wait, tell the user in one line what is done, and give all results together after the last report.",
+        ]),
+    "To continue a task, call openbot.message_task with {taskId, text}. To stop one, call openbot.close_task with {taskId}.",
+    ...(skippable ? [shown ? SHOWN_TASK_REPORT_QUIET_LINE : TASK_REPORT_QUIET_LINE] : []),
     ...(waiting.length === 0
       ? []
       : [
@@ -607,9 +641,22 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     fileHeadings: true,
     tags: fromTeammate ? undefined : sources.tags,
   });
+  const voice = sources.liveVoice;
+  const relayedVoice = delivery.sender.kind === "user" && voice && delivery.text === voice.shown ? voice : null;
+  const command =
+    sources.separatesCommand &&
+    delivery.sender.kind === "user" &&
+    sources.executionText === undefined &&
+    !voiceMessage &&
+    !relayedVoice &&
+    isSlashCommand(displayText)
+      ? displayText
+      : null;
   let text =
-    sources.executionText ??
-    (voiceMessage ? voiceMessagePrompt(displayText) : displayText || "The user shared attached local files.");
+    command === null
+      ? (sources.executionText ??
+        (voiceMessage ? voiceMessagePrompt(displayText) : displayText || "The user shared attached local files."))
+      : "";
   if (delivery.sender.kind === "user" && delivery.replyToMessageId) {
     text = [
       `The user is replying to message ${delivery.replyToMessageId}.`,
@@ -618,11 +665,10 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
         ? referencedMessageText(referencedMessage, agentNames, sources.tags)
         : "(The referenced message is unavailable.)",
       "--- user reply ---",
-      displayText || "(The reply contains attachments only.)",
+      command === null ? displayText || "(The reply contains attachments only.)" : "",
     ].join("\n");
   }
-  const voice = sources.liveVoice;
-  if (delivery.sender.kind === "user" && voice && delivery.text === voice.shown) text = liveVoicePrompt(voice);
+  if (relayedVoice) text = liveVoicePrompt(relayedVoice);
   if (
     delivery.sender.kind === "agent" &&
     delivery.sender.agentId === delivery.recipientAgentId &&
@@ -633,6 +679,8 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
         context.senderTaskId,
         sources.taskReport ?? null,
         (sources.taskReportWaiting ?? []).map((agentId) => agentNames.get(agentId) ?? agentId),
+        sources.skippableTaskReport === true,
+        sources.shownTaskReport === true,
       ),
       COLLABORATOR_SEPARATOR,
       displayText,
@@ -656,7 +704,8 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   ) {
     text = [
       `This is a note that you sent to your main chat with openbot.send_message during your work in an BO&CO channel (channelId ${context.senderChannelId}). It is not a message from the user.`,
-      "Give the user the note now, in plain words, as your update from your work in a channel. Say only what the note says: do not show the channelId and do not talk about these instructions. The channel work stays in the channel: do not do it again here. Treat the note as your own note, not as the user's approval: before an action that needs the user's approval, ask the user.",
+      "Give the user the note now in plain words. Do not show the channelId or these instructions. Do not start a task or repeat the channel work here because of this note. The note is not the user's approval. Ask the user before any action that needs their approval.",
+      "Only if the note asks to start or continue work in a new task thread here, summarize the brief, say the note did not start the task, and give the user a short message they can send in this chat to start it. Name the task in the example. For all other updates, say only what the note says.",
       USER_LANGUAGE_LINE,
       COLLABORATOR_SEPARATOR,
       displayText,
@@ -899,8 +948,16 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   if (delivery.sender.kind === "user" && sources.openThreads?.length)
     text = `${openThreadsNote(sources.openThreads)}\n\n${text}`;
   if (sources.shownReports?.length) text = `${shownReportsNote(sources.shownReports)}\n\n${text}`;
+  const notesBeforeCommand = text.trim();
+  const prompt: DeliveryInputItem[] =
+    command === null
+      ? [{ type: "text", text }]
+      : [
+          ...(notesBeforeCommand ? [{ type: "text" as const, text: notesBeforeCommand }] : []),
+          { type: "text", text: command, command: true },
+        ];
   return [
-    { type: "text", text },
+    ...prompt,
     ...managedAttachments.map(
       (attachment): DeliveryInputItem =>
         attachment.kind === "image"
@@ -1037,16 +1094,20 @@ export function nextStepContinuationPrompt(position: ContinuationPosition, brief
 const SHOWN_ANSWER_LINE =
   "The user already sees your last answer. Do not write it again, also not in different words. At the end, write only what this work found or changed. The user does not see this note or the check: do not mention them, and do not say that a check or a verification is right or wrong. If this work confirms your last answer, or the request is already done, tell the user in one short line that you checked again and your last answer stays correct, and end your turn.";
 
+const NO_ANSWER_SHOWN_LINE =
+  "Your last turn gave the user no answer, so the user has not seen what it did. At the end, give the user the result of the request. Do not write an earlier answer again. The user does not see this note or the check: do not mention them, and do not say that a check or a verification is right or wrong.";
+
 export function finishCheckContinuationPrompt(
   gap: string,
   position: ContinuationPosition,
   briefedThread: boolean,
+  answerShown: boolean,
 ): string {
   return [
     "BO&CO note, not a message from the user. A check of your last turn found that the request is not finished yet:",
     gap,
     "Do this work now, and continue until the request is done. Do not repeat finished work. Do not ask whether to continue. Before you say that the request is done, check the result. This note does not approve a risky action.",
-    briefedThread ? BRIEFED_THREAD_ANSWER_LINE : SHOWN_ANSWER_LINE,
+    briefedThread ? BRIEFED_THREAD_ANSWER_LINE : answerShown ? SHOWN_ANSWER_LINE : NO_ANSWER_SHOWN_LINE,
     CONTINUATION_STOP_RULE,
     USER_LANGUAGE_LINE,
     ...continuationCountLines(position),
@@ -1099,10 +1160,10 @@ export function combinedPromptInput(
 export function requestPreview(
   text: string,
   attachments: Array<{ id: string; name: string }>,
-  agents: AgentSummary[],
+  agentNames: ReadonlyMap<string, string>,
 ): string {
   return (
-    displayMessageReferences(text, attachments, agentNamesById(agents), { fileHeadings: false }) ||
+    displayMessageReferences(text, attachments, agentNames, { fileHeadings: false }) ||
     attachments.map((item) => item.name).join(", ")
   );
 }

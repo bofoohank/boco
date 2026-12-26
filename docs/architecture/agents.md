@@ -947,6 +947,14 @@ user's own message. A local create always marks the message; a remote host does
 it when the client sends `agent-welcome-v1` (see [Team API](team-api.md)). Agents that other agents
 create keep a visible first message.
 
+## BO&CO desktop setup
+
+`AppView` opens `WorkspaceFirstRun` through the local identity gate. It does not add an OpenBot account sign-in. `FirstRunFlow` and `FirstRunChat` keep the selected provider, answers and interview position across Back, Skip and restart. `first-run-storage.ts` scopes a draft to the account and server. The first chat can resume setup, start a selected task, open an inbox connection or open a weekly routine draft. Only saving the routine schedules it. Notification permission follows the first user message.
+
+`first-run-agents.ts` reuses the local setup guide, creates only selected specialists and preserves their saved identities on retry. The guide is named BO&CO and has `setupGuide: true`. The store rejects its deletion. A copy has the usual controls. Specialists use `quietStart: true`; setup does not send their first task. The user starts it in the specialist's chat. Hosts without the quiet-start capability use the existing provider setup screen. BO&CO hides the public mobile-store question until it has its own distribution path.
+
+`src/main/setup-history.ts` reads bounded local provider history and returns only category counts and recognized tools. The IPC handler accepts only a provider enum, from the main application window. It exposes no file path input. File reads reject linked child files, use a deadline and keep raw prompts out of the response. The explicit root argument is an internal test boundary; it is not an IPC argument. `scripts/setup-history-e2e.ts` uses temporary roots. `scripts/agent-create-retry-e2e.ts` uses a fake provider process and an explicit temporary client config directory.
+
 ## Exact agent colours
 
 An agent can have an exact colour, `avatarColor` (`#rrggbb`, lower case). The store also keeps the
@@ -1451,6 +1459,25 @@ empty turn for a background completion. This applies to the empty completion and
 error from the provider. A report that teammates wait for (its message has held requests or
 requesters) keeps the error, so `endedTaskReportNote` still tells them.
 
+The agent can also end such a report with `routine_no_update` when it has nothing new for the user,
+for example when a task only says that it still waits (#23910). `AgentTasks` queues the report of a
+completed task that attached no files with the key `skippable-task-report:<turnId>`, and
+`MailboxStore.isSkippableTaskReport` finds it by that key, so the rule uses the outcome of that report
+and also works after a restart. The turn ends quietly only when each of its deliveries is such a
+report and the agent writes no answer text. It then starts no plan continuation, and the history
+import adds no answer. For the report of a failed or stopped task, or of a task with files, the tool
+answers `shown`. It refuses a report with held requests or requesters. Only a turn that can end this
+way gets the hint in its prompt.
+
+The short answer of a single task shows in the main chat at once, and its report also wakes the agent
+(#32278), because only the agent knows whether its work waited for that answer. The key
+`shown-task-report:<turnId>` marks this report. Its prompt says that the user already saw the answer.
+The turn can end quietly also with files that are in the main chat and with requesters, which stay on
+the report to keep the access limits of the member. `AgentTasks.shownReports` leaves the answer out of
+the note of the next turn, unless the report was cancelled, or failed or stopped before the provider
+took it (`MailboxStore.isMissedTaskReport`). When the files did not reach the main chat, the report
+gets the usual key and text.
+
 Codex can also write its last words as narration (a `msg_` commentary item) and then send an empty
 answer (#8837). Codex takes that narration as the turn's result, so `TurnLifecycle` makes the
 narration after the turn's last tool step the answer, and removes the empty rows. Outside a channel,
@@ -1550,8 +1577,7 @@ gets the `routine_no_update` rule when each other delivery of the running turn i
 delivery, so the tool can end that turn quiet. Without that tool, a turn that ends with no text gets a
 Claude Code prompt for visible output, and the agent writes a filler line. In a request, routine or
 external chat turn the rule is left out: there the turn's answer is still due. The steer's uuid is the delivery
-ID, so the history import finds the delivery without `teammatePrompts`. A routine run gets no block. A slash command from the person gets none, as at the
-start of a turn, so the command stays at the start of the input. `scripts/pi-steer-e2e.ts` checks the
+ID, so the history import finds the delivery without `teammatePrompts`. A routine run gets no block. A typed Claude command keeps its own text block. Sender and handoff notes use separate blocks. The client checks supported commands before treating a skill name as a command; `/compact` always qualifies. A handoff joins compact input before it adds its note. `scripts/pi-steer-e2e.ts` checks the
 block.
 
 Claude Code holds a steer with no priority (it reads it as `"next"`) until the running tool call ends,
@@ -2063,3 +2089,22 @@ like a plugin link, the link itself installs nothing. The page's fallback line a
 page links `/app` with the four invitation fields, and a plugin page links `/app?plugin=<slug>`. The
 browser client removes these fields after it reads them and opens the join dialog or the marketplace
 listing. It never joins or installs without a press.
+
+While the chat has an open wait (`await_event`), BO&CO asks the finish check before it continues an open
+plan step or a named next step. The check can answer "waiting", so a status question does not make the agent
+look at the same job again. Work that does not need the event continues on a "continue" verdict. When the
+check gives no result, or the agent has no finish check, the step continues as in a chat with no wait. A
+teammate's reply to the request of the wait gets no such continuation. Retries after an empty answer and
+recovery after a dropped stream do not look at waits of other messages (#35323).
+
+AgentTasks keeps each task brief with its request turn and parent lane in a bounded in-memory map.
+TurnLifecycle checks only work of that agent and lane, and limits the continuation guard to the
+turns of the current request. A task that still works can defer a no-answer notice. A new,
+independent request can continue while an earlier task runs. Re-briefing moves the association to
+the latest caller lane. Finished tasks stop holding the caller. This adds no database field or
+protocol capability. The map has the same process lifetime as before.
+
+A rate limit that waits for a backup carries `backupWait` through AgentService to ChannelService.
+This wait does not apply the channel task's Skip-at-limit policy. A real limit keeps that policy.
+Claude spend-limit text that also names a plan reset is a plan limit: the request can use another
+pooled account, its backup provider or a reset wait. Actual exhausted credits remain an error.

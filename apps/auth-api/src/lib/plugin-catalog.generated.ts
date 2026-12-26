@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "1807fd6448981edf2bcf2401e4a5c9facec33ae560b916952fc612547557b394",
+  catalogSha256: "f400e09ec2a5669353433669270d3a61671410866aee7bf7675e19e487fdd18c",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -142,9 +142,15 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
     },
     {
       slug: "paper",
-      version: "1.0.1",
+      version: "1.0.2",
       featured: false,
-      detailSha256: "1098de3f1b9a1bc48760e63c85a020e0eef86885c5fe64d11c66c4b121a77b6d",
+      detailSha256: "22ac7d0907587634597f726d0d8a3c63f72d62d9baf972a74f6969dd2446d431",
+    },
+    {
+      slug: "paper-cloud",
+      version: "1.0.0",
+      featured: false,
+      detailSha256: "0721497aecd80fbefee2413edb364cdd1df389dbb78171ef61ec53f2b54ec0c7",
     },
     {
       slug: "higgsfield",
@@ -2422,13 +2428,13 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
   paper: {
     slug: "paper",
     name: "Paper",
-    tagline: "Design canvas built on HTML and CSS",
+    tagline: "Uses Paper Desktop",
     description:
       "Paper lets agents read and write the design file that is open in Paper Desktop: inspect artboards, selections, computed styles, JSX and tokens, and create or change frames, text and styles. Install Paper Desktop, open it once, and open a file before you start. BO&CO starts the Paper CLI that Paper Desktop installs. Paper needs no key. Write tools change the open file, so review each write before you approve it.",
     category: "design",
     creatorName: "Paper",
     iconUrl: "https://paper.design/apple-touch-icon.png",
-    version: "1.0.1",
+    version: "1.0.2",
     prompts: [
       {
         id: "prompt-implement",
@@ -2445,6 +2451,40 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
           "Reads and writes the open Paper Desktop file, over the local MCP server that the Paper CLI relays. Needs Paper Desktop with a file open.",
         iconUrl: "https://paper.design/apple-touch-icon.png",
         server: { name: "paper", transport: "stdio", command: "~/.paper/bin/paper", args: ["mcp"] },
+      },
+    ],
+    websiteUrl: "https://paper.design",
+    privacyPolicyUrl: "https://paper.design/legal/privacy",
+    termsUrl: "https://paper.design/legal/tos",
+    skills: [],
+  },
+  "paper-cloud": {
+    slug: "paper-cloud",
+    name: "Paper Cloud",
+    tagline: "No Paper Desktop needed",
+    description:
+      "Paper lets agents read and write your Paper design files: inspect artboards, selections, computed styles, JSX and tokens, and create or change frames, text and styles. Sign in with your Paper account. BO&CO connects to the remote Paper MCP server, so you do not need Paper Desktop, also when your agents run on a server. Paper calls this server early access. Write tools change your file, so review each write before you approve it.",
+    category: "design",
+    creatorName: "Paper",
+    iconUrl: "https://paper.design/apple-touch-icon.png",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-code-to-design", text: "Use the styles in this repository and design a settings page in Paper." },
+      { id: "prompt-tokens", text: "List the design tokens in my Paper file and compare them with our theme." },
+    ],
+    apps: [
+      {
+        id: "app-paper-cloud-mcp",
+        name: "Paper Cloud",
+        description:
+          "Reads and writes your Paper files, over the remote Paper MCP server. Each user signs in to their own Paper account.",
+        iconUrl: "https://paper.design/apple-touch-icon.png",
+        server: {
+          name: "paper-cloud",
+          transport: "http",
+          url: "https://mcp.paper.design",
+          auth: [{ id: "paper-oauth", kind: "link", label: "Sign in" }],
+        },
       },
     ],
     websiteUrl: "https://paper.design",

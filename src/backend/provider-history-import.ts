@@ -1,10 +1,16 @@
 import type { DatabaseSync } from "node:sqlite";
-import { type AgentProviderId, type ConversationMessage, ROUTINE_QUIET_ANSWER_ITEM_TYPE } from "@openbot/contracts/ipc";
+import {
+  AGENT_WELCOME_ITEM_TYPE,
+  type AgentProviderId,
+  type ConversationMessage,
+  ROUTINE_QUIET_ANSWER_ITEM_TYPE,
+} from "@openbot/contracts/ipc";
 import { Duration, Effect } from "effect";
 import { generatedMediaKind } from "./agent/image-generation";
 import { TOOL_VIEW_NOTE_ID_PREFIX } from "./agent/prompts";
 import {
   isFillerAnswer,
+  isNoResponseRequestedAnswer,
   isNoUpdateAnswer,
   isNoUpdateToolCall,
   isRoutineNoUpdateLookalike,
@@ -13,9 +19,11 @@ import {
   quietNarration,
   quietTeammateTurnDelivery,
   teammateRequest,
+  teammateUpdate,
 } from "./agent/routine-quiet-runs";
 import { mergeProviderHistoryMessages, messagesFromThreadItems, threadTurnBaseTime } from "./conversation-snapshots";
 import { databaseRow, decodeConversationMessageJson, requiredStringColumn } from "./database/database-rows";
+import type { ProviderHistoryItemCursor } from "./database/provider-history-store";
 import type { DeliveryContext } from "./mailbox-store";
 import { runIdOrigins } from "./message-run-ids";
 import type { ThreadItem } from "./protocol";
@@ -56,9 +64,13 @@ interface ProviderHistoryImportDatabase {
     messages: readonly ConversationMessage[];
     throughItemIndex?: number;
     complete: boolean;
-    compact?: boolean;
     detail?: unknown;
   }): void;
+  compactImportedProviderHistoryTurn(
+    sessionId: string,
+    turnId: string,
+    after?: ProviderHistoryItemCursor,
+  ): ProviderHistoryItemCursor | null;
 }
 
 export interface ProviderHistoryImportInput {
@@ -77,10 +89,13 @@ export interface ProviderHistoryImportInput {
   quietRoutineDelivery(deliveryId: string): boolean;
   quietTeammateThread?: boolean;
   continuesQuietRun?(delivery: DeliveryContext["delivery"]): boolean;
+  skippableTaskReport?(deliveryId: string): boolean;
   requestAnswered?(deliveryId: string): boolean;
   requestReplied?(deliveryId: string): boolean;
   followsUpOwnAnswer?(delivery: DeliveryContext["delivery"]): boolean;
 }
+
+const IMPORT_SLICE_MS = 15;
 
 export interface ProviderHistoryImportResult {
   turns: number;
@@ -116,8 +131,15 @@ export function importProviderHistory(
     let turnWaits = false;
     const seenTurns = new Set<string>();
     const rewrittenTurns = new Set<string>();
+    let sliceStarted = performance.now();
+    const rest = Effect.gen(function* () {
+      if (performance.now() - sliceStarted < IMPORT_SLICE_MS) return;
+      yield* Effect.yieldNow;
+      sliceStarted = performance.now();
+    });
     const consume: ProviderHistoryConsumer = (fragment) =>
       Effect.gen(function* () {
+        yield* rest;
         const staged = yield* providerSync(() =>
           input.database.stageProviderHistoryFragment({ sessionId: input.sessionId, fragment }),
         );
@@ -195,6 +217,7 @@ export function retiredSessionNeedsHistoryRead(
 }
 
 const COMPACTION_PAUSE = Duration.millis(5);
+const COMPACTION_REST = 9;
 
 export interface ProviderHistoryCompactionResult {
   rows: number;
@@ -212,13 +235,17 @@ export function compactImportedProviderHistory(
     const result = { rows: 0, bytes: 0, batches: 0 };
     let afterRowId = 0;
     for (;;) {
+      const started = performance.now();
       const batch = yield* providerSync(() => database.compactImportedProviderHistory(afterRowId));
+      const worked = performance.now() - started;
       if (batch.lastRowId === null) return result;
       result.rows += batch.rows;
       result.bytes += batch.bytes;
       result.batches += 1;
       afterRowId = batch.lastRowId;
-      yield* Effect.sleep(pause);
+      yield* Effect.sleep(
+        Duration.isZero(pause) ? pause : Duration.max(pause, Duration.millis(worked * COMPACTION_REST)),
+      );
     }
   });
 }
@@ -244,11 +271,13 @@ function importCompletedTurn(
   fragment: ProviderHistoryFragment,
 ): Effect.Effect<number, ProviderClientOperationError> {
   return Effect.gen(function* () {
-    const routine =
-      fragment.status === undefined || fragment.status === "completed"
-        ? yield* routineTurnAnswers(input, fragment.turnId)
-        : "none";
-    const keep = routine === "none" ? null : keptRoutineMessage(routine, input.provider);
+    const answers = yield* routineTurnAnswers(input, fragment.turnId);
+    const routine = fragment.status === undefined || fragment.status === "completed" ? answers.routine : "none";
+    const routineKeep = routine === "none" ? null : keptRoutineMessage(routine, input.provider);
+    const keep = answers.teammateUpdatesOnly
+      ? (message: ConversationMessage) =>
+          (routineKeep === null ? [message] : routineKeep(message)).flatMap(withoutNoResponseRequested)
+      : routineKeep;
     const liveTurnId =
       fragment.liveTurnId ??
       (input.provider === "claude"
@@ -308,6 +337,18 @@ function importCompletedTurn(
       const pageMessages = (keep === null ? partial.messages : partial.messages.flatMap(keep)).map((message) =>
         maskedReply(toLiveTurn(message), input.redactModelText),
       );
+      const first = page[0];
+      const prompt = pageMessages[0];
+      if (
+        first?.itemIndex === 0 &&
+        first.item.type === "userMessage" &&
+        !first.item.clientId &&
+        first.item.content?.every((part) => part.type === "text") &&
+        prompt?.author === "user" &&
+        prompt.id === first.item.id &&
+        (yield* providerSync(() => matchesStoredWelcome(input, liveTurnId, prompt.text)))
+      )
+        pageMessages.shift();
       const reconciled =
         input.provider === "claude"
           ? mergeProviderHistoryMessages(
@@ -325,7 +366,6 @@ function importCompletedTurn(
           messages: reconciled,
           ...(last === undefined ? {} : { throughItemIndex: last.itemIndex }),
           complete,
-          compact: input.provider === "codex" || input.provider === "claude",
           detail: {
             provider: input.provider,
             externalSessionId: input.externalSessionId,
@@ -338,7 +378,25 @@ function importCompletedTurn(
       if (page.length === 0) complete = true;
       yield* Effect.yieldNow;
     }
+    if (input.provider === "codex" || input.provider === "claude") yield* compactTurn(input, fragment.turnId);
     return importedCount;
+  });
+}
+
+function compactTurn(
+  input: ProviderHistoryImportInput,
+  turnId: string,
+): Effect.Effect<void, ProviderClientOperationError> {
+  return Effect.gen(function* () {
+    let after: ProviderHistoryItemCursor | undefined;
+    for (;;) {
+      const next = yield* providerSync(() =>
+        input.database.compactImportedProviderHistoryTurn(input.sessionId, turnId, after),
+      );
+      if (next === null) return;
+      after = next;
+      yield* Effect.yieldNow;
+    }
   });
 }
 
@@ -348,12 +406,24 @@ function maskedReply(message: ConversationMessage, redact: (text: string) => str
 
 type RoutineTurnAnswers = "none" | "answered" | "image" | "quiet" | "replied";
 
+interface TurnAnswers {
+  readonly routine: RoutineTurnAnswers;
+  readonly teammateUpdatesOnly: boolean;
+}
+
 function routineTurnAnswers(
   input: ProviderHistoryImportInput,
   turnId: string,
-): Effect.Effect<RoutineTurnAnswers, ProviderClientOperationError> {
+): Effect.Effect<TurnAnswers, ProviderClientOperationError> {
   const followsUpOwnAnswer = (delivery: DeliveryContext["delivery"]) => input.followsUpOwnAnswer?.(delivery) === true;
   return Effect.gen(function* () {
+    let reportsTask = false;
+    let teammateUpdates = true;
+    let prompts = 0;
+    const turnAnswers = (routine: RoutineTurnAnswers): TurnAnswers => ({
+      routine,
+      teammateUpdatesOnly: teammateUpdates && prompts > 0,
+    });
     let routine: boolean | undefined;
     let requestsOnly = true;
     let markers = 0;
@@ -374,13 +444,23 @@ function routineTurnAnswers(
       );
       for (const { item } of page) {
         if (item.type === "userMessage" && item.clientId?.startsWith(TOOL_VIEW_NOTE_ID_PREFIX)) continue;
+        if (item.type === "userMessage" && typeof item.clientId === "string") {
+          const delivery = input.findDelivery(item.clientId)?.delivery;
+          prompts += 1;
+          teammateUpdates &&= delivery !== undefined && teammateUpdate(delivery);
+        }
         if (routine !== false && item.type === "userMessage" && typeof item.clientId === "string") {
           const delivery = input.findDelivery(item.clientId)?.delivery;
           const continuesQuietRun =
             delivery !== undefined &&
             input.quietTeammateThread === true &&
             input.continuesQuietRun?.(delivery) === true;
-          if (continuesQuietRun) needsNoUpdate = true;
+          const skippableTaskReport =
+            delivery !== undefined &&
+            input.quietTeammateThread === true &&
+            input.skippableTaskReport?.(delivery.id) === true;
+          if (continuesQuietRun || skippableTaskReport) needsNoUpdate = true;
+          if (skippableTaskReport) reportsTask = true;
           routine =
             delivery !== undefined &&
             ((input.quietTeammateThread === true &&
@@ -390,7 +470,8 @@ function routineTurnAnswers(
                 followsUpOwnAnswer,
               )) ||
               (delivery.sender.kind === "routine" && input.quietRoutineDelivery(delivery.id)) ||
-              continuesQuietRun);
+              continuesQuietRun ||
+              skippableTaskReport);
           requestsOnly &&= delivery !== undefined && teammateRequest(delivery);
           routineOnly &&= delivery?.sender.kind === "routine";
           replied &&= delivery !== undefined && input.requestReplied?.(delivery.id) === true;
@@ -408,23 +489,32 @@ function routineTurnAnswers(
         if (isNoUpdateToolCall(item)) noUpdateCalled = true;
       }
       const last = page.at(-1);
-      if (routine === false) return "none";
+      if (routine === false && !teammateUpdates) return turnAnswers("none");
       if (page.length < 50 || !last || last.itemIndex <= afterIndex) break;
       afterIndex = last.itemIndex;
     }
-    if (!routine || (needsNoUpdate && !noUpdateCalled)) return "none";
+    if (!routine || (needsNoUpdate && !noUpdateCalled)) return turnAnswers("none");
     if (!routineOnly && lookalikeFillers > 0) filler = true;
     if (!routineOnly && lookalikes > lookalikeFillers) reported = true;
-    if (failureReported) return "answered";
-    if (noUpdateCalled) return imageGenerated ? "image" : requestsOnly && replied && filler ? "replied" : "quiet";
+    if (failureReported || (reportsTask && (reported || filler))) return turnAnswers("answered");
+    if (noUpdateCalled)
+      return turnAnswers(imageGenerated ? "image" : requestsOnly && replied && filler ? "replied" : "quiet");
     if (requestsOnly)
-      return imageGenerated || reported || (filler && !replied) || storedTurnReport(input, turnId)
-        ? "answered"
-        : filler
-          ? "replied"
-          : "quiet";
-    return markers + lookalikes > 0 && !reported && !filler && !imageGenerated ? "quiet" : "answered";
+      return turnAnswers(
+        imageGenerated || reported || (filler && !replied) || storedTurnReport(input, turnId)
+          ? "answered"
+          : filler
+            ? "replied"
+            : "quiet",
+      );
+    return turnAnswers(markers + lookalikes > 0 && !reported && !filler && !imageGenerated ? "quiet" : "answered");
   });
+}
+
+function withoutNoResponseRequested(message: ConversationMessage): ConversationMessage[] {
+  return message.author === "assistant" && isTextAnswer(message) && isNoResponseRequestedAnswer(message.text)
+    ? []
+    : [message];
 }
 
 function storedTurnReport(input: ProviderHistoryImportInput, turnId: string): boolean {
@@ -452,6 +542,17 @@ function keptRoutineMessage(routine: Exclude<RoutineTurnAnswers, "none">, provid
     if (routine === "image") return isTextAnswer(message) ? [] : [message];
     return message.itemType === "commentary" || !isNoUpdateAnswer(message.text) ? [message] : [];
   };
+}
+
+function matchesStoredWelcome(input: ProviderHistoryImportInput, turnId: string, text: string): boolean {
+  const row = input.database.connection
+    .prepare(
+      `SELECT message_json FROM projection_thread_messages
+       WHERE thread_id = ? AND turn_id = ? AND author = 'user' AND item_type = ?
+       LIMIT 1`,
+    )
+    .get(input.publicThreadId, turnId, AGENT_WELCOME_ITEM_TYPE);
+  return decodeStoredMessageRow(row)?.text === text;
 }
 
 function storedPromptTurnId(

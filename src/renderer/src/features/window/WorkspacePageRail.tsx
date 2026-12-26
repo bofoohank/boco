@@ -3,6 +3,7 @@ import { AGENT_TASKS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-t
 import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
 import { MACHINE_PROCESS_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import { MACHINE_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-resources-v1";
+import { STORAGE_USER_FILES_CAPABILITY } from "@openbot/contracts/team-protocol/storage-user-files-v1";
 import { ServerMenu } from "@openbot/ui/features/servers/ServerMenu";
 import { PageRail, type PageRailPage } from "@openbot/ui/features/window/PageRail";
 import { useText } from "@openbot/ui/text";
@@ -18,7 +19,7 @@ import { serverHasDashboard } from "../dashboard/dashboard-access";
 import { createDashboardCardCount } from "../dashboard/dashboard-card-count";
 import { dashboardPort } from "../dashboard/dashboard-port";
 import { serverHasEmail } from "../email/email-access";
-import { serverHasStorage } from "../files/storage-usage";
+import { hostedPlanStorageGb, serverHasStorage } from "../files/storage-usage";
 import { useServerActions } from "../servers/server-actions";
 import {
   activeServerHasProviderSettings,
@@ -76,6 +77,13 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
       const server = activeServer();
       return !!server && (server.kind === "local" || serverCanAdminister(server, MACHINE_PROCESS_RESOURCES_CAPABILITY));
     },
+    storageGb: () => hostedPlanStorageGb(activeServer()),
+    countsUserFiles: () => {
+      const server = activeServer();
+      return !!server && serverSupportsCapability(server, STORAGE_USER_FILES_CAPABILITY);
+    },
+    getDisk: (serverId) => window.openbot.storage.getDisk(serverId),
+    onOpenStorage: (serverId) => openServerSettings(serverId, null, "storage"),
   });
   const { customAgentUsage } = useCustomAgents();
   const localAgentUsage = () => (activeServer()?.kind === "local" ? customAgentUsage() : []);

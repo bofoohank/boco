@@ -1,4 +1,5 @@
 import type { AgentProviderId } from "@openbot/contracts/agent-providers";
+import { withCurrentAgentNames } from "@openbot/contracts/chat-tag-references";
 import { chatVisualReply } from "@openbot/contracts/chat-visual";
 import {
   type AgentApproval,
@@ -13,7 +14,11 @@ import { feedbackApproval } from "@openbot/team-client/feedback-approval";
 import { Button } from "@openbot/ui";
 import type { AgentMessage, ChatActionMarkerModel, MessageKind } from "@openbot/ui/data";
 import { ChannelActivityIndicator, type ChannelWorker } from "@openbot/ui/features/channels/ChannelActivityIndicator";
-import { AgentActivityIndicator, nextAgentActivityLabel } from "@openbot/ui/features/conversation/AgentActivity";
+import {
+  AgentActivityArrival,
+  AgentActivityIndicator,
+  nextAgentActivityLabel,
+} from "@openbot/ui/features/conversation/AgentActivity";
 import { AgentChatEmptyState } from "@openbot/ui/features/conversation/AgentChatEmptyState";
 import {
   type AgentStep,
@@ -47,6 +52,12 @@ import { ownMessageAuthor } from "@openbot/ui/features/conversation/own-bubble";
 import { PendingSendStatus } from "@openbot/ui/features/conversation/PendingSendStatus";
 import { SubagentDock, SubagentGroup } from "@openbot/ui/features/conversation/Subagents";
 import { TaskList } from "@openbot/ui/features/conversation/TaskList";
+import {
+  localizeAgentAnswer,
+  localizeTeammateAnswer,
+  localizeTeammateReply,
+  teammateTurnIds,
+} from "@openbot/ui/features/conversation/teammate-reply-labels";
 import { MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
 import { UnreadMessagesBanner, UnreadMessagesDivider } from "@openbot/ui/features/conversation/UnreadMessages";
 import { VoicePlayer } from "@openbot/ui/features/conversation/VoicePlayer";
@@ -76,6 +87,7 @@ import {
   toggleSpokenReply,
 } from "../speech/speech-replies";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
+import { AgentFirstTasks } from "./AgentFirstTasks";
 import { groupedMessageIds } from "./agent-message-timeline";
 import { createApprovalProgress } from "./approval-progress";
 import { ChatVisualReply, shownVisualReply } from "./ChatVisualReply";
@@ -96,6 +108,7 @@ import { isIncomingAgentMessage } from "./conversation-read-state";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
 import { ConversationDashboardPageCard, dashboardPageMarker } from "./DashboardPageChatCard";
+import { createFirstTaskArrival } from "./first-task-arrival";
 import { GoogleAppsStopChatCard } from "./GoogleAppsStopChatCard";
 import { MarketplaceSuggestionChatCard, marketplaceSuggestionKnown } from "./MarketplaceSuggestionChatCard";
 import { McpSignInChatCard } from "./McpSignInChatCard";
@@ -500,6 +513,14 @@ export function ConversationTimeline() {
     props.currentUserChatColor === undefined
       ? props.presence.members.find((member) => props.isOwnSender(member.id))?.chatColor
       : (props.currentUserChatColor ?? undefined);
+  const teammateTurns = createMemo(() => teammateTurnIds(props.messages));
+  const loadedMessageIds = createMemo(() => new Set(props.messages.map((message) => message.id)));
+  const shownTeammateAnswer = (message: AgentMessage | undefined) => {
+    if (!message) return undefined;
+    return loadedMessageIds().has(message.id)
+      ? localizeTeammateAnswer(message, teammateTurns(), t)
+      : localizeAgentAnswer(message, t);
+  };
   const agentMessagesByExchangeId = createMemo(
     () =>
       new Map(
@@ -530,7 +551,13 @@ export function ConversationTimeline() {
     const quoted = (): AgentMessage | undefined => {
       const current = request();
       return (
-        current && { id: current.id, author: current.author, body: current.body, time: current.time, kind: "text" }
+        current && {
+          id: current.id,
+          author: current.author,
+          body: current.exchange ? localizeTeammateReply(current.body, t) : current.body,
+          time: current.time,
+          kind: "text",
+        }
       );
     };
     const quotedAuthorName = () => {
@@ -545,7 +572,7 @@ export function ConversationTimeline() {
               message={{
                 id: current().id,
                 author: "agent",
-                body: current().body,
+                body: localizeTeammateReply(current().body, t),
                 time: current().time,
                 ...(current().createdAt === undefined ? {} : { createdAt: current().createdAt }),
                 kind: "text",
@@ -564,7 +591,9 @@ export function ConversationTimeline() {
               onOpenLink={(url) => void openExternalMessageUrl(url)}
               onPreview={(attachment) => void previewAttachment(attachment)}
               onAttachmentAction={attachmentAction}
-              onOpenSharedFile={(path) => openSharedFile(path)}
+              onOpenSharedFile={(path, _asWritten, cutPath) =>
+                openSharedFile(path, "tab", undefined, undefined, cutPath)
+              }
               onOpenWorkspaceFile={(path) => openWorkspaceFile(path, undefined, current().exchange?.senderAgentId)}
               onOpenQuote={openQuote}
               onOpenTag={openTaggedReference}
@@ -576,7 +605,7 @@ export function ConversationTimeline() {
         <For each={quietAnswers()}>
           {(answer) => (
             <ChatMessageRow
-              message={answer}
+              message={{ ...answer, body: localizeTeammateReply(answer.body, t) }}
               author={ownAgentAuthor()}
               showAuthor
               showTime
@@ -759,12 +788,17 @@ export function ConversationTimeline() {
     header?.scrollIntoView({ block: "nearest" });
     header?.focus({ preventScroll: true });
   };
+  const currentAgentName = (agentId: string) => props.agents.find((agent) => agent.id === agentId)?.name;
   const rail = createChatScrollRail({
     rows: timelineMessages,
     question: (message) =>
-      message.author === "you" && !message.actionMarker && !otherSender(message) ? message.body : undefined,
+      message.author === "you" && !message.actionMarker && !otherSender(message)
+        ? withCurrentAgentNames(message.body, currentAgentName)
+        : undefined,
     reply: (message) =>
-      countableTimelineMessage(message) && REPLY_KINDS.has(message.kind ?? "text") ? message.body : undefined,
+      countableTimelineMessage(message) && REPLY_KINDS.has(message.kind ?? "text")
+        ? withCurrentAgentNames(message.body, currentAgentName)
+        : undefined,
     storedCount: () => props.messages.length,
     unloaded: () => props.unloadedHistory,
     virtualizer: messageVirtualizer,
@@ -873,10 +907,19 @@ export function ConversationTimeline() {
     presentedQueueDeliveries().length === 0 &&
     !(props.queue?.welcome && props.queue.agentId === props.agent?.id) &&
     !renderedAgentActivity() &&
-    !props.prompt
+    !props.prompt &&
+    !props.firstChat
       ? props.agent
       : undefined,
   );
+  const firstTaskArrival = createFirstTaskArrival({
+    agentId: () => props.agent?.id,
+    working: () => Boolean(renderedAgentActivity()),
+    finished: () => {
+      const latest = timelineMessages().at(-1);
+      return Boolean(latest && (latest.author !== "you" || pendingSendFor(latest.id)?.state === "failed"));
+    },
+  });
   onSettled(preloadConversationCards);
   const sampleRoutinePrompt = () =>
     props.routines?.find((routine) => routine.active && routine.instruction.trim())?.instruction ??
@@ -984,7 +1027,12 @@ export function ConversationTimeline() {
                   agent={agent()}
                   samplePrompt={sampleRoutinePrompt()}
                   sampleSkillName={sampleSkillName()}
-                />
+                  greeting={props.firstTasks && t("onboarding.chat.agent.hello", { name: agent().name })}
+                >
+                  <Show when={props.firstTasks ? agent().id : undefined} keyed>
+                    <AgentFirstTasks tasks={props.firstTasks ?? []} onSent={firstTaskArrival.begin} />
+                  </Show>
+                </AgentChatEmptyState>
               )}
             </Show>
           )}
@@ -1092,6 +1140,26 @@ export function ConversationTimeline() {
                   const attachment = linkedAttachment(path);
                   return attachment ? () => openAttachedCopy(attachment, "tab") : undefined;
                 };
+                const chatAttachmentNamed = (path: string) => {
+                  const name = linkedFileName(path);
+                  const messages = timelineMessages();
+                  const clicked = messages.findIndex((candidate) => candidate.id === message()?.id);
+                  const sender = workspaceAgentId();
+                  const matches = new Map(
+                    messages
+                      .slice(0, clicked < 0 ? messages.length : clicked + 1)
+                      .filter(
+                        (candidate) =>
+                          candidate.author === "agent" &&
+                          !candidate.exchange &&
+                          (!channel || candidate.senderAgentId === sender),
+                      )
+                      .flatMap((candidate) => candidate.attachments ?? [])
+                      .filter((attachment) => attachment.name === name)
+                      .map((attachment) => [attachment.id, attachment] as const),
+                  );
+                  return matches.size === 1 ? matches.values().next().value : undefined;
+                };
                 const imageScope = () => ({
                   serverId: props.server?.id ?? "local",
                   messageId: message()?.id ?? initialMessage.id,
@@ -1111,6 +1179,8 @@ export function ConversationTimeline() {
                       agentId,
                       "tab",
                       linkedAttachment(asWritten) ?? linkedAttachment(path),
+                      undefined,
+                      { copyWhenMissing: chatAttachmentNamed(asWritten) ?? chatAttachmentNamed(path) },
                     );
                 };
                 const hostless = createMemo(() => message()?.id.startsWith(PENDING_SEND_ID_PREFIX) === true);
@@ -1751,7 +1821,7 @@ export function ConversationTimeline() {
                         keyed
                         fallback={
                           <ChatMessageRow
-                            message={message() ?? initialMessage}
+                            message={localizeTeammateAnswer(message() ?? initialMessage, teammateTurns(), t)}
                             author={author()}
                             showFull={
                               chatSearchOpen() && chatSearchOpensMessage(message()?.body ?? "", chatSearchQuery())
@@ -1772,7 +1842,7 @@ export function ConversationTimeline() {
                             textAtOnce={props.responseStyle === "natural"}
                             agents={props.agents}
                             skills={installedSkills()}
-                            referencedMessage={referencedMessage()}
+                            referencedMessage={shownTeammateAnswer(referencedMessage())}
                             referencedAuthorName={referencedAuthorName()}
                             onOpenReference={openReference}
                             referenceState={replyJump.referenceState(message(), referencedMessage())}
@@ -1787,8 +1857,14 @@ export function ConversationTimeline() {
                             onOpenLink={(url) => void openExternalMessageUrl(url)}
                             onPreview={(attachment) => void previewAttachment(attachment)}
                             onAttachmentAction={attachmentAction}
-                            onOpenSharedFile={(path, asWritten) =>
-                              openSharedFile(path, "tab", writtenFile(asWritten, path) ?? attachedCopy(path))
+                            onOpenSharedFile={(path, asWritten, cutPath) =>
+                              openSharedFile(
+                                path,
+                                "tab",
+                                writtenFile(asWritten, path) ?? attachedCopy(path),
+                                chatAttachmentNamed(path),
+                                cutPath,
+                              )
                             }
                             onOpenWorkspaceFile={
                               workspaceAgentId()
@@ -1800,6 +1876,7 @@ export function ConversationTimeline() {
                                       "tab",
                                       linkedAttachment(path),
                                       writtenFile(asWritten, path),
+                                      { copyWhenMissing: chatAttachmentNamed(path) },
                                     )
                                 : undefined
                             }
@@ -1955,6 +2032,9 @@ export function ConversationTimeline() {
             </Show>
             <Show when={!sideThreadOpen()}>
               <div class={{ "question-prompt-slot": true, "question-prompt-with-author": Boolean(channel) }}>
+                <Show when={!props.prompt && !props.approval && !props.usageLimitAsk && !props.browserTakeover}>
+                  {props.firstChat?.()}
+                </Show>
                 <ConversationQuestionPrompt
                   elementRef={setRequiredInteractionElement}
                   registerComposerAnswer={registerPromptComposerAnswer}
@@ -2034,7 +2114,14 @@ export function ConversationTimeline() {
                 <Show
                   when={renderedAgentActivity()}
                   fallback={
-                    <Show when={backgroundWorkSince()}>
+                    <Show
+                      when={backgroundWorkSince()}
+                      fallback={
+                        <Show when={firstTaskArrival.phase()}>
+                          {(phase) => <AgentActivityArrival agent={props.agent} phase={phase()} />}
+                        </Show>
+                      }
+                    >
                       {(since) => (
                         <AgentActivityIndicator
                           agent={props.agent}
@@ -2053,6 +2140,7 @@ export function ConversationTimeline() {
                       detail={activity().detail}
                       label={activity().label}
                       phase={activity().phase}
+                      arrived={firstTaskArrival.arrived()}
                       since={activity().since}
                       steps={turnSteps.activeSteps()}
                       stepsOpenByDefault={showAgentSteps()}

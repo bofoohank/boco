@@ -5,8 +5,8 @@ import {
   SETTING_LINK_IDS,
   type SettingLinkId,
 } from "@openbot/contracts/ipc";
-import { type AppTextKey, TRANSLATED_LOCALES, type TranslatedLocale, translateFor } from "@openbot/i18n";
-import { type MobileTextKey, mobileTranslateFor } from "@openbot/i18n/mobile";
+import { TRANSLATED_LOCALES, type TranslatedLocale } from "@openbot/i18n/locale";
+import { type PhoneSettingNameKey, type SettingNameKey, settingName } from "@openbot/i18n/setting-names";
 
 interface SettingLinkEntry {
   title: string;
@@ -462,10 +462,9 @@ const proactivityNames = [
   "proactive",
   "follow up",
   "followup",
-  ...TRANSLATED_LOCALES.flatMap((locale) => {
-    const t = translateFor(locale);
-    return [t("followUps.title"), t("followUps.list")].map(normalized);
-  }),
+  ...TRANSLATED_LOCALES.flatMap((locale) =>
+    [settingName("followUps.title", locale), settingName("followUps.list", locale)].map(normalized),
+  ),
 ];
 
 export function searchSettingLinks(query: string, limit = 5): SettingLinkSummary[] {
@@ -489,13 +488,17 @@ const PHONE_SERVERS = "On the phone app: in Servers, touch and hold the server";
 export type ServerPlace = Omit<SettingLinkEntry, "words">;
 
 interface NameKeys {
-  computer: AppTextKey;
-  phone?: MobileTextKey;
+  computer: SettingNameKey;
+  phone?: PhoneSettingNameKey;
 }
 
 const SERVER_SETTINGS_NAME: NameKeys = {
   computer: "server.rail.settings",
   phone: "mobile.server.drawer.serverSettings",
+};
+const REMOTE_DESKTOP_SECTION: NameKeys = {
+  computer: "server.settings.desktopTitle",
+  phone: "mobile.app.route.remoteDesktop",
 };
 const GENERAL_SECTION: NameKeys = { computer: "server.settings.generalTitle" };
 const MEMBERS_SECTION: NameKeys = { computer: "server.settings.membersTitle", phone: "mobile.server.settings.members" };
@@ -521,6 +524,8 @@ const MEMORY_SECTION: NameKeys = { computer: "server.settings.memoryTitle", phon
 interface ServerPlaceEntry extends SettingLinkEntry {
   section?: NameKeys;
   foundWithoutServerWord?: readonly string[];
+  shownBesideOthers?: true;
+  matchesQuery?: (query: readonly string[]) => boolean;
   answersProviderAccountQuestion?: true;
 }
 
@@ -534,6 +539,12 @@ const PROVIDER_WORDS: readonly string[] = [
 ];
 const PROVIDER_NAMES = PICKER_PROVIDERS.map(agentProviderName).join(", ");
 const ACCOUNT_WORDS = ["account", "subscription"];
+const SERVER_TERMS = ["server", "computer", "machine", "device", "laptop", "macbook", "imac", "mac", "pc", "vps"];
+const OWN_COMPUTER_TERMS = ["computer", "machine", "laptop", "macbook", "imac", "mac", "pc"];
+const COMPUTER_SHARING_TERMS = ["share", "sharing", "let", "allow", "connect", "user"];
+const PEOPLE_TERMS = ["team", "people", "person", "member", "friend", "colleague", "coworker", "family"];
+const REMOTE_DESKTOP_TOOLS = ["sunshine", "moonlight", "vnc", "rdp"];
+const REMOTE_DESKTOP_ACTIONS = ["control", "screen"];
 
 const SERVER_PLACES: readonly ServerPlaceEntry[] = [
   {
@@ -550,7 +561,7 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
     section: GENERAL_SECTION,
     place: `${SERVER_LIST} > Remove server, or ${SERVER_SETTINGS} > General > Remove server. ${PHONE_SERVERS} > Remove server.`,
     about:
-      "Only the owner. Removes the server from the account for all members and ends remote access, for example the server of an old computer that is not used now. It works also when that computer is off. Files and chats on that computer stay. It does not show for a hosted server or for the server on this computer.",
+      "Only the owner. Removes the server from the account for all members and ends remote access, for example the server of an old computer that is not used now. It works also when that computer is off. Files and chats on that computer stay. To use it again: turn on Publish this server on that computer, or, when it has no BO&CO window, run `openbot mobile-connect` there. Other members need a new invitation. It does not show for a hosted server or for the server on this computer.",
     words: "delete forget rid replace unregister old previous",
   },
   {
@@ -569,6 +580,20 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
     words:
       "publish published unpublished reachable reach online offline remote access share sharing other devices device phone mobile extension web another second",
     foundWithoutServerWord: ["publish", "published", "reachable"],
+  },
+  {
+    title: "Remote desktop",
+    section: REMOTE_DESKTOP_SECTION,
+    place: `To control a joined server's computer: in the desktop app, open a chat on that server, then the monitor button in the chat header (Open remote control). On the phone app: open the server menu (Open servers), then Control computer. To choose who can control a computer: on that computer, ${SERVER_SETTINGS} > Remote desktop > Who can control this computer. Not in the browser at openbot.run/app.`,
+    about:
+      "Shows the screen of the computer that runs a server, and the user controls it from another computer or the phone. BO&CO uses Sunshine for it, with no separate password. On the computer that runs the server, its owner chooses Who can control this computer (Only the owner, Owner and admins, or All members), can turn on Ask on this computer, and can Stop all remote control. The Remote desktop page shows for the server of this computer, and for a joined server only in the desktop app on a Mac, where it shows whether that computer is ready.",
+    words: ["remote desktop control screen sharing mouse keyboard", ...REMOTE_DESKTOP_TOOLS].join(" "),
+    matchesQuery: (query) =>
+      query.some((term) => REMOTE_DESKTOP_TOOLS.includes(term)) ||
+      query.join(" ").includes("remote desktop") ||
+      (query.some((term) => hits(term, ["remote", ...SERVER_TERMS])) &&
+        query.some((term) => REMOTE_DESKTOP_ACTIONS.includes(term))),
+    shownBesideOthers: true,
   },
   {
     title: "Transfer",
@@ -655,6 +680,19 @@ const SERVER_PLACES: readonly ServerPlaceEntry[] = [
     about: "Each server has its own agents, chats and settings. The desktop app shows one server at a time.",
     words: "switch change select pick list menu rail layout other",
   },
+  {
+    title: "Share this computer with agents",
+    section: GENERAL_SECTION,
+    place: `In the BO&CO desktop app on the computer to share: open the server that runs the agent, then ${SERVER_SETTINGS} > General > Your computer > Share this computer with agents. Both the desktop app and that server must support computer sharing. The web app at openbot.run/app and the phone app do not have it.`,
+    about:
+      "Each member, for their own computer. On: the agents of that server can use this computer for the member who turned it on (run commands, read and write files, open links, take screenshots, and Computer Use when it is ready), with Approval set to Ask each time or Full access. The server of this computer does not show it: its agents already run on this computer.",
+    words: "sharing shared let allow use connected user",
+    matchesQuery: (query) =>
+      query.some((term) => hits(term, OWN_COMPUTER_TERMS)) &&
+      query.some((term) => hits(term, COMPUTER_SHARING_TERMS)) &&
+      (query.some((term) => hits(term, ["agent"])) || !query.some((term) => hits(term, PEOPLE_TERMS))),
+    shownBesideOthers: true,
+  },
 ];
 
 const CHAT_PLACES: readonly SettingLinkEntry[] = [
@@ -676,6 +714,70 @@ const CHAT_PLACES: readonly SettingLinkEntry[] = [
   },
 ];
 
+interface PhonePlaceEntry extends SettingLinkEntry {
+  matchesQuery?: (query: readonly string[]) => boolean;
+}
+
+const CAR_WORDS = ["carplay", "car", "cars", "driving"];
+const ONE_SPEAKER_WORDS = [
+  "only",
+  "recognize",
+  "recognise",
+  "identify",
+  "identification",
+  "verification",
+  "isolate",
+  "isolation",
+  "filter",
+  "profile",
+  "noise",
+  "people",
+];
+
+const PHONE_PLACES: readonly PhonePlaceEntry[] = [
+  {
+    title: "Shortcuts",
+    place:
+      "Only on the iPhone app with iOS 26 or later: Settings > Shortcuts, then tap the agent picture at the top (or None) to choose the agent that the shortcuts use. On an older iOS and on Android, the phone app has no Shortcuts row.",
+    about:
+      "The BO&CO actions of the Apple Shortcuts app, Siri and the Action Button: Send Message sends a message without opening the app, Talk to Agent starts a voice conversation, and Open Agent opens the chat. They use the agent chosen in Settings > Shortcuts, and so does the Ask your agent widget.",
+    words: "shortcut shortcuts siri",
+  },
+  {
+    title: "Only my voice",
+    place:
+      "On the phone app: Settings > Voice > Conversation > Only my voice. Download the voice model there, then tap Record my voice and read the text aloud. The desktop app does not have it.",
+    about:
+      "In a voice conversation, BO&CO listens only to the user's voice, not to a TV or other people. It is off until the user records their voice. The voice profile stays on that phone. GPT live voice does not use it. The car has its own recording, in the CarPlay row.",
+    words: ["voice voices speaker speakers", ...ONE_SPEAKER_WORDS].join(" "),
+    matchesQuery: (query) =>
+      query.some((term) => hits(term, ["voice", "speaker"])) && query.some((term) => hits(term, ONE_SPEAKER_WORDS)),
+  },
+  {
+    title: "CarPlay",
+    place:
+      "On the iPhone app: Settings > Voice > Conversation > CarPlay. Download the voice model there, connect the iPhone to CarPlay while the car is parked, then tap Record my voice and read the text aloud. The Android app from Google Play has no Android Auto and no such row for now.",
+    about:
+      "BO&CO shows on the CarPlay screen with the agents, channels and workflows of the server selected on the iPhone. CarPlay needs iOS 26.4 or later. Voice conversations in the car stay off until Only my voice in the car is on in this row: BO&CO then listens only to the user's voice from the car microphone.",
+    words: ["android auto", ...CAR_WORDS].join(" "),
+    matchesQuery: (query) => query.some((term) => hits(term, CAR_WORDS)) || query.join(" ").includes("android auto"),
+  },
+];
+
+function rankPlaces(entries: readonly SettingLinkEntry[], queryTerms: readonly string[], limit: number): ServerPlace[] {
+  return rank(entries, (entry) => entry, queryTerms, limit, false).map(({ title, place, about }) => ({
+    title,
+    place,
+    about,
+  }));
+}
+
+export function searchPhonePlaces(query: string, limit = 2): ServerPlace[] {
+  const queryTerms = terms(query);
+  const places = PHONE_PLACES.filter(({ matchesQuery }) => !matchesQuery || matchesQuery(queryTerms));
+  return rankPlaces(places, queryTerms, limit);
+}
+
 export function searchChatPlaces(query: string, limit = 1): ServerPlace[] {
   return rank(CHAT_PLACES, (entry) => entry, terms(query), limit, false).map(({ title, place, about }) => ({
     title,
@@ -684,26 +786,24 @@ export function searchChatPlaces(query: string, limit = 1): ServerPlace[] {
   }));
 }
 
-const SERVER_TERMS = ["server", "computer", "machine", "device", "laptop", "macbook", "imac", "mac", "pc", "vps"];
-
 export function searchServerPlaces(query: string, limit = 2): ServerPlace[] {
   const queryTerms = terms(query);
   const asksAboutProviderAccount =
     queryTerms.some((term) => hits(term, ACCOUNT_WORDS)) && queryTerms.some((term) => PROVIDER_WORDS.includes(term));
-  const places = queryTerms.some((term) => hits(term, SERVER_TERMS))
-    ? SERVER_PLACES
-    : SERVER_PLACES.filter(
-        ({ foundWithoutServerWord, answersProviderAccountQuestion }) =>
-          (foundWithoutServerWord && queryTerms.some((term) => hits(term, foundWithoutServerWord))) ||
-          (answersProviderAccountQuestion && asksAboutProviderAccount),
-      );
+  const mentionsServer = queryTerms.some((term) => hits(term, SERVER_TERMS));
+  const places = SERVER_PLACES.filter(({ matchesQuery, foundWithoutServerWord, answersProviderAccountQuestion }) => {
+    if (matchesQuery) return matchesQuery(queryTerms);
+    return (
+      mentionsServer ||
+      (foundWithoutServerWord && queryTerms.some((term) => hits(term, foundWithoutServerWord))) ||
+      (answersProviderAccountQuestion && asksAboutProviderAccount)
+    );
+  });
   if (places.length === 0) return [];
   const scored = queryTerms.filter((term) => !hits(term, SERVER_TERMS));
-  return rank(places, (entry) => entry, scored, limit, false).map(({ title, place, about }) => ({
-    title,
-    place,
-    about,
-  }));
+  const besideOthers = new Set(places.flatMap(({ title, shownBesideOthers }) => (shownBesideOthers ? [title] : [])));
+  let others = 0;
+  return rankPlaces(places, scored, places.length).filter(({ title }) => besideOthers.has(title) || ++others <= limit);
 }
 
 type NamesByLanguage = Partial<Record<TranslatedLocale, string>>;
@@ -725,11 +825,11 @@ export function serverPlaceNames(places: readonly ServerPlace[]): ServerPlaceNam
   if (sections.length === 0) return null;
   const names: ServerPlaceNames = { computer: {}, phone: {} };
   for (const { computer, phone } of new Set([SERVER_SETTINGS_NAME, ...sections])) {
-    const computerName = (locale: TranslatedLocale) => translateFor(locale)(computer);
+    const computerName = (locale: TranslatedLocale) => settingName(computer, locale);
     const english = computerName("en");
     names.computer[english] = namesByLanguage(computerName, () => english);
     if (!phone) continue;
-    const phoneName = (locale: TranslatedLocale) => mobileTranslateFor(locale)(phone);
+    const phoneName = (locale: TranslatedLocale) => settingName(phone, locale);
     const phoneEnglish = phoneName("en");
     const different = namesByLanguage(phoneName, phoneEnglish === english ? computerName : () => phoneEnglish);
     if (Object.keys(different).length > 0) names.phone[phoneEnglish] = different;

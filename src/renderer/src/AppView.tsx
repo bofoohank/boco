@@ -4,16 +4,19 @@ import { useText } from "@openbot/ui/text";
 import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
 import { appPort } from "./app-port";
 import { useAuth } from "./features/account/account-context";
+import { useProviderDetection } from "./features/custom-providers/provider-detection-context";
 import { useSetup } from "./features/onboarding/onboarding-context";
 import { SetupReadError } from "./features/onboarding/SetupReadError";
 import { useSetupProviderProps } from "./features/onboarding/setup-provider-props";
 import { useServerScope } from "./features/servers/server-scope";
+import { useServers } from "./features/servers/servers-context";
+import { useSettings } from "./features/settings/settings-context";
 import { useUpdates } from "./features/updates/updates-context";
 import { WhatsNewOverlay } from "./features/updates/WhatsNewOverlay";
 import { QuitShortcutHint } from "./features/window/QuitShortcutHint";
 import { startsAfterRestart } from "./features/window/restarted-start";
 import { useI18n } from "./i18n-context";
-import { InitialSetup } from "./lazy-views";
+import { WorkspaceFirstRun } from "./lazy-views";
 import { usePlatform } from "./platform";
 import { reportWorkspaceReady } from "./renderer-timing";
 import { startupLoadingScene } from "./startup-animation-preference";
@@ -38,6 +41,17 @@ export function AppAccessGate() {
   const setup = useSetup();
   const scope = useServerScope();
   const setupProviders = useSetupProviderProps();
+  const settings = useSettings();
+  const detection = useProviderDetection();
+  const { activeServerId } = useServers();
+  const resume = createMemo(() => {
+    const target = setup.firstChat();
+    return target?.action === "resuming" &&
+      target.serverId === activeServerId() &&
+      target.accountId === auth.visibleSignedInAccount()?.id
+      ? target
+      : undefined;
+  });
   const updates = useUpdates();
   const [requiredUpdateDismissed, setRequiredUpdateDismissed] = createSignal(false);
   const updateRequired = () => updates.status().requiredVersion !== undefined && !requiredUpdateDismissed();
@@ -91,7 +105,7 @@ export function AppAccessGate() {
         <Show when={auth.visibleSignedInAccount()} fallback={<LoadingScreen />}>
           {(account) => (
             <Show
-              when={setup.setupState()?.completed}
+              when={setup.setupState()?.completed && !resume()}
               fallback={
                 <Show
                   when={scope.connection.hasContent}
@@ -105,15 +119,22 @@ export function AppAccessGate() {
                 >
                   <Show when={!setup.setupReadFailed()} fallback={<SetupReadError />}>
                     <Loading fallback={<LoadingScreen />}>
-                      <InitialSetup
+                      <WorkspaceFirstRun
                         {...setupProviders}
                         state={
                           setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
                         }
-                        platform={platform.appInfo()?.platform ?? "darwin"}
-                        accountEmail=""
-                        localOnly
-                        onSave={setup.saveSetup}
+                        accountId={account().id}
+                        initialName=""
+                        resume={resume()}
+                        onAnalyticsChoice={(enabled, chosen) =>
+                          settings.updateGeneralSettings(
+                            { ...settings.generalSettings(), productAnalytics: enabled },
+                            { analyticsChosen: chosen },
+                          )
+                        }
+                        onProviderStepShown={detection.scanOnce}
+                        logoVariant={platform.appInfo()?.variant ?? "production"}
                       />
                     </Loading>
                   </Show>

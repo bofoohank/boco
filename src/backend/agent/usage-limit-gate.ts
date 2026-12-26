@@ -83,6 +83,7 @@ interface UsageLimit extends UsageLimitKey {
   resetFromUsage: boolean;
   readBlind: boolean;
   unannounced: boolean;
+  backupWait: boolean;
   timer: ReturnType<typeof setTimeout> | null;
 }
 
@@ -115,6 +116,14 @@ export class UsageLimitGate {
   mayDrain(agentId: string): boolean {
     const agent = this.#agent(agentId);
     return !agent || !this.#limits.has(limitKey(providerForAgent(agent), accountOf(agent), agent.model));
+  }
+
+  waitsForBackup(agentId: string): boolean {
+    const agent = this.#agent(agentId);
+    return (
+      agent !== undefined &&
+      this.#limits.get(limitKey(providerForAgent(agent), accountOf(agent), agent.model))?.backupWait === true
+    );
   }
 
   retry(agentId: string): void {
@@ -351,13 +360,15 @@ export class UsageLimitGate {
     resetsAt: number | null,
     model: string | null = null,
     run?: RunAccount,
+    backupWait = false,
   ) {
     const agent = this.#agent(agentId);
     if (!agent) return;
     const { provider, accountId } = run ?? runAccountOf(agent);
     const turnModel = model ?? agent.model;
     const key = limitKey(provider, accountId, turnModel);
-    const limit = this.#limits.get(key) ?? {
+    const held = this.#limits.get(key);
+    const limit = held ?? {
       provider,
       accountId,
       model: turnModel,
@@ -365,8 +376,10 @@ export class UsageLimitGate {
       resetFromUsage: false,
       readBlind: false,
       unannounced: false,
+      backupWait,
       timer: null,
     };
+    limit.backupWait = backupWait && (held?.backupWait ?? true);
     const future = (value: number | null) => (value !== null && value * 1_000 > Date.now() ? value : null);
     const named = future(resetsAt);
     limit.resetsAt = named ?? future(limit.resetsAt);
@@ -522,7 +535,7 @@ export class UsageLimitGate {
   }
 
   #announce(agentId: string, limit: UsageLimit): void {
-    if (this.#announced.has(limit.provider)) return;
+    if (limit.backupWait || this.#announced.has(limit.provider)) return;
     const waiting = this.#heldAgents(limit).filter((agent) => this.#hooks.waits(agent.id));
     const shown = waiting.find((agent) => agent.id === agentId) ?? waiting[0];
     limit.unannounced = !shown;

@@ -183,8 +183,7 @@ const Layout = createSimpleContext({
       } catch {}
     }
 
-    function setRailPinned(page: PageRailPinnablePage, pinned: boolean): void {
-      const choices = { ...railPinChoices(), ...readRailPinChoices(), [page]: pinned };
+    function saveRailPins(choices: RailPinChoices): void {
       setRailPinChoices(choices);
       try {
         window.localStorage.setItem(RAIL_PINS_STORAGE_KEY, JSON.stringify(choices));
@@ -196,6 +195,25 @@ const Layout = createSimpleContext({
       const choices = railPinChoices();
       const added = pagesWithContent.filter((page) => choices[page] !== false && !pinned.includes(page));
       return added.length === 0 ? pinned : [...pinned, ...added];
+    }
+
+    function setRailPinned(page: PageRailPinnablePage, pinned: boolean): void {
+      saveRailPins({ ...railPinChoices(), ...readRailPinChoices(), [page]: pinned });
+    }
+
+    function setFirstRunPins(picked: Partial<Record<PageRailPinnablePage, boolean>>): void {
+      const choices: RailPinChoices = {
+        tasks: false,
+        library: false,
+        email: false,
+        ...railPinChoices(),
+        ...readRailPinChoices(),
+      };
+      for (const page of PAGE_RAIL_PINNABLE_PAGES) {
+        const pinned = picked[page];
+        if (pinned !== undefined) choices[page] = pinned;
+      }
+      saveRailPins(choices);
     }
 
     function setRailHidden(item: PageRailHideableItem, hidden: boolean): void {
@@ -242,6 +260,7 @@ const Layout = createSimpleContext({
       railPinned,
       railPinnedWithContent,
       setRailPinned,
+      setFirstRunPins,
       railHidden,
       setRailHidden,
       usagePaceShown,

@@ -272,3 +272,11 @@ The desktop chart adapts Zaidan's chart and interactive area composition. The pi
 Solid runtime. The patch also sets delegated event handlers on the Solid 2 key (`_$$mousemove`,
 not the Solid 1 `$$mousemove`); with the old key, `@solidjs/web` never calls them, and the tooltip
 follows only `mouseenter`. Chart colors use OpenBot tokens. Daily tables provide exact accessible values.
+
+## Local server resource samples
+
+The resource monitor classifies the process roots from LocalServers.pids() as local_server.
+It keeps their descendants in one tree so the totals do not count them twice. Daily resource
+events include aggregate memory and CPU use and the share of collected samples with a provider
+present. Existing analytics consent, build gates, rounding and property allowlists still apply.
+No process identifiers, command lines or content enter the daily event.

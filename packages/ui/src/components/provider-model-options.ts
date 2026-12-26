@@ -55,6 +55,14 @@ const KNOWN_PROVIDER_LABELS: Record<string, string> = {
   github: "GitHub",
   "github-copilot": "GitHub Copilot",
   openai: "OpenAI",
+  opencode: "OpenCode",
+  openrouter: "OpenRouter",
+  huggingface: "Hugging Face",
+  minimax: "MiniMax",
+  moonshotai: "Moonshot AI",
+  nvidia: "NVIDIA",
+  xai: "xAI",
+  zai: "Z.ai",
 };
 
 function providerLabel(id: string): string {
@@ -63,8 +71,10 @@ function providerLabel(id: string): string {
   if (known) return known;
   if (isAgentProvider(lower)) return agentProviderName(lower);
   return id
-    .replace(/[-_\s]+(.)?/g, (_match, letter: string) => (letter ? ` ${letter.toUpperCase()}` : ""))
-    .replace(/^./, (letter) => letter.toUpperCase());
+    .split(/[-_\s]+/u)
+    .filter(Boolean)
+    .map((word) => KNOWN_PROVIDER_LABELS[word.toLowerCase()] ?? word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 function groupLabel(service: string): string {
@@ -159,6 +169,8 @@ export function pickerModels(
         if (endpoint) {
           service = endpoint;
           piEndpointModel = true;
+        } else if (separator > 0) {
+          service = providerLabel(model.id.slice(0, separator));
         }
       }
       if (model.provider === "openrouter") {

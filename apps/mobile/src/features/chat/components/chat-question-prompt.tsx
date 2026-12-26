@@ -52,6 +52,9 @@ export function ChatQuestionPrompt({
   const card = useChatCardSurface();
   const muted = useThemeColor("muted");
   const canEditPreview = useMobileWorkspaceSelector((workspace) => workspace.canEditUiBlockPreview(serverId));
+  const answersAsMember = useMobileWorkspaceSelector(
+    (workspace) => workspace.servers.find((server) => server.id === serverId)?.role === "member",
+  );
   const remoteContent = useRemoteChatContent(serverId);
   const vaultRequest = vaultRequestOf(uiBlock);
   if (vaultRequest && uiBlock)
@@ -191,6 +194,7 @@ export function ChatQuestionPrompt({
         controller={controller}
         canSend={canSend}
         canEditPreview={canEditPreview}
+        refusedActionIds={answersAsMember ? uiBlock?.adminActionIds : undefined}
       />
     );
   if (choice)

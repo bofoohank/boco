@@ -4,7 +4,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentSummary, ChannelTask, ChannelTaskState } from "@openbot/contracts/ipc";
+import {
+  type AgentSummary,
+  type ChannelMessage,
+  type ChannelTask,
+  type ChannelTaskState,
+  marketplaceSuggestionItemType,
+} from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import { deliveryPromptInput } from "../src/backend/agent/delivery-content";
@@ -234,6 +240,7 @@ try {
     recipientAgentIds: string[],
     ownerAgentId: string | null,
     state: ChannelTaskState,
+    rows: (task: ChannelTask) => ChannelMessage[] = () => [],
   ): Promise<CaseReport> => {
     const before = returnsTo(requester.id).length;
     const text = `E2E request ${name}`;
@@ -251,6 +258,7 @@ try {
       () => service.store.tasks(channelId).find((item) => item.parentTaskId === null && item.instruction === text),
       `the task of ${name}`,
     );
+    for (const row of rows(task)) service.store.captureMessage(service.store.get(channelId), row);
     const current = service.store.tasks(channelId).find((item) => item.id === task.id) ?? task;
     service.store.update(service.store.get(channelId), {
       tasks: [
@@ -289,6 +297,35 @@ try {
   const other = await finish("writer does the lead's request", lead, [writer.id], writer.id, "completed");
   report.otherMemberReturned = other.returned;
   assert.equal(other.returned, 1, "A result from another member stopped coming back.");
+  const answer = "E2E answer: WhatsApp is not connected yet.";
+  const writerRow = (task: ChannelTask, id: string, message: Omit<ChannelMessage["message"], "id" | "createdAt">) => ({
+    id,
+    channelId,
+    sequence: 0,
+    author: { kind: "agent" as const, id: writer.id, name: writer.name },
+    taskId: task.id,
+    superseded: false,
+    message: { ...message, id, createdAt: new Date().toISOString() },
+  });
+  const withCard = await finish(
+    "writer answers, then suggests an app",
+    lead,
+    [writer.id],
+    writer.id,
+    "completed",
+    (task) => [
+      writerRow(task, `answer-${task.id}`, { author: "assistant", status: "completed", text: answer }),
+      writerRow(task, `card-${task.id}`, {
+        author: "system",
+        source: "system",
+        status: "completed",
+        itemType: marketplaceSuggestionItemType({ appId: "whatsapp" }),
+        text: "Suggested a Marketplace app: whatsapp.",
+      }),
+    ],
+  );
+  assert.equal(withCard.returned, 1, "A result with an app card after the answer did not come back.");
+  assert.match(withCard.text ?? "", new RegExp(answer), "The app card replaced the member's answer in the result.");
 
   const cards = mailbox
     .conversationMessages(lead.id)
@@ -297,7 +334,7 @@ try {
     incoming: cards.filter((message) => message.exchange?.direction === "incoming").length,
     outgoing: cards.filter((message) => message.exchange?.direction === "outgoing").length,
   };
-  assert.equal(report.chatCards.incoming, 5, "Each returned result needs one card in the chat that asked.");
+  assert.equal(report.chatCards.incoming, 6, "Each returned result needs one card in the chat that asked.");
   assert.equal(report.chatCards.outgoing, 0, "A result that the agent sent to itself also showed as a sent message.");
 
   const selfDelivery = returnsTo(lead.id).find(
@@ -320,6 +357,19 @@ try {
   };
   assert.ok(report.promptFraming.channelResult, "The self-sent result is not framed as a channel result.");
   assert.ok(!report.promptFraming.startTask, "The self-sent result is framed as a start_task brief.");
+  const note = deliveryPromptInput(
+    { delivery: { ...selfDelivery, replyToMessageId: null }, managedAttachments: [], senderChannelId: channelId },
+    {
+      agentNames: new Map(agents.map((item) => [item.id, item.name])),
+      snapshot: { agentId: lead.id, threadId: null, activeTurnId: null, revision: 0, messages: [] },
+      routineRun: null,
+    },
+  )
+    .map((item) => ("text" in item ? item.text : ""))
+    .join("\n");
+  assert.ok(note.includes("give the user a short message they can send in this chat to start it"));
+  assert.ok(note.includes("The note is not the user's approval"));
+  assert.ok(note.includes("For all other updates, say only what the note says"));
   await Effect.runPromise(mailbox.markStarting(selfDelivery.id));
   report.requeuedAfterRestart = await Effect.runPromise(mailbox.requeueAfterRestart(selfDelivery.id, false));
   assert.ok(report.requeuedAfterRestart, "A restart dropped the self-sent result instead of queuing it again.");

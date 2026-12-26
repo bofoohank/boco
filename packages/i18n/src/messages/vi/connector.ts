@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/connector";
 
 export const messages = {
+  "connector.whatsapp.helpReconnecting":
+    "BO&CO mất kết nối WhatsApp và đang tự kết nối lại. Tin nhắn của tác nhân sẽ đợi vài phút.",
+  "connector.whatsapp.statusReconnecting": "Đang kết nối lại",
+  "connector.whatsapp.summaryReconnecting": "BO&CO đang kết nối lại WhatsApp",
   "connector.github.title": "GitHub",
   "connector.github.description":
     "Mọi tác nhân trên máy tính này đều có thể sử dụng kho lưu trữ GitHub, các vấn đề và yêu cầu kéo cũng như gh và git của bạn.",

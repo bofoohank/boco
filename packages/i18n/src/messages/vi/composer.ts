@@ -239,4 +239,5 @@ export const messages = {
   "composer.token.thread": "Chủ đề {name}",
   "composer.token.unavailableTab": "Đã đóng tab trình duyệt {name}",
   "composer.token.unavailableThread": "Chủ đề không có sẵn {name}",
+  "composer.voice.transcriptTooShort": "Chỉ một phần nhỏ của bản ghi âm được chuyển thành văn bản.",
 } as const satisfies PartialTranslation<typeof source>;

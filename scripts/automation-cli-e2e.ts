@@ -87,6 +87,7 @@ const routines = new Map<string, Routine>();
 const instructions = new Map<string, string>([["agent-ada", "# Ada\nBe brief."]]);
 let busy = false;
 let approvalCommand: string | null = null;
+let openQuestion: { detached?: true } | null = null;
 let automationRunsPerHour = DEFAULT_AGENT_DEFAULTS.automationRunsPerHour;
 let turnedOff: ReadonlySet<string> | undefined;
 
@@ -209,7 +210,16 @@ const options: ConstructorParameters<typeof AutomationServer>[0] = {
     const newest = [...deliveries.values()].at(-1);
     const waiting = newest?.agentId === agentId && (newest.outcome === "person" || newest.outcome === "behind");
     return {
-      prompts: [],
+      prompts: openQuestion
+        ? [
+            {
+              requestId: "prompt-1",
+              requiresOpenBot: false,
+              questions: [{ id: "build", header: "Build", question: "Which build?", isSecret: false, options: null }],
+              ...openQuestion,
+            },
+          ]
+        : [],
       approvals:
         waiting && approvalCommand
           ? [
@@ -376,6 +386,21 @@ try {
     3,
     (run) => parsed(run).state === "needs-person",
   );
+  openQuestion = { detached: true };
+  await check(
+    "A detached question does not stop run --wait",
+    ["run", "Ada", "go on", "--wait", "--json"],
+    0,
+    (run) => parsed(run).status === "completed",
+  );
+  openQuestion = {};
+  await check(
+    "An active question stops run --wait",
+    ["run", "Ada", "hold", "--wait", "--json"],
+    3,
+    (run) => parsed(run).state === "needs-person",
+  );
+  openQuestion = null;
   await check("status of an unknown delivery exits 1", ["status", "Ada", "delivery-404"], 1, (run) => {
     return run.stderr.length > 0;
   });

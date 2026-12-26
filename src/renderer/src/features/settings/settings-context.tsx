@@ -481,6 +481,12 @@ const Settings = createSimpleContext({
       openAppSettings(trigger, "notifications");
     }
 
+    function openMarketplaceApp(request: { appId: string; connect: boolean }): void {
+      setPendingPluginConnect(request.connect);
+      setPendingPluginSlug(request.appId);
+      setSkillsMarketplaceOpen(true);
+    }
+
     function openAppSettingRow(tab: SettingsTab, anchor: AppTextKey, trigger?: HTMLElement | null): void {
       setAppSettingRowRequest({ tab, anchor, nonce: ++appSettingRowNonce });
       setAppSettingsTab(undefined);
@@ -754,6 +760,7 @@ const Settings = createSimpleContext({
       openNotificationLevels,
       appSettingRowRequest,
       openAppSettingRow,
+      openMarketplaceApp,
       hostedServerDeleteRequest,
       openHostedServerDelete,
       mobileInstallRequest,

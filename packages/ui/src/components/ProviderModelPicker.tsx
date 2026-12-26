@@ -81,6 +81,7 @@ interface ProviderModelPickerProps {
   modelOptions: ClientAgentModelOption[];
   agentStatus: AgentStatus;
   variant?: "pill" | "field";
+  portalClass?: string | undefined;
   ariaLabel?: string;
   label?: string;
   icon?: JSX.Element;
@@ -737,7 +738,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
 
         <Popover.Content
           ref={(element) => (popover = element)}
-          class="provider-model-popover"
+          class={cx("provider-model-popover", props.portalClass)}
+          data-kb-top-layer={props.portalClass === undefined ? undefined : ""}
           aria-hidden={open() ? undefined : "true"}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;

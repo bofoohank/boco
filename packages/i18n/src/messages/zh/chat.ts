@@ -2,6 +2,16 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/chat";
 
 export const messages = {
+  "chat.teammateReply.noReply": "未回复",
+  "chat.teammateReply.paused": "已暂停",
+  "chat.teammateReply.blocked": "受阻",
+  "chat.teammateReply.partial": "部分完成",
+  "chat.teammateReply.done": "已完成",
+  "chat.teammateReply.next": "下一步",
+  "chat.teammateReply.unblock": "解除方法",
+  "chat.teammateReply.evidence": "依据",
+  "chat.teammateReply.result": "结果",
+  "chat.teammateReply.status": "状态",
   "chat.activity.workingOnIt": "处理中…",
   "chat.activity.thinking": "思考中…",
   "chat.activity.connectingDots": "正在串联线索…",
@@ -133,6 +143,7 @@ export const messages = {
   "chat.awaiting.count": "{done}/{total}",
   "chat.awaiting.summary": "已收到 {done} / {total} 条回复",
   "chat.awaiting.ended": "请求已结束",
+  "chat.awaiting.allIn": "已收到所有回复",
   "chat.awaiting.endedCount": "已回复 {done} · 失败 {failed}",
   "chat.awaiting.endedSummary": "已回复 {done}，失败 {failed}",
   "chat.awaiting.state.asked": "已提问",

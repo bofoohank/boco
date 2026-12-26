@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/agent";
 
 export const messages = {
+  "mobile.agent.runtime.pendingWait":
+    "Model này sẽ bắt đầu khi công việc hiện tại của tác nhân kết thúc, kể cả các luồng phụ. Tin nhắn mới sẽ đợi đến lúc đó.",
+  "mobile.agent.runtime.keepCurrent": "Giữ model hiện tại",
   "mobile.agent.session.title": "Cài đặt nhà cung cấp",
   "mobile.agent.session.failed": "Không thể thay đổi cài đặt nhà cung cấp.",
   "mobile.agent.session.readFailed": "Không thể đọc cài đặt của nhà cung cấp.",

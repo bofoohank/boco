@@ -239,6 +239,8 @@ function RailPreview(props: {
             props.serverLoad
               ? {
                   title: "Hetzner VPS",
+                  hostedPlan: false,
+                  onOpenStorage: fn(),
                   metrics: serverMetrics(props.serverLoad),
                   breakdown: {
                     machine: serverMetrics(props.serverLoad),

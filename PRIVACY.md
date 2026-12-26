@@ -6,6 +6,17 @@ Bản desktop tắt credit, máy chủ từ xa, ví NEAR, báo cáo gửi qua t�
 
 **Đường dẫn dữ liệu của BO&CO khác bản OpenBot trong phần tham khảo bên dưới:** dữ liệu ứng dụng ở `~/Library/Application Support/BoCo` trên macOS, `%APPDATA%\BoCo` trên Windows và `~/.config/BoCo` trên Linux; workspace tác nhân ở `~/BoCo`. Cơ sở dữ liệu mới là `boco.db`. BO&CO không đọc hoặc xóa `openbot.db` cũ khi tạo cơ sở dữ liệu mới.
 
+Khi đọc chính tả bằng model cục bộ hoặc máy chủ giọng nói đã lưu bị lỗi hay trả về quá ít văn bản, BO&CO có thể giữ bản ghi âm trong bộ nhớ của phiên desktop/web để bạn thử lại, kể cả sau khi đổi chat. Bản ghi này không được ghi vào cơ sở dữ liệu bởi cơ chế thử lại. Nút Thử lại gửi cùng bản ghi tới đường chuyển giọng nói của kết nối đã dùng để ghi; model áp dụng theo cấu hình của dịch vụ đó.
+
+
+Trong thiết lập desktop, khi kết nối ChatGPT, Claude hoặc Gemini, BO&CO có thể đọc tối đa 100 yêu cầu gần đây, không trùng nhau, từ lịch sử Codex, Claude Code hoặc Gemini trên máy này để đề xuất ba tác nhân. Lịch sử có thể thuộc các lần đăng nhập khác dưới cùng tài khoản máy tính. BO&CO không tải lịch sử chat trực tuyến, không lưu hoặc gửi nội dung yêu cầu cho bước phân loại này. Chỉ nhóm công việc, số lượng và tên công cụ đã nhận diện được đưa tới màn hình thiết lập. Các đề xuất đều chưa được chọn; chỉ tác nhân bạn chọn mới được tạo. Tác nhân chuyên môn chưa bắt đầu công việc cho đến khi bạn gửi yêu cầu.
+
+Tên, mục tiêu và công việc đầu tiên bạn nhập được lưu trong bản nháp thiết lập trên máy. Sau khi hoàn tất, thông tin được chọn có thể nằm trong hồ sơ hoặc hướng dẫn của tác nhân trên máy chủ workspace và được gửi tới nhà cung cấp AI như các hướng dẫn khác. Bạn có thể sửa hướng dẫn đó. Câu trả lời cho các gợi ý đầu chat được giữ cho đến khi bạn trả lời hoặc bỏ qua; nếu có đề xuất lịch hằng tuần, chúng có thể được giữ đến khi bạn lưu hoặc bỏ qua lịch. Chỉ thao tác lưu lịch mới tạo lịch chạy. Bước cài từ kho ứng dụng điện thoại của OpenBot bị ẩn trong thiết lập BO&CO hiện tại.
+
+During desktop setup, BO&CO can read up to 100 recent, distinct local Codex, Claude Code or Gemini requests for the connected provider to suggest three specialist agents. Files can include other sign-ins under the same computer account. This check does not fetch online history, save prompts or send prompts over the network. Only task categories, counts and recognized tool names reach the setup screen. Suggestions start unselected. Selected profiles and instructions, including recognized tool names, can later reach their AI provider. Specialists start without a work turn.
+
+Setup answers and first-chat choices remain in this app's local storage to support restart and resume. Selected names, goals and tasks can become agent instructions on the workspace host. The user can edit those instructions. First-chat choices are cleared after completion or Skip; a pending weekly routine can keep them until it is saved or skipped. A suggested routine does not run until the user saves it. BO&CO does not enable OpenBot account services, analytics transport or public mobile-store onboarding through this change.
+
 ---
 
 # Privacy
@@ -438,7 +449,7 @@ emit host lifecycle events again. Agent/host token and cost reports remain separ
 
 The production Chrome extension records its install and update, side panel opens, sign-in and
 sign-out results, message sends from the side panel (to a chat, a thread or a channel), dictation
-results and lengths, the agents, channels and folders made in it, answers to agent questions, the
+results and lengths, the agents, channels and folders made in it, answers to agent questions and approval decisions (accept or decline, without approval contents), the
 steps of X replies (queued, sent, retried, dropped, notification opened), and shared-tab events
 (a site removed, and the kind of each question and your answer). It labels them
 as extension. It never sends message text, post text, X handles, addresses, sites, tab titles, or
@@ -1644,6 +1655,10 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   of the main process, the heap sizes and DOM node count of the app windows, the main process delay
   and its phase, the number of agent database statements, active turns and browser tabs. It holds
   no process IDs, program names, command lines or paths. It is kept to two files of 1 MB each and is never sent.
+  The local_server group includes other BO&CO server processes started by this app on the same computer.
+  When product analytics is on, the daily summary includes their aggregate memory and CPU use and
+  the percentage of collected samples in which each provider was present. It sends no process IDs,
+  program names, command lines, paths or content. Existing consent and build gates still apply.
   `~/Library/Application Support/OpenBot/openbot-resource-summary-v1.json` holds the totals of
   today and of the previous day for the daily analytics summary and the diagnostics export.
 - `~/Library/Application Support/OpenBot/logs/stall-profiles.ndjson` holds one line for a minute in
@@ -1845,7 +1860,7 @@ Chrome's debugger on that tab, and Chrome shows its own bar while it does. What 
 to your server: the page text and the list of its buttons, links and fields (not the values of
 password or payment fields), screenshots of the visible page, and addresses. Text that an agent types
 goes from your server to the page. Nothing goes to OpenBot. Your server forgets the shared tabs at the
-latest 75 seconds after the extension stops.
+latest 75 seconds after the extension stops. A known short connection loss keeps the tab list in server memory for up to 15 seconds so the extension can reconnect. Sign-out or session revocation ends sharing immediately. An action that was sent before the loss is not sent again automatically, because it might already have run.
 
 ## Sharing your computer with a joined server
 
@@ -3375,6 +3390,14 @@ stay in memory and are not sent to analytics. Screen video uses the existing rem
 Permission approval remains in macOS System Settings on the host.
 
 ## Secure browser authentication
+
+When you approve it, an agent can solve a site's security checks on your requested tasks. The
+permission is a local, site-specific memory of that agent; deleting the memory removes it. After
+password entry, a browser tool can send the detected check rectangle to the configured model while
+full-page capture stays blocked. The host checks for overlapping password fields, known secret
+text or attributes and unrelated frames before and after capture. It cannot detect secrets drawn
+on a canvas, in a picture or inside a closed shadow root. Existing secure-entry restrictions still
+apply to the rest of the page.
 
 Passwords, email/SMS codes, and authenticator codes entered in a secure chat card are sent to the
 shown HTTPS site for one submission. Connected desktop, mobile and browser clients send the value through

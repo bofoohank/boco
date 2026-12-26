@@ -11,6 +11,9 @@ export interface UiBlockingBlockProps extends Omit<UiBlockProps<UiBlockSpec>, "o
   renderPreview?: ((markdown: string) => JSX.Element) | undefined;
   canEditPreview?: boolean | undefined;
   onPreviewDraftChange?: ((draft: string | undefined) => void) | undefined;
+  refusedActionIds?: readonly string[] | undefined;
+  confirmingActionId?: string | undefined;
+  onConfirmingChange?: ((actionId: string | undefined) => void) | undefined;
 }
 
 export function UiBlockingBlock(props: UiBlockingBlockProps) {
@@ -49,7 +52,10 @@ export function UiBlockingBlock(props: UiBlockingBlockProps) {
             spec={spec()}
             renderPreview={props.renderPreview}
             canEditPreview={props.canEditPreview}
+            refusedActionIds={props.refusedActionIds}
             onDraftChange={props.onPreviewDraftChange}
+            confirmingActionId={props.confirmingActionId}
+            onConfirmingChange={props.onConfirmingChange}
           />
         )}
       </Match>

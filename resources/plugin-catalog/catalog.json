@@ -124,9 +124,15 @@
     },
     {
       "slug": "paper",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "featured": false,
-      "detailSha256": "1098de3f1b9a1bc48760e63c85a020e0eef86885c5fe64d11c66c4b121a77b6d"
+      "detailSha256": "22ac7d0907587634597f726d0d8a3c63f72d62d9baf972a74f6969dd2446d431"
+    },
+    {
+      "slug": "paper-cloud",
+      "version": "1.0.0",
+      "featured": false,
+      "detailSha256": "0721497aecd80fbefee2413edb364cdd1df389dbb78171ef61ec53f2b54ec0c7"
     },
     {
       "slug": "higgsfield",

@@ -230,7 +230,8 @@ async function waitForDelivery(target, agent, deliveryId, timeoutMs) {
       }
       if (delivery.status === "running" || delivery.status === "queued") {
         const pending = await request(target, "GET", `${base}/pending`);
-        const waiting = pending.prompts.length + pending.approvals.length + pending.browserTakeovers.length;
+        const holdsTurn = pending.prompts.some((/** @type {{ detached?: true }} */ prompt) => !prompt.detached);
+        const waiting = Number(holdsTurn) + pending.approvals.length + pending.browserTakeovers.length;
         if (waiting > 0) return { result: { ...delivery, state: "needs-person", pending }, exitCode: EXIT.needsPerson };
       }
     } catch (error) {
