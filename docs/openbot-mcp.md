@@ -80,6 +80,8 @@ option lets the agent list the selected specialist and send one text assignment 
 message. A retry uses the same ID. The router waits up to 20 seconds for the reply. A
 delegated task cannot use this route to delegate again.
 
+An incoming task gets no MCP servers. Computer Use is unavailable in that task even when the agent can use it in its own chat. The agent tells the sender to ask in its own chat instead of changing settings.
+
 ## Link your own servers
 
 When one account owns two or more servers, the owner or an admin of those servers can link them in

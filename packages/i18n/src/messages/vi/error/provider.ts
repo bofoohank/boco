@@ -246,6 +246,8 @@ export const messages = {
     'Điểm cuối "{provider}" từ chối khóa API hoặc tiêu đề. Vui lòng nhập lại chúng trong Cài đặt → Nhà cung cấp → Providers, sau đó thử lại.',
   "error.provider.customEndpointAccessRefused":
     'Điểm cuối "{provider}" từ chối yêu cầu. Khóa API hoặc tiêu đề có thể sai, hoặc tài khoản của bạn không thể sử dụng mô hình này. Kiểm tra chúng trong Cài đặt → Nhà cung cấp → Providers, hoặc chọn mô hình khác. Sau đó thử lại.',
+  "error.provider.customEndpointRefusalReason":
+    'Điểm cuối "{provider}" từ chối yêu cầu. Hãy thử lại sau, kiểm tra trong Cài đặt máy chủ → Nhà cung cấp, hoặc chọn mô hình khác. Lý do:\n{detail}',
   "error.provider.customEndpointKeyMissing":
     'Điểm cuối "{provider}" cần một khóa API. Thêm khóa vào Cài đặt → Nhà cung cấp → Providers, sau đó thử lại.',
   "error.provider.customEndpointEffortRefused":
@@ -299,6 +301,8 @@ export const messages = {
     "Trả lời của mô hình dài hơn giới hạn đầu ra ba lần, do đó lượt trò chơi đã dừng. Vui lòng chọn mức công sức thấp hơn hoặc mô hình khác, sau đó gửi lại tin nhắn của bạn.",
   "error.provider.opencodeOutputLimitEndpoint":
     "Trả lời của mô hình dài hơn giới hạn đầu ra ba lần, do đó lượt trò chơi đã dừng. Trong Cài đặt, mở Custom provider, nhấp vào Chỉnh sửa trên đây-endpoint, và đặt một giá trị Max output lớn hơn cho mô hình này. Hoặc chọn mức công sức thấp hơn hoặc mô hình khác.",
+  "error.provider.opencodeContextFull":
+    "Cuộc trò chuyện đã dùng hết cửa sổ ngữ cảnh của mô hình, nên mô hình không còn chỗ để trả lời. Hãy thu gọn ngữ cảnh hoặc bắt đầu cuộc trò chuyện mới, rồi gửi lại tin nhắn.",
   "error.provider.opencodeReasoningOverlap":
     "OpenCode không thể đọc được quá trình suy luận của mô hình này trong lần thử này. Vui lòng chọn mức độ thử nghiệm thấp hơn hoặc một mô hình khác, sau đó gửi lại tin nhắn của bạn.",
   "error.provider.opencodeModelNotServed":
@@ -329,6 +333,8 @@ export const messages = {
     "Grok không bắt đầu vì cài đặt allowed_models trong cấu hình của nó không bao gồm mô hình mặc định của nó. Thêm mô hình mặc định vào allowed_models, hoặc loại bỏ allowed_models, rồi thử lại.",
   "error.provider.opencodeNoAnswer":
     "Mô hình OpenCode đã kết thúc lượt không trả lời. Thử lại, hoặc chọn mô hình khác.",
+  "error.provider.opencodeLocalServiceBlocked":
+    "OpenCode không thể kết nối với dịch vụ cục bộ của nó trên máy đang chạy. Tường lửa, ứng dụng bảo mật, proxy hoặc VPN có thể chặn kết nối. Hãy cho phép OpenCode trong ứng dụng đó rồi thử lại.",
   "error.provider.opencodeReasoningWithoutAnswer":
     "Mô hình OpenCode đã kết thúc lượt sau khi suy luận, nhưng không trả lời. Thử lại, hoặc chọn mô hình khác.",
   "error.provider.opencodeToolCallsAsText":
@@ -383,9 +389,9 @@ export const messages = {
     "Gemini không thể đọc định dạng đầu vào của một công cụ từ một trong các ứng dụng của bạn, do đó tác nhân này không trả lời. Trong Marketplace, phần Apps, hãy tắt một ứng dụng tại một lần và gửi lại tin nhắn của bạn, hoặc chọn một mô hình từ nhà cung cấp khác.",
   "error.provider.antigravityRequestRejected":
     "Gemini đã từ chối yêu cầu này. Vui lòng chọn mô hình khác và gửi lại tin nhắn của bạn. Nếu thất bại lần nữa, hãy bắt đầu một cuộc trò chuyện mới.\n{detail}",
-  "error.provider.antigravityNetwork": "Gemini đã mất kết nối với Google. Vui lòng gửi lại tin nhắn của bạn. ({cause})",
+  "error.provider.antigravityNetwork": "Gemini đã mất kết nối. Vui lòng gửi lại tin nhắn của bạn. ({cause})",
   "error.provider.antigravitySessionRejected":
-    "Gemini đã từ chối yêu cầu này và không cung cấp nguyên nhân. Một mục trong lịch sử cuộc trò chuyện có thể gây ra điều này, chẳng hạn như một hình ảnh mà tác nhân đã mở. BO&CO đã bắt đầu một phiên mới Gemini với lịch sử cuộc trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, vui lòng chọn mô hình khác.",
+    "Gemini đã từ chối yêu cầu này và không cung cấp nguyên nhân. BO&CO đã bắt đầu một phiên Gemini mới với lịch sử cuộc trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, vui lòng chọn mô hình khác.",
   "error.provider.antigravityHistoryUnreadable":
     "Gemini không thể đọc lịch sử đã lưu của cuộc trò chuyện này. BO&CO đã bắt đầu một phiên Gemini mới với lịch sử cuộc trò chuyện. Vui lòng gửi lại tin nhắn của bạn.",
   "error.provider.acpTurnStuck":
@@ -492,6 +498,12 @@ export const messages = {
     "{provider} đã chặn tin nhắn này do quy tắc an toàn: {reason} Tác nhân hiện không thấy tin nhắn này, nên nó không dừng các tin nhắn tiếp theo của bạn. Gửi yêu cầu lại với từ ngữ khác.",
   "error.provider.codexSafetyBlockedKept":
     "{provider} đã chặn tin nhắn này do quy tắc an toàn: {reason} Nếu {provider} cũng chặn tin nhắn tiếp theo của bạn, hãy bắt đầu một cuộc trò chuyện mới.",
+  "error.provider.codexChatStopped":
+    "{provider} đã dừng cuộc trò chuyện này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy bắt đầu cuộc trò chuyện mới với cùng tác nhân để tiếp tục.",
+  "error.provider.codexConversationStopped":
+    "{provider} đã dừng cuộc trò chuyện này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy dùng luồng phụ mới hoặc bắt đầu cuộc trò chuyện mới trong cài đặt kênh.",
+  "error.provider.codexLinkedChatStopped":
+    "{provider} đã dừng cuộc trò chuyện được liên kết này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy chọn nhà cung cấp khác cho tác nhân để tiếp tục tại đây.",
   "error.provider.claudeSafetyBlocked":
     "{provider} đã chặn tin nhắn này do quy tắc an toàn. Tác nhân hiện không thấy tin nhắn này, nên nó không dừng các tin nhắn tiếp theo của bạn. Gửi yêu cầu lại với từ ngữ khác.",
   "error.provider.claudeSafetyBlockedKept":
@@ -566,6 +578,14 @@ export const messages = {
     "Gemini không thể mở tệp cài đặt của nó trên máy tính này, do đó không thể đăng nhập. Đóng các ứng dụng khác đang sử dụng Gemini, sau đó thoát và mở lại BO&CO.",
   "error.provider.geminiVerificationRequired":
     "Google phải xác thực tài khoản của bạn trước khi Gemini có thể trả lời. Xác thực tài khoản Google của bạn trong trình duyệt, sau đó gửi lại tin nhắn.",
+  "error.provider.geminiSignInVerifyAccount":
+    "Google cần xác minh tài khoản này trước khi Gemini có thể sử dụng. Trong thẻ Antigravity đầu tiên của trình duyệt, chọn Verify và hoàn tất các bước của Google. Sau đó thử lại.",
+  "error.provider.geminiSignInAccountRefused":
+    "Google không cho phép tài khoản này dùng Gemini. Thẻ Antigravity đầu tiên của trình duyệt nêu nguyên nhân. Hãy giải quyết vấn đề tại trang đó hoặc dùng tài khoản Google khác, rồi thử lại.",
+  "error.provider.geminiSignInGoogleUnreachable":
+    "Google đã chấp nhận đăng nhập nhưng Gemini không thể kết nối lại với Google. Hãy kiểm tra mạng và proxy trên máy chạy BO&CO, rồi thử lại.",
+  "error.provider.geminiSignInSetupFailed":
+    "Google đã chấp nhận đăng nhập nhưng không thể thiết lập Gemini cho tài khoản này. Hãy thử lại sau.",
   "error.provider.keyProviderRefused":
     "{provider} từ chối khóa API đã lưu. Thay thế hoặc xóa khóa trong Cài đặt, sau đó thử lại.",
   "error.provider.keyProviderNoBalance":

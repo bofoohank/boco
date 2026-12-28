@@ -7,9 +7,8 @@ import { z } from "zod";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const WORK = join(ROOT, ".boco-build", "released-schema-fixtures");
-const OUTPUT = join(ROOT, "src", "backend", "released-schemas", "releases.json");
+const OUTPUT = join(ROOT, "src", "backend", "released-schemas", "boco-releases.json");
 const SCHEMA_MODULE = "src/backend/openbot-database-schema.ts";
-const FIRST_DATABASE_TAG = "v0.1.12";
 const APPLIED_AT = "2026-01-01T00:00:00.000Z";
 
 const dumpSchema = z.object({
@@ -79,7 +78,7 @@ function releaseTags(): string[] {
   return git("tag", "--list", "v*")
     .split("\n")
     .filter((tag) => /^v\d+\.\d+\.\d+$/u.test(tag))
-    .filter((tag) => compareVersions(tag, FIRST_DATABASE_TAG) >= 0)
+    .filter((tag) => /^appId: app\.boco\.desktop$/mu.test(git("show", `${tag}:electron-builder.yml`)))
     .sort(compareVersions);
 }
 

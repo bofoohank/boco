@@ -148,14 +148,18 @@ export function createStorageUsage(target: () => StorageTarget | null, calls: ()
     }
   }
 
+  let shownKey: string | null | undefined;
   createEffect(
     () => targetKey(target()),
     (key) => {
-      const cached = key ? usageCache.get(key) : undefined;
-      setState((draft) => {
-        draft.usage = cached ?? null;
-        draft.loaded = cached !== undefined;
-      });
+      if (key !== shownKey) {
+        shownKey = key;
+        const cached = key ? usageCache.get(key) : undefined;
+        setState((draft) => {
+          draft.usage = cached ?? null;
+          draft.loaded = cached !== undefined;
+        });
+      }
       void untrack(() => refresh());
     },
   );

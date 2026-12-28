@@ -243,6 +243,36 @@ function ownerCardCall(
   return { id, stop, decision: finished, handedOver: () => registry.takeOwnerCardHandOver(id) };
 }
 
+function feedbackCardCall(turnId: string, title: string, answerBeforeMs: number) {
+  const id = nextRequest++;
+  const request: AppServerRequest = {
+    id,
+    method: "item/tool/call",
+    params: {
+      threadId: THREAD,
+      turnId,
+      callId: `call-${id}`,
+      namespace: "openbot",
+      tool: "send_feedback",
+      arguments: { title },
+    },
+    answerBeforeMs,
+  };
+  const approval = {
+    requestId: id,
+    agentId: AGENT,
+    threadId: THREAD,
+    turnId,
+    kind: "permissions" as const,
+    command: title,
+    cwd: null,
+    reason: "Send a report",
+    grantRoot: null,
+    permissions: null,
+  };
+  return { id, answer: runCauseEffect(registry.awaitFeedbackApproval(client, request, approval, false)) };
+}
+
 const ownerCardOpen = (requestId: RequestId) => registry.pendingApproval(requestId) !== undefined;
 
 const answerOwnerCard = (requestId: RequestId, decision: "accept" | "decline") =>
@@ -962,14 +992,14 @@ try {
     );
     assert.equal(
       answer.secureInput,
-      "OpenBot could not finish entering the value. Authentication submit button is not ready. The page went to the user.",
+      "BO&CO could not finish entering the value. Authentication submit button is not ready. The page went to the user.",
     );
     return answer;
   });
 
   await step("a failed fill with another error tells the agent no page text", async () => {
     const answer = await failedFill("turn-10", new Error(`ERR_ABORTED loading https://example.test/?code=${SECRET}`));
-    assert.equal(answer.secureInput, "OpenBot could not finish entering the value. The page went to the user.");
+    assert.equal(answer.secureInput, "BO&CO could not finish entering the value. The page went to the user.");
     return answer;
   });
 
@@ -1611,6 +1641,39 @@ try {
       return { unknown, scripted, failed, cards: cards() };
     },
   );
+
+  await step("a message closes a feedback card that outlived its call, and the next call hears it once", async () => {
+    const turnId = "turn-feedback-1";
+    const first = feedbackCardCall(turnId, "Old title", DEADLINE_MS);
+    assert.equal((await first.answer).decision, "cancel");
+    assert(registry.takeOwnerCardHandOver(first.id));
+    assert(ownerCardOpen(first.id), "the end of the call closed the card");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, false);
+    assert(ownerCardOpen(first.id), "a message from another member closed the owner's card");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    assert.equal(ownerCardOpen(first.id), false, "the owner's message left the card open");
+    const repeated = await feedbackCardCall(turnId, "Old title", 60_000).answer;
+    assert.equal(repeated.decision, "message");
+    const changed = feedbackCardCall(turnId, "New title", 60_000);
+    assert(ownerCardOpen(changed.id), "the changed report showed no card");
+    await answerOwnerCard(changed.id, "decline");
+    assert.equal((await changed.answer).decision, "decline");
+    return { status: repeated.decision };
+  });
+
+  await step("after a changed report, the first version can show its card again", async () => {
+    const turnId = "turn-feedback-2";
+    const first = feedbackCardCall(turnId, "Old title", DEADLINE_MS);
+    assert.equal((await first.answer).decision, "cancel");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    const changed = feedbackCardCall(turnId, "New title", 60_000);
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    assert.equal((await changed.answer).decision, "message");
+    const again = feedbackCardCall(turnId, "Old title", 60_000);
+    assert(ownerCardOpen(again.id), "the old message closed the new card of the first version");
+    await answerOwnerCard(again.id, "decline");
+    return { decision: (await again.answer).decision };
+  });
 
   let ownerCardId: RequestId | undefined;
   await step("an owner card stays open after its call gets the deadline answer", async () => {

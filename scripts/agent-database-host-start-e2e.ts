@@ -18,6 +18,8 @@ import {
   AgentDatabaseSupervisor,
 } from "../src/backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../src/backend/agent-data/agent-tables";
+import { AgentStore } from "../src/backend/agent-store";
+import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const OUT = resolve(import.meta.dirname, "../.boco-build/agent-database-host-start-e2e");
 const HOST = resolve(import.meta.dirname, "../src/backend/agent-data/agent-database-host.ts");
@@ -52,6 +54,8 @@ interface Report {
   triggers?: TriggerStep[];
   pages?: Awaited<ReturnType<typeof checkQueryPages>>;
   concurrentCatalog?: { createdOwner: string | null; afterRemoval: number };
+  deletedOwner?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
+  twoProfiles?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
   failure?: string;
 }
 
@@ -66,6 +70,45 @@ const queryPage = z.object({
   limit: z.enum(["bytes", "rows"]).optional(),
   note: z.string().optional(),
 });
+
+async function checkTwoProfiles(home: string) {
+  const openProfile = async (name: string) => {
+    const userData = join(home, name);
+    await mkdir(userData, { recursive: true });
+    const store = new AgentStore(userData, home, new OpenBotDatabase(userData));
+    await Effect.runPromise(store.initialize());
+    const tables = new AgentTables({
+      sharedRoot: store.sharedRoot,
+      agentExists: (agentId) => store.mayExistInAnyProfile(agentId),
+      supervisor: new AgentDatabaseSupervisor({
+        spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
+      }),
+    });
+    return { store, tables };
+  };
+  const first = await openProfile("first");
+  const second = await openProfile("second");
+  try {
+    const owner = await Effect.runPromise(first.store.getOrCreate("owner"));
+    const caller = await Effect.runPromise(second.store.getOrCreate("caller"));
+    assert.ok(!second.store.has(owner.id));
+    const created = await Effect.runPromise(
+      first.tables.execute(owner.id, "CREATE TABLE kept (id INTEGER PRIMARY KEY)", []),
+    );
+    assert.ok(created.ok);
+    const protectedResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(!protectedResult.ok);
+    await Effect.runPromise(first.store.deleteAgent(owner.id));
+    const availableResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(availableResult.ok);
+    return { protectedWhilePresent: !protectedResult.ok, availableAfterDeletion: availableResult.ok };
+  } finally {
+    for (const profile of [first, second]) {
+      profile.tables.dispose();
+      profile.store.database.close();
+    }
+  }
+}
 
 async function checkQueryPages(tables: AgentTables) {
   const sql =
@@ -335,8 +378,10 @@ try {
   report.triggers = steps;
   children.length = 0;
   let onStatement: (() => void) | undefined;
+  const deletedAgents = new Set<string>();
   const tables = new AgentTables({
     sharedRoot: join(root, "triggers"),
+    agentExists: (agentId) => !deletedAgents.has(agentId),
     supervisor: new AgentDatabaseSupervisor({
       spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
       onStatementSettled: () => onStatement?.(),
@@ -430,6 +475,19 @@ try {
     });
     assert.deepEqual(after, before);
     report.concurrentCatalog = { createdOwner: added.ownerAgentId, afterRemoval: after.length };
+    assert.equal(await execute("GONE", "CREATE TABLE left_by_agent (id INTEGER PRIMARY KEY)"), "ok");
+    const protectedResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(!protectedResult.ok);
+    deletedAgents.add("GONE");
+    const orphaned = await Effect.runPromise(tables.list());
+    assert.ok(orphaned.ok && orphaned.value.find((table) => table.name === "left_by_agent")?.ownerDeleted);
+    const availableResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(availableResult.ok);
+    report.deletedOwner = {
+      protectedWhilePresent: !protectedResult.ok,
+      availableAfterDeletion: availableResult.ok,
+    };
+    report.twoProfiles = await checkTwoProfiles(join(root, "profiles"));
   } finally {
     tables.dispose();
   }

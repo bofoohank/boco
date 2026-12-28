@@ -4,6 +4,7 @@ import {
   type UiAction,
   type UiActionStyle,
   type UiBlockResponse,
+  type UiConfirmField,
   type UiConfirmBlock as UiConfirmSpec,
   uiConfirmPreviewEditable,
 } from "@openbot/contracts/ui-blocks";
@@ -34,6 +35,20 @@ export interface UiConfirmBlockProps extends Omit<UiBlockProps<UiConfirmSpec>, "
 
 function actionStyle(action: UiAction): UiActionStyle {
   return action.style ?? "secondary";
+}
+
+const INLINE_ROW_COLUMNS = { wide: 56, narrow: 34 };
+
+function textColumns(text: string): number {
+  return Array.from(text).reduce((columns, character) => columns + (character >= "\u2e80" ? 2 : 1), 0);
+}
+
+function selectRowStacking(fields: readonly UiConfirmField[] = []): "always" | "narrow" | undefined {
+  const selects = fields.flatMap((field) => ("select" in field ? [field] : []));
+  const label = Math.max(0, ...selects.map((field) => textColumns(field.label)));
+  const option = Math.max(0, ...selects.flatMap((field) => field.options.map(textColumns)));
+  if (label + option > INLINE_ROW_COLUMNS.wide) return "always";
+  return label + option > INLINE_ROW_COLUMNS.narrow ? "narrow" : undefined;
 }
 
 function UiConfirmPreview(props: { children: JSX.Element }) {
@@ -263,7 +278,7 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
       elementRef={props.elementRef}
     >
       <Show when={(props.spec.fields?.length ?? 0) > 0}>
-        <dl class="ui-block-fields">
+        <dl class="ui-block-fields" data-stack-selects={selectRowStacking(props.spec.fields)}>
           <For each={props.spec.fields ?? []}>
             {(field) => (
               <>
@@ -273,6 +288,9 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
                     <NativeSelect
                       size="sm"
                       aria-label={field.label}
+                      title={
+                        selectRowStacking(props.spec.fields) ? selectValue(field.select, field.options) : undefined
+                      }
                       disabled={locked()}
                       value={selectValue(field.select, field.options)}
                       onChange={(event) =>

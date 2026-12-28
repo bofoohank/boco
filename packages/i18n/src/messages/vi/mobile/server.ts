@@ -1659,6 +1659,9 @@ export const messages = {
     "ChatGPT sử dụng khóa này chứ không phải gói ChatGPT của bạn. OpenAI gửi hóa đơn cho từng yêu cầu đối với khóa. Việc sử dụng kế hoạch không được hiển thị.",
   "mobile.server.providers.codexKeyAlternative":
     "Hoặc đăng nhập bằng khóa API OpenAI. OpenAI gửi hóa đơn cho từng yêu cầu đối với khóa.",
+  "mobile.server.providers.claudeKeyAlternative":
+    "Hoặc dùng khóa API Anthropic. Bạn không cần gói Claude; Anthropic tính phí theo từng yêu cầu dùng khóa.",
+  "mobile.server.providers.claudePlanHint": "Đăng nhập Claude cần gói Claude có Claude Code.",
   "mobile.server.providers.museKeyInUse":
     "Muse sử dụng khóa này chứ không phải thông tin đăng nhập của bạn. Để sử dụng thông tin đăng nhập của bạn, hãy xóa khóa.",
   "mobile.server.providers.sectionUse": "Sử dụng",
@@ -2249,7 +2252,7 @@ export const messages = {
   "mobile.server.transfer.loading": "Đang đọc các tác nhân…",
   "mobile.server.transfer.loadFailed": "Không thể đọc các tác nhân của máy chủ này.",
   "mobile.server.transfer.contains": "Nội dung tệp chứa",
-  "mobile.server.transfer.filesSize": "{size} của các tệp",
+  "mobile.server.transfer.filesSize": "{size} tệp trong không gian làm việc",
   "mobile.server.transfer.noFiles": "Không có tệp",
   "mobile.server.transfer.settings": "Cài đặt máy chủ",
   "mobile.server.transfer.noSettings": "Không có cài đặt máy chủ",

@@ -149,6 +149,10 @@ import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-
 import { TEAM_API_ROUTES, WORKSPACE_FILE_EXACT_PATH_QUERY } from "@openbot/contracts/team-api-routes";
 import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@openbot/contracts/team-protocol";
 import {
+  AGENT_BACKGROUND_WORK_STOP_CAPABILITY,
+  AGENT_BACKGROUND_WORK_STOP_ROUTE,
+} from "@openbot/contracts/team-protocol/agent-background-work-v1";
+import {
   AGENT_ACTIVE_QUEUE_DELIVERY_LIMIT,
   AGENT_ACTIVE_QUEUES_CAPABILITY,
   AGENT_ACTIVE_QUEUES_ROUTES,
@@ -1040,6 +1044,7 @@ import type { TeamApiGeminiLiveVoice } from "../src/main/team-api/route-gemini-l
 import { peerSidebarPins } from "../src/main/team-api/route-sidebar-pins";
 import { TeamApiServer } from "../src/main/team-api-server";
 import { TeamStore } from "../src/main/team-store";
+import { VaultInputError } from "../src/main/vault-inputs";
 import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 import { createVoiceAudioPreferenceStore, voiceAudioControl } from "../src/main/voice-audio-preference-store";
@@ -2073,6 +2078,7 @@ const fakeAgents: TeamApiAgents = {
   },
   interrupt: (agentId, turnId) => Effect.sync(() => record("interrupt", agentId, turnId)),
   retryTurn: (input) => Effect.sync(() => record("retryTurn", input)),
+  stopBackgroundWork: (agentId) => Effect.sync(() => record("stopBackgroundWork", agentId)),
   prepareImportedAttachments: (paths, data) =>
     Effect.sync(() => {
       record("prepareImportedAttachments", paths, data);
@@ -2658,7 +2664,17 @@ const fakeAgents: TeamApiAgents = {
       );
     return Effect.void;
   },
-  respondToPrompt: (input, responder) => Effect.sync(() => record("respondToPrompt", input, responder)),
+  respondToPrompt: (input, responder) => {
+    record("respondToPrompt", input, responder);
+    return input.answers.website?.[0]?.startsWith("ssh://")
+      ? Effect.fail(
+          new AgentLifecycleFailed({
+            operation: "respondToPrompt",
+            cause: new VaultInputError(sourceText("error.vault.websiteInvalid")),
+          }),
+        )
+      : Effect.void;
+  },
   respondToApproval: (input, responder) => {
     record("respondToApproval", input, responder);
     const refuse = (cause: Error) => Effect.fail(new AgentLifecycleFailed({ operation: "respondToApproval", cause }));
@@ -21365,6 +21381,30 @@ try {
       [summary(retrySame), summary(retryGone), summary(retryOther), summary(retryBadModel)],
     );
 
+    const stopWork = await call("POST", AGENT_BACKGROUND_WORK_STOP_ROUTE, {
+      token: bobToken,
+      json: { agentId: "agent-ada" },
+      capabilities: [AGENT_BACKGROUND_WORK_STOP_CAPABILITY],
+    });
+    const stopWorkGone = await call("POST", AGENT_BACKGROUND_WORK_STOP_ROUTE, {
+      token: bobToken,
+      json: { agentId: "agent-gone" },
+      capabilities: [AGENT_BACKGROUND_WORK_STOP_CAPABILITY],
+    });
+    const stopWorkOld = await call("POST", AGENT_BACKGROUND_WORK_STOP_ROUTE, {
+      token: bobToken,
+      json: { agentId: "agent-ada" },
+      capabilities: [],
+    });
+    check(
+      "background work stop gives 204 for a listed agent, 404 for an agent that is not listed, and no stop without the capability",
+      stopWork.status === 204 &&
+        errorIs(stopWorkGone, 404, sourceText("error.team.agentNotFound")) &&
+        stopWorkOld.status !== 204 &&
+        isDeepStrictEqual(callsOf("stopBackgroundWork"), [["agent-ada"]]),
+      [summary(stopWork), summary(stopWorkGone), summary(stopWorkOld)],
+    );
+
     const unsupported = sourceText("error.team.queueEditUnsupported");
     const begin = { action: "begin", deliveryId: "delivery-1", editId: "edit-1" };
     const noCapability = await call("POST", TEAM_API_ROUTES.agent.queueEdit("agent-ada"), {
@@ -23231,6 +23271,16 @@ try {
       edited.status === 204 &&
         isDeepStrictEqual(callsOf("respondToPrompt").at(-1)?.[0], { requestId: 7, answers: editedAnswers }),
       { status: edited.status, call: callsOf("respondToPrompt").at(-1) },
+    );
+    const refusedVaultSave = await call("POST", TEAM_API_ROUTES.respond.prompt, {
+      token: owner.sessionToken,
+      ...v9,
+      json: { requestId: 7, answers: { website: ["ssh://10.100.10.94"], password: ["e2e-secret"] } },
+    });
+    check(
+      "a Vault card answer that the Vault refuses comes back as a 400 with the readable reason, not a 500",
+      errorIs(refusedVaultSave, 400, sourceText("error.vault.websiteInvalid")),
+      summary(refusedVaultSave),
     );
   }
 

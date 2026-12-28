@@ -88,6 +88,14 @@ export const OPENBOT_REPLY_LANGUAGE_RULE =
 export const CHANNEL_LANGUAGE_RULE =
   "Write each line for people in this channel in the BO&CO application language specified in your developer instructions.";
 
+export function backgroundTaskLanguageReminder(channel: boolean): string {
+  return [
+    REPLY_LANGUAGE_START,
+    `A background task notification woke you. ${channel ? CHANNEL_LANGUAGE_RULE : OPENBOT_REPLY_LANGUAGE_RULE} Do not use the notification's language.`,
+    "</openbot_reply_language>",
+  ].join("\n");
+}
+
 export const ROUTINE_LANGUAGE_LINE =
   "Write each line for the user, also the first one, in the BO&CO application language specified in your developer instructions.";
 

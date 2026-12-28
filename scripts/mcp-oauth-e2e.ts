@@ -44,6 +44,7 @@ import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 const OUT = resolve(import.meta.dirname, "../.boco-build/mcp-oauth-e2e");
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";
 const DEADLINE_MS = 10_000;
+const EMPTY_REPLIES_PATH = "/empty-replies";
 
 type TokenMode = "rotate" | "invalid_grant" | "invalid_client" | "unsupported_grant_type" | "server_error" | "drop";
 
@@ -537,13 +538,20 @@ async function startResourceServer(authorizationServer: string) {
       response.writeHead(307, { location: `http://localhost:${port}/mcp` });
       return response.end();
     }
-    if (url.pathname !== "/mcp") return json(response, 404, {});
+    const emptyReplies = url.pathname === EMPTY_REPLIES_PATH;
+    if (url.pathname !== "/mcp" && !emptyReplies) return json(response, 404, {});
     const bearer = request.headers.authorization?.replace(/^Bearer /u, "") ?? "";
     if (!valid.has(bearer) || refusing) {
       const error = refusing ? 'error="insufficient_scope", ' : "";
       response.writeHead(401, {
         "www-authenticate": `Bearer ${error}resource_metadata="${base}/.well-known/oauth-protected-resource${url.pathname}"`,
       });
+      return response.end();
+    }
+    if (emptyReplies && request.method === "GET") return json(response, 405, {});
+    const message = emptyReplies && request.method === "POST" ? JSON.parse(await readBody(request)) : undefined;
+    if (message !== undefined && message.id === undefined) {
+      response.writeHead(200, { "content-type": "text/event-stream" });
       return response.end();
     }
     const sessionId = request.headers["mcp-session-id"];
@@ -560,7 +568,7 @@ async function startResourceServer(authorizationServer: string) {
       await session.connect(asTransport(created));
       transport = created;
     }
-    await transport.handleRequest(request, response);
+    await transport.handleRequest(request, response, message);
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
@@ -709,8 +717,10 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     const direct = row("Resource", "/mcp");
     const moved = row("Moved", "/moved");
     const away = row("Away", "/away");
+    const emptyReplies = row("Empty replies", EMPTY_REPLIES_PATH);
     const { records, storage } = memoryStorage();
-    for (const config of [direct, moved, away]) records.set(config.url, freshRecord(auth.base, config.url));
+    for (const config of [direct, moved, away, emptyReplies])
+      records.set(config.url, freshRecord(auth.base, config.url));
     const logLines: string[] = [];
     const oauth = new McpOAuth({
       storage,
@@ -810,13 +820,13 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     assert.ok(upstream.every((hit) => hit.authorization === "Bearer access-on-file" && hit.rowKey === "row-secret"));
     const echo = { text: "through", upstreamToken: "access-on-file", rowHeaderUpstream: true };
 
-    const openbotClient = (title: string) => ({
-      name: "openbot",
+    const bocoClient = (title: string) => ({
+      name: "boco",
       title,
       version: "9.9.9-e2e",
-      websiteUrl: "https://openbot.run",
+      websiteUrl: "https://github.com/bofoohank/boco",
     });
-    assert.deepEqual(resource.clients.at(-1), openbotClient("OpenBot"));
+    assert.deepEqual(resource.clients.at(-1), bocoClient("BO&CO"));
     assert.ok(upstream.every((hit) => !/bot/iu.test(hit.userAgent ?? "")));
     const titleOf = async (route: { url: string; bearer: string }) => {
       const before = resource.clients.length;
@@ -824,29 +834,29 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
       assert.equal(textOf(await named.callTool({ name: "echo", arguments: { text: "named" } })), "named");
       assert.equal(resource.clients.length, before + 1);
       const info = resource.clients.at(-1);
-      assert.deepEqual(info, openbotClient(info?.title ?? ""));
+      assert.deepEqual(info, bocoClient(info?.title ?? ""));
       return info?.title;
     };
     const researchRoute = await endpointOf(gateway, direct, "agent-research");
     assert.notEqual(researchRoute.url, directRoute.url);
-    assert.equal(await titleOf(researchRoute), "Research Bot (OpenBot)");
-    assert.equal(await titleOf(chiefRoute), "Ops Bot (OpenBot)");
+    assert.equal(await titleOf(researchRoute), "Research Bot (BO&CO)");
+    assert.equal(await titleOf(chiefRoute), "Ops Bot (BO&CO)");
     const research = agents[0];
     assert.ok(research);
     research.name = "Renamed Bot";
-    assert.equal(await titleOf(researchRoute), "Renamed Bot (OpenBot)");
-    assert.equal(await titleOf(await endpointOf(gateway, direct, "removed-agent")), "OpenBot");
+    assert.equal(await titleOf(researchRoute), "Renamed Bot (BO&CO)");
+    assert.equal(await titleOf(await endpointOf(gateway, direct, "removed-agent")), "BO&CO");
     const hitsBeforeCross = resource.hits.length;
     assert.equal(await rawPost(researchRoute.url, { authorization: `Bearer ${directRoute.bearer}` }), 403);
     assert.equal(await rawPost(directRoute.url, { authorization: `Bearer ${researchRoute.bearer}` }), 403);
     assert.equal(await rawPost(chiefRoute.url, { authorization: `Bearer ${researchRoute.bearer}` }), 403);
     assert.equal(resource.hits.length, hitsBeforeCross, "A request with another route's bearer reached the server.");
     const clientIdentity = {
-      withoutAgent: "OpenBot",
-      agent: "Research Bot (OpenBot)",
-      controlCharacters: "Ops Bot (OpenBot)",
-      renamed: "Renamed Bot (OpenBot)",
-      unknownAgent: "OpenBot",
+      withoutAgent: "BO&CO",
+      agent: "Research Bot (BO&CO)",
+      controlCharacters: "Ops Bot (BO&CO)",
+      renamed: "Renamed Bot (BO&CO)",
+      unknownAgent: "BO&CO",
       userAgentWithoutBot: true,
       crossAgentBearers: 403,
     };
@@ -861,6 +871,34 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
       new Promise((_, reject) => setTimeout(() => reject(new Error("No notification came through.")), DEADLINE_MS)),
     ]);
     const getStream = { notification: "notifications/tools/list_changed" };
+
+    const emptyRoute = await endpointOf(gateway, emptyReplies);
+    const notify = async (method: string) => {
+      const reply = await fetch(emptyRoute.url, {
+        method: "POST",
+        headers: {
+          accept: "application/json, text/event-stream",
+          authorization: `Bearer ${emptyRoute.bearer}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", method }),
+      });
+      return { status: reply.status, contentType: reply.headers.get("content-type"), body: await reply.text() };
+    };
+    const emptyInitializedReply = {
+      initialized: await notify("notifications/initialized"),
+      otherNotification: await notify("notifications/roots/list_changed"),
+    };
+    assert.deepEqual(emptyInitializedReply, {
+      initialized: { status: 204, contentType: null, body: "" },
+      otherNotification: { status: 200, contentType: "text/event-stream", body: "" },
+    });
+    const emptyClient = await connect(emptyRoute.url, emptyRoute.bearer);
+    assert.equal(textOf(await emptyClient.callTool({ name: "echo", arguments: { text: "empty" } })), "empty");
+    assert.ok(
+      !resource.hits.some((hit) => hit.path === EMPTY_REPLIES_PATH && hit.method === "GET"),
+      "The changed reply made the client open another connection.",
+    );
 
     const movedRoute = await endpointOf(gateway, moved);
     const awayRoute = await endpointOf(gateway, away);
@@ -1038,6 +1076,7 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
       handoff,
       echo,
       getStream,
+      emptyInitializedReply,
       clientIdentity,
       refused,
       midSessionRefresh,

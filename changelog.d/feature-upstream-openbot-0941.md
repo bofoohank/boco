@@ -1,0 +1,142 @@
+### Changed
+
+- When an app says it showed a diagram that BO&CO cannot display, the agent now puts a diagram in the chat.
+
+### Removed
+
+- Remove Excalidraw from the default Apps catalog until BO&CO can show MCP app views. Installed connections stay available.
+- Remove HeyReach from the default Apps catalog because it does not allow BO&CO to sign in. Installed connections stay available.
+
+### Fixed
+
+- Show the result of an update check that finishes while the BO&CO window is loading.
+- Finish deleting an agent when its provider does not answer; wait at most 15 seconds for each provider step.
+- Show when an agent ends without an answer after automatic context compaction, and use a backup model when set. A user `/compact` still ends quietly.
+- Give an agent the text and file names of an older message when you reply to it.
+- Keep a teammate message in the queue while the recipient starts a new chat.
+- Test an MCP server with the newer handshake when its older handshake fails.
+- Start a workflow for each new email, including messages that arrive close together.
+- Give agents long connected-chat messages in full up to the page limit, instead of cutting every message at 2,000 characters.
+- Keep files in an unsent message after the window reloads or the app starts again. If a file is no longer available, the message asks you to attach it again before sending.
+- Continue a file upload to a joined server after the connection changes. The host removes saved upload parts when the session ends.
+- Explain why an agent continues started work on a backup model when the usage limit is reached with Ask before switching on.
+- Keep the full instruction of a long routine when an agent changes it. The routine list now asks the agent to read the full instruction first.
+- Show an empty channel after Delete history on a joined server, even when the channel had more than 100 messages.
+- Keep a Claude agent's full instructions after its chat is compacted.
+- Warn before sending a Gmail draft when Gmail changed its links to Google redirect links. Tell the agent which original links changed.
+- Let an agent change or remove a shared table after its owner agent was deleted, when the user asks. Tables of existing agents stay protected.
+- Keep the Schedule page responsive when a server has many routine runs.
+- Start a custom ACP agent chat without checking the effort levels of every model first.
+- When an agent cannot use the CRM because team members can see it, the help now points to Server settings > Permissions. Before, it named a Roles section that does not exist.
+- Give app connections more time on a slow network. Before, an MCP app sign-in could stop while the browser still worked.
+- Suggest an open browser tab only from the current profile. Before, the address bar could switch to a tab in another agent's profile.
+- Retry a Gemini account usage check while Google verifies the account.
+- Skip silent segments from Whisper transcription.
+- Keep shared computer sessions separate and end them when their turn ends.
+- Keep the browser dock in view when the full browser page opens.
+- Send a Claude channel result once when the agent ends its turn.
+- Show the webhook endpoint's Give button while a new secret is visible.
+- Apply edited ACP agent instructions on the next message.
+- Handle an image request to a text-only OpenCode model without losing the chat.
+- Explain a keyless custom provider payment error and a blocked local OpenCode service.
+- Give a new teammate the caller's account and model choice.
+- Keep providers available when the login shell is slow after wake.
+- Resume a busy ACP session after its stopped turn releases it.
+- Tell the agent when a removed API key still exists in the Vault.
+- Accept webhook JSON content types that end in `+json`.
+- Use the system certificate file for online video reading when one is set.
+- Restore a provider's usage ring after a failed first check following an account change.
+- Keep the Instructions toolbar opaque while text scrolls under it.
+- Keep long routine settings inside the agent panel.
+- Report a non-Cursor program at the `cursor-agent` path as Cursor missing.
+- Stop repeated browser snapshot updates when the page has no new content.
+- Let ChatGPT agents use tools from MCP servers that answer initialization with HTTP 200.
+- Show HTML chat previews at the chat's text size and keep long previews within the card.
+- Show the task progress steps sent by Gemini agents.
+- Keep Claude replies in the BO&CO application language after background task notifications.
+- Recheck a provider's usage after its limit resets outside BO&CO, so held messages can continue.
+- Keep the Dynamic Island from taking input outside its visible shape on XWayland.
+- Tell agents how to find disabled models when the disabled list is long.
+- Keep Devin connected when BO&CO starts from Devin Desktop or Windsurf.
+- Start a Grok message after another Grok agent closes an idle session.
+- Explain when Cursor loses a stalled connection.
+- Let Cursor agents with Workspace only access read web pages without another approval card.
+- Put a requested teammate update in that agent's own chat.
+- Show a Claude sandbox warning when a Bash call fails to start on Linux.
+- Let channel members ask the agent that sent their current request a question.
+- Explain a failed joined-server browser live view and offer Try again.
+- Give agents a useful error for invalid settings, Marketplace, and shared data tool input.
+- Tell an agent when a task it starts is queued and why it waits.
+- Give OpenCode's Gemini and DeepSeek models more time to start a long response.
+- Run a PowerShell `.ps1` routine check script on Windows.
+- Explain when OpenCode writes a tool call as JSON text instead of a reply.
+- Keep the automatic finish check within the scope that the user named.
+- Say that Gemini lost its connection without naming Google as the failed connection.
+- Keep the older-history line in place while earlier chat messages load, so the chat does not jump.
+- Let you turn off a provider after opening the workflow builder, while an agent that uses the provider still blocks the change.
+- Reject an agent question when its choices hide the text the user needs to decide.
+- Keep an agent's login, payment, or contact form open when you send another chat message.
+- Put an MCP Sign in card in the main chat when a task needs the connection.
+- Refuse a Vault login form for a non-web address or an address that contains credentials.
+- Show a clear input error on a joined server when a Vault card rejects a saved value.
+- Put long answer choices below their questions in confirmation cards.
+- Offer another online server when the open server is offline in the web app.
+- Open a visible server when the saved server is hidden at web app start.
+- Refresh missed replies in an open chat on a joined server after a slow connection or when the app returns to view.
+- End a wide search when more sources no longer add results.
+- Tell an agent why its message waits for a busy teammate.
+- Keep an agent on the backup model when you choose that model during a usage limit or provider failure.
+- Explain that Claude sign-in needs a plan with Claude Code, and offer an Anthropic API key as another option.
+- Hide Workspace only access where Windows or Linux cannot enforce it for the selected provider.
+- Connect an MCP server whose sign-in service does not issue refresh tokens.
+- Show the files of the thread open in the chat, including an empty file panel for a new draft thread.
+- Show when an agent waits to move to a backup model after a provider failure.
+- Prevent credit amounts above the Buy credits slider from overlapping in a narrow window.
+- Show the correct result when OpenCode compacts a chat without a completion marker.
+- Move a Gemini agent to its backup when Google reports a quota limit without ending the open request.
+- Move a Gemini message to its backup after Google returns a 404 for a model that answered earlier in the session.
+- Give Gemini agents plain replies from BO&CO MCP tools when the provider ignores progress streams.
+- Keep Hermes reasoning blocks out of the answer and agent list preview.
+- Let OpenCode agents read the Computer Use guide before they control an app.
+- Keep a browser page open when an agent opens it for you with `keep: true`.
+- Run the newest missed routine time after a restart interrupts its last run.
+- Continue a Gemini request once after Google refuses it during work, without repeating completed actions.
+- Let an agent end a channel result turn quietly when it has no new information for the user.
+- Fit Sankey charts to Dashboard pages with many items and keep their labels apart.
+- Limit how long Computer Use waits when a Windows app does not answer a click.
+- Stop provider child processes when BO&CO exits unexpectedly on Linux.
+- Restore Computer Use input after a Linux Wayland portal session ends.
+- Choose where to save a joined-server file before its download starts.
+- Show contact names for mentions in saved WhatsApp messages, including edits.
+- Download a managed provider CLI again when its files are damaged and it cannot start.
+- Restore the current Gemini CLI after an external change makes BO&CO use an older copy.
+- Ask for the user's approval before a connected app spends credits on media generation.
+- Wait for the user's answer when an agent asks them to accept a cost.
+- Explain that Computer Use is unavailable in a task sent from another server or app.
+- Turn off a changed skill without losing its local edits.
+- Name a file or folder that blocks a server transfer export and explain why it cannot be read.
+- Let users send a message or cancel voice input while a voice model downloads.
+- Accept Chrome tab element references in browser tools and reject incomplete references.
+- Explain how to connect Chrome or Edge when Computer Use cannot prepare the browser window.
+- Focus the browser page when you open it to take over an agent's browser task.
+- Show a safe refusal reason when a custom OpenCode provider rejects a request.
+- Explain when an OpenCode chat fills the model's context window.
+- Show the interval and start time when you edit an interval routine.
+- Close a feedback card when its owner sends a new chat message, without sending the report.
+- Let an agent show a feedback card again when the user asks after selecting Not now.
+- Let Claude use person-only tools when it reads a queued message after its current work ends.
+- Show MCP tool approval choices in the app's language while keeping the answer values stable.
+- Show a task's attached files with its report in the main chat.
+- Give agents translated names for Server settings sections when they explain where to find a setting.
+- Show the position of each paid media approval in a batch.
+- Keep a Claude agent waiting when its own background subagent still runs after a later chat turn.
+- Explain how to continue when ChatGPT stops a main, side or linked conversation as a precaution.
+- Retry an OpenCode routine when session setup fails before the prompt, while leaving sign-in refusals on their normal path.
+- Explain why Gemini sign-in failed after Google login, using the new sign-in log instead of a timeout.
+- Wait for a protected browser page to recover before an agent continues after user takeover.
+- Explain why a shared Bitwarden login was skipped, without exposing its secret or saved address.
+- Keep usage groups and read failures for additional provider accounts on a joined server.
+- Show download progress while exporting a joined server and clarify that the file size counts workspace files.
+- Let users stop a Claude agent's background work from the chat, including on a joined server.
+- Start a Telegram workflow from a direct bot chat when its trigger text matches. Messages without the text still reach the agent. A joined server needs this version.
+- Show why a channel task is waiting in an agent's queue instead of showing the agent as thinking. A joined server needs this version.

@@ -184,7 +184,7 @@ Trên Claude, ảnh tốn `⌈width / 28⌉ × ⌈height / 28⌉` visual token. 
 
 ### Ảnh chụp và click
 
-Driver Computer Use (`cua-driver`, `cua-driver-rs-v0.73.7`) có hai loại ảnh chụp trên Linux:
+Driver Computer Use (`cua-driver`, `cua-driver-rs-v0.78.0`) có hai loại ảnh chụp trên Linux:
 
 - **Một cửa sổ** (`get_window_state`). Driver giảm ảnh xuống tối đa 1,15 megapixel và cạnh dài tối đa 1568 px, rồi đổi tọa độ click x, y về pixel màn hình. Cửa sổ 1260x780 đến mô hình ở kích thước đầy đủ. Cửa sổ 1900x1060 đến mô hình ở 1435x801. Khi đó nút nhỏ khó click hơn; một số mô hình gửi tọa độ màn hình nên click nằm ngoài nút. Cửa sổ vượt rìa màn hình không cho ảnh chụp.
 - **Toàn màn hình** (`get_desktop_state`). Driver gửi ảnh ở kích thước đầy đủ và dùng tọa độ click x, y dưới dạng pixel màn hình. Click chỉ đúng khi mô hình đọc ảnh ở kích thước đầy đủ.
@@ -546,7 +546,7 @@ An image costs `⌈width / 28⌉ × ⌈height / 28⌉` visual tokens on Claude. 
 
 ### Screenshots and clicks
 
-The computer use driver (cua-driver, `cua-driver-rs-v0.73.7`) has two screenshots on Linux:
+The computer use driver (cua-driver, `cua-driver-rs-v0.78.0`) has two screenshots on Linux:
 
 - **One window** (`get_window_state`). The driver makes the image 1.15 megapixels or less, with a long
   edge of 1568 px or less, and changes the x and y of each click back to screen pixels. A 1260x780
