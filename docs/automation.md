@@ -45,7 +45,7 @@ boco-cli routine delete "Ada" <routineId>
 | 0 | Xong. Với `run --wait`, lượt chạy đã hoàn tất. |
 | 1 | Lượt chạy lỗi, bị dừng hoặc hủy; BO&CO từ chối yêu cầu; hoặc không biết delivery. |
 | 2 | Dòng lệnh sai hoặc có hai agent trùng tên. |
-| 3 | Agent đang chờ một người: câu hỏi, chấp thuận hoặc quyền điều khiển trình duyệt, kể cả từ lượt chạy trước mà tác vụ này phải chờ. Trả lời trong BO&CO hoặc qua các route bên dưới rồi dùng `status`. |
+| 3 | Agent đang chờ một người: câu hỏi, chấp thuận hoặc quyền điều khiển trình duyệt, kể cả từ lượt chạy trước mà tác vụ này phải chờ. Trả lời trong BO&CO hoặc qua các route bên dưới rồi dùng `status`. Câu hỏi có `detached: true` không gây mã thoát này. |
 | 4 | Hết thời gian chờ. Agent vẫn tiếp tục. |
 | 5 | BO&CO không chạy, không agent nào bật Local scripts hoặc không tìm thấy agent. |
 
@@ -122,6 +122,8 @@ Một agent có tối đa 20 lượt chờ đang mở. `openbot.list_waits` hi�
 
 Gửi `{ "text": "Ask me which build to run", "clientMessageId": "bridge-message-123" }` với `Content-Type: application/json`. Tin nhắn dùng hàng đợi trò chuyện thông thường. Nếu agent đang làm việc, tin nhắn chờ lượt hiện tại kết thúc rồi bắt đầu lượt riêng. Nó không tham gia lượt đang chạy, kể cả khi agent thêm tin nhắn trò chuyện vào lượt đó. Các tin nhắn chờ cùng lúc có thể bắt đầu một lượt; mỗi delivery nhận câu trả lời của lượt đó. Phản hồi là `202 { "messageId": string, "deliveries": [{ "id": string, "recipientAgentId": string, "status": string, "position": number | null }] }`.
 
+Tin nhắn từ script không đóng thẻ câu hỏi. Khi câu hỏi còn giữ lượt chạy, tin nhắn tiếp tục chờ. Phần lớn câu hỏi ngừng giữ lượt sau khoảng 10 phút nhưng vẫn có thể trả lời muộn. Câu hỏi bí mật và một số biểu mẫu không có thời hạn này. Để gửi câu trả lời từ cầu nối, đọc `pending` rồi dùng `prompts/:requestId/answer`.
+
 Giữ `clientMessageId` (1–128 ký tự) không đổi khi gửi lại cùng tin nhắn. Hàng đợi thông thường trả biên nhận đầu tiên cho agent và khóa đó trong 24 giờ, kể cả sau khi khởi động lại. Dùng khóa mới cho công việc mới. Route này không hỗ trợ tệp đính kèm.
 
 ### `GET /v1/agents/:agentId/deliveries/:deliveryId`
@@ -177,6 +179,8 @@ Giữ `operationId` (1–128 ký tự) không đổi khi thử lại: BO&CO tạ
 Không có body. Thao tác này giống **New chat** trong cài đặt agent: agent quên cuộc trò chuyện và lượt tiếp theo bắt đầu phiên nhà cung cấp mới. Tin nhắn cũ vẫn hiện phía trên đường phân cách. Chỉ dẫn, mô hình, công cụ, ký ức, workspace và trình duyệt không đổi. Dùng trước tác vụ mới để không gửi lại cuộc trò chuyện dài mỗi lần gọi. Thành công trả `200 { "ok": true }`. Khi agent đang làm việc hoặc có tin nhắn trong hàng đợi, phản hồi là `409` kèm lý do; chờ rồi thử lại. Yêu cầu này không tính vào giới hạn.
 
 ### `GET /v1/agents/:agentId/pending`
+
+Câu hỏi có `detached: true` không còn giữ lượt chạy: tác nhân đã tiếp tục hoặc lượt của tác nhân phụ đã kết thúc. Người dùng vẫn có thể trả lời.
 
 Thăm dò route này để biết yêu cầu cần người xử lý. Route không trả lịch sử trò chuyện hoặc nội dung trình duyệt. Phản hồi có ba mảng:
 
@@ -291,7 +295,7 @@ With `--json`, the output is one JSON object, also for a failure (`{ "ok": false
 | 0 | Done. For `run --wait`, the turn completed. |
 | 1 | The turn failed, was stopped or was cancelled, BO&CO refused the request, or the delivery is unknown. |
 | 2 | The command line is wrong, or two agents have the name. |
-| 3 | The agent waits for a person: a question, an approval or a browser takeover, also of an earlier turn that this task waits behind. Answer it in BO&CO or through the routes below, then use `status`. |
+| 3 | The agent waits for a person: a question, an approval or a browser takeover, also of an earlier turn that this task waits behind. Answer it in BO&CO or through the routes below, then use `status`. A question with `detached: true` does not cause this code. |
 | 4 | The wait timed out. The agent continues. |
 | 5 | BO&CO is not running, no agent has Local scripts on, or the agent was not found. |
 
@@ -411,6 +415,8 @@ can start one turn, and then each of their deliveries gives the answer of that t
 `202 { "messageId": string, "deliveries": [{ "id": string, "recipientAgentId": string,
 "status": string, "position": number | null }] }`.
 
+A script message does not close an open question. The message waits while the question holds the turn. Most questions stop holding the turn after about 10 minutes, but the person can still answer them. Secret questions and some forms have no time limit. To send an answer from a bridge, read `pending` and use `prompts/:requestId/answer`.
+
 Keep `clientMessageId` (1–128 characters) stable when you retry the same message. The normal queue
 returns the first receipt for that agent and key for 24 hours, including after a restart. Use a new
 key for new work. Attachments are not supported by this route.
@@ -526,6 +532,8 @@ its queue, the answer is `409` with the reason; wait and retry. This request doe
 request limit.
 
 ### `GET /v1/agents/:agentId/pending`
+
+A question with `detached: true` no longer holds the turn: the agent continued or the subagent turn ended. The person can still answer it.
 
 Poll this route for requests that need a person. No conversation history or browser content is
 returned. The response has three arrays:

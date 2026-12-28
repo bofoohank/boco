@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/conversation";
 
 export const messages = {
+  "conversation.header.modelAfterThreads": "Sau các luồng phụ",
+  "conversation.header.modelAfterThreadsDetail":
+    "{next} sẽ bắt đầu khi các luồng phụ kết thúc. Tin nhắn mới sẽ đợi đến lúc đó.",
+  "conversation.header.modelKeepRunning": "Giữ {running}",
   "conversation.globalSearch.title": "Tìm kiếm BO&CO",
   "conversation.globalSearch.filter": "Lọc kết quả",
   "conversation.globalSearch.tab.all": "Tất cả",

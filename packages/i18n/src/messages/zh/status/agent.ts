@@ -2,6 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.routineBackupWait": "等待中：提供商因速率限制拒绝了请求，备用模型尚未就绪。此运行将在几分钟后开始。",
   "status.agent.gitSlashHelp":
     "| 顺序 | 命令 | 操作 |\n| --- | --- | --- |\n| 1 | `/git audit` | 读取分支、状态、差异、历史和版本；检查机密和测试结果。不写入。 |\n| 2 | `/git plan` | 提议分支、文件、Conventional Commit、版本、发行说明和 Git 步骤。等待批准。 |\n| 3 | `/git approve` | 明确选择允许的步骤：branch、stage、commit、push、PR、merge、tag 或 release。 |\n| 4 | `/git branch` | 如有必要，创建已批准的分支。 |\n| 5 | `/git stage` | 只暂存计划中的文件并检查暂存的差异。 |\n| 6 | `/git commit` | 确认作者身份和可选的 BoCoGit 共同作者，然后提交。 |\n| 7 | `/git push` | 推送已批准的分支并验证远端。 |\n| 8 | `/git pr` | 创建已批准的草稿 PR。 |\n\n可选发布步骤：`/git merge`、`/git tag`、`/git release`。每一步都须通过 `/git approve` 批准。例如：`/git approve branch,stage,commit,push,pr`。一次运行一个命令。",
   "status.agent.gitSlashInvalid": "未知的 /git 命令或参数。请使用 /git help。",
@@ -18,6 +19,12 @@ export const messages = {
   "status.agent.mcpSignInPageDecline": "不要登录",
   "status.agent.mcpSignInPageDeclineDetail": "请求已停止。",
   "status.agent.mcpToolApproval": "使用 {app} 应用：{tool}",
+  "status.agent.mcpConsentAllowOnce": "允许一次",
+  "status.agent.mcpConsentAllowOnceDetail": "允许 {name} 的这次请求。",
+  "status.agent.mcpConsentAllowAlways": "始终允许",
+  "status.agent.mcpConsentAllowAlwaysDetail": "为以后的 {name} 请求记住此访问权限。",
+  "status.agent.mcpConsentDecline": "不允许",
+  "status.agent.mcpConsentDeclineDetail": "继续阻止访问。",
   "status.agent.elicitationMoreOptions": "更多选项：{options}。请选择一项，输入它作为您的回答。",
   "status.agent.planApprovalHeader": "计划审批",
   "status.agent.planApprovalEmpty": "代理未编写计划。",
@@ -29,10 +36,19 @@ export const messages = {
   "status.agent.contextCleared": "上下文已清除。新的聊天从这里开始。",
   "status.agent.instructionsChanged": "更新了它的指令",
   "status.agent.modelSwitchedForLimit": "已达到用量上限。已切换到 {model}。",
+  "status.agent.modelSwitchedForLimitStartedWork":
+    "工作开始后已达到用量上限，因此已在备用模型先后顺序中第一个可用的 {model} 上继续工作。",
   "status.agent.modelReturnedAfterLimit": "用量上限已结束。已切换回 {model}。",
   "status.agent.modelTriedAfterLimit": "已切换回 {model} 以重试。服务商未显示用量上限是否已结束。",
   "status.agent.routineSkippedRunOpen": "已跳过：上一次运行尚未结束",
+  "status.agent.routineSkippedRunQueued": "已跳过：上一次运行仍在队列中等待",
+  "status.agent.routineSkippedRunWaitsOtherWork": "已跳过：上一次运行在等待智能体的其他工作完成",
+  "status.agent.routineSkippedRunWaitsUsageLimit": "已跳过：上一次运行在等待用量上限结束",
+  "status.agent.routineSkippedRunWaitsSignIn": "已跳过：上一次运行在等待登录服务商",
+  "status.agent.routineSkippedRunWaitsComputer": "已跳过：上一次运行在等待运行 OpenBot 的电脑空出资源",
+  "status.agent.routineSkippedRunWaitsProvider": "已跳过：上一次运行在等待服务商启动",
   "status.agent.routineSkippedUsageLimit": "已跳过：已达到使用额度上限",
+  "status.agent.routineProviderFailover": "等待中：模型出错。智能体切换到备用模型后，此任务将开始运行。",
   "status.agent.modelSwitchedForError": "服务商出错。已切换到 {model}。",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} 的额度已用完。已切换到 {model}。要再次使用它，请添加额度，然后选择它。",
@@ -68,6 +84,8 @@ export const messages = {
     "截取位于 {x}, {y}、大小为 {width} × {height} 点的屏幕区域，并把图片发送给该助手的模型。",
   "status.agent.vaultCardFill":
     "在 {site} 上填写已保存的银行卡 {card}。你批准后，助手可以在此网站上填写此卡而无需再次批准。可在“服务器设置 > 保险库”中移除该网站。",
+  "status.agent.solveSecurityCheck":
+    "允许此助手完成 {site} 的安全验证（CAPTCHA）。批准后，它在以后的任务和自动化任务中也会这样做。要停止，请在助手的设置中删除 {site} 的记忆。如果想自己完成此验证，请拒绝。",
   "status.agent.reportProblem": "这会成为一个公开的 GitHub issue，附带应用版本和你的系统信息。不会显示你的名字。",
   "status.agent.reportPhoneProblem":
     "这会成为一个公开的 GitHub issue，附带应用版本、你的系统信息，以及手机的版本、系统信息和支持日志。不会显示你的名字。",
@@ -240,6 +258,8 @@ export const messages = {
   "status.agent.gmailSend.attachments": "附件",
   "status.agent.gmailSend.noSubject": "(无主题)",
   "status.agent.gmailSend.bodyCut": "邮件更长。请在 Gmail 中打开草稿阅读全文。",
+  "status.agent.gmailSend.redirectedLinks":
+    "Gmail 已将下方链接改为 Google 跳转链接。收件人将收到跳转链接。如需发送原链接，请不要发送此邮件，并在 Gmail 中修改草稿。",
   "status.agent.outlookSend.bodyCut": "邮件更长。请在 Outlook 中打开草稿阅读全文。",
   "status.agent.gmailSend.textVersion": "只显示纯文本的邮件应用会显示这个版本：",
   "status.agent.gmailSend.send": "发送邮件",
@@ -327,4 +347,6 @@ export const messages = {
   "status.agent.meetPosted": "已发送到 Google Meet 聊天 — {text}",
   "status.agent.meetReplyFailed": "我无法在 Google Meet 聊天中回复。请检查聊天权限和 agent 模型。",
   "status.agent.meetUnavailable": "无法从此聊天发起通话。",
+  "status.agent.channelAssignedTo": "已分配给 {name}。",
+  "status.agent.channelContinuedWith": "{name} 继续进行现有工作。",
 } as const satisfies PartialTranslation<typeof source>;

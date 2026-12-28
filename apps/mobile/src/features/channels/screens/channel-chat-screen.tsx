@@ -265,6 +265,14 @@ function ChannelChat({
     const note = (wait: ChannelTaskWait, name: string): string => {
       if (wait.reason === "agent-busy") return t("mobile.channel.chat.waitBusy", { name, channel: wait.channelName });
       if (wait.reason === "agent-working") return t("mobile.channel.chat.waitWork", { name });
+      if (wait.reason === "queue-held") {
+        if (wait.hold === "agent-busy" || wait.hold === "task-limit")
+          return t("mobile.channel.chat.waitWork", { name });
+        if (wait.hold === "agent-restarting") return t("mobile.channel.chat.waitRestart", { name });
+        if (wait.hold === "server-busy") return t("mobile.channel.chat.waitServerBusy", { name });
+        if (wait.hold === "one-turn") return t("mobile.channel.chat.waitOneTurn", { name });
+        return t("mobile.channel.chat.waitStart", { name });
+      }
       if (wait.reason === "resource") {
         const holder = agentName(wait.holderAgentId);
         if (holder && wait.resource === "browser") return t("mobile.channel.chat.waitBrowser", { name, holder });

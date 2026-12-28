@@ -384,21 +384,22 @@ export class D1AuthRepository implements AuthRepository {
     const value = "tokenHash" in locator ? locator.tokenHash : locator.sessionId;
     const sql = sessionUserSql(locator);
     const cache = reads === "strict" ? null : this.#sessionCache;
-    const lookup = cache ? yield* cache.lookup(sessionCacheKey(locator), now) : null;
-    if (lookup?.cached) return lookup.cached;
-    const mark = lookup?.mark ?? null;
     const truth = this.#sessionTruth;
+    const fresh = reads === "fresh" && truth?.source === "object";
+    const lookup = cache ? yield* cache.lookup(sessionCacheKey(locator), now) : null;
+    if (lookup?.cached && !fresh) return lookup.cached;
+    const mark = lookup?.mark ?? null;
     if (truth?.source === "object") {
       if ("tokenHash" in locator) {
         const owner = yield* this.#tokenOwner(database, locator.tokenHash, cache, now);
-        return owner ? yield* this.#objectSession(truth, locator, owner, cache, mark, now) : null;
+        return owner ? yield* this.#objectSession(truth, locator, owner, cache, mark, now, fresh) : null;
       }
       if (userId) {
         const owner = { userId, sessionId: locator.sessionId, createdAt: null };
-        return yield* this.#objectSession(truth, locator, owner, cache, mark, now);
+        return yield* this.#objectSession(truth, locator, owner, cache, mark, now, fresh);
       }
     }
-    const firstReads = reads === "strict" || (reads === "primary" && mark === null) ? "primary" : "replica";
+    const firstReads = reads === "strict" || (reads !== "replica" && mark === null) ? "primary" : "replica";
     const select = Effect.gen(function* () {
       const first = yield* selectSessionRow<SessionUserRow>(database, sql, value, now, firstReads);
       if (
@@ -497,6 +498,7 @@ export class D1AuthRepository implements AuthRepository {
     cache: SessionCache | null,
     mark: number | null,
     now: number,
+    fresh: boolean,
   ): Effect.fn.Return<CachedSession | null, AuthStoreError> {
     const { userId, sessionId } = owner;
     const answered = yield* Effect.result(
@@ -506,7 +508,7 @@ export class D1AuthRepository implements AuthRepository {
         now,
         createdAt: owner.createdAt,
         changedSince: cache && mark !== null ? (at) => cache.changedAfter(sessionId, userId, at) : () => false,
-        shared: cache !== null && mark !== null,
+        shared: cache !== null && mark !== null && !fresh,
       }),
     );
     if (Result.isFailure(answered)) return yield* this.#recentAnswer(locator, cache, now);

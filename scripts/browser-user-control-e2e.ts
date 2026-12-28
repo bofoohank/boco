@@ -13,6 +13,7 @@ const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-user-control-"));
 const reportPath = join(projectRoot, ".boco-build/browser-user-control-e2e/report.json");
 const runId = randomUUID();
+const pressOnly = process.argv.includes("--press-only");
 let sourceSha: string | undefined;
 try {
   await mkdir(dirname(reportPath), { recursive: true });
@@ -38,13 +39,14 @@ try {
       `--run-id=${runId}`,
       `--harness-runtime=${process.version}`,
       `--bun-version=${bunVersion.trim()}`,
+      ...(pressOnly ? ["--press-only"] : []),
     ],
     true,
   );
   const report = z
     .object({
       status: z.literal("passed"),
-      cases: z.array(z.string()).min(49),
+      cases: z.array(z.string()).min(pressOnly ? 24 : 73),
       runId: z.literal(runId),
       sourceSha: z.literal(sourceSha),
     })

@@ -12,7 +12,11 @@ import { AgentStore } from "../src/backend/agent-store";
 import { AgentTasks, type ShownTaskReport } from "../src/backend/agent-tasks/agent-tasks";
 import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { MailboxStore } from "../src/backend/mailbox-store";
+import {
+  MailboxStore,
+  SHOWN_TASK_REPORT_KEY_PREFIX,
+  SKIPPABLE_TASK_REPORT_KEY_PREFIX,
+} from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -90,7 +94,14 @@ const tasks = new AgentTasks({
 
 let call = 0;
 
-async function callTaskTool(agentId: string, threadId: string, tool: string, input: DynamicRecord) {
+async function callTaskTool(
+  agentId: string,
+  threadId: string,
+  tool: string,
+  input: DynamicRecord,
+  requesterIds: readonly string[] = [],
+  laneTaskId: string | null = null,
+) {
   call += 1;
   return toolValue(
     await runCauseEffect(
@@ -103,7 +114,7 @@ async function callTaskTool(agentId: string, threadId: string, tool: string, inp
           tool,
           arguments: input,
         },
-        { agentId, inExecutionThread: false, requesterIds: [] },
+        { agentId, inExecutionThread: false, laneTaskId, requesterIds: [...requesterIds] },
       ),
     ),
   );
@@ -116,6 +127,16 @@ async function runTurn(deliveryId: string, turnId: string): Promise<void> {
 
 async function endTurn(agentId: string, threadId: string, turnId: string, status: string): Promise<boolean> {
   const before = reportWork.length;
+  conversation.ensureSnapshot(agentId, threadId).messages.push({
+    id: `answer-${turnId}`,
+    turnId,
+    author: "assistant",
+    source: "assistant",
+    text: answers.get(turnId) ?? "",
+    createdAt: new Date().toISOString(),
+    status: "completed",
+    itemType: "final_answer",
+  });
   tasks.event({ type: "turn-completed", agentId, threadId, turnId, status, origin: "agent" });
   const started = reportWork.slice(before);
   await Promise.all(started);
@@ -125,7 +146,10 @@ async function endTurn(agentId: string, threadId: string, turnId: string, status
 function reportFor(turnId: string): { shown: string | null; queued: boolean } {
   return {
     shown: shown.find((entry) => entry.turnId === turnId)?.text ?? null,
-    queued: mailbox.deliveryForKey(`task-report:${turnId}`) !== null,
+    queued:
+      mailbox.deliveryForKey(`${SHOWN_TASK_REPORT_KEY_PREFIX}${turnId}`) !== null ||
+      mailbox.deliveryForKey(`${SKIPPABLE_TASK_REPORT_KEY_PREFIX}${turnId}`) !== null ||
+      mailbox.deliveryForKey(`task-report:${turnId}`) !== null,
   };
 }
 
@@ -170,7 +194,8 @@ try {
     const result = reportFor("task-turn-1");
     assert.equal(reported, true, "The first task turn reports.");
     assert.equal(result.shown, "FIRST ANSWER: the build passed.", "The main chat shows the first answer.");
-    const stillRunning = tasks.taskReport(started.taskId)?.stillRunning.map((entry) => entry.taskId);
+    assert.equal(result.queued, true, "The report also wakes the agent.");
+    const stillRunning = tasks.taskReport(started.taskId, "")?.stillRunning.map((entry) => entry.taskId);
     assert.deepEqual(stillRunning, [started.taskId], "The report says that the task still has the follow-up.");
     return { ...result, stillRunning };
   });
@@ -194,14 +219,114 @@ try {
     const result = reportFor("task-turn-3");
     assert.equal(reported, true, "The follow-up turn reports.");
     assert.equal(result.shown, "SECOND ANSWER: the release notes are ready.");
+    assert.equal(result.queued, true, "The follow-up report also wakes the agent.");
     assert.deepEqual(
       shown.map((entry) => entry.text),
       ["FIRST ANSWER: the build passed.", "SECOND ANSWER: the release notes are ready."],
       "The main chat shows both answers in order.",
     );
-    const stillRunning = tasks.taskReport(started.taskId)?.stillRunning.map((entry) => entry.taskId);
+    const stillRunning = tasks.taskReport(started.taskId, "")?.stillRunning.map((entry) => entry.taskId);
     assert.deepEqual(stillRunning, [], "The last report does not list the finished task.");
     return { ...result, stillRunning };
+  });
+
+  const notedTexts = () =>
+    tasks
+      .shownReports(agent.id, conversation.ensureSnapshot(agent.id, mainThread).messages, new Set())
+      .map((entry) => entry.text);
+
+  await step("Only the answer of a cancelled report goes to the agent in the note", async () => {
+    const waiting = notedTexts();
+    assert.deepEqual(waiting, [], "A queued report gives the agent the answer itself.");
+    const first = mailbox.deliveryForKey(`${SHOWN_TASK_REPORT_KEY_PREFIX}task-turn-1`);
+    assert.ok(first);
+    mailbox.cancelNow(agent.id, first.delivery.id);
+    const cancelled = notedTexts();
+    assert.deepEqual(cancelled, ["FIRST ANSWER: the build passed."]);
+    return { waiting, cancelled };
+  });
+
+  await step("The note keeps the answer of a report that failed before the agent got it", async () => {
+    const second = mailbox.deliveryForKey(`${SHOWN_TASK_REPORT_KEY_PREFIX}task-turn-3`);
+    assert.ok(second);
+    await runCauseEffect(mailbox.markStarting(second.delivery.id));
+    assert.deepEqual(notedTexts(), ["FIRST ANSWER: the build passed."]);
+    await runCauseEffect(mailbox.markTerminal(second.delivery.id, "failed"));
+    const row = mailbox.getDelivery(second.delivery.id)?.delivery;
+    assert.ok(row);
+    conversation.ensureSnapshot(agent.id, mainThread).messages.push({
+      id: row.id,
+      author: "agent",
+      text: row.text,
+      createdAt: new Date().toISOString(),
+      status: "failed",
+      delivery: { ...row },
+    });
+    const noted = notedTexts();
+    assert.deepEqual(noted, ["FIRST ANSWER: the build passed.", "SECOND ANSWER: the release notes are ready."]);
+    return { status: row.status, turnId: row.turnId, noted };
+  });
+
+  await step("A shown answer for a member's request keeps the member and can end quietly", async () => {
+    const value = await callTaskTool(
+      agent.id,
+      mainThread,
+      "start_task",
+      { title: "Member task", brief: "Do the member task." },
+      ["member-1"],
+    );
+    const taskId = String(value.taskId);
+    const task = threads.task(taskId);
+    const brief = mailbox.queuedTaskMessages(agent.id, taskId)[0];
+    assert.ok(task && brief);
+    await runTurn(brief.deliveryId, "member-turn");
+    answers.set("member-turn", "MEMBER ANSWER");
+    await runCauseEffect(mailbox.markTerminal(brief.deliveryId, "completed"));
+    await endTurn(agent.id, task.threadId, "member-turn", "completed");
+    const queued = mailbox.deliveryForKey(`${SHOWN_TASK_REPORT_KEY_PREFIX}member-turn`);
+    assert.ok(queued, "The report waits for the agent.");
+    const result = {
+      requesters: mailbox.requesterIds(queued.delivery.messageId),
+      skippable: mailbox.isSkippableTaskReport(queued.delivery.id),
+    };
+    assert.deepEqual(result, { requesters: ["member-1"], skippable: true });
+    return result;
+  });
+
+  await step("Task work stays scoped to its owner, lane and request turn", async () => {
+    const lane = "fixture-parent-task";
+    const value = await callTaskTool(
+      agent.id,
+      mainThread,
+      "start_task",
+      {
+        title: "Scoped work",
+        brief: "Check this task only.",
+      },
+      [],
+      lane,
+    );
+    const taskId = String(value.taskId);
+    const task = threads.task(taskId);
+    assert.ok(task);
+    const turnId = `main-turn-${call}`;
+    assert.equal(tasks.briefedTaskWorks(agent.id, lane, new Set([turnId])), true);
+    assert.equal(tasks.briefedTaskWorks(agent.id, null, null), false);
+    assert.equal(tasks.briefedTaskWorks("another-agent", lane, null), false);
+    assert.equal(tasks.briefedTaskWorks(agent.id, lane, new Set(["another-turn"])), false);
+    await callTaskTool(agent.id, mainThread, "message_task", { taskId, text: "Continue from the main chat." });
+    assert.equal(tasks.briefedTaskWorks(agent.id, lane, null), false);
+    assert.equal(tasks.briefedTaskWorks(agent.id, null, new Set([`main-turn-${call}`])), true);
+    const queued = mailbox.queuedTaskMessages(agent.id, taskId);
+    for (const [index, delivery] of queued.entries()) {
+      const id = `scoped-task-turn-${index}`;
+      await runTurn(delivery.deliveryId, id);
+      answers.set(id, "Scoped work complete.");
+      await runCauseEffect(mailbox.markTerminal(delivery.deliveryId, "completed"));
+      await endTurn(agent.id, task.threadId, id, "completed");
+    }
+    assert.equal(tasks.briefedTaskWorks(agent.id, null, null), false);
+    return { ownerScoped: true, laneScoped: true, turnScoped: true, rebriefed: true, completed: true };
   });
 
   report.passed = true;

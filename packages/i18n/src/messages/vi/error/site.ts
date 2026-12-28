@@ -26,6 +26,12 @@ export const messages = {
   "error.site.fileType": "Loại tệp này không được phép: {path}",
   "error.site.fileOutsideRoot": "Tệp trang web phải nằm trong gốc nguồn: {path}",
   "error.site.fileTooLarge": "Một tệp vượt quá giới hạn 1 MB: {path}",
+  "error.site.uploadReleased":
+    "BO&CO đã giải phóng chỗ dành cho trang web. Lần xuất bản tiếp theo sẽ tải lên lại từ đầu. {reason}",
+  "error.site.uploadUnconfirmed":
+    "Kiểm tra danh sách trang web. Nếu không thấy trang, hãy giữ BO&CO chạy và thử lại trên cùng máy tính hoặc máy chủ với cùng tệp và cài đặt. Lượt tải lên chưa hoàn tất có thể giữ một chỗ trong tối đa {minutes} phút mà không xuất hiện trong danh sách. {reason}",
+  "error.site.hiddenUploadLimit":
+    "Một lượt tải lên chưa hoàn tất đang giữ một chỗ trong tối đa {minutes} phút và chưa có trong danh sách trang web. Để hoàn tất, hãy xuất bản lại cùng các tệp. {reason}",
   "error.site.serverLimit": {
     one: "Tác nhân này đã đạt giới hạn số lượng trang {count} đang hoạt động. Để đăng xuất một trang mới, xóa một trang hoặc sử dụng máy chủ đám mây có gói dịch vụ chứa nhiều trang hơn.",
     other:

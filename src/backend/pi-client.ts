@@ -15,6 +15,7 @@ import { withoutTurnContext } from "./agent/developer-instructions";
 import { secretElicitationField } from "./agent/prompts";
 import { isContextTooSmallFailure, isPiCompactionNoOp } from "./agent/provider-diagnostics";
 import { waitForSuccessfulProcess } from "./agent/provider-status";
+import { toolActivity, toolProgressText } from "./agent/thread-items";
 import { TurnContext } from "./agent/turn-context";
 import {
   type AgentClient,
@@ -229,6 +230,7 @@ interface PiTurn {
   failure: string | null;
   failureCause: CauseCode | null;
   finishing: boolean;
+  writesFileChange: boolean;
   lastActivityAt: number;
   openTools: Set<string>;
   waitingOnUser: number;
@@ -238,6 +240,7 @@ interface PiTurn {
 }
 interface PiThread {
   id: string;
+  modelsAtStart: readonly { model: string }[] | undefined;
   cwd: string;
   params: unknown;
   rpc: PiRpc;
@@ -267,6 +270,7 @@ interface ClientEvents {
 }
 
 export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentClient {
+  #listedModels: readonly { model: string }[] | undefined;
   readonly contextCompaction = "request";
   readonly #cacheTtls = new Map<string, number>();
   readonly provisionalAnswers = true;
@@ -444,7 +448,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     if (thread.configured) this.#released.set(thread.id, thread.params);
     this.#threads.delete(thread.id);
     if (thread.turn)
-      yield* error instanceof PiProcessClosedError
+      yield* thread.turn.stopped || error instanceof PiProcessClosedError
         ? this.#endAfterExit(thread)
         : this.#finish(thread, "failed", error.message, "provider_exited");
     yield* this.#close(thread);
@@ -506,7 +510,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
         break;
       }
       case "model/list": {
-        yield* this.#refreshCatalog();
+        if (!isRecord(params) || params.localPiModels !== true) yield* this.#refreshCatalog();
         const fullRead = (timeoutMs ?? PI_REQUEST_TIMEOUT_MS) >= this.#requestTimeoutMs();
         const startMs = fullRead ? Math.max(timeoutMs ?? 0, this.#startTimeoutMs()) : timeoutMs;
         response = { data: yield* this.#models(timeoutMs, startMs) };
@@ -549,6 +553,22 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       case "turn/start":
       case "turn/steer": {
         const id = yield* providerSync(() => requiredString(params, "threadId"));
+        const live = this.#threads.get(id);
+        const model = getString(params, "model");
+        if (
+          method === "turn/start" &&
+          this.provider === "pi" &&
+          live?.configured &&
+          !live.turn &&
+          model &&
+          (this.options.confine || this.#listedModels !== live.modelsAtStart) &&
+          !live.modelsAtStart?.some((entry) => entry.model === model)
+        ) {
+          const listed = this.options.confine
+            ? yield* this.#models(this.#requestTimeoutMs()).pipe(Effect.orElseSucceed(() => []))
+            : this.#listedModels;
+          if (listed?.some((entry) => entry.model === model)) yield* this.#releaseIdle(live);
+        }
         const thread = yield* this.#thread(id, params);
         response = yield* thread.gate.withPermit(
           method === "turn/steer" ? this.#steer(thread, params) : this.#prompt(thread, params),
@@ -659,6 +679,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       [listing, this.options.serviceTiers?.() ?? Effect.succeed<ModelServiceTiers>(new Map())],
       { concurrency: "unbounded" },
     );
+    this.#listedModels = models;
     return models.map(({ id, ...model }) => {
       const tiers = serviceTiers.get(id);
       return tiers ? { ...model, serviceTiers: tiers } : model;
@@ -731,7 +752,8 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
 
   #spawn(rpc: PiRpc, cwd: string, args: string[], environment: Record<string, string>): void {
     const target = cliSpawnTarget(this.cli.executable, ["--mode", "rpc", ...args]);
-    rpc.start(this.options.confine?.(target) ?? target, cwd, { ...this.#environment(), ...environment });
+    const confined = this.options.confine?.(target);
+    rpc.start(confined ?? target, cwd, { ...this.#environment(), ...environment }, confined !== undefined);
   }
 
   readonly #open = Effect.fn("PiAgentClient.openThread")(function* (
@@ -832,6 +854,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       if (!this.#running) return yield* providerFailure(new Error(sourceText("error.provider.piStopped")));
       const environment = { ...extension?.environment, ...keyExtension?.environment };
       const sessionArgs = startsOnSession && requestedId ? ["--session", requestedId] : [];
+      const modelsAtStart = this.#listedModels;
       yield* providerSync(() => this.#spawn(rpc, cwd, [...sessionArgs, ...args], environment));
       if (switchesSession) {
         const loaded = yield* rpc.request({ type: "switch_session", sessionPath: requestedId }, PI_START_TIMEOUT_MS);
@@ -855,6 +878,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       mcp.setThreadId(id);
       thread = {
         id,
+        modelsAtStart,
         cwd,
         params,
         rpc,
@@ -1047,7 +1071,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     const fail = (failure: ProviderClientOperationError) =>
       thread.turn !== turn
         ? Effect.void
-        : failure.cause instanceof PiProcessClosedError
+        : turn.stopped || failure.cause instanceof PiProcessClosedError
           ? this.#endAfterExit(thread)
           : this.#finish(thread, "failed", this.#redact(String(failure.cause)), classifyFailure(failure.cause));
     let answered = false;
@@ -1107,6 +1131,7 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       failure: null,
       failureCause: null,
       finishing: false,
+      writesFileChange: false,
       lastActivityAt: Date.now(),
       openTools: new Set(),
       waitingOnUser: 0,
@@ -1217,6 +1242,15 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     });
   }
 
+  #showFileChangeBeingWritten(thread: PiThread, turn: PiTurn, tool: string | null): void {
+    if (tool !== "write" && tool !== "edit") return;
+    const item = { type: "dynamicToolCall", tool };
+    const detail = toolProgressText(item, false);
+    if (!detail) return;
+    turn.writesFileChange = true;
+    this.#notify("openbot/turn-progress", thread, { detail, activity: toolActivity(item, false), running: true });
+  }
+
   #completeUnendedText(thread: PiThread, turn: PiTurn): void {
     const unended = `${turn.id}:message:${turn.messageIndex}:`;
     for (const [id, item] of turn.items) {
@@ -1306,6 +1340,10 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
     } else if (record.type === "message_update") {
       const update = getRecord(record, "assistantMessageEvent");
       const kind = getString(update, "type");
+      if (kind === "toolcall_start") {
+        this.#showFileChangeBeingWritten(thread, turn, getString(update, "toolName"));
+        return;
+      }
       if (kind !== "text_delta" && kind !== "thinking_delta") return;
       const delta = getString(update, "delta") ?? "";
       const index = isRecord(update) && typeof update.contentIndex === "number" ? update.contentIndex : 0;
@@ -1331,6 +1369,9 @@ export class PiAgentClient extends EventEmitter<ClientEvents> implements AgentCl
       for (const key of turn.items.keys()) if (key.startsWith(`${id}:`)) turn.items.delete(key);
       const stop = getString(message, "stopReason");
       const toolsWillRun = stop !== "error" && stop !== "aborted";
+      if (turn.writesFileChange && !toolsWillRun)
+        this.#notify("openbot/turn-progress", thread, { detail: sourceText("status.messaging.working") });
+      turn.writesFileChange = false;
       for (const item of piMessageItems(message, id)) {
         if (item.id) turn.items.set(item.id, item);
         if (toolsWillRun && item.type === "dynamicToolCall") continue;

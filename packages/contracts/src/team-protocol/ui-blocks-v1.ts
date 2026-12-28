@@ -23,7 +23,14 @@ export function withConversationUiBlocks(
     if (!isDynamicRecord(message) || message.uiBlock === undefined) continue;
     const normalized = normalizeConversationUiBlock(message.uiBlock);
     if (!normalized) throw new Error("Invalid conversation UI block.");
-    const { vault: _vault, apiKey: _apiKey, location: _location, health: _health, ...v1Block } = normalized;
+    const {
+      vault: _vault,
+      apiKey: _apiKey,
+      location: _location,
+      health: _health,
+      adminActionIds: _adminActionIds,
+      ...v1Block
+    } = normalized;
     const json = JSON.stringify({ ...v1Block, state: v1State(v1Block.state) });
     if (isString(message.id)) candidates.push({ id: message.id, block: parseJsonValue(json), size: json.length });
   }

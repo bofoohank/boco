@@ -4,12 +4,24 @@ import {
   type UiAction,
   type UiActionStyle,
   type UiBlockResponse,
+  type UiConfirmField,
   type UiConfirmBlock as UiConfirmSpec,
   uiConfirmPreviewEditable,
 } from "@openbot/contracts/ui-blocks";
 import { Button, NativeSelect, Textarea } from "@openbot/ui";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, createUniqueId, For, flush, Match, onSettled, Show, Switch } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  flush,
+  Match,
+  onSettled,
+  Show,
+  Switch,
+  untrack,
+} from "solid-js";
 import { useText } from "../../../text";
 import { cx } from "../../../utils";
 import { UiBlockCard } from "./UiBlockCard";
@@ -30,10 +42,27 @@ export interface UiConfirmBlockProps extends Omit<UiBlockProps<UiConfirmSpec>, "
   renderPreview?: ((markdown: string) => JSX.Element) | undefined;
   canEditPreview?: boolean | undefined;
   onDraftChange?: ((draft: string | undefined) => void) | undefined;
+  refusedActionIds?: readonly string[] | undefined;
+  confirmingActionId?: string | undefined;
+  onConfirmingChange?: ((actionId: string | undefined) => void) | undefined;
 }
 
 function actionStyle(action: UiAction): UiActionStyle {
   return action.style ?? "secondary";
+}
+
+const INLINE_ROW_COLUMNS = { wide: 56, narrow: 34 };
+
+function textColumns(text: string): number {
+  return Array.from(text).reduce((columns, character) => columns + (character >= "\u2e80" ? 2 : 1), 0);
+}
+
+function selectRowStacking(fields: readonly UiConfirmField[] = []): "always" | "narrow" | undefined {
+  const selects = fields.flatMap((field) => ("select" in field ? [field] : []));
+  const label = Math.max(0, ...selects.map((field) => textColumns(field.label)));
+  const option = Math.max(0, ...selects.flatMap((field) => field.options.map(textColumns)));
+  if (label + option > INLINE_ROW_COLUMNS.wide) return "always";
+  return label + option > INLINE_ROW_COLUMNS.narrow ? "narrow" : undefined;
 }
 
 function UiConfirmPreview(props: { children: JSX.Element }) {
@@ -107,6 +136,7 @@ function countdownClock(totalSeconds: number): string {
 
 export function UiConfirmBlock(props: UiConfirmBlockProps) {
   const { t } = useText();
+  const refusedHint = createUniqueId();
   const hintId = createUniqueId();
   const state = () => uiBlockState(props);
   const frozen = () => state().status !== "pending";
@@ -154,13 +184,19 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
   let editor: HTMLTextAreaElement | undefined;
   const opensEditor = (action: UiAction) =>
     action.id === UI_CONFIRM_EDIT_ACTION_ID && props.canEditPreview === true && uiConfirmPreviewEditable(props.spec);
-  const [confirming, setConfirming] = createSignal<UiAction>();
+  const [confirming, setConfirming] = createSignal<UiAction | undefined>(
+    untrack(() => props.spec.actions.find((action) => action.id === props.confirmingActionId)),
+  );
   const actionButtons = new Map<string, HTMLButtonElement>();
   let confirmButton: HTMLButtonElement | undefined;
 
+  const refused = (action: UiAction) => props.refusedActionIds?.includes(action.id) === true;
+  const refusedHintVisible = () => !frozen() && props.spec.actions.some(refused);
+
   function askAgain(action: UiAction): void {
-    if (locked()) return;
+    if (locked() || refused(action)) return;
     setConfirming(action);
+    props.onConfirmingChange?.(draft() === undefined && Object.keys(selected()).length === 0 ? action.id : undefined);
     flush();
     confirmButton?.focus();
   }
@@ -168,6 +204,7 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
   function stopAsking(): void {
     const action = confirming();
     setConfirming(undefined);
+    props.onConfirmingChange?.(undefined);
     flush();
     if (action) actionButtons.get(action.id)?.focus();
   }
@@ -188,8 +225,9 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
   }
 
   function respond(action: UiAction): void {
-    if (locked() || blankDraft()) return;
+    if (locked() || blankDraft() || refused(action)) return;
     setConfirming(undefined);
+    props.onConfirmingChange?.(undefined);
     if (opensEditor(action)) {
       startEditing();
       return;
@@ -219,8 +257,9 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
               <UiHoldButton
                 holdMs={holdMs()}
                 variant={BUTTON_VARIANT[actionStyle(action)]}
-                disabled={locked() || blankDraft()}
-                describedBy={hintId}
+                aria-describedby={refused(action) ? refusedHint : undefined}
+                disabled={locked() || blankDraft() || refused(action)}
+                describedBy={refused(action) ? refusedHint : hintId}
                 ref={(element) => actionButtons.set(action.id, element)}
                 onComplete={() => respond(action)}
                 onClickWithoutHold={() => askAgain(action)}
@@ -233,7 +272,8 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
                 type="button"
                 size="sm"
                 variant={BUTTON_VARIANT[actionStyle(action)]}
-                disabled={locked() || blankDraft()}
+                aria-describedby={refused(action) ? refusedHint : undefined}
+                disabled={locked() || blankDraft() || refused(action)}
                 ref={(element: HTMLButtonElement) => {
                   actionButtons.set(action.id, element);
                 }}
@@ -263,7 +303,7 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
       elementRef={props.elementRef}
     >
       <Show when={(props.spec.fields?.length ?? 0) > 0}>
-        <dl class="ui-block-fields">
+        <dl class="ui-block-fields" data-stack-selects={selectRowStacking(props.spec.fields)}>
           <For each={props.spec.fields ?? []}>
             {(field) => (
               <>
@@ -273,11 +313,15 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
                     <NativeSelect
                       size="sm"
                       aria-label={field.label}
+                      title={
+                        selectRowStacking(props.spec.fields) ? selectValue(field.select, field.options) : undefined
+                      }
                       disabled={locked()}
                       value={selectValue(field.select, field.options)}
-                      onChange={(event) =>
-                        setSelected((current) => ({ ...current, [field.select]: event.currentTarget.value }))
-                      }
+                      onChange={(event) => {
+                        setSelected((current) => ({ ...current, [field.select]: event.currentTarget.value }));
+                        props.onConfirmingChange?.(undefined);
+                      }}
                     >
                       <For each={field.options}>{(option) => <option value={option}>{option}</option>}</For>
                     </NativeSelect>
@@ -328,7 +372,7 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
                 type="button"
                 size="sm"
                 variant={BUTTON_VARIANT[actionStyle(action())]}
-                disabled={locked()}
+                disabled={locked() || refused(action())}
                 ref={(element: HTMLButtonElement) => {
                   confirmButton = element;
                 }}
@@ -340,7 +384,19 @@ export function UiConfirmBlock(props: UiConfirmBlockProps) {
           </fieldset>
         )}
       </Show>
-      <Show when={!frozen() && !confirming() && anyHeld()}>
+      <Show when={refusedHintVisible()}>
+        <p class="ui-block-hint" id={refusedHint}>
+          {t("error.backend.uiBlockActionNotAllowed")}
+        </p>
+      </Show>
+      <Show
+        when={
+          !frozen() &&
+          !confirming() &&
+          anyHeld() &&
+          props.spec.actions.some((action) => isHeld(action) && !refused(action))
+        }
+      >
         <p id={hintId} class="ui-block-hint">
           {t("uiBlock.confirm.holdHint")}
         </p>

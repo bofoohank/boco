@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/agent";
 
 export const messages = {
+  "mobile.agent.runtime.pendingWait":
+    "Model này sẽ bắt đầu khi công việc hiện tại của tác nhân kết thúc, kể cả các luồng phụ. Tin nhắn mới sẽ đợi đến lúc đó.",
+  "mobile.agent.runtime.keepCurrent": "Giữ model hiện tại",
   "mobile.agent.session.title": "Cài đặt nhà cung cấp",
   "mobile.agent.session.failed": "Không thể thay đổi cài đặt nhà cung cấp.",
   "mobile.agent.session.readFailed": "Không thể đọc cài đặt của nhà cung cấp.",
@@ -204,6 +207,8 @@ export const messages = {
   "mobile.agent.trigger.monthlyDescription": "Hàng tháng vào một ngày đã chọn",
   "mobile.agent.trigger.yearlyDescription": "Hàng năm vào một ngày đã chọn",
   "mobile.agent.trigger.customDescription": "Theo lịch trình cron",
+  "mobile.agent.trigger.interval": "Theo khoảng thời gian",
+  "mobile.agent.trigger.intervalDescription": "Theo khoảng thời gian cố định",
   "mobile.agent.trigger.webhookDescription": "Khi webhook này nhận được yêu cầu",
   "mobile.agent.record.eventType": "Loại sự kiện",
   "mobile.agent.record.eventTypePlaceholder": "xây dựng.hoàn thành",
@@ -283,6 +288,11 @@ export const messages = {
   "mobile.agent.record.lateMonthDay": "Các tháng không có ngày {day} được bỏ qua.",
   "mobile.agent.record.cronHint":
     "Năm trường: phút, giờ, ngày trong tháng, tháng và ngày trong tuần. Ví dụ: 0 9 * * 1-5 chạy lúc 9:00 các ngày trong tuần.",
+  "mobile.agent.record.intervalMinutes": "Mỗi {amount} phút",
+  "mobile.agent.record.intervalHours": "Mỗi {amount} giờ",
+  "mobile.agent.record.intervalDays": "Mỗi {amount} ngày",
+  "mobile.agent.record.intervalFirstRun": "Lần chạy đầu: {start}",
+  "mobile.agent.record.intervalStarted": "Bắt đầu: {start}",
   "mobile.agent.record.problem.invalidDate": "Tháng này không có ngày này.",
   "mobile.agent.record.problem.cronRequired": "Nhập biểu thức cron.",
   "mobile.agent.record.problem.cronTooLong": "Biểu thức cron quá dài.",

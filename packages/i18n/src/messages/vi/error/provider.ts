@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/provider";
 
 export const messages = {
+  "error.provider.acpToolsMissingInChat":
+    "{provider} chưa tải công cụ của BO&CO trong cuộc trò chuyện này, nên tác nhân không thể liên hệ đồng đội, dùng trình duyệt hoặc đính kèm tệp tại đây. Bắt đầu cuộc trò chuyện mới để tải lại công cụ.",
   "error.provider.mcpConfig":
     "BO&CO không thể đăng ký máy chủ MCP trong cấu hình Codex. Kiểm tra xem config.toml của Codex có hợp lệ và có quyền ghi không, sau đó khởi động lại BO&CO.",
   "error.provider.computerUseConfig":
@@ -211,6 +213,7 @@ export const messages = {
   "error.provider.codeLoginNotWaiting": "Không có đăng nhập đang chờ mã. Hãy bắt đầu đăng nhập lại.",
   "error.provider.codeLoginBadCode": "Dán mã mà trang đăng nhập hiển thị.",
   "error.provider.codeLoginRefused": "Tác nhân không chấp nhận mã. Hãy bắt đầu đăng nhập lại.",
+  "error.provider.codeLoginNotFinished": "Đăng nhập chưa hoàn tất. Hãy bắt đầu đăng nhập lại.",
   "error.provider.codeLoginUnsupported":
     "Server này không thể đăng nhập với mã dán. Đăng nhập trên máy tính server, trong trình duyệt của nó.",
   "error.provider.claudeLoginNotSaved":
@@ -246,6 +249,8 @@ export const messages = {
     'Điểm cuối "{provider}" từ chối khóa API hoặc tiêu đề. Vui lòng nhập lại chúng trong Cài đặt → Nhà cung cấp → Providers, sau đó thử lại.',
   "error.provider.customEndpointAccessRefused":
     'Điểm cuối "{provider}" từ chối yêu cầu. Khóa API hoặc tiêu đề có thể sai, hoặc tài khoản của bạn không thể sử dụng mô hình này. Kiểm tra chúng trong Cài đặt → Nhà cung cấp → Providers, hoặc chọn mô hình khác. Sau đó thử lại.',
+  "error.provider.customEndpointRefusalReason":
+    'Điểm cuối "{provider}" từ chối yêu cầu. Hãy thử lại sau, kiểm tra trong Cài đặt máy chủ → Nhà cung cấp, hoặc chọn mô hình khác. Lý do:\n{detail}',
   "error.provider.customEndpointKeyMissing":
     'Điểm cuối "{provider}" cần một khóa API. Thêm khóa vào Cài đặt → Nhà cung cấp → Providers, sau đó thử lại.',
   "error.provider.customEndpointEffortRefused":
@@ -299,6 +304,8 @@ export const messages = {
     "Trả lời của mô hình dài hơn giới hạn đầu ra ba lần, do đó lượt trò chơi đã dừng. Vui lòng chọn mức công sức thấp hơn hoặc mô hình khác, sau đó gửi lại tin nhắn của bạn.",
   "error.provider.opencodeOutputLimitEndpoint":
     "Trả lời của mô hình dài hơn giới hạn đầu ra ba lần, do đó lượt trò chơi đã dừng. Trong Cài đặt, mở Custom provider, nhấp vào Chỉnh sửa trên đây-endpoint, và đặt một giá trị Max output lớn hơn cho mô hình này. Hoặc chọn mức công sức thấp hơn hoặc mô hình khác.",
+  "error.provider.opencodeContextFull":
+    "Cuộc trò chuyện đã dùng hết cửa sổ ngữ cảnh của mô hình, nên mô hình không còn chỗ để trả lời. Hãy thu gọn ngữ cảnh hoặc bắt đầu cuộc trò chuyện mới, rồi gửi lại tin nhắn.",
   "error.provider.opencodeReasoningOverlap":
     "OpenCode không thể đọc được quá trình suy luận của mô hình này trong lần thử này. Vui lòng chọn mức độ thử nghiệm thấp hơn hoặc một mô hình khác, sau đó gửi lại tin nhắn của bạn.",
   "error.provider.opencodeModelNotServed":
@@ -329,6 +336,8 @@ export const messages = {
     "Grok không bắt đầu vì cài đặt allowed_models trong cấu hình của nó không bao gồm mô hình mặc định của nó. Thêm mô hình mặc định vào allowed_models, hoặc loại bỏ allowed_models, rồi thử lại.",
   "error.provider.opencodeNoAnswer":
     "Mô hình OpenCode đã kết thúc lượt không trả lời. Thử lại, hoặc chọn mô hình khác.",
+  "error.provider.opencodeLocalServiceBlocked":
+    "OpenCode không thể kết nối với dịch vụ cục bộ của nó trên máy đang chạy. Tường lửa, ứng dụng bảo mật, proxy hoặc VPN có thể chặn kết nối. Hãy cho phép OpenCode trong ứng dụng đó rồi thử lại.",
   "error.provider.opencodeReasoningWithoutAnswer":
     "Mô hình OpenCode đã kết thúc lượt sau khi suy luận, nhưng không trả lời. Thử lại, hoặc chọn mô hình khác.",
   "error.provider.opencodeToolCallsAsText":
@@ -383,9 +392,9 @@ export const messages = {
     "Gemini không thể đọc định dạng đầu vào của một công cụ từ một trong các ứng dụng của bạn, do đó tác nhân này không trả lời. Trong Marketplace, phần Apps, hãy tắt một ứng dụng tại một lần và gửi lại tin nhắn của bạn, hoặc chọn một mô hình từ nhà cung cấp khác.",
   "error.provider.antigravityRequestRejected":
     "Gemini đã từ chối yêu cầu này. Vui lòng chọn mô hình khác và gửi lại tin nhắn của bạn. Nếu thất bại lần nữa, hãy bắt đầu một cuộc trò chuyện mới.\n{detail}",
-  "error.provider.antigravityNetwork": "Gemini đã mất kết nối với Google. Vui lòng gửi lại tin nhắn của bạn. ({cause})",
+  "error.provider.antigravityNetwork": "Gemini đã mất kết nối. Vui lòng gửi lại tin nhắn của bạn. ({cause})",
   "error.provider.antigravitySessionRejected":
-    "Gemini đã từ chối yêu cầu này và không cung cấp nguyên nhân. Một mục trong lịch sử cuộc trò chuyện có thể gây ra điều này, chẳng hạn như một hình ảnh mà tác nhân đã mở. BO&CO đã bắt đầu một phiên mới Gemini với lịch sử cuộc trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, vui lòng chọn mô hình khác.",
+    "Gemini đã từ chối yêu cầu này và không cung cấp nguyên nhân. BO&CO đã bắt đầu một phiên Gemini mới với lịch sử cuộc trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, vui lòng chọn mô hình khác.",
   "error.provider.antigravityHistoryUnreadable":
     "Gemini không thể đọc lịch sử đã lưu của cuộc trò chuyện này. BO&CO đã bắt đầu một phiên Gemini mới với lịch sử cuộc trò chuyện. Vui lòng gửi lại tin nhắn của bạn.",
   "error.provider.acpTurnStuck":
@@ -472,6 +481,10 @@ export const messages = {
     "Số tiền tín dụng của khóa API Anthropic quá thấp. Một kế hoạch Claude không thanh toán cho các yêu cầu với khóa API. Thêm tín dụng trong Console Anthropic, hoặc đăng nhập vào Claude trong Cài đặt và chọn tài khoản Claude trong menu mô hình của tác nhân.",
   "error.provider.claudeAccountNoCredit":
     "Số dư tín dụng tài khoản Claude của bạn quá thấp. Một số yêu cầu, như chế độ nhanh, cũng sử dụng tín dụng khi tài khoản Claude của bạn còn tín dụng sử dụng. Thêm tín dụng sử dụng vào tài khoản Claude của bạn hoặc chọn một mô hình khác trong menu mô hình của tác nhân.",
+  "error.provider.claudeEnvTokenRefused":
+    "Claude từ chối mã đăng nhập trong CLAUDE_CODE_OAUTH_TOKEN. Đăng nhập lại không thay thế mã này. Xóa hoặc thay biến trong môi trường hay cài đặt Claude Code trên máy chạy BO&CO, rồi khởi động lại BO&CO.",
+  "error.provider.claudeEnvTokenRefusedSetting":
+    "Claude từ chối mã đăng nhập trong CLAUDE_CODE_OAUTH_TOKEN, ở phần Environment của cài đặt Claude. Đăng nhập lại không thay thế mã này. Xóa hoặc thay biến tại đó, rồi gửi lại tin nhắn.",
   "error.provider.claudeExternalApiKeyRefused":
     "Claude Code sử dụng một khóa API Anthropic không hợp lệ thay thế cho kế hoạch Claude của bạn. Loại bỏ khóa này khỏi cài đặt Claude Code hoặc biến môi trường, sau đó khởi động lại BO&CO.",
   "error.provider.claudeCustomEndpointBilling":
@@ -492,6 +505,12 @@ export const messages = {
     "{provider} đã chặn tin nhắn này do quy tắc an toàn: {reason} Tác nhân hiện không thấy tin nhắn này, nên nó không dừng các tin nhắn tiếp theo của bạn. Gửi yêu cầu lại với từ ngữ khác.",
   "error.provider.codexSafetyBlockedKept":
     "{provider} đã chặn tin nhắn này do quy tắc an toàn: {reason} Nếu {provider} cũng chặn tin nhắn tiếp theo của bạn, hãy bắt đầu một cuộc trò chuyện mới.",
+  "error.provider.codexChatStopped":
+    "{provider} đã dừng cuộc trò chuyện này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy bắt đầu cuộc trò chuyện mới với cùng tác nhân để tiếp tục.",
+  "error.provider.codexConversationStopped":
+    "{provider} đã dừng cuộc trò chuyện này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy dùng luồng phụ mới hoặc bắt đầu cuộc trò chuyện mới trong cài đặt kênh.",
+  "error.provider.codexLinkedChatStopped":
+    "{provider} đã dừng cuộc trò chuyện được liên kết này để phòng ngừa: {reason} Đổi cách diễn đạt hoặc mô hình có thể không giúp được. Hãy chọn nhà cung cấp khác cho tác nhân để tiếp tục tại đây.",
   "error.provider.claudeSafetyBlocked":
     "{provider} đã chặn tin nhắn này do quy tắc an toàn. Tác nhân hiện không thấy tin nhắn này, nên nó không dừng các tin nhắn tiếp theo của bạn. Gửi yêu cầu lại với từ ngữ khác.",
   "error.provider.claudeSafetyBlockedKept":
@@ -512,6 +531,8 @@ export const messages = {
     "Mô hình không chấp nhận cuộc trò chuyện này lần nữa: nó có quá nhiều hình ảnh. Một nhiệm vụ mở nhiều hình ảnh hơn mà mô hình này chấp nhận được, do đó phiên mới không giúp đỡ. Hãy chọn 'Mới' và yêu cầu tác nhân mở ít hình ảnh hơn trong mỗi bước, hoặc chọn một mô hình chấp nhận nhiều hình ảnh hơn.",
   "error.provider.imageUnreadable":
     "Mô hình không thể đọc hình ảnh trong cuộc trò chuyện này. BO&CO đã bắt đầu một phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại. Nếu bạn đã gửi một hình ảnh, hãy gửi một hình ảnh khác.",
+  "error.provider.mediaUnreadable":
+    "Mô hình không đọc được một tệp trong chat này. BO&CO đã mở phiên {provider} mới với lịch sử chat. Hãy thử lại. Nếu bạn gửi ảnh hoặc tệp, hãy gửi tệp khác. Nếu lỗi tiếp diễn, hãy chọn mô hình khác.",
   "error.provider.requestTooLarge":
     "Cuộc trò chuyện này trở nên quá lớn để gửi cho mô hình. Hình ảnh trong cuộc trò chuyện thường gây ra điều này. BO&CO đã bắt đầu một phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.opencodeSessionRejected":
@@ -566,6 +587,14 @@ export const messages = {
     "Gemini không thể mở tệp cài đặt của nó trên máy tính này, do đó không thể đăng nhập. Đóng các ứng dụng khác đang sử dụng Gemini, sau đó thoát và mở lại BO&CO.",
   "error.provider.geminiVerificationRequired":
     "Google phải xác thực tài khoản của bạn trước khi Gemini có thể trả lời. Xác thực tài khoản Google của bạn trong trình duyệt, sau đó gửi lại tin nhắn.",
+  "error.provider.geminiSignInVerifyAccount":
+    "Google cần xác minh tài khoản này trước khi Gemini có thể sử dụng. Trong thẻ Antigravity đầu tiên của trình duyệt, chọn Verify và hoàn tất các bước của Google. Sau đó thử lại.",
+  "error.provider.geminiSignInAccountRefused":
+    "Google không cho phép tài khoản này dùng Gemini. Thẻ Antigravity đầu tiên của trình duyệt nêu nguyên nhân. Hãy giải quyết vấn đề tại trang đó hoặc dùng tài khoản Google khác, rồi thử lại.",
+  "error.provider.geminiSignInGoogleUnreachable":
+    "Google đã chấp nhận đăng nhập nhưng Gemini không thể kết nối lại với Google. Hãy kiểm tra mạng và proxy trên máy chạy BO&CO, rồi thử lại.",
+  "error.provider.geminiSignInSetupFailed":
+    "Google đã chấp nhận đăng nhập nhưng không thể thiết lập Gemini cho tài khoản này. Hãy thử lại sau.",
   "error.provider.keyProviderRefused":
     "{provider} từ chối khóa API đã lưu. Thay thế hoặc xóa khóa trong Cài đặt, sau đó thử lại.",
   "error.provider.keyProviderNoBalance":
@@ -588,6 +617,8 @@ export const messages = {
   "error.provider.customAgentWindowsScript":
     "Lệnh .cmd hoặc .bat chỉ có thể chứa chữ cái, chữ số và - _ . , : = @ + / \\ trong tham số.",
   "error.provider.customAgentNotFound": "BO&CO không tìm thấy {command}. Vui lòng nhập đường dẫn đầy đủ của lệnh.",
+  "error.provider.customAgentProgramMissing":
+    "BO&CO không tìm thấy chương trình của {agent}. Trong Cài đặt máy chủ → Nhà cung cấp, hãy cài lại từ danh mục ACP hoặc đổi lệnh trong Tác nhân tùy chỉnh.",
   "error.provider.customAgentCheckTimedOut": "Tác nhân không trả lời trong 2.0 giây.",
   "error.provider.customAgentCheckStopped": "Tác nhân dừng trước khi trả lời.",
   "error.provider.customAgentProtocolVersion": "Tác nhân sử dụng phiên bản ACP {version}. BO&CO sử dụng phiên bản 1.",
@@ -739,4 +770,8 @@ export const messages = {
   "error.provider.hermesNeedsGitCurl": "Hermes Agent cần git và curl. Hãy cài đặt chúng và thử lại.",
   "error.provider.registryRemoveBusy":
     "Đợi cho quá trình cài đặt và hoạt động ACP của tác nhân kết thúc trước khi bạn xóa nó.",
+  "error.provider.windowsBlockedUpdate":
+    "Windows hoặc phần mềm bảo mật trên máy này, như Smart App Control hay chương trình diệt virus, đã chặn một tệp của phiên bản {provider} mới. BO&CO tiếp tục dùng phiên bản hiện tại.",
+  "error.provider.piWorkspaceOnlyBlocked":
+    "Pi dừng vì chế độ Chỉ workspace chặn tệp mà Pi cần dùng. Bạn có thể thử Toàn quyền.",
 } as const satisfies PartialTranslation<typeof source>;

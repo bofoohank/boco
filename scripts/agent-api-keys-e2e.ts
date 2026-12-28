@@ -1037,7 +1037,7 @@ try {
     );
     const respond = (answers: Record<string, string[]>, responder?: PromptResponder) =>
       runCauseEffect(unreadRegistry.respondToPrompt({ requestId: id, answers }, responder));
-    const unreadable = /OpenBot could not read the API key/;
+    const unreadable = /BO&CO could not read the API key/;
     await assert.rejects(
       respond({ [API_KEY_FIELD_ID]: [KEY], [API_KEY_SCOPE_FIELD_ID]: ["Todos os agentes"] }, MEMBER),
       unreadable,
@@ -1149,6 +1149,97 @@ try {
         assert.ok(!entry.text.includes(value), "the key is in a late answer");
     for (const raw of lateClient.answers.values())
       for (const value of [VAULT_KEY, NEW_VAULT_KEY]) assert.ok(!raw.includes(value), "the key is in a result");
+    return { lateAnswers: lateAnswers.length };
+  });
+
+  await step("a new message keeps a login form open, and a later save goes to the agent (#33999)", async () => {
+    const vault = new VaultService({
+      store: new VaultStore(join(root, "openbot-vault-message.json"), REVERSING_CIPHER),
+      canPersist: () => true,
+    });
+    await Effect.runPromise(vault.load());
+    const lateAnswers: string[] = [];
+    const messageRegistry = new AttentionRegistry({
+      ...registryHost,
+      apiKeys: new AgentApiKeys(join(root, "message-api-keys"), vault.items),
+      vaultItems: vault.items,
+      agentName: () => "Coder",
+      lateAnswerTarget: () => ({}),
+      sendLateAnswer: (_agentId, _target, text) => lateAnswers.push(text),
+    });
+    const messageClient = new AnsweredClient("/nonexistent/codex");
+    const askLogin = async (turnId: string, answerBeforeMs?: number) => {
+      const id = nextRequest++;
+      const params = {
+        threadId: THREAD,
+        turnId,
+        callId: `call-${id}`,
+        namespace: "openbot_browser",
+        tool: "request_vault_item",
+        arguments: { kind: "login", title: "Example sign-in", website: "https://example.com" },
+      };
+      const refused = await runCauseEffect(
+        messageRegistry.requestVaultItem(
+          messageClient,
+          { id, method: "item/tool/call", params, ...(answerBeforeMs === undefined ? {} : { answerBeforeMs }) },
+          { ...params, ownerAgentId: AGENT },
+        ),
+      );
+      assert.equal(refused, null);
+      const card = snapshot.messages.at(-1)?.uiBlock;
+      assert.ok(card, "the form is not in the chat");
+      return { id, card };
+    };
+    const cardState = (blockId: string) =>
+      snapshot.messages.find((candidate) => candidate.uiBlock?.blockId === blockId)?.uiBlock?.state;
+
+    const login = await askLogin("turn-login");
+    assert.equal(messageRegistry.hasAttentionFor(AGENT), true);
+    messageRegistry.releaseForUserMessage(AGENT, THREAD, "turn-login");
+    assert.equal(messageRegistry.hasAttentionFor(AGENT), false, "an open vault form after a message blocks the agent");
+    const waiting = agentAnswer(await messageClient.answered(login.id));
+    assert.equal(waiting.status, "waiting");
+    assert.match(waiting.next ?? "", /also after a new message/);
+    assert.equal(cardState(login.card.blockId)?.status, "pending");
+    messageRegistry.closeDetachedForUserMessage(AGENT, THREAD);
+    assert.equal(cardState(login.card.blockId)?.status, "pending");
+
+    await runCauseEffect(
+      messageRegistry.respondToPrompt(
+        {
+          requestId: login.id,
+          answers: uiBlockAnswersFromResponse(login.card.spec, {
+            actionId: "submit",
+            values: { website: "https://example.com", username: "ada@example.com", password: "e2e-late-password" },
+          }),
+        },
+        MEMBER,
+      ),
+    );
+    assert.equal(vault.state().items.length, 1);
+    assert.equal(cardState(login.card.blockId)?.status, "answered");
+    assert.equal(lateAnswers.length, 1);
+    assert.match(lateAnswers[0] ?? "", /^> Example sign-in/);
+    assert.ok(!lateAnswers[0]?.includes("e2e-late-password"), "the password is in the late answer");
+
+    const timed = await askLogin("turn-timed", 1);
+    assert.equal(agentAnswer(await messageClient.answered(timed.id)).status, "waiting");
+    assert.equal(messageRegistry.hasAttentionFor(AGENT), true, "a form the user still fills does not count");
+    messageRegistry.closeDetachedForUserMessage(AGENT, THREAD);
+    assert.equal(cardState(timed.card.blockId)?.status, "pending");
+    assert.equal(messageRegistry.hasAttentionFor(AGENT), false, "a form kept open by a message still blocks the agent");
+
+    const spoken = await askLogin("turn-spoken");
+    messageRegistry.releaseForUserMessage(AGENT, THREAD, "turn-spoken", true, true);
+    assert.match(agentAnswer(await messageClient.answered(spoken.id)).next ?? "", /also after a new message/);
+    assert.equal(cardState(spoken.card.blockId)?.status, "pending");
+
+    const first = await askLogin("turn-first");
+    messageRegistry.releaseForUserMessage(AGENT, THREAD, "turn-first");
+    const second = await askLogin("turn-second");
+    assert.equal(cardState(first.card.blockId)?.status, "expired");
+    messageRegistry.cancelRequest(messageClient, second.id);
+    assert.equal(cardState(second.card.blockId)?.status, "expired");
     return { lateAnswers: lateAnswers.length };
   });
 

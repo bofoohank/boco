@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import type { Plugin } from "vite";
 import { GOOGLE_CLIENT_ID_PATTERN } from "./packages/contracts/src/signal-protocol/google-oauth";
+import { languageCatalogsOnDisk } from "./packages/i18n/src/disk-catalogs-plugin";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
 import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
 
@@ -36,6 +37,7 @@ export default defineConfig({
     define: { ...perfProbesDefine, ...bocoGoogleDefine },
     plugins: [
       benchBuildMarker(),
+      languageCatalogsOnDisk(),
       externalizeDepsPlugin({
         exclude: [
           "@openbot/brand",

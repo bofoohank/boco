@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/server";
 
 export const messages = {
+  "mobile.server.connectors.whatsapp.helpReconnecting":
+    "BO&CO mất kết nối WhatsApp và đang tự kết nối lại. Tin nhắn của tác nhân sẽ đợi vài phút.",
   "mobile.server.incomingMcp.title": "Truy cập MCP",
   "mobile.server.incomingMcp.refresh": "Làm mới kết nối",
   "mobile.server.incomingMcp.empty": "Không có ứng dụng hay máy chủ nào có thể truy cập.",
@@ -410,7 +412,7 @@ export const messages = {
   "mobile.server.settings.leave": "Rời khỏi máy chủ",
   "mobile.server.settings.removeTitle": "Xóa {name}?",
   "mobile.server.settings.removeBody":
-    "Thao tác này sẽ xóa máy chủ khỏi dịch vụ tài khoản dành cho tất cả thành viên. Các tập tin và cuộc trò chuyện vẫn còn trên máy tính của nó. Để sử dụng lại, hãy đăng ký nó từ máy tính đó.",
+    "Thao tác này xóa máy chủ khỏi tài khoản trên mọi thiết bị và với mọi thành viên. Tệp và chat trên máy chủ vẫn được giữ. Để dùng lại, bật Xuất bản máy chủ này trong Cài đặt máy chủ > Thành viên trên ứng dụng BO&CO của máy đó. Nếu không có cửa sổ BO&CO, chạy openbot mobile-connect trên máy đó. Thành viên khác cần lời mời mới.",
   "mobile.server.settings.remove": "Xóa máy chủ",
   "mobile.server.settings.hide": "Ẩn máy chủ",
   "mobile.server.settings.show": "Hiển thị máy chủ",
@@ -1627,6 +1629,8 @@ export const messages = {
   "mobile.server.environment.invalid": "Hãy sửa tên trước.",
   "mobile.server.providers.disconnect": "Ngắt kết nối",
   "mobile.server.providers.disconnectTitle": "Ngắt kết nối {name}?",
+  "mobile.server.providers.disconnectUsesKeyBody":
+    "BO&CO đăng xuất {provider} trên máy chủ. Các tác nhân sau đó dùng API key đã lưu và Anthropic tính phí vào tín dụng API của key.",
   "mobile.server.providers.disconnectBody":
     "BO&CO đăng xuất {provider} trên máy chủ. Các tác nhân của nó sẽ đợi cho đến khi bạn kết nối lại {provider}.",
   "mobile.server.providers.resetUsage": "Đặt lại mức sử dụng",
@@ -1654,11 +1658,14 @@ export const messages = {
   "mobile.server.providers.geminiKeyInUse":
     "Gemini sử dụng khóa này chứ không phải gói Google AI của bạn. Việc sử dụng kế hoạch không được hiển thị.",
   "mobile.server.providers.claudeKeyInUse":
-    "Anthropic tính phí tín dụng API của khóa chứ không phải gói Claude của bạn. Chọn tài khoản khóa API trong menu mô hình của tác nhân. Khi Claude chưa đăng nhập, tất cả đặc vụ đều sử dụng chìa khóa.",
+    "Anthropic tính phí vào tín dụng API của key, không dùng gói Claude. Chọn tài khoản API key trong menu mô hình của tác nhân. Nếu bạn chưa từng đăng nhập Claude hoặc chủ động ngắt kết nối, tất cả tác nhân dùng key. Nếu phiên đăng nhập Claude hết hạn, tác nhân dùng tài khoản đó sẽ dừng cho đến khi bạn đăng nhập lại.",
   "mobile.server.providers.codexKeyInUse":
     "ChatGPT sử dụng khóa này chứ không phải gói ChatGPT của bạn. OpenAI gửi hóa đơn cho từng yêu cầu đối với khóa. Việc sử dụng kế hoạch không được hiển thị.",
   "mobile.server.providers.codexKeyAlternative":
     "Hoặc đăng nhập bằng khóa API OpenAI. OpenAI gửi hóa đơn cho từng yêu cầu đối với khóa.",
+  "mobile.server.providers.claudeKeyAlternative":
+    "Hoặc dùng khóa API Anthropic. Bạn không cần gói Claude; Anthropic tính phí theo từng yêu cầu dùng khóa.",
+  "mobile.server.providers.claudePlanHint": "Đăng nhập Claude cần gói Claude có Claude Code.",
   "mobile.server.providers.museKeyInUse":
     "Muse sử dụng khóa này chứ không phải thông tin đăng nhập của bạn. Để sử dụng thông tin đăng nhập của bạn, hãy xóa khóa.",
   "mobile.server.providers.sectionUse": "Sử dụng",
@@ -2249,7 +2256,7 @@ export const messages = {
   "mobile.server.transfer.loading": "Đang đọc các tác nhân…",
   "mobile.server.transfer.loadFailed": "Không thể đọc các tác nhân của máy chủ này.",
   "mobile.server.transfer.contains": "Nội dung tệp chứa",
-  "mobile.server.transfer.filesSize": "{size} của các tệp",
+  "mobile.server.transfer.filesSize": "{size} tệp trong không gian làm việc",
   "mobile.server.transfer.noFiles": "Không có tệp",
   "mobile.server.transfer.settings": "Cài đặt máy chủ",
   "mobile.server.transfer.noSettings": "Không có cài đặt máy chủ",

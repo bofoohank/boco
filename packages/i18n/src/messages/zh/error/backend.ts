@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
+  "error.backend.browserScreenshotViewportCut":
+    "截图无法显示完整的模拟视口，因为浏览器视图在截取时改变了大小。重新截图。",
   "error.backend.localServiceUnavailable": "本地 BO&CO 不提供此功能。",
   "error.backend.eventsUnavailable": "该主机不支持事件。",
   "error.backend.databaseIntegrity": "BO&CO 数据库未通过完整性检查。",
@@ -234,6 +236,7 @@ export const messages = {
   "error.backend.interruptSharedWork":
     "该助手的这一轮在处理你的消息，同时也在处理来自用户或其他助手的消息。只有用户可以在该助手的聊天中用“停止助手”停止它。",
   "error.backend.interruptStarting": "该助手仍在启动一轮。请在该轮开始后重试。",
+  "error.backend.interruptStartingCancelled": "已取消你在队列中的请求。该轮仍在启动。要停止该轮，请在启动后重试。",
   "error.backend.interruptNoSession": "BO&CO 无法中断该助手，因为它的服务商会话不可用。",
   "error.backend.memoryTextRequired": "需要记忆文本。",
   "error.backend.memoryTextTooLong": "记忆文本太长。",
@@ -293,6 +296,8 @@ export const messages = {
   "error.backend.mcpSignInAppSecretMissing":
     "登录服务器需要客户端密钥。请在该服务器的登录应用中输入客户端密钥，然后重新登录。",
   "error.backend.mcpCommandNotFound": "找不到命令：{command}",
+  "error.backend.mcpPaperDesktopMissing":
+    "BO&CO 找不到 Paper。请在运行 BO&CO 的计算机上安装 Paper Desktop。启动 Paper Desktop，打开一个文件，然后重新连接。也可以连接 Paper Cloud 应用，它无需 Paper Desktop 即可使用。",
   "error.backend.mcpProviderLimit":
     "此智能体只能使用有限数量的 MCP 服务器。要使用此服务器，请关闭智能体不需要的 MCP 服务器。",
   "error.backend.mcpRegistrationRefused":
@@ -573,4 +578,8 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} 没有将 Webhook 请求原样发送到 hooks.openbot.run。请检查代理，然后重试。",
   "error.backend.dashboardPageChanged": "仪表盘页面已更改。请检查后重试。",
+  "error.backend.mcpSignInRenewalUnreached":
+    "登录服务暂时没有响应，BO&CO 无法续期登录。你的登录仍然保留。请过几分钟再试。",
+  "error.backend.mcpOAuthRenewalFailed":
+    "BO&CO 暂时无法续期此 MCP 服务器的登录。登录已保留，下次请求会重试。如果问题持续，请在 BO&CO 中退出该服务器后重新登录。",
 } as const satisfies PartialTranslation<typeof source>;

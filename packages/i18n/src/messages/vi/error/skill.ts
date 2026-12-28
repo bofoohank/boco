@@ -31,6 +31,8 @@ export const messages = {
   "error.skill.notFound": "Kỹ năng không tìm thấy.",
   "error.skill.disableModified":
     "Kỹ năng này có thay đổi cục bộ. Lưu hoặc đồng bộ cả hai bản sao của nhà cung cấp trước khi tắt nó.",
+  "error.skill.disableDifferentChanges":
+    "Kỹ năng này đã được sửa theo hai cách khác nhau. Hãy giữ lại một phiên bản rồi tắt kỹ năng lần nữa.",
   "error.skill.disableNeedsRepair": "Kỹ năng này cần được sửa chữa trước khi có thể bị tắt.",
   "error.skill.enableNeedsRepair": "Kỹ năng này cần được sửa chữa trước khi có thể được bật.",
   "error.skill.providerFolderOccupied":

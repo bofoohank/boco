@@ -74,6 +74,8 @@ export const messages = {
   "prompt.inputRequiredAnnouncement": "Yêu cầu nhập thông tin. {question}",
   "prompt.mediaApproval.imageTitle": "Tạo hình ảnh",
   "prompt.mediaApproval.videoTitle": "Tạo video",
+  "prompt.mediaApproval.titleProgress": "{title} · {position} trên {total}",
+  "prompt.mediaApproval.titleProgressAtLeast": "{title} · {position} trên {total}+",
   "prompt.mediaApproval.allowed": "Cho phép",
   "prompt.mediaApproval.denied": "Từ chối",
   "prompt.mediaApproval.imageModel": "Mô hình hình ảnh",

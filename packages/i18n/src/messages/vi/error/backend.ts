@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
+  "error.backend.browserScreenshotViewportCut":
+    "Ảnh chụp không hiển thị đủ khung trang giả lập vì kích thước cửa sổ trình duyệt thay đổi trong lúc chụp. Hãy chụp lại.",
   "error.backend.localServiceUnavailable": "Tính năng này không có trong BO&CO chạy cục bộ.",
   "error.backend.eventsUnavailable": "Không có sự kiện nào được cung cấp trên máy chủ này.",
   "error.backend.databaseIntegrity": "Cơ sở dữ liệu BO&CO đã thất bại kiểm tra tính toàn vẹn.",
@@ -274,6 +276,8 @@ export const messages = {
     "Tác nhân này đang xử lý một nhiệm vụ mà tin nhắn của bạn không bắt đầu. Chỉ người dùng hoặc người gửi nhiệm vụ đó mới có thể dừng nó.",
   "error.backend.interruptSharedWork":
     "Tác nhân này đang thực hiện nhiệm vụ trên tin nhắn của bạn và cũng trên tin nhắn từ người dùng hoặc tác nhân khác. Chỉ người dùng có thể dừng nó bằng cách chọn Dừng tác nhân trong cuộc trò chuyện của tác nhân đó.",
+  "error.backend.interruptStartingCancelled":
+    "Đã hủy các yêu cầu đang chờ của bạn. Lượt chạy vẫn đang khởi động. Để dừng lượt, hãy thử lại sau khi khởi động xong.",
   "error.backend.interruptStarting":
     "Tác nhân này vẫn đang khởi tạo lượt xử lý. Hãy thử lại sau khi lượt xử lý bắt đầu.",
   "error.backend.interruptNoSession":
@@ -346,6 +350,8 @@ export const messages = {
     "Server đăng nhập không chấp nhận ứng dụng đăng nhập của server này. Kiểm tra ID và secret ứng dụng đăng nhập, sau đó đăng nhập lại.",
   "error.backend.mcpSignInAppSecretMissing":
     "Server đăng nhập cần một client secret. Vui lòng nhập client secret trong ứng dụng đăng nhập của máy chủ này, sau đó đăng nhập lại.",
+  "error.backend.mcpPaperDesktopMissing":
+    "BO&CO không tìm thấy Paper. Cài Paper Desktop trên máy chạy BO&CO. Khởi động Paper Desktop, mở một tệp rồi kết nối lại. Hoặc kết nối ứng dụng Paper Cloud để sử dụng mà không cần Paper Desktop.",
   "error.backend.mcpCommandNotFound": "Lệnh không được tìm thấy: {command}",
   "error.backend.mcpProviderLimit":
     "Tác nhân này chỉ có thể sử dụng một số lượng hạn chế các máy chủ MCP. Để sử dụng máy chủ này, hãy tắt một máy chủ MCP mà tác nhân không cần.",
@@ -667,4 +673,8 @@ export const messages = {
   "error.backend.webhookDomainNotForwarded":
     "{domain} không gửi yêu cầu webhook không thay đổi đến hooks.openbot.run. Kiểm tra proxy, sau đó thử lại.",
   "error.backend.dashboardPageChanged": "Trang Dashboard đã thay đổi. Xem lại và thử lại.",
+  "error.backend.mcpSignInRenewalUnreached":
+    "BO&CO chưa thể gia hạn đăng nhập vì dịch vụ đăng nhập không phản hồi. Bạn vẫn đang đăng nhập. Hãy thử lại sau vài phút.",
+  "error.backend.mcpOAuthRenewalFailed":
+    "BO&CO chưa thể gia hạn đăng nhập máy chủ MCP này. Phiên đăng nhập được giữ lại và yêu cầu tiếp theo sẽ thử lại. Nếu lỗi tiếp diễn, bạn có thể đăng xuất máy chủ trong BO&CO rồi đăng nhập lại.",
 } as const satisfies PartialTranslation<typeof source>;

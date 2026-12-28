@@ -1,7 +1,8 @@
-import type { MachineMetrics, MachineResourceBreakdown } from "@openbot/contracts/ipc";
+import type { MachineMetrics, MachineResourceBreakdown, StorageDisk } from "@openbot/contracts/ipc";
 import type { RailServerResourcesData } from "@openbot/ui/features/window/RailServerResources";
 import { type Accessor, createMemo, createSignal, untrack } from "solid-js";
 import { createUsageRefreshPoll } from "../account/usage-refresh-poll";
+import { createHostedPlanMetrics } from "../usage/hosted-plan-metrics";
 
 const CLOSED_REFRESH_MS = 30_000;
 const CLOSED_REFRESH_CHECK_MS = 5_000;
@@ -15,6 +16,10 @@ export interface RailServerResourcesOptions {
   read: (serverId: string) => Promise<MachineMetrics | null>;
   readBreakdown: (serverId: string) => Promise<MachineResourceBreakdown | null>;
   canReadBreakdown: Accessor<boolean>;
+  storageGb: Accessor<number | null>;
+  countsUserFiles: Accessor<boolean>;
+  getDisk: (serverId: string) => Promise<StorageDisk | null>;
+  onOpenStorage: (serverId: string) => void;
 }
 
 export function createRailServerResources(
@@ -26,6 +31,13 @@ export function createRailServerResources(
     breakdown: MachineResourceBreakdown | null;
   } | null>(null);
   const [open, setOpen] = createSignal(false);
+  const openTarget = () => (open() ? options.target() : null);
+  const planMetrics = createHostedPlanMetrics({
+    target: openTarget,
+    storageGb: options.storageGb,
+    countsUserFiles: options.countsUserFiles,
+    getDisk: options.getDisk,
+  });
   const [contribution, setContribution] = createSignal(window.localStorage.getItem(CONTRIBUTION_STORAGE_KEY) === "1");
   let pending: string | null = null;
 
@@ -67,7 +79,7 @@ export function createRailServerResources(
     checkMs: CLOSED_REFRESH_CHECK_MS,
   });
   createUsageRefreshPoll({
-    target: () => (open() ? options.target() : null),
+    target: openTarget,
     refresh,
     refreshAtStart: true,
     refreshMs: OPEN_REFRESH_MS,
@@ -83,7 +95,9 @@ export function createRailServerResources(
     return current
       ? {
           title: options.title(),
-          metrics: current.metrics,
+          metrics: planMetrics(current.serverId, current.metrics),
+          hostedPlan: options.storageGb() !== null,
+          onOpenStorage: () => options.onOpenStorage(current.serverId),
           breakdown: current.breakdown,
           canShowContribution: options.canReadBreakdown(),
           contribution: contribution() && options.canReadBreakdown(),

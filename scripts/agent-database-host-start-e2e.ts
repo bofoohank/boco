@@ -18,10 +18,14 @@ import {
   AgentDatabaseSupervisor,
 } from "../src/backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../src/backend/agent-data/agent-tables";
+import { AgentStore } from "../src/backend/agent-store";
+import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const OUT = resolve(import.meta.dirname, "../.boco-build/agent-database-host-start-e2e");
 const HOST = resolve(import.meta.dirname, "../src/backend/agent-data/agent-database-host.ts");
 const STATEMENT_DEADLINE_MS = 1_000;
+const WRITE_DEADLINE_MS = 4_000;
+const SLOW_REPLY_MS = 2_000;
 const READY_DELAY_MS = 2_000;
 const START_DEADLINE_MS = 3_000;
 const NOT_STARTED = "The database process did not start. Nothing was run. Try the call again.";
@@ -51,7 +55,10 @@ interface Report {
   repeatedFailure?: { failures: string[]; starts: number; reasons: string[]; recovered: string[] };
   triggers?: TriggerStep[];
   pages?: Awaited<ReturnType<typeof checkQueryPages>>;
+  deadlines?: Awaited<ReturnType<typeof checkDeadlines>>;
   concurrentCatalog?: { createdOwner: string | null; afterRemoval: number };
+  deletedOwner?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
+  twoProfiles?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
   failure?: string;
 }
 
@@ -66,6 +73,45 @@ const queryPage = z.object({
   limit: z.enum(["bytes", "rows"]).optional(),
   note: z.string().optional(),
 });
+
+async function checkTwoProfiles(home: string) {
+  const openProfile = async (name: string) => {
+    const userData = join(home, name);
+    await mkdir(userData, { recursive: true });
+    const store = new AgentStore(userData, home, new OpenBotDatabase(userData));
+    await Effect.runPromise(store.initialize());
+    const tables = new AgentTables({
+      sharedRoot: store.sharedRoot,
+      agentExists: (agentId) => store.mayExistInAnyProfile(agentId),
+      supervisor: new AgentDatabaseSupervisor({
+        spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
+      }),
+    });
+    return { store, tables };
+  };
+  const first = await openProfile("first");
+  const second = await openProfile("second");
+  try {
+    const owner = await Effect.runPromise(first.store.getOrCreate("owner"));
+    const caller = await Effect.runPromise(second.store.getOrCreate("caller"));
+    assert.ok(!second.store.has(owner.id));
+    const created = await Effect.runPromise(
+      first.tables.execute(owner.id, "CREATE TABLE kept (id INTEGER PRIMARY KEY)", []),
+    );
+    assert.ok(created.ok);
+    const protectedResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(!protectedResult.ok);
+    await Effect.runPromise(first.store.deleteAgent(owner.id));
+    const availableResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(availableResult.ok);
+    return { protectedWhilePresent: !protectedResult.ok, availableAfterDeletion: availableResult.ok };
+  } finally {
+    for (const profile of [first, second]) {
+      profile.tables.dispose();
+      profile.store.database.close();
+    }
+  }
+}
 
 async function checkQueryPages(tables: AgentTables) {
   const sql =
@@ -170,7 +216,7 @@ async function checkQueryPages(tables: AgentTables) {
   return { hostBytes, reads, wideTables: shared.length, maskedRows: expanded.returnedRows };
 }
 
-function stdioHost(args: string[], readyDelayMs = 0): AgentDatabaseHostProcess {
+function stdioHost(args: string[], readyDelayMs = 0, replyDelayMs = 0): AgentDatabaseHostProcess {
   const child = spawn(process.platform === "win32" ? "node.exe" : "node", args, {
     stdio: ["pipe", "pipe", "inherit"],
   });
@@ -181,7 +227,8 @@ function stdioHost(args: string[], readyDelayMs = 0): AgentDatabaseHostProcess {
     const deliver = () => {
       for (const listener of listeners) listener(message);
     };
-    if ("kind" in message && readyDelayMs > 0) setTimeout(deliver, readyDelayMs);
+    const delayMs = "kind" in message ? readyDelayMs : replyDelayMs;
+    if (delayMs > 0) setTimeout(deliver, delayMs);
     else deliver();
   });
   return {
@@ -205,6 +252,55 @@ function select(supervisor: AgentDatabaseSupervisor): Promise<AgentDatabaseOutco
       limits: AGENT_DATABASE_LIMITS,
     }),
   );
+}
+
+async function checkDeadlines() {
+  const openSupervisor = (replyDelayMs: number) =>
+    new AgentDatabaseSupervisor({
+      spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST], 0, replyDelayMs),
+      statementDeadlineMs: STATEMENT_DEADLINE_MS,
+      writeDeadlineMs: WRITE_DEADLINE_MS,
+    });
+  const send = async (supervisor: AgentDatabaseSupervisor, mode: "read" | "write", sql: string) => {
+    const outcome = await Effect.runPromise(
+      supervisor.send({
+        kind: "statement",
+        databasePath: join(root, "deadlines.db"),
+        mode,
+        provision: mode === "write",
+        protectedTables: [],
+        sql,
+        parameters: [],
+        limits: AGENT_DATABASE_LIMITS,
+      }),
+    );
+    return outcome.ok ? `ok ${JSON.stringify(outcome.result.rows)}` : outcome.failure.message;
+  };
+  const endless = "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq)";
+
+  const slow = openSupervisor(SLOW_REPLY_MS);
+  const slowWrite = await send(slow, "write", "CREATE TABLE notes (id INTEGER PRIMARY KEY)");
+  const slowRead = await send(slow, "read", "SELECT count(*) FROM notes");
+  slow.dispose();
+
+  const normal = openSupervisor(0);
+  const [stoppedWrite, queuedRead] = await Promise.all([
+    send(normal, "write", `${endless} INSERT INTO notes (id) SELECT n FROM seq WHERE n < 0`),
+    send(normal, "read", "SELECT count(*) FROM notes"),
+  ]);
+  normal.dispose();
+  await waitForExits();
+
+  assert.equal(slowWrite, "ok []", "a write that is slower than the read limit was stopped");
+  assert.match(slowRead, /ran longer than allowed/, "a read got the write limit");
+  assert.match(stoppedWrite, /may have been saved.*read the rows it writes.*disk can be slow/);
+  assert.equal(queuedRead, "ok [[0]]", "a call that waited behind a stopped write failed");
+  assert.ok(
+    AGENT_DATABASE_LIMITS.queueWaitMs >
+      AGENT_DATABASE_LIMITS.writeDeadlineMs + AGENT_DATABASE_LIMITS.hostStartDeadlineMs,
+    "a call can be refused as busy behind one stopped write and a new start",
+  );
+  return { slowWrite, slowRead, stoppedWrite, queuedRead };
 }
 
 function alive(): number {
@@ -306,6 +402,9 @@ try {
   await waitForExits();
 
   children.length = 0;
+  report.deadlines = await checkDeadlines();
+
+  children.length = 0;
   const hosts = [
     ["-e", "process.exit(3)"],
     ["-e", "process.exit(3)"],
@@ -335,8 +434,10 @@ try {
   report.triggers = steps;
   children.length = 0;
   let onStatement: (() => void) | undefined;
+  const deletedAgents = new Set<string>();
   const tables = new AgentTables({
     sharedRoot: join(root, "triggers"),
+    agentExists: (agentId) => !deletedAgents.has(agentId),
     supervisor: new AgentDatabaseSupervisor({
       spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
       onStatementSettled: () => onStatement?.(),
@@ -430,6 +531,19 @@ try {
     });
     assert.deepEqual(after, before);
     report.concurrentCatalog = { createdOwner: added.ownerAgentId, afterRemoval: after.length };
+    assert.equal(await execute("GONE", "CREATE TABLE left_by_agent (id INTEGER PRIMARY KEY)"), "ok");
+    const protectedResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(!protectedResult.ok);
+    deletedAgents.add("GONE");
+    const orphaned = await Effect.runPromise(tables.list());
+    assert.ok(orphaned.ok && orphaned.value.find((table) => table.name === "left_by_agent")?.ownerDeleted);
+    const availableResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(availableResult.ok);
+    report.deletedOwner = {
+      protectedWhilePresent: !protectedResult.ok,
+      availableAfterDeletion: availableResult.ok,
+    };
+    report.twoProfiles = await checkTwoProfiles(join(root, "profiles"));
   } finally {
     tables.dispose();
   }

@@ -766,7 +766,7 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: ROUTINE_NO_UPDATE_TOOL,
     description:
-      "Only when nothing is for the user: a scheduled, script or webhook routine run with nothing to report, or a teammate's update with nothing new. Write no text before or with it; BO&CO sends no notification. A requested reminder, message or result is a report, unless the task's notification conditions say to send nothing. A Test run shows your answer.",
+      "Only when nothing is for the user: a scheduled, script or webhook routine run with nothing to report, or a teammate's update or task report with nothing new. Write no text before or with it; it sends no notification. A requested reminder, message or result is a report, unless the task's conditions say to send nothing. A Test run shows your answer.",
     shape: {},
   },
   {
@@ -830,7 +830,7 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "ask_user",
     description:
-      "Ask the user 1–3 short questions and wait for structured answers. Use it, not a question in a normal message, when you need a clarification or a choice.",
+      "Ask the user 1–3 short questions and wait for answers. Option labels are the choice text the user sees. Use it, not a message, to clarify or to choose.",
     shape: {
       questions: z
         .array(
@@ -847,7 +847,7 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
               ),
             options: z
               .array(
-                z.strictObject({
+                z.looseObject({
                   label: z.string().min(1).max(INPUT_LIMITS.promptOptionLabel),
                   description: z.string().max(INPUT_LIMITS.promptOptionDescription).optional(),
                 }),

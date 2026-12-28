@@ -2,6 +2,14 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.routineBackupWait":
+    "Đang đợi: provider từ chối do giới hạn tần suất và model dự phòng chưa sẵn sàng. Lượt chạy sẽ bắt đầu sau vài phút.",
+  "status.agent.routineSkippedRunQueued": "Đã bỏ qua: lượt trước vẫn đang đợi trong hàng đợi",
+  "status.agent.routineSkippedRunWaitsOtherWork": "Đã bỏ qua: lượt trước đợi tác nhân hoàn thành công việc khác",
+  "status.agent.routineSkippedRunWaitsUsageLimit": "Đã bỏ qua: lượt trước đợi hết giới hạn sử dụng",
+  "status.agent.routineSkippedRunWaitsSignIn": "Đã bỏ qua: lượt trước đợi đăng nhập provider",
+  "status.agent.routineSkippedRunWaitsComputer": "Đã bỏ qua: lượt trước đợi máy chạy BO&CO còn tài nguyên trống",
+  "status.agent.routineSkippedRunWaitsProvider": "Đã bỏ qua: lượt trước đợi provider khởi động",
   "status.agent.gitSlashHelp":
     "| Thứ tự | Lệnh | Việc thực hiện |\n| --- | --- | --- |\n| 1 | `/git audit` | Đọc branch, status, diff, lịch sử, version; kiểm tra file nhạy cảm và kết quả kiểm thử. Không ghi gì. |\n| 2 | `/git plan` | Đề xuất branch, các file sẽ commit, Conventional Commit, version, ghi chú thay đổi và các bước Git. Dừng chờ bạn duyệt. |\n| 3 | `/git approve` | Bạn chọn rõ các bước được phép: branch, stage, commit, push, PR, merge, tag hoặc release. |\n| 4 | `/git branch` | Tạo branch đã duyệt nếu cần. |\n| 5 | `/git stage` | Stage đúng các file trong kế hoạch; kiểm tra diff đã stage. |\n| 6 | `/git commit` | Xác nhận Git identity và lựa chọn đồng tác giả BoCoGit, rồi tạo commit đã duyệt. |\n| 7 | `/git push` | Đẩy branch đã duyệt và kiểm tra trên remote. |\n| 8 | `/git pr` | Tạo draft PR đã duyệt. |\n\nCác bước phát hành tùy chọn: `/git merge`, `/git tag`, `/git release`. Từng bước phải được duyệt bằng `/git approve`. Ví dụ: `/git approve branch,stage,commit,push,pr`. Chạy từng lệnh một.",
   "status.agent.gitSlashInvalid": "Lệnh /git hoặc đối số không hợp lệ. Dùng /git help.",
@@ -20,6 +28,12 @@ export const messages = {
   "status.agent.mcpSignInPageDecline": "Không đăng nhập",
   "status.agent.mcpSignInPageDeclineDetail": "Yêu cầu dừng lại.",
   "status.agent.mcpToolApproval": "Sử dụng ứng dụng {app}: {tool}",
+  "status.agent.mcpConsentAllowOnce": "Cho phép một lần",
+  "status.agent.mcpConsentAllowOnceDetail": "Cho phép yêu cầu này của {name}.",
+  "status.agent.mcpConsentAllowAlways": "Luôn cho phép",
+  "status.agent.mcpConsentAllowAlwaysDetail": "Ghi nhớ quyền này cho các yêu cầu {name} sau.",
+  "status.agent.mcpConsentDecline": "Không cho phép",
+  "status.agent.mcpConsentDeclineDetail": "Tiếp tục chặn quyền truy cập.",
   "status.agent.elicitationMoreOptions":
     "Nhiều lựa chọn hơn: {options}. Để chọn một, hãy nhập nó làm câu trả lời của bạn.",
   "status.agent.planApprovalHeader": "Phê duyệt kế hoạch",
@@ -34,11 +48,15 @@ export const messages = {
   "status.agent.contextCleared": "Đã xóa bối cảnh. Một cuộc trò chuyện mới bắt đầu ở đây.",
   "status.agent.instructionsChanged": "Đã cập nhật hướng dẫn của nó",
   "status.agent.modelSwitchedForLimit": "Đã đạt đến giới hạn sử dụng. Đã chuyển sang {model}.",
+  "status.agent.modelSwitchedForLimitStartedWork":
+    "Đã đạt giới hạn sử dụng sau khi công việc bắt đầu, nên tác nhân tiếp tục với {model}, mô hình khả dụng đầu tiên trong danh sách dự phòng.",
   "status.agent.modelReturnedAfterLimit": "Đã hết hạn sử dụng. Đã chuyển về {model}.",
   "status.agent.modelTriedAfterLimit":
     "Đã chuyển về {model} để thử lại. Nhà cung cấp không hiển thị nếu giới hạn sử dụng đã kết thúc.",
   "status.agent.routineSkippedRunOpen": "Đã bỏ qua: lần chạy cuối cùng chưa kết thúc",
   "status.agent.routineSkippedUsageLimit": "Đã bỏ qua: đã đạt đến giới hạn sử dụng",
+  "status.agent.routineProviderFailover":
+    "Đang chờ: mô hình gặp lỗi. Lượt chạy bắt đầu khi tác nhân chuyển sang mô hình dự phòng.",
   "status.agent.modelSwitchedForError": "Lỗi nhà cung cấp. Đã chuyển sang {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} không còn tín dụng nào. Đã chuyển sang {model}. Để sử dụng lại, hãy thêm tín dụng rồi chọn nó.",
@@ -77,6 +95,8 @@ export const messages = {
     "Chụp vùng màn hình tại các điểm {x}, {y}, {width} × {height} và gửi hình ảnh về mô hình của tác nhân.",
   "status.agent.vaultCardFill":
     "Điền vào thẻ đã lưu {card} trên {site}. Sau khi bạn phê duyệt, tác nhân có thể điền vào thẻ này trên trang này mà không cần phê duyệt. Xóa trang web trong Cài đặt máy chủ > Vault.",
+  "status.agent.solveSecurityCheck":
+    "Cho phép tác nhân này tự giải kiểm tra bảo mật (CAPTCHA) của {site}, kể cả trong các tác vụ và lịch chạy sau này. Để dừng, xóa bộ nhớ cho {site} trong cài đặt tác nhân. Chọn Từ chối nếu bạn muốn tự giải.",
   "status.agent.reportProblem":
     "Điều này trở thành sự cố GitHub công khai với phiên bản ứng dụng và hệ thống của bạn. Tên của bạn không được hiển thị.",
   "status.agent.reportPhoneProblem":
@@ -263,6 +283,8 @@ export const messages = {
   "status.agent.gmailSend.attachments": "Tệp đính kèm",
   "status.agent.gmailSend.noSubject": "(không có chủ đề)",
   "status.agent.gmailSend.bodyCut": "Email dài hơn. Mở bản nháp trong Gmail để đọc toàn bộ.",
+  "status.agent.gmailSend.redirectedLinks":
+    "Gmail đã đổi các liên kết bên dưới thành liên kết chuyển hướng của Google. Người nhận sẽ nhận các liên kết chuyển hướng. Để gửi liên kết gốc, đừng gửi email này và hãy sửa bản nháp trong Gmail.",
   "status.agent.outlookSend.bodyCut": "Email dài hơn. Mở bản nháp trong Outlook để đọc toàn bộ.",
   "status.agent.gmailSend.textVersion": "Các ứng dụng thư chỉ hiển thị văn bản thuần túy hiển thị phiên bản này:",
   "status.agent.gmailSend.send": "Gửi email",
@@ -357,4 +379,7 @@ export const messages = {
   "status.agent.meetReplyFailed":
     "Tôi không thể trả lời trong chat Google Meet. Kiểm tra quyền chat và mô hình của agent.",
   "status.agent.meetUnavailable": "Bạn không thể bắt đầu cuộc gọi từ cuộc trò chuyện này.",
+  "status.agent.channelAssignedTo": "Đã giao cho {name}.",
+
+  "status.agent.channelContinuedWith": "Tiếp tục công việc hiện có với {name}.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -429,6 +429,10 @@ export const messages = {
   "mobile.workflow.telegram.event.mention": "BO&CO được đề cập",
   "mobile.workflow.telegram.text": "Văn bản chứa",
   "mobile.workflow.telegram.anyText": "Bất kỳ văn bản nào",
+  "mobile.workflow.telegram.directChatText":
+    "Trong chat trực tiếp với bot, tin nhắn chứa văn bản này sẽ khởi chạy quy trình.",
+  "mobile.workflow.telegram.directChatNoText":
+    "Để khởi chạy quy trình từ chat trực tiếp với bot, hãy thêm văn bản ở trên.",
   "mobile.workflow.telegram.on": "Bật",
   "mobile.workflow.telegram.sameMessage": "Cùng một tin nhắn",
   "mobile.workflow.telegram.action": "Hành động",

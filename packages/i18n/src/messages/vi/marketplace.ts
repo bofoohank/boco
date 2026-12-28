@@ -327,7 +327,7 @@ export const messages = {
   "marketplace.plugin.figma.prompt.handoff": "Bàn giao tệp kiểm tra: liệt kê màn hình, thành phần và kiểu dáng.",
   "marketplace.plugin.figma.prompt.audit": "Kiểm tra tệp này để tìm khoảng cách và cách sử dụng màu không nhất quán.",
   "marketplace.plugin.figma.prompt.assets": "Trích xuất các biểu tượng tiếp thị ở mức 2x cho gói ứng dụng.",
-  "marketplace.plugin.paper.tagline": "Thiết kế canvas được xây dựng trên HTML và CSS",
+  "marketplace.plugin.paper.tagline": "Sử dụng Paper Desktop",
   "marketplace.plugin.paper.description":
     "Paper cho phép các tác nhân đọc và ghi tệp thiết kế mở trong Paper Desktop: kiểm tra các bản vẽ nghệ thuật, các lựa chọn, kiểu được tính toán, JSX và mã thông báo, đồng thời tạo hoặc thay đổi khung, văn bản và kiểu. Cài đặt Paper Desktop, mở nó một lần và mở một tệp trước khi bắt đầu. BO&CO khởi động Paper CLI mà Paper Desktop cài đặt. Giấy không cần chìa khóa. Công cụ ghi sẽ thay đổi tệp đang mở, vì vậy hãy xem lại từng lần ghi trước khi bạn phê duyệt.",
   "marketplace.plugin.paper.app":
@@ -338,6 +338,13 @@ export const messages = {
     "Sử dụng các kiểu trong kho lưu trữ này và thiết kế trang cài đặt trong Paper.",
   "marketplace.plugin.paper.prompt.tokens":
     "Liệt kê các mã thông báo thiết kế trong tệp Giấy đang mở và so sánh chúng với chủ đề của chúng tôi.",
+  "marketplace.plugin.paperCloud.tagline": "Không cần Paper Desktop",
+  "marketplace.plugin.paperCloud.description":
+    "Paper cho phép tác nhân đọc và chỉnh sửa tệp thiết kế Paper: xem artboard, vùng chọn, kiểu đã tính, JSX và token, cũng như tạo hoặc sửa khung, văn bản và kiểu. Đăng nhập bằng tài khoản Paper của bạn. BO&CO kết nối máy chủ MCP từ xa của Paper, nên không cần Paper Desktop, kể cả khi tác nhân chạy trên máy chủ. Paper gọi máy chủ này là bản truy cập sớm. Công cụ ghi sẽ sửa tệp, nên hãy xem lại từng thao tác trước khi cho phép.",
+  "marketplace.plugin.paperCloud.app":
+    "Đọc và chỉnh sửa tệp Paper qua máy chủ MCP từ xa. Mỗi người dùng đăng nhập bằng tài khoản Paper riêng.",
+  "marketplace.plugin.paperCloud.prompt.tokens":
+    "Liệt kê token thiết kế trong tệp Paper của tôi và so sánh với giao diện hiện tại.",
   "marketplace.plugin.higgsfield.tagline": "Hình ảnh, video và âm thanh AI",
   "marketplace.plugin.higgsfield.description":
     "Higgsfield cho phép các tác nhân tạo hình ảnh, video, ký tự và âm thanh bằng các mô hình Higgsfield như Seedance, Kling, Veo và MiniMax Hailuo, kiểm tra số dư tín dụng và duyệt qua Thư viện tài sản. Kết quả được lưu vào Tài sản Higgsfield của người dùng. Mỗi người dùng đăng nhập vào tài khoản Higgsfield của riêng họ thông qua trình duyệt. Mọi thế hệ đều sử dụng tín dụng của tài khoản đó theo tỷ lệ tiêu chuẩn, cũng theo gói không giới hạn.",

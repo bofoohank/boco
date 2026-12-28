@@ -31,7 +31,10 @@ export interface UiBlockPromptProps {
   onOpenLink: (url: string) => void;
   onAnswer?: ((answers: Record<string, string[]>, options?: PromptAnswerOptions) => Promise<boolean>) | undefined;
   canEditPreview?: boolean | undefined;
+  answersAsMember?: boolean | undefined;
   onUnsentPreviewChange?: ((text: string | undefined) => void) | undefined;
+  confirmingActionId?: string | undefined;
+  onConfirmingChange?: ((actionId: string | undefined) => void) | undefined;
   onUnsavedKeyChange?: ((save: (() => Promise<boolean>) | undefined) => void) | undefined;
   onAnswered?: (() => void) | undefined;
   elementRef?: ((element: HTMLElement | undefined) => void) | undefined;
@@ -259,7 +262,10 @@ export function UiBlockPrompt(props: UiBlockPromptProps) {
         disabled={!props.onAnswer}
         onRespond={respond}
         canEditPreview={props.canEditPreview}
+        refusedActionIds={props.answersAsMember ? props.block.adminActionIds : undefined}
         onPreviewDraftChange={changePreviewDraft}
+        confirmingActionId={props.confirmingActionId}
+        onConfirmingChange={props.onConfirmingChange}
         onSkip={props.onAnswer ? skip : undefined}
         elementRef={(element) => props.elementRef?.(element)}
         renderPreview={(markdown) => (

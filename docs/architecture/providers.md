@@ -719,7 +719,13 @@ does. `bun run test:server-incomplete-codex` (`test:provider-update-busy` also r
 these decisions with the real runtime manager and resolver. It calls the tracker directly, so it
 does not cover the agent-list event or the server kinds.
 
-The start-up check verifies each installed copy, and a copy that fails is downloaded again. A file
+The start-up check verifies each installed copy, and a copy that fails is downloaded again. When an
+older copy passes, OpenBot uses it until the update check, which then downloads the failed version
+again or a newer release, never an older one. This also applies to Gemini, whose CLI replaces its own file when it
+runs outside OpenBot without `AGY_CLI_DISABLE_AUTO_UPDATE=true`. An intact copy that only failed to start, a blocked
+version, a download that the user cancelled and a CLI that the user chose instead do not start this repair. When
+another OpenBot process repaired the copy, OpenBot uses it with no download. When no such release is known, or
+the provider is off, the next update check looks again. `bun run test:provider-runtime-antigravity` checks these cases, but not the cancelled download. A file
 can also go away while OpenBot runs: a cleanup of AppData or an antivirus program can remove
 `codex-code-mode-host` and leave the `codex` program, which Windows keeps while it runs. Codex then
 fails each command, and the resolver does not check OpenBot's own copy for this file. When an
@@ -737,6 +743,18 @@ start a download loop; Settings then shows the copy as ready, or the download er
 the download failed, and the next start checks it again. `bun run test:provider-runtime-repair`
 (`test:provider-update-busy` also runs it) checks the repair, the folder that stays, the restart and
 the limit.
+
+A start reads the hashes only when the file fingerprint in `.<version>.verified.json` changed, so
+damage that keeps the fingerprint, or that occurs after the start, passes it. When OpenBot's own copy
+fails `--version` or the initialize step (not a timeout), `noteManagedStartFailure` records it, and the next
+`repairDamagedCopies` compares the files with their hashes, one time for each failure. When they
+differ, it deletes the fingerprint record and downloads the copy again, with the same limits as for a missing file.
+This also applies while an older installed CLI runs in its place. It does not apply when the user chose the
+installed CLI, or when the installed CLI is not older. An intact copy that fails to start is not
+downloaded. The pinned Codex has no hash for each file, so a failed `--version` shows its damage. When no
+release that can replace the copy is known, OpenBot looks for one first and keeps the repair attempt for
+the next event. When the repair download fails, Retry in Settings installs the copy again.
+`bun run test:provider-runtime-damaged` checks these cases.
 
 Installed runtimes live in one store per computer, `appData/OpenBot/provider-runtimes`, which is the
 path the packaged app always used: its `userData` is `appData/OpenBot`. Development profiles differ
@@ -1146,8 +1164,8 @@ same, and the text stays `error.provider.opencodeAuthRequired`.
 OpenCode 2.2.5 sends a 401 and a 403 as the same `-32000`, but it keeps the provider's status in the
 newest `session_message` row of the failed turn (`{"error":{"type":"provider.auth","status":403,…}}`).
 OpenCode Go answers a bad key with 401, and refuses a valid key with 403, for example when the Go
-plan is not active or the network is blocked. The client's `providerRefusalStatus` option reads that
-row read-only (`readOpenCodeRefusalStatus` in `opencode-usage.ts`), and with a saved key a 403 shows
+plan is not active or the network is blocked. The client's `providerRefusal` option reads that
+row read-only (`readOpenCodeRefusal` in `opencode-usage.ts`), and with a saved key a 403 shows
 `error.provider.opencodeGoRequestRefused`, which does not ask for a new key (#12281). No row, another
 status, or a database that cannot be read keeps `error.provider.opencodeKeyRefused`.
 
@@ -1159,6 +1177,10 @@ flavor shows `error.provider.opencodeProviderRefused`: the provider refused the 
 a proxy or a blocked country can be the cause. A key in an environment variable or a config file is
 not found, so the text stays `error.provider.opencodeAuthRequired`. An `opencode-go/` model keeps
 that text too, because it names the fix in OpenBot's settings for an expired Go key.
+
+For a custom provider with a saved key or secret header, BO&CO also shows the provider's refusal message from that row when it is safe to show. The message is redacted, put on one line and shortened. An empty message, web page, raw JSON, or unsafe text keeps the general access refusal message.
+
+When OpenCode ends an answer at its output limit, BO&CO reads the last assistant message's token use. If less than 512 tokens or 2% of the model's context window remains, it tells the user to compact or start a new chat. Otherwise it keeps the output limit guidance.
 
 A `credential` row for `opencode-go` wins over OpenBot's saved key, and OpenBot cannot override it
 (OpenCode issue anomalyco/opencode#58394). With a saved key, the client's `savedKeyShadowed` option
@@ -1195,6 +1217,26 @@ command that runs in the background does the same when it ends (#7713). The flag
   nothing is lost. A stop cancels the turn and marks its open tool calls as stopped. For 30 seconds
   after any turn that does not complete, a replay marks new entries as shown and does not show
   them, because OpenCode can go on with a stopped turn (#2858).
+
+OpenCode sends these turns itself since 2.4.0 for a background subagent or shell command, and since
+2.6.7 for each other job (`backgroundTurnsSentSince` of `OPENCODE_ACP_FLAVOR`). For these versions
+OpenBot does not read `session/list` or send `session/load` during the watch. A load ends the
+listener in OpenCode that also sends the approval requests of these turns. After a load, the next
+shell or edit call of the turn waited for an approval that never came, and the next message waited
+behind it (#28866). Instead:
+
+- The first live update with a new message or tool call ID opens the turn with `unprompted: true`.
+- The approval requests of the turn come to OpenBot as in a prompted turn.
+- `session/cancel` does not stop a turn that OpenCode started, but `session/close` does. A stop of such
+  a turn sends both, then `session/resume` for the same chat, in at most 10 seconds. If that fails,
+  the next message opens the session again. Other background jobs of the session go on.
+- A resume also ends the listener, until the next prompt. Until that prompt completes, OpenBot uses
+  the poll again, so the chat shows the turn of a later job. Before 2.6.7, OpenCode does not follow
+  the earlier jobs after a resume, so the poll stays until the watch ends.
+- In the 30 seconds after a turn that does not complete, OpenBot hides new entries and refuses the
+  approvals of their tool calls (`stoppedToolCalls`). The window ends when the next prompt completes.
+
+An earlier version, or a job that the version does not send, still uses the poll and the load.
 
 The watch is in memory. A background task that ends while OpenBot is closed, or after OpenBot
 loaded the session again, shows only in OpenCode's own store.
@@ -2332,7 +2374,8 @@ that is already added.
 ### Disconnect the own sign-in
 
 Settings > Providers shows **Disconnect** in the ⋯ menu of the connected own sign-in of Claude,
-Codex, Grok, Muse, Cursor, Devin, GitHub Copilot, Mistral and Gemini (issue #3487). Claude and Codex have an `accounts.signOut` command
+Codex, Grok, Muse, Cursor, Devin, GitHub Copilot, Mistral and Gemini (issue #3487). Claude also shows it
+when its own sign-in ended and an API key is saved. Claude and Codex have an `accounts.signOut` command
 (`claude auth logout`, `codex logout`), which also signs out an account folder before its removal.
 Grok, Muse, Cursor, Devin, GitHub Copilot, Mistral and Gemini have a driver `signOut` (`grok logout`, `muse logout`,
 `cursor-agent logout`, `devin auth logout`, the ACP `logout` method of `copilot --acp` and of
@@ -2539,3 +2582,14 @@ when `autoCompactAt` is set, which means that OpenBot compacts the thread (`even
 local only: the Team API has no route, and a joined server's agent shows no ring.
 `agent:tasks:compact-context` does the same for one open side thread. It refuses while the thread
 has an active turn or delivery, or while its session compacts or waits after a refused start.
+
+### BO&CO OpenBot 0.95.0 adapter updates
+
+A saved Claude API key can report its account without starting the CLI. A gateway or key helper
+still uses the CLI check. The prepared compaction tail resets copied usage counts and keeps the
+source transcript unchanged.
+
+For OpenCode Go 2.x, the host writes a plugin under its provider state directory. The plugin changes
+only the Go integration ID, so the per-agent key takes precedence over a key stored by OpenCode.
+The plugin file contains no key. Other provider entries and the user's configuration stay with
+OpenCode. The 0.95.0 audit records the remaining live CLI checks.

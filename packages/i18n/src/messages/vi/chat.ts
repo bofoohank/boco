@@ -2,6 +2,16 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/chat";
 
 export const messages = {
+  "chat.teammateReply.status": "Trạng thái",
+  "chat.teammateReply.result": "Kết quả",
+  "chat.teammateReply.evidence": "Bằng chứng",
+  "chat.teammateReply.unblock": "Gỡ vướng",
+  "chat.teammateReply.next": "Tiếp theo",
+  "chat.teammateReply.done": "hoàn tất",
+  "chat.teammateReply.partial": "một phần",
+  "chat.teammateReply.blocked": "bị chặn",
+  "chat.teammateReply.paused": "tạm dừng",
+  "chat.teammateReply.noReply": "chưa trả lời",
   "chat.activity.workingOnIt": "Đang xử lý…",
   "chat.activity.thinking": "Đang suy nghĩ…",
   "chat.activity.connectingDots": "Đang kết nối các ý…",
@@ -15,6 +25,7 @@ export const messages = {
   "chat.activity.status": "{name} đang làm việc: {label}",
   "chat.activity.waitingFor": "Đang chờ {provider}…",
   "chat.activity.backgroundWork": "Đang chờ tác vụ nền…",
+  "chat.activity.stopBackgroundWork": "Dừng tác vụ nền",
   "chat.activity.graphify": "Đang tạo sơ đồ…",
   "chat.activity.waitingStatus": "{name} đang chờ {provider}",
   "chat.activity.retryWait": "{provider} đang bận. Thử lại sau {time}",
@@ -115,6 +126,7 @@ export const messages = {
   "chat.awaiting.count": "{done}/{total}",
   "chat.awaiting.summary": "{done} của {total} trả lời trong",
   "chat.awaiting.ended": "Yêu cầu đã kết thúc",
+  "chat.awaiting.allIn": "Đã nhận đủ câu trả lời",
   "chat.awaiting.endedCount": "{done} đã trả lời · {failed} không thành công",
   "chat.awaiting.endedSummary": "{done} đã trả lời, {failed} không thành công",
   "chat.awaiting.state.asked": "Đã hỏi",

@@ -50,6 +50,7 @@ export const messages = {
   "error.billing.mediaBusy": "Sinh tạo đang hoạt động. Hãy thử lại sau một chút.",
   "error.billing.mediaJobNotFound": "Sinh tạo này không được tìm thấy.",
   "error.billing.mediaResultUnavailable": "Kết quả sinh tạo này hiện không có sẵn. Hãy thử lại sau.",
+  "error.billing.mediaResultInvalid": "Mô hình trả về tệp không phải ảnh hoặc video. Hãy thử mô hình khác.",
   "error.billing.mediaSignInRequired": "Đăng nhập hoặc sử dụng máy chủ để sinh tạo với điểm thưởng.",
   "error.billing.licenseOneUser": "Giấy phép này dành cho 1 người dùng. Thay đổi nó thành Nhóm để thêm người dùng.",
   "error.billing.licensePlanChange": "Giấy phép này không thể thay đổi sang kế hoạch đó. Hủy nó và mua kế hoạch mới.",
