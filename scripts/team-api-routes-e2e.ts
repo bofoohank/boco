@@ -25126,6 +25126,8 @@ try {
     const groupListed = withClientTabs({ success: true, contentItems: [] }, clientBrowser, [adaId, bobId]);
     const listedText = listed.contentItems[0]?.type === "inputText" ? listed.contentItems[0].text : "";
     const chromeTabs = list(field(parseJson(listedText), "chromeTabs"));
+    const groupText = groupListed.contentItems[0]?.type === "inputText" ? groupListed.contentItems[0].text : "";
+    const groupPayload = parseJson(groupText);
     const chromeTabId = field(chromeTabs[0] ?? null, "id");
     check(
       "a member shares tabs; list_tabs of a turn that only the member requested shows them as chrome: tabs, and a turn of many people shows none",
@@ -25139,10 +25141,11 @@ try {
         ) &&
         clientBrowser.tabs(adaId) === null &&
         chromeTabs.length === 1 &&
-        groupListed.contentItems.length === 0 &&
+        isDeepStrictEqual(field(groupPayload, "chromeTabs"), []) &&
+        String(field(groupPayload, "note")).includes("more than one person") &&
         typeof chromeTabId === "string" &&
         /^chrome:[0-9a-f]{8}:[0-9a-f]{6}:41$/u.test(chromeTabId),
-      [summary(shared), listedText],
+      [summary(shared), listedText, groupText],
     );
     assert.ok(typeof chromeTabId === "string", "The shared tab is not listed.");
     const fromChrome = await call("POST", AGENT_THREAD_REPLIES_ROUTES.send, {
@@ -25310,9 +25313,13 @@ try {
         text(script).startsWith("On a Chrome tab, use only") &&
         !role.success &&
         !notRequester.success &&
-        text(notRequester).startsWith("No Chrome tabs are shared in this turn") &&
+        text(notRequester).startsWith(
+          "The person sent this message from their own Chrome, but its tabs are not shared now",
+        ) &&
         !groupTurn.success &&
-        text(groupTurn).startsWith("No Chrome tabs are shared in this turn") &&
+        text(groupTurn).startsWith(
+          "Chrome tabs are not available in this turn, because it answers messages from more than one person",
+        ) &&
         !otherChrome.success &&
         text(otherChrome).startsWith("The tab is not shared now") &&
         !httpOnly.success &&
@@ -25485,7 +25492,9 @@ try {
       "a member who stops sharing ends the waiting command, and the tabs go away",
       stopped.status === 200 &&
         !stoppedResult.success &&
-        text(stoppedResult).startsWith("No Chrome tabs are shared in this turn") &&
+        text(stoppedResult).startsWith(
+          "The person sent this message from their own Chrome, but its tabs are not shared now",
+        ) &&
         clientBrowser.tabs(bobId) === null,
       [summary(stopped), stoppedResult],
     );

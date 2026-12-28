@@ -175,7 +175,7 @@ const answer = (message) => {
     case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
     case "config/read": return write({ id: message.id, result: config });
     case "config/batchWrite": return write({ id: message.id, result: {} });
-    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
+    case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + process.pid + "-" + (++threads), turns: [] } } });
     case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
     case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
     case "thread/turns/list":
@@ -947,7 +947,10 @@ try {
       )}`,
       true,
     );
-    await waitFor("Starter's finish check", () => loggedChecks().length === checks + 1);
+    await waitFor("Starter's finish check and last turn to end", () => {
+      const lastTurn = turnsSince(mark).at(-1);
+      return loggedChecks().length === checks + 1 && lastTurn && turnEvent("turn-completed", lastTurn.turnId);
+    });
     assert.equal(turnsSince(mark).length, 2);
     const continuations = continuationLines(agent.id).length;
     await runCauseEffect(current.service.deleteAgent(agent.id));

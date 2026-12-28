@@ -554,9 +554,13 @@ jobs:
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
         run: bun run test:team-session-revoke
 
-      - name: Run the plan continuation E2E test
+      - name: Run the first half of the plan continuation E2E test
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
-        run: bun run test:plan-continuation
+        run: bun run test:plan-continuation --shard=1/2
+
+      - name: Run the second half of the plan continuation E2E test
+        if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
+        run: bun run test:plan-continuation --shard=2/2
 
       - name: Run the backup model failover E2E test
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}

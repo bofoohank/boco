@@ -5,7 +5,6 @@ import { currentText } from "@openbot/ui/text";
 import { onCleanup } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { App } from "../src/App";
-import { LANGUAGE_STEP_STORAGE_KEY } from "../src/features/onboarding/language-step";
 import {
   LEFT_PANEL_COLLAPSED_STORAGE_KEY,
   RAIL_PINS_STORAGE_KEY,
@@ -377,7 +376,6 @@ const firstRun: MockOpenBotOptions = {
 };
 
 function FirstRunPlayground(props: { options?: MockOpenBotOptions }) {
-  useStoredLayoutValue(LANGUAGE_STEP_STORAGE_KEY, "false");
   useStoredLayoutValue(LEFT_PANEL_COLLAPSED_STORAGE_KEY, null);
   useStoredLayoutValue(RAIL_PINS_STORAGE_KEY, null);
   return <OpenBotPlayground options={{ ...firstRun, ...props.options }} />;
