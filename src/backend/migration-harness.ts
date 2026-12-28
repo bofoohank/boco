@@ -33,12 +33,16 @@ export interface ReleasedDatabaseCase {
 }
 
 export function releasedDatabaseCases(): readonly ReleasedDatabaseCase[] {
+  return ["releases.json", "boco-releases.json"].flatMap(readReleasedDatabaseCases);
+}
+
+function readReleasedDatabaseCases(filename: string): readonly ReleasedDatabaseCase[] {
   const file = Schema.decodeUnknownSync(ReleasedSchemas)(
-    JSON.parse(readFileSync(join(import.meta.dirname, "released-schemas", "releases.json"), "utf8")),
+    JSON.parse(readFileSync(join(import.meta.dirname, "released-schemas", filename), "utf8")),
   );
   const statement = (hash: string): string => {
     const sql = file.statements[hash];
-    if (sql === undefined) throw new Error(`releases.json has no statement ${hash}.`);
+    if (sql === undefined) throw new Error(`${filename} has no statement ${hash}.`);
     return sql;
   };
   const empty = { migrations: [], objects: [] };
