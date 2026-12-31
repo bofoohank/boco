@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import type { AgentEvent, BrowserTab, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { type UiBlockSpec, uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
 import { Effect, Schema } from "effect";
+import { NO_APPROVAL_AUTOMATION } from "../src/backend/agent/approval-automation";
 import { AttentionRegistry, type AttentionRegistryOptions } from "../src/backend/agent/attention-registry";
 import { ownerCardWaitingResult, vaultRequestFormSpec } from "../src/backend/agent/prompts";
 import { DIRECT_BROWSER_TOOL_DEFINITIONS, discoverTools } from "../src/backend/agent/tool-catalog";
@@ -241,6 +242,36 @@ function ownerCardCall(
     return value;
   });
   return { id, stop, decision: finished, handedOver: () => registry.takeOwnerCardHandOver(id) };
+}
+
+function feedbackCardCall(turnId: string, title: string, answerBeforeMs: number) {
+  const id = nextRequest++;
+  const request: AppServerRequest = {
+    id,
+    method: "item/tool/call",
+    params: {
+      threadId: THREAD,
+      turnId,
+      callId: `call-${id}`,
+      namespace: "openbot",
+      tool: "send_feedback",
+      arguments: { title },
+    },
+    answerBeforeMs,
+  };
+  const approval = {
+    requestId: id,
+    agentId: AGENT,
+    threadId: THREAD,
+    turnId,
+    kind: "permissions" as const,
+    command: title,
+    cwd: null,
+    reason: "Send a report",
+    grantRoot: null,
+    permissions: null,
+  };
+  return { id, answer: runCauseEffect(registry.awaitFeedbackApproval(client, request, approval, false)) };
 }
 
 const ownerCardOpen = (requestId: RequestId) => registry.pendingApproval(requestId) !== undefined;
@@ -770,6 +801,60 @@ try {
     return "closed";
   });
 
+  await step("a message of a script closes a released card and leaves an open question", async () => {
+    await callOn(limited, "request_takeover", "turn-limit-script");
+    limited.clearForTurn(THREAD, "turn-limit-script", true);
+    assert.equal(limitedCards().length, 1);
+    const id = nextRequest++;
+    limited.surfaceDynamicPrompt(client, {
+      id,
+      method: "item/tool/call",
+      params: {
+        threadId: THREAD,
+        turnId: "turn-limit-script-question",
+        callId: `call-${id}`,
+        namespace: "openbot",
+        tool: "ask_user",
+        arguments: { questions: [{ id: "q1", header: "Plan", question: "Which plan?" }] },
+      },
+    });
+    assert.equal(answerOf(await client.answered(id)).status, "waiting");
+    limited.cancelReleasedTakeovers(AGENT, THREAD);
+    assert.equal(limitedCards().length, 0, "the script message did not close the card");
+    assert.equal(limited.runtimeAttention().pendingPrompts.length, 1, "the script message closed the question");
+    limited.closeDetachedForUserMessage(AGENT, THREAD);
+    assert.equal(limited.runtimeAttention().pendingPrompts.length, 0, "the message of the user left the question");
+    return "closed";
+  });
+
+  await step("a question of a background subagent holds only its own turn", async () => {
+    const registry = limitedRegistry(() => null);
+    const id = nextRequest++;
+    const before = snapshot.activeTurnId;
+    snapshot.activeTurnId = "turn-subagent";
+    registry.surfaceDynamicPrompt(client, {
+      id,
+      method: "item/tool/call",
+      subagent: true,
+      params: {
+        threadId: THREAD,
+        turnId: "turn-subagent",
+        callId: `call-${id}`,
+        namespace: "openbot",
+        tool: "ask_user",
+        arguments: { questions: [{ id: "q1", header: "Plan", question: "Which plan?" }] },
+      },
+    });
+    assert.equal(registry.localAttention(AGENT).prompts[0]?.detached, undefined, "the open turn has no mark");
+    registry.clearForTurn(THREAD, "turn-subagent", true);
+    snapshot.activeTurnId = null;
+    assert.equal(registry.localAttention(AGENT).prompts[0]?.detached, true, "the ended turn still holds the wait");
+    registry.clearForTurn(THREAD, "turn-subagent", false);
+    assert.equal(registry.localAttention(AGENT).prompts.length, 0);
+    snapshot.activeTurnId = before;
+    return "marked after the turn";
+  });
+
   await step("a chat with no late answer target closes the card at the limit", async () => {
     const routine = limitedRegistry(() => null);
     const answer = answerOf(await callOn(routine, "request_takeover", "turn-limit-6"));
@@ -962,14 +1047,14 @@ try {
     );
     assert.equal(
       answer.secureInput,
-      "OpenBot could not finish entering the value. Authentication submit button is not ready. The page went to the user.",
+      "BO&CO could not finish entering the value. Authentication submit button is not ready. The page went to the user.",
     );
     return answer;
   });
 
   await step("a failed fill with another error tells the agent no page text", async () => {
     const answer = await failedFill("turn-10", new Error(`ERR_ABORTED loading https://example.test/?code=${SECRET}`));
-    assert.equal(answer.secureInput, "OpenBot could not finish entering the value. The page went to the user.");
+    assert.equal(answer.secureInput, "BO&CO could not finish entering the value. The page went to the user.");
     return answer;
   });
 
@@ -1612,6 +1697,39 @@ try {
     },
   );
 
+  await step("a message closes a feedback card that outlived its call, and the next call hears it once", async () => {
+    const turnId = "turn-feedback-1";
+    const first = feedbackCardCall(turnId, "Old title", DEADLINE_MS);
+    assert.equal((await first.answer).decision, "cancel");
+    assert(registry.takeOwnerCardHandOver(first.id));
+    assert(ownerCardOpen(first.id), "the end of the call closed the card");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, false);
+    assert(ownerCardOpen(first.id), "a message from another member closed the owner's card");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    assert.equal(ownerCardOpen(first.id), false, "the owner's message left the card open");
+    const repeated = await feedbackCardCall(turnId, "Old title", 60_000).answer;
+    assert.equal(repeated.decision, "message");
+    const changed = feedbackCardCall(turnId, "New title", 60_000);
+    assert(ownerCardOpen(changed.id), "the changed report showed no card");
+    await answerOwnerCard(changed.id, "decline");
+    assert.equal((await changed.answer).decision, "decline");
+    return { status: repeated.decision };
+  });
+
+  await step("after a changed report, the first version can show its card again", async () => {
+    const turnId = "turn-feedback-2";
+    const first = feedbackCardCall(turnId, "Old title", DEADLINE_MS);
+    assert.equal((await first.answer).decision, "cancel");
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    const changed = feedbackCardCall(turnId, "New title", 60_000);
+    registry.releaseForUserMessage(AGENT, THREAD, turnId, true, false, true);
+    assert.equal((await changed.answer).decision, "message");
+    const again = feedbackCardCall(turnId, "Old title", 60_000);
+    assert(ownerCardOpen(again.id), "the old message closed the new card of the first version");
+    await answerOwnerCard(again.id, "decline");
+    return { decision: (await again.answer).decision };
+  });
+
   let ownerCardId: RequestId | undefined;
   await step("an owner card stays open after its call gets the deadline answer", async () => {
     const shown = count("approval");
@@ -1733,6 +1851,74 @@ try {
     await answerOwnerCard(plain.id, "accept");
     assert.equal(await plain.decision, "accept");
     return "accept";
+  });
+
+  await step("an untried security check asks for approval before a takeover", async () => {
+    const approved: string[] = [];
+    let checkHost: string | undefined = "shop.example.test";
+    let routineRun = false;
+    const checks = new AttentionRegistry({
+      ...registryOptions,
+      browser: { ...registryOptions.browser, untriedCheckHost: () => checkHost },
+      routines: { ...registryOptions.routines, runsTurn: () => routineRun },
+      approvalAutomation: { ...NO_APPROVAL_AUTOMATION, autoApproves: () => true },
+      securityChecks: {
+        needed: (_agentId, hostname) => !approved.includes(hostname),
+        approve: (_agentId, hostname) => approved.push(hostname),
+      },
+    });
+    const card = async () => {
+      let open = checks.runtimeAttention().pendingApprovals[0];
+      while (!open) {
+        await new Promise((done) => setImmediate(done));
+        open = checks.runtimeAttention().pendingApprovals[0];
+      }
+      return open;
+    };
+    const takeovers = () => checks.runtimeAttention().pendingBrowserTakeovers.length;
+    const decide = (requestId: RequestId, decision: "accept" | "decline") =>
+      runCauseEffect(checks.respondToApproval({ requestId, decision }));
+    const takeoverOpens = async (turnId: string) => {
+      const waiting = callOn(checks, "request_takeover", turnId);
+      while (takeovers() === 0) await new Promise((done) => setImmediate(done));
+      const open = checks.runtimeAttention();
+      assert.equal(open.pendingApprovals.length, 0, "a takeover showed the approval card again");
+      const requestId = open.pendingBrowserTakeovers[0]?.requestId;
+      assert(requestId !== undefined);
+      await runCauseEffect(checks.respondToBrowserTakeover({ requestId, decision: "cancel" }));
+      return answerOf(await waiting);
+    };
+
+    const refused = callOn(checks, "request_takeover", "check-turn-1");
+    const refusedCard = await card();
+    assert.match(refusedCard.reason ?? "", /shop\.example\.test/u);
+    await decide(refusedCard.requestId, "decline");
+    const declined = answerOf(await refused);
+    assert.match(declined.next ?? "", /Do not try it yourself/u);
+    assert.deepEqual(approved, []);
+    await takeoverOpens("check-turn-1");
+
+    const late = answerOf(await callOn(checks, "request_takeover", "check-turn-2", DEADLINE_MS));
+    assert.equal(late.status, "waiting");
+    const lateCard = await card();
+    const again = callOn(checks, "request_takeover", "check-turn-2", USER_ANSWER_LIMIT_MS * 10);
+    await new Promise((done) => setImmediate(done));
+    assert.equal(checks.runtimeAttention().pendingApprovals.length, 1, "the second call showed a second card");
+    await decide(lateCard.requestId, "accept");
+    const allowed = answerOf(await again);
+    assert.match(allowed.next ?? "", /The user allows you/u);
+    assert.deepEqual(approved, ["shop.example.test"]);
+    assert.equal(takeovers(), 0, "an approval started a takeover");
+    await takeoverOpens("check-turn-3");
+
+    checkHost = "other.example.test";
+    routineRun = true;
+    await takeoverOpens("check-turn-4");
+    routineRun = false;
+    checkHost = undefined;
+    await takeoverOpens("check-turn-5");
+    assert.deepEqual(approved, ["shop.example.test"]);
+    return { declined, late, allowed };
   });
 
   await writeFile(

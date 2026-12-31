@@ -8,6 +8,7 @@ import { withRuntimeSnapshotBackgroundWork } from "./agent-background-work-v1";
 import { withAgentErrorLink } from "./agent-error-link-v1";
 import { withEventAgentPendingRuntimes } from "./agent-pending-runtime-v1";
 import { withRuntimeSnapshotPlanSteps } from "./agent-plan-steps-v1";
+import { withEventAgentSetupGuide } from "./agent-setup-guide-v1";
 import { withAgentTurnRetry } from "./agent-turn-retry-v1";
 import { restoreBrowserSecretMetadata } from "./browser-secret-v1";
 import { restoreBrowserTakeoverReason } from "./browser-sign-in-v1";
@@ -57,9 +58,9 @@ export function decodeTeamProtocolV8BaseCurrentEvent(value: unknown): TeamProtoc
   }
   const decoded = decodeTeamProtocolV8BaseEvent(value);
   if (decoded.kind !== "known") return decoded;
-  const decodedValue: TeamProtocolV8BaseJsonValue = copyJsonValue(decoded.event);
   let current: unknown;
   try {
+    const decodedValue = withEventAgentSetupGuide(copyJsonValue(decoded.event), value);
     current = withEventPromptMultiSelect(
       withEventConversationPlans(
         restoreBrowserVaultSkip(
@@ -140,6 +141,7 @@ export function encodeTeamProtocolV8BaseCurrentEvent(
     usageReadFailed?: boolean;
     usageReadFailedReason?: boolean;
     agentPendingRuntime?: boolean;
+    agentSetupGuide?: boolean;
     memoryChanges?: boolean;
     turnStartedAt?: boolean;
     queueHold?: boolean;
@@ -173,6 +175,7 @@ export function encodeTeamProtocolV8BaseCurrentEvent(
   const usageGroups = options.usageGroups === true && event.type === "usage-changed";
   const usageReadFailed = options.usageReadFailed === true && event.type === "usage-changed";
   const pendingRuntime = options.agentPendingRuntime === true && event.type === "agents-changed";
+  const setupGuide = options.agentSetupGuide === true && event.type === "agents-changed";
   const queueHold = options.queueHold === true && event.type === "queue-changed";
   const queueWelcome = options.queueWelcome === true && event.type === "queue-changed";
   const errorLink = options.errorLink === true && event.type === "error";
@@ -192,6 +195,7 @@ export function encodeTeamProtocolV8BaseCurrentEvent(
       !usageGroups &&
       !usageReadFailed &&
       !pendingRuntime &&
+      !setupGuide &&
       !queueHold &&
       !queueWelcome &&
       !errorLink &&
@@ -224,9 +228,8 @@ export function encodeTeamProtocolV8BaseCurrentEvent(
   const withPending = pendingRuntime
     ? withEventAgentPendingRuntimes(withReadFailedReason, wireValue, true)
     : withReadFailedReason;
-  const held = queueHold
-    ? withQueueEventHold(withPending, wireValue, true, options.queueHoldSignIn === true)
-    : withPending;
+  const withGuide = setupGuide ? withEventAgentSetupGuide(withPending, wireValue) : withPending;
+  const held = queueHold ? withQueueEventHold(withGuide, wireValue, true, options.queueHoldSignIn === true) : withGuide;
   const output = queueWelcome ? withQueueEventWelcome(held, wireValue) : held;
   const withSecrets = options.preserveBrowserSecrets ? restoreBrowserSecretMetadata(output, wireValue) : output;
   const withReason = options.browserSignIn ? restoreBrowserTakeoverReason(withSecrets, wireValue) : withSecrets;
@@ -292,6 +295,22 @@ export function decodeTeamProtocolV8BaseCurrentHttpRequest(
   );
 }
 
+export function encodeTeamProtocolV8BaseCurrentHttpResponseValue(
+  method: string,
+  path: string,
+  status: number,
+  value: unknown,
+  options: { preserveSemanticTags?: boolean } = {},
+): TeamProtocolV8BaseJsonValue {
+  const responseValue: TeamProtocolV8BaseJsonValue = copyJsonValue(value);
+  const currentValue =
+    status < 400 && isAgentStatusRoute(method, path) ? withProviderDisplayNames(responseValue) : responseValue;
+  const wireValue = toWireAgentKeysForRequestPath(path, currentValue);
+  if (status < 400 && isInstalledSkillsRoute(method, path)) return wireValue;
+  const downconvertedValue = options.preserveSemanticTags ? wireValue : downconvertCurrentTags(wireValue);
+  return decodeTeamProtocolV8BaseHttpResponse(method, path, status, downconvertedValue);
+}
+
 export function encodeTeamProtocolV8BaseCurrentHttpResponse(
   method: string,
   path: string,
@@ -299,13 +318,7 @@ export function encodeTeamProtocolV8BaseCurrentHttpResponse(
   value: unknown,
   options: { preserveSemanticTags?: boolean } = {},
 ): string {
-  const responseValue: TeamProtocolV8BaseJsonValue = copyJsonValue(value);
-  const currentValue =
-    status < 400 && isAgentStatusRoute(method, path) ? withProviderDisplayNames(responseValue) : responseValue;
-  const wireValue = toWireAgentKeysForRequestPath(path, currentValue);
-  if (status < 400 && isInstalledSkillsRoute(method, path)) return JSON.stringify(wireValue);
-  const downconvertedValue = options.preserveSemanticTags ? wireValue : downconvertCurrentTags(wireValue);
-  return JSON.stringify(decodeTeamProtocolV8BaseHttpResponse(method, path, status, downconvertedValue));
+  return JSON.stringify(encodeTeamProtocolV8BaseCurrentHttpResponseValue(method, path, status, value, options));
 }
 
 function downconvertCurrentTags(value: TeamProtocolV8BaseJsonValue, key = ""): TeamProtocolV8BaseJsonValue {

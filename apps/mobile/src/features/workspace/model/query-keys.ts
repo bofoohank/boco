@@ -260,6 +260,11 @@ export const queryKeys = {
     serverId,
     edits ? "edit" : "list",
   ],
+  unreadableCustomProviders: (scope: QueryScope, serverId: string) => [
+    "unreadable-custom-providers",
+    ...scope,
+    serverId,
+  ],
   mcpServers: (scope: QueryScope, serverId: string) => ["mcp-servers", ...scope, serverId],
   mcpSignIns: (scope: QueryScope, serverId: string) => ["mcp-sign-ins", ...scope, serverId],
   mcpAccess: (scope: QueryScope, serverId: string) => ["mcp-access", ...scope, serverId],

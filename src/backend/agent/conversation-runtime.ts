@@ -5,6 +5,7 @@ import {
   CONVERSATION_SNAPSHOT_MESSAGE_LIMIT,
   type ConversationMessage,
   type ConversationSnapshot,
+  type QueueDelivery,
   type QueueDeliveryStatus,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
@@ -16,6 +17,7 @@ import { withTransaction } from "../database/sqlite-transaction";
 import { MAILBOX_CONVERSATION_MESSAGE_LIMIT } from "../mailbox-store";
 import type { OpenBotDatabase } from "../openbot-database";
 import { perfCount, perfTimed } from "../perf-probe-hooks";
+import { rememberNewest } from "../remember-newest";
 import { conversationContentSignature, conversationMessageHash } from "./delivery-content";
 
 interface TransactionScope {
@@ -28,6 +30,7 @@ export const CONVERSATION_CACHE_BYTES_LIMIT = 8 * 1024 * 1024;
 export const CONVERSATION_CACHE_TOTAL_BYTES_LIMIT = 64 * 1024 * 1024;
 
 const UNSTORED_SENDS_WARNING_COUNT = 10;
+const FORGOTTEN_THREAD_LIMIT = 4_096;
 const UNSTORED_SENDS_WARNING_INTERVAL_MS = 60_000;
 
 const logger = createOpenBotLogger("conversation-runtime");
@@ -508,6 +511,17 @@ export class ConversationRuntime {
     return this.#snapshots.get(agentId) ?? snapshot;
   }
 
+  messageRepliedToByUser(
+    { agentId, threadId, messages }: ConversationSnapshot,
+    { sender, replyToMessageId }: Pick<QueueDelivery, "sender" | "replyToMessageId">,
+  ): ConversationMessage | undefined {
+    if (sender.kind !== "user" || !replyToMessageId) return undefined;
+    return (
+      messages.find((message) => message.id === replyToMessageId) ??
+      this.#store.database.readConversationMessages(agentId, threadId, [replyToMessageId])[0]
+    );
+  }
+
   publicThreadId(agentId: string, fallback: string): string {
     return (
       this.#publicThreads.get(fallback) ??
@@ -791,7 +805,7 @@ export class ConversationRuntime {
   }
 
   forgetExecutionThread(threadId: string): void {
-    this.#forgottenExecutionThreads.add(threadId);
+    rememberNewest(this.#forgottenExecutionThreads, threadId, FORGOTTEN_THREAD_LIMIT);
     this.#taskThreads.delete(threadId);
     this.#channelThreads.delete(threadId);
     this.#executionSnapshots.delete(threadId);

@@ -22,6 +22,7 @@ import {
   withoutDeletedMessages,
 } from "./deleted-thread-messages";
 import { currentConversationMessage } from "./legacy-conversation-message";
+import { deleteThreadProviderHistory } from "./provider-history-store";
 import { cachedStatement } from "./statement-cache";
 import {
   keepNewMessagesAfterStored,
@@ -32,11 +33,13 @@ import {
 
 export function withoutQueuePositions(message: ConversationMessage): ConversationMessage {
   const { delivery, exchange } = message;
-  if (!delivery && !exchange) return message;
+  const hasDeliveryPosition = delivery !== undefined && delivery.position !== null;
+  const hasExchangePosition = exchange?.deliveries.some((item) => item.position !== null) === true;
+  if (!hasDeliveryPosition && !hasExchangePosition) return message;
   return {
     ...message,
-    ...(delivery ? { delivery: { ...delivery, position: null } } : {}),
-    ...(exchange
+    ...(hasDeliveryPosition ? { delivery: { ...delivery, position: null } } : {}),
+    ...(hasExchangePosition && exchange
       ? { exchange: { ...exchange, deliveries: exchange.deliveries.map((item) => ({ ...item, position: null })) } }
       : {}),
   };
@@ -236,9 +239,12 @@ export class ConversationWriter {
           supersedeStreamedMessageEvents(this.#core, streamedEvent, sequence, this.#streamedEvents.get(streamedEvent)),
         );
         this.#streamedEvents.set(streamedEvent, sequence);
-        const orderBefore = readOrderInputs(db, threadId, [message.id]);
         const stored = storedMessageKey(this.#core, threadId, message.id);
-        if (stored && hasStoredKey(stored, message)) {
+        const sameKey = stored !== null && hasStoredKey(stored, message);
+        const skipOrderRefresh =
+          sameKey && stored.keyed === 1 && message.author === "assistant" && !message.steered && !message.exchange;
+        const orderBefore = skipOrderRefresh ? null : readOrderInputs(db, threadId, [message.id]);
+        if (sameKey) {
           this.#core
             .statement(
               `UPDATE projection_thread_messages SET status = ?, message_json = ?, last_event_sequence = ?
@@ -276,7 +282,7 @@ export class ConversationWriter {
               sequence,
             );
         }
-        refreshChangedOrder(db, threadId, orderBefore, [message.id]);
+        if (orderBefore !== null) refreshChangedOrder(db, threadId, orderBefore, [message.id]);
         recordUsageMessage(db, agent.id, message, agent.provider, agent.model);
         this.#core
           .statement(
@@ -647,6 +653,7 @@ export class ConversationWriter {
         if (!threadOwner || requiredStringColumn(threadOwner, "agent_id") !== input.agentId)
           throw new Error(`Unknown agent for conversation changes: ${input.agentId}`);
         recordDeletedThreadHistory(db, input.threadId, new Date().toISOString());
+        deleteThreadProviderHistory(db, input.threadId);
         deleteThreadAttachments(db, input.threadId);
         db.prepare("DELETE FROM projection_thread_messages WHERE thread_id = ?").run(input.threadId);
         db.prepare("DELETE FROM projection_thread_summaries WHERE thread_id = ?").run(input.threadId);
@@ -873,7 +880,8 @@ function storedMessageKey(core: DatabaseCore, threadId: string, messageId: strin
   return databaseRow(
     core
       .statement(
-        `SELECT ordinal, turn_id, author, item_type, created_at FROM projection_thread_messages
+        `SELECT ordinal, turn_id, author, item_type, created_at, group_id IS NOT NULL AS keyed
+         FROM projection_thread_messages
          WHERE thread_id = ? AND message_id = ?`,
       )
       .get(threadId, messageId),

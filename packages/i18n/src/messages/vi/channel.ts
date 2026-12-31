@@ -2,9 +2,9 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/channel";
 
 export const messages = {
+  "channel.retry.backupModel": "Mẫu dự phòng",
   "channel.parallel.label": "Số tác nhân làm việc cùng lúc",
   "channel.parallel.default": "{count} (mặc định)",
-  "channel.retry.backupModel": "Mẫu dự phòng",
   "channel.retry.when": "Không nhận được phản hồi từ đại diện",
   "channel.retry.wait": "Chờ tôi",
   "channel.retry.backup": "Thử lại, sau đó sử dụng mẫu dự phòng",
@@ -48,6 +48,10 @@ export const messages = {
   "channel.conversation.waitLimitReset": "Đang chờ - {name} đạt giới hạn sử dụng cho đến khi {reset} có sẵn",
   "channel.conversation.askSomeoneElse": "Hãy nhờ người khác",
   "channel.conversation.waitWork": "Đang chờ - {name} bắt đầu khi nhiệm vụ hiện tại kết thúc",
+  "channel.conversation.waitStart": "Đang chờ - {name} chưa bắt đầu",
+  "channel.conversation.waitRestart": "Đang chờ - {name} bắt đầu sau khi khởi động lại",
+  "channel.conversation.waitServerBusy": "Đang chờ - {name} bắt đầu khi máy này có thể chạy thêm một luồng",
+  "channel.conversation.waitOneTurn": "Đang chờ - nhà cung cấp của {name} chỉ chạy một lượt mỗi lần",
   "channel.conversation.waitingCount": { one: "{count} đang chờ", other: "{count} đang chờ" },
   "channel.conversation.waitReasonHere": "Hoàn thành nhiệm vụ khác trước",
   "channel.conversation.waitReasonElsewhere": "Đang hoạt động trong {channel}",
@@ -56,6 +60,10 @@ export const messages = {
   "channel.conversation.waitReasonFolder": "{holder} sử dụng thư mục {folder} trước tiên",
   "channel.conversation.waitReasonBrowser": "{holder} sử dụng trình duyệt trước tiên",
   "channel.conversation.waitReasonWork": "Bắt đầu khi công việc hiện tại của nó kết thúc",
+  "channel.conversation.waitReasonStart": "Chưa bắt đầu",
+  "channel.conversation.waitReasonRestart": "Bắt đầu sau khi khởi động lại",
+  "channel.conversation.waitReasonServerBusy": "Bắt đầu khi máy này có thể chạy thêm một luồng",
+  "channel.conversation.waitReasonOneTurn": "Nhà cung cấp chỉ chạy một lượt mỗi lần",
   "channel.conversation.waitReasonLimit": "Đã đạt giới hạn sử dụng",
   "channel.conversation.waitReasonLimitReset": "Đã đạt giới hạn sử dụng cho đến khi {reset}",
   "channel.conversation.workingNow": "Đang hoạt động: {names}",
@@ -98,7 +106,7 @@ export const messages = {
   "channel.settings.deleteHistory.button": "Xóa",
   "channel.settings.deleteHistory.confirmTitle": "Xóa lịch sử {name}?",
   "channel.settings.deleteHistory.confirmDescription":
-    "Tất cả thông điệp và file của kênh này được BO&CO xóa đi, và các thành viên quên chúng. Bạn không thể hoàn tác điều này. Các thành viên, hướng dẫn, ký ức, quy trình và nhiệm vụ không thay đổi.",
+    "Tất cả thông điệp và file của kênh này được BO&CO xóa đi, và các thành viên quên chúng. Bạn không thể hoàn tác điều này. Các thành viên, hướng dẫn, ký ức, quy trình và nhiệm vụ không thay đổi. BO&CO cũng xóa lịch sử kênh do nhà cung cấp CLI lưu. Một phần có thể còn lại vì Codex chỉ lưu trữ chat, một số nhà cung cấp không hỗ trợ xóa và máy chủ phiên bản cũ vẫn giữ lịch sử này.",
   "channel.settings.deleteHistory.confirm": "Xóa lịch sử",
   "channel.settings.deleteHistory.failed": "Không thể xóa lịch sử.",
   "channel.settings.routines": "Quy trình",

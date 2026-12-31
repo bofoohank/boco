@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -18,6 +19,7 @@ import type { ClaudeCliInfo } from "../src/backend/cli";
 import {
   type AppServerNotification,
   type AppServerRequest,
+  getString,
   isRecord,
   type RequestId,
   type ResponseDecoder,
@@ -37,9 +39,10 @@ const logPath = join(root, "stand-in.jsonl");
 const CLAUDE_MODEL = defaultProviderModel("claude");
 const CLAUDE = agentProviderDescriptor("claude").displayName;
 const NO_ANSWER = sourceText("error.provider.acpNoAnswer", { provider: CLAUDE });
+const safetyCauses: string[] = [];
+const PROMPT_BLOCK = "UserPromptSubmit operation blocked by hook:\n[/hooks/check.sh]: Request refused.";
 const NO_ANSWER_AFTER_STEPS = sourceText("error.provider.stepsWithoutAnswer", { provider: CLAUDE });
 
-process.env.HOME = home;
 process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(projectsDir, { recursive: true });
@@ -126,6 +129,28 @@ const turn = (message) => {
       permission_denials: [] }));
     return;
   }
+  if (text.includes("SAFETY-BLOCK")) {
+    write(frame({ type: "system", subtype: "model_refusal_no_fallback", refused_user_message_uuid: message.uuid }));
+    errorResult(message, ["Request refused."]);
+    return;
+  }
+  if (text.includes("HOOK-BLOCK")) {
+    write(frame({ type: "result", subtype: "success", is_error: false, uuid: randomUUID(),
+      result: ${JSON.stringify(PROMPT_BLOCK)} + "\\n\\n\\nOriginal prompt: " + text,
+      user_message_uuid: message.uuid, user_message_uuids: [message.uuid], duration_ms: 1, duration_api_ms: 0,
+      num_turns: 0, total_cost_usd: 0, usage: { input_tokens: 0, output_tokens: 0 }, permission_denials: [] }));
+    return;
+  }
+  if (text.includes("HOOK-QUOTE")) {
+    assistant(message, [{ type: "text", text: "The log says: " + ${JSON.stringify(PROMPT_BLOCK)} }]);
+    result(message, "The log says: " + ${JSON.stringify(PROMPT_BLOCK)});
+    return;
+  }
+  if (text.includes("HOOK-ECHO")) {
+    assistant(message, [{ type: "text", text: ${JSON.stringify(PROMPT_BLOCK)} }]);
+    result(message, ${JSON.stringify(PROMPT_BLOCK)});
+    return;
+  }
   if (text.includes("EMPTY-TURN")) {
     result(message, "");
     return;
@@ -191,7 +216,15 @@ class ClaudeStandIn extends EventEmitter<ClientEvents> implements AgentClient {
     super();
     this.#real = new ClaudeAgentClient(cli);
     this.readHistory = this.#real.readHistory;
-    this.#real.on("notification", (notification) => this.emit("notification", notification));
+    this.#real.on("notification", (notification) => {
+      if (
+        notification.method === "error" &&
+        isRecord(notification.params) &&
+        notification.params.contentBlocked === true
+      )
+        safetyCauses.push(getString(notification.params, "causeCode") ?? "missing");
+      this.emit("notification", notification);
+    });
     this.#real.on("request", (request) => this.emit("request", request));
     this.#real.on("diagnostic", (message) => this.emit("diagnostic", message));
     this.#real.on("exit", (error) => this.emit("exit", error));
@@ -263,12 +296,23 @@ interface CaseResult {
   lastAnswer: string | null;
 }
 
+interface ChannelCaseResult {
+  state: string;
+  error: string | null;
+  reply: string | null;
+  replyStatus: string | null;
+  turns: number;
+  coordinatorMessages: string[];
+}
+
 const report: {
   cases: Record<string, CaseResult>;
+  channelCases: Record<string, ChannelCaseResult>;
+  safetyCauses: string[];
   passed: boolean;
   failures: string[];
   error?: string;
-} = { cases: {}, passed: false, failures: [] };
+} = { cases: {}, channelCases: {}, safetyCauses, passed: false, failures: [] };
 
 const unused = () => Effect.die(new Error("Not used by this check."));
 const browser: AgentBrowserHost = {
@@ -436,6 +480,97 @@ try {
     report.failures.push(
       `a next step while earlier background work runs: ${laterTurn.turns} turns ran and the message ended as ${laterTurn.status}; the agent must continue.`,
     );
+
+  const peer = await runCauseEffect(
+    agents.createAgent({
+      name: "Safety peer",
+      description: "Checks routing.",
+      avatarSeed: "peer",
+      avatarHue: null,
+      initialMessage: "Hello.",
+    }),
+  );
+  await waitFor("the peer to be idle", () => idle(peer.id));
+  const runInChannel = async (text: string, route = false): Promise<ChannelCaseResult> => {
+    const person = { id: "local", name: "Alex" };
+    const channelId = randomUUID();
+    const promptsBefore = prompts().length;
+    await runCauseEffect(
+      agents.channels.command(
+        {
+          type: "save",
+          operationId: randomUUID(),
+          channelId,
+          draft: {
+            name: text,
+            title: "",
+            instructions: "",
+            members: [{ agentId: agent.id }, ...(route ? [{ agentId: peer.id }] : [])],
+            leadAgentId: agent.id,
+          },
+        },
+        person,
+      ),
+    );
+    await runCauseEffect(
+      agents.channels.command(
+        {
+          type: "send",
+          operationId: randomUUID(),
+          channelId,
+          text,
+          recipientAgentId: route ? null : agent.id,
+          replyToMessageId: null,
+          attachmentDraftIds: [],
+        },
+        person,
+      ),
+    );
+    const task = await waitFor(`the channel task "${text}" to end`, () =>
+      agents.channels.store.tasks(channelId).find((item) => ["completed", "failed", "paused"].includes(item.state)),
+    );
+    await waitFor("the agent to be idle", () => idle(agent.id));
+    const reply = agents.channels.store.messages(channelId).findLast((entry) => entry.author.kind === "agent");
+    return {
+      state: task.state,
+      error: task.error,
+      reply: reply?.message.text ?? null,
+      replyStatus: reply?.message.status ?? null,
+      turns: prompts().length - promptsBefore,
+      coordinatorMessages: agents.channels.store
+        .messages(channelId)
+        .filter((entry) => entry.author.kind === "coordinator")
+        .map((entry) => entry.message.text),
+    };
+  };
+  const blocked = await runInChannel("HOOK-BLOCK in a channel");
+  report.channelCases["HOOK-BLOCK"] = blocked;
+  if (
+    blocked.state !== "failed" ||
+    blocked.error !== PROMPT_BLOCK ||
+    blocked.replyStatus !== "failed" ||
+    !blocked.reply?.startsWith(`${PROMPT_BLOCK}\n\n\nOriginal prompt: `) ||
+    blocked.turns !== 1
+  )
+    report.failures.push(`a blocked prompt in a channel: ${JSON.stringify(blocked)}.`);
+  for (const mode of ["HOOK-QUOTE", "HOOK-ECHO"]) {
+    const answered = await runInChannel(`${mode} in a channel`);
+    report.channelCases[mode] = answered;
+    if (answered.state !== "completed" || answered.error !== null || answered.replyStatus !== "completed")
+      report.failures.push(`a model answer with the text of a block, ${mode}: ${JSON.stringify(answered)}.`);
+  }
+  const safety = await runInChannel("SAFETY-BLOCK routing", true);
+  report.channelCases["SAFETY-BLOCK"] = safety;
+  const safetyError = sourceText("error.backend.channelLeadSafetyBlocked");
+  if (
+    safety.state !== "paused" ||
+    safety.error !== safetyError ||
+    safety.turns !== 1 ||
+    JSON.stringify(safety.coordinatorMessages) !== JSON.stringify([safetyError])
+  )
+    report.failures.push(`a safety refusal while routing: ${JSON.stringify(safety)}.`);
+  if (JSON.stringify(safetyCauses) !== JSON.stringify(["content_blocked"]))
+    report.failures.push(`safety causes: ${JSON.stringify(safetyCauses)}.`);
   report.passed = report.failures.length === 0;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

@@ -18,6 +18,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT = join(ROOT, ".boco-build", "agent-waits-tools-e2e");
 const TURN_ID = "agent-waits-e2e-turn";
+let requestDeliveryId = "";
 
 interface Step {
   name: string;
@@ -78,6 +79,7 @@ const waits = new AgentWaits({
     requireKnownAgent: (agentId) => {
       conversation.requireKnownAgent(agentId);
     },
+    wokenWaitClosed: () => null,
     isSideThread: () => false,
   },
 });
@@ -137,6 +139,7 @@ try {
     );
     const delivery = receipt.deliveries[0];
     assert.ok(delivery, "The request has a delivery.");
+    requestDeliveryId = delivery.id;
     await runCauseEffect(mailbox.markStarting(delivery.id));
     await runCauseEffect(mailbox.markRunning(delivery.id, TURN_ID));
     return { deliveryId: delivery.id };
@@ -173,6 +176,16 @@ try {
     const firstWarning = answers.findIndex((value) => value.nearLimit !== undefined) + 1;
     assert.equal(firstWarning, INPUT_LIMITS.agentWaits - 3, "The warning starts three waits before the limit.");
     return { ids, firstWarningAt: firstWarning };
+  });
+
+  await step("An open wait belongs only to its chat and request", async () => {
+    assert.equal(waits.openInChat(worker.id, null), true);
+    assert.equal(waits.openInChat(worker.id, "other-task"), false);
+    assert.equal(waits.openInChat(coordinator.id, null), false);
+    assert.equal(waits.servesDeliveries(worker.id, [requestDeliveryId]), true);
+    assert.equal(waits.servesDeliveries(worker.id, ["unrelated-request"]), false);
+    assert.equal(waits.servesDeliveries(worker.id, []), false);
+    return { scoped: true };
   });
 
   await step("At the limit, the refusal lists the open waits", async () => {

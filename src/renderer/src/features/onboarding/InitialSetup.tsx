@@ -32,6 +32,7 @@ interface InitialSetupProps extends SetupProviderProps {
   onJoinRemote?: (input: JoinServerInput, provider: AgentProviderId) => Promise<void>;
   onLogout?: () => Promise<void>;
   onClose?: () => void;
+  onRestartWhenIdle?: () => Promise<void>;
 }
 
 type SetupRoute = "local" | "remote";
@@ -260,7 +261,7 @@ export function InitialSetup(props: InitialSetupProps) {
                 menuMount={dialogElement()}
               />
 
-              <ComputerUseSetup variant="compact" />
+              <ComputerUseSetup variant="compact" onRestartWhenIdle={props.onRestartWhenIdle} />
             </div>
           </Show>
 

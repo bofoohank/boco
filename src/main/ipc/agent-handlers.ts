@@ -79,6 +79,10 @@ import {
   AGENT_ARCHIVED_THREADS_CAPABILITY,
   AGENT_ARCHIVED_THREADS_ROUTES,
 } from "@openbot/contracts/team-protocol/agent-archived-threads-v1";
+import {
+  AGENT_BACKGROUND_WORK_STOP_CAPABILITY,
+  AGENT_BACKGROUND_WORK_STOP_ROUTE,
+} from "@openbot/contracts/team-protocol/agent-background-work-v1";
 import { AGENT_COLORS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-colors-v1";
 import { AGENT_CREATE_OPERATION_CAPABILITY } from "@openbot/contracts/team-protocol/agent-create-operation-v1";
 import {
@@ -100,6 +104,7 @@ import {
   AGENT_QUEUE_TASK_CAPABILITY,
   AGENT_QUEUE_TASK_ROUTES,
 } from "@openbot/contracts/team-protocol/agent-queue-task-v1";
+import { AGENT_QUIET_START_CAPABILITY } from "@openbot/contracts/team-protocol/agent-quiet-start-v1";
 import {
   AGENT_SESSION_SETTINGS_CAPABILITY,
   AGENT_SESSION_SETTINGS_ROUTES,
@@ -370,6 +375,8 @@ import type { IpcGroupHandlers } from "./define-ipc-group";
 import { readRemoteAgentStatus } from "./remote-agent-status";
 import { scopedHandler, scopedQueryHandler } from "./scoped-handler";
 
+const REMOTE_HISTORY_DELETE_TIMEOUT_MS = 150_000;
+
 const USAGE_LIMIT_MOVE_FIELDS: ReadonlySet<string> = new Set([
   "agentId",
   "provider",
@@ -480,11 +487,17 @@ export function agentIpcHandlers({
   const remoteChatHistory = async (
     serverId: string,
     path: string,
-    body: { agentId: string } | { channelId: string },
+    body: ({ agentId: string } | { channelId: string }) & { deleteProviderHistory?: boolean },
     unsupported: "error.team.channelContextUnsupported" | "error.team.historyDeleteUnsupported",
   ) => {
     if (!remoteServers.supportsCapability(serverId, CHAT_HISTORY_CAPABILITY)) throw new Error(sourceText(unsupported));
-    await runCauseEffect(remoteServers.request(serverId, path, acceptEmpty, { method: "POST", body }));
+    await runCauseEffect(
+      remoteServers.request(serverId, path, acceptEmpty, {
+        method: "POST",
+        body,
+        ...(body.deleteProviderHistory ? { timeoutMs: REMOTE_HISTORY_DELETE_TIMEOUT_MS } : {}),
+      }),
+    );
   };
   const remoteMessageDelete = async (
     serverId: string,
@@ -1064,7 +1077,7 @@ export function agentIpcHandlers({
           remoteChatHistory(
             serverId,
             CHAT_HISTORY_ROUTES.channelDelete,
-            { channelId },
+            { channelId, deleteProviderHistory: true },
             "error.team.historyDeleteUnsupported",
           ),
       }),
@@ -1213,7 +1226,9 @@ export function agentIpcHandlers({
         local: (parsed) =>
           runCauseEffect(service.createAgent(parsed, undefined, undefined, host.conversationSender(), true)),
         remote: async (parsed, serverId) => {
-          const { avatarColor, providerAccountId, ...input } = parsed;
+          const { avatarColor, providerAccountId, quietStart, ...profile } = parsed;
+          const quiet = quietStart && remoteServers.supportsCapability(serverId, AGENT_QUIET_START_CAPABILITY);
+          const input = quiet ? { ...profile, quietStart } : profile;
           const operation = remoteServers.supportsCapability(serverId, AGENT_CREATE_OPERATION_CAPABILITY)
             ? createOperationId([serverId, input])
             : null;
@@ -2058,6 +2073,19 @@ export function agentIpcHandlers({
           );
         },
       }),
+      stopBackgroundWork: scopedHandler(parseAgentId, {
+        local: (agentId) => runCauseEffect(service.stopBackgroundWork(agentId)),
+        remote: async (agentId, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, AGENT_BACKGROUND_WORK_STOP_CAPABILITY))
+            throw new Error(sourceText("error.team.hostUpdateRequired"));
+          await runCauseEffect(
+            remoteServers.request(serverId, AGENT_BACKGROUND_WORK_STOP_ROUTE, () => undefined, {
+              method: "POST",
+              body: { agentId },
+            }),
+          );
+        },
+      }),
       clearContext: scopedHandler(parseAgentId, {
         local: (agentId) => runCauseEffect(service.clearAgentContext(agentId)),
         remote: async (agentId, serverId) => {
@@ -2077,7 +2105,7 @@ export function agentIpcHandlers({
           remoteChatHistory(
             serverId,
             CHAT_HISTORY_ROUTES.agentDelete,
-            { agentId },
+            { agentId, deleteProviderHistory: true },
             "error.team.historyDeleteUnsupported",
           ),
       }),

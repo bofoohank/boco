@@ -78,6 +78,8 @@ export interface TasksVoiceControls {
   setDraft: (text: string) => void;
   start: (text: string) => boolean;
   showError: (message: string) => void;
+  clearError: () => void;
+  replaceError: (shown: string | null, next: string | null) => void;
   focus: () => void;
   openTaskId: () => string | null;
   appendTaskTranscript: (taskId: string, text: string) => void;
@@ -441,11 +443,9 @@ export function TasksView(props: TasksViewProps) {
         if (draft.pending?.id === start.task.id) draft.pending = null;
         if (draft.took?.taskId === start.task.id) draft.took = null;
         if (draft.selectedId === start.task.id) draft.selectedId = null;
-        if (!draft.draft.trim()) {
-          draft.draft = start.text;
-          draft.agentId = start.task.agentId;
-          draft.focusRequest += 1;
-        }
+        draft.draft = draft.draft.trim() ? `${start.text}\n\n${draft.draft}` : start.text;
+        draft.agentId = start.task.agentId;
+        draft.focusRequest += 1;
         draft.startError = errorMessage(error, t("conversation.tasks.error.start"));
       });
       returnFiles(START_FILES, start.attachments);
@@ -584,6 +584,14 @@ export function TasksView(props: TasksViewProps) {
     showError: (message) =>
       setState((draft) => {
         draft.startError = message;
+      }),
+    clearError: () =>
+      setState((draft) => {
+        draft.startError = null;
+      }),
+    replaceError: (shown, next) =>
+      setState((draft) => {
+        if (draft.startError === shown) draft.startError = next;
       }),
     focus: () =>
       setState((draft) => {

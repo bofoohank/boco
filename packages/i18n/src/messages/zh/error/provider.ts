@@ -2,16 +2,22 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/provider";
 
 export const messages = {
+  "error.provider.acpToolsMissingInChat":
+    "{provider} 未在此聊天中加载 BO&CO 工具，因此智能体在这里无法联系队友、使用浏览器或附加文件。开始新的聊天即可重新加载。",
   "error.provider.mcpConfig":
     "BO&CO 无法在 Codex 配置中注册 MCP 服务器。请检查你的 Codex config.toml 是否有效且可写，然后重启 BO&CO。",
   "error.provider.computerUseConfig":
     "BO&CO 无法在 Codex 配置中注册 Computer Use。请检查你的 Codex config.toml 是否有效且可写，然后重启 BO&CO。你也可以在助手设置中关闭 Computer Use，不使用它而继续。",
+  "error.provider.codexSettingsRefused": "Codex 不接受其设置。请修正下方的问题，然后重新发送消息。\n{detail}",
+  "error.provider.codexComputerUseSettingsRefused":
+    "Codex 不接受其设置。请修正下方的问题，然后重新发送消息。\n{detail}\n你也可以在助手设置中关闭 Computer Use，不使用它而继续。",
   "error.provider.codexUnresponsive": "Codex 停止响应，BO&CO 已结束其进程。",
   "error.provider.acpUnresponsive": "{provider} 未及时响应，BO&CO 已结束其进程。",
   "error.provider.acpSignInLost": "{provider} 的登录已失效，BO&CO 已结束其进程。请重新发送消息。",
   "error.provider.acpRefusedUntilRestart": "{provider} 拒绝了一条消息，BO&CO 已结束其进程。请重新发送消息。",
   "error.provider.acpServerLost": "{provider} 的连接已断开。请重新发送消息。",
   "error.provider.acpServerLostEnded": "{provider} 的连接已断开，BO&CO 已结束其进程。",
+  "error.provider.acpModelLimited": "{provider} 目前无法运行此模型。请稍后再试，或选择其他模型。",
   "error.provider.acpSettingsTimedOut": "{provider} 未及时响应。请稍后重试。",
   "error.provider.acpPlanUsedUp": "{provider} 提示你的套餐额度已用完。请选择其他模型，或升级你的 {provider} 套餐。",
   "error.provider.acpMcpNotLoaded":
@@ -184,6 +190,7 @@ export const messages = {
   "error.provider.codeLoginNotWaiting": "没有正在等待验证码的登录。请重新开始登录。",
   "error.provider.codeLoginBadCode": "请粘贴登录页面显示的验证码。",
   "error.provider.codeLoginRefused": "该服务商不接受此验证码。请重新开始登录。",
+  "error.provider.codeLoginNotFinished": "登录未完成。请重新开始登录。",
   "error.provider.codeLoginUnsupported": "该服务器无法通过粘贴的验证码登录。请在服务器电脑上用它的浏览器登录。",
   "error.provider.claudeLoginNotSaved":
     "Claude 无法在 Mac 上保存登录信息。请重启运行 BO&CO 的 Mac，然后重新连接 Claude。",
@@ -216,6 +223,8 @@ export const messages = {
     "端点“{provider}”拒绝了它的 API 密钥或请求头。请在“服务器设置 → 服务商”中重新输入，然后重试。",
   "error.provider.customEndpointAccessRefused":
     "端点“{provider}”拒绝了请求。它的 API 密钥或请求头可能有误，或者它的账户无法使用此模型。请在“服务器设置 → 服务商”中检查，或选择其他模型，然后重试。",
+  "error.provider.customEndpointRefusalReason":
+    "端点“{provider}”拒绝了请求。请稍后重试，在“服务器设置 → 服务商”中检查它，或选择其他模型。原因：\n{detail}",
   "error.provider.customEndpointKeyMissing":
     "端点“{provider}”需要 API 密钥。请在“服务器设置 → 服务商”中添加密钥，然后重试。",
   "error.provider.customEndpointEffortRefused":
@@ -267,6 +276,8 @@ export const messages = {
     "模型的回复三次超出了输出上限，因此本轮已停止。请选择更低的强度或其他模型，然后重新发送消息。",
   "error.provider.opencodeOutputLimitEndpoint":
     "模型的回复三次超出了输出上限，因此本轮已停止。请在设置中打开自定义服务商，点击此端点的编辑，为该模型设置更大的最大输出。也可以选择更低的强度或其他模型。",
+  "error.provider.opencodeContextFull":
+    "该对话已占满模型的上下文窗口，模型没有空间回复。请压缩上下文或开始新的对话，然后重新发送消息。",
   "error.provider.opencodeReasoningOverlap":
     "OpenCode 无法在此推理强度下读取该模型的推理内容。请选择更低的推理强度或其他模型，然后重新发送消息。",
   "error.provider.opencodeModelNotServed": "模型服务商目前不向你的账号提供此模型。请选择其他模型，然后重新发送消息。",
@@ -287,11 +298,15 @@ export const messages = {
   "error.provider.ipv6Missing":
     "此服务商需要 IPv6，但这台电脑上的 IPv6 已关闭。请开启 IPv6 后重试。在 WSL 中，请从 .wslconfig 中删除 ipv6.disable=1，然后运行 wsl --shutdown。",
   "error.provider.windowsBlocked": "Windows 安全设置（例如智能应用控制）阻止了此服务商启动。请使用其他服务商。",
+  "error.provider.windowsBlockedUpdate":
+    "Windows 或此电脑上的安全程序（例如智能应用控制或杀毒软件）阻止了 {provider} 新版本的一个文件。OpenBot 会继续使用当前版本。",
   "error.provider.opencodeDatabaseNewer":
     "OpenCode 无法打开它的数据库，因为更新版本的 OpenCode 已更改了它。请将 OpenCode 更新到 2 或更高版本，然后重试。",
   "error.provider.grokDefaultModelNotAllowed":
     "Grok 未能启动，因为其配置中的 allowed_models 设置不包含它的默认模型。请将默认模型添加到 allowed_models，或删除 allowed_models，然后重试。",
   "error.provider.opencodeNoAnswer": "OpenCode 模型结束了这一轮，但没有给出回答。请重试，或选择其他模型。",
+  "error.provider.opencodeLocalServiceBlocked":
+    "OpenCode 无法连接到这台电脑上的本地服务。防火墙、安全软件、代理或 VPN 可能阻止连接。请允许 OpenCode 通过该应用，然后重试。",
   "error.provider.opencodeReasoningWithoutAnswer":
     "OpenCode 模型在推理之后就结束了这一轮，没有给出回答。请重试，或选择其他模型。",
   "error.provider.opencodeToolCallsAsText": "OpenCode 模型把操作写成了文字，没有实际执行。请重试或改用其他模型。",
@@ -340,9 +355,9 @@ export const messages = {
     "Gemini 无法读取你某个应用中一个工具的输入格式，因此此智能体没有回答。请在“市场”的“应用”中一次关闭一个应用并重新发送消息，或选择其他提供商的模型。",
   "error.provider.antigravityRequestRejected":
     "Gemini 拒绝了此请求。请改用其他模型，然后重新发送消息。如果仍然失败，请开始新对话。\n{detail}",
-  "error.provider.antigravityNetwork": "Gemini 与 Google 的连接已断开。请重新发送消息。({cause})",
+  "error.provider.antigravityNetwork": "Gemini 的连接已断开。请重新发送消息。({cause})",
   "error.provider.antigravitySessionRejected":
-    "Gemini 拒绝了此请求，但没有给出原因。聊天记录中的某一项可能导致这种情况，例如智能体打开的图片。BO&CO 已带着聊天记录开启新的 Gemini 会话，请重试。如果仍然报错，请换一个模型。",
+    "Gemini 拒绝了此请求，但没有给出原因。BO&CO 已带着聊天记录开启新的 Gemini 会话，请重试。如果仍然报错，请换一个模型。",
   "error.provider.antigravityHistoryUnreadable":
     "Gemini 无法读取此聊天的已保存记录。BO&CO 已带着聊天记录开启新的 Gemini 会话。请重新发送你的消息。",
   "error.provider.acpTurnStuck":
@@ -374,6 +389,10 @@ export const messages = {
     "Cursor 没有发送模型列表。请选择“连接”，重新登录 Cursor。如果此消息仍然存在，请确认你的 Cursor 套餐包含模型。",
   "error.provider.geminiNoModels":
     "Gemini 没有发送模型列表。请选择“连接”，重新使用 Google 登录。如果此消息仍然存在，请确认你的 Google 账号可以使用 Gemini。",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google 必须验证此 Google 账号后，Gemini 才能使用它。请使用此账号登录 Google Antigravity 应用并完成验证步骤，然后选择连接。",
+  "error.provider.geminiModelsAccountRefused":
+    "Google 不允许此 Google 账号使用 Gemini。再次登录此账号也无济于事。请选择连接，并使用其他 Google 账号登录。",
   "error.provider.clineArchivePath": "Cline 压缩包的路径不符合预期。",
   "error.provider.clinePackageMismatch": "Cline 软件包与运行环境目录不匹配。",
   "error.provider.clineChecksum": "Cline 运行环境的校验和不匹配。",
@@ -422,6 +441,10 @@ export const messages = {
     "该 Anthropic API 密钥没有 API 额度。Claude 套餐不支付使用 API 密钥的请求。请在 Anthropic Console 中充值，或在设置中登录 Claude，并在智能体的模型菜单中选择 Claude 账号。",
   "error.provider.claudeAccountNoCredit":
     "你的 Claude 账户额度余额不足。部分请求（例如快速模式）即使在 Claude 套餐仍有用量时也会使用用量额度。请在你的 Claude 账户中添加用量额度，或在智能体的模型菜单中选择其他模型。",
+  "error.provider.claudeEnvTokenRefused":
+    "Claude 拒绝了 CLAUDE_CODE_OAUTH_TOKEN 中的登录令牌。重新登录不会替换它。请在运行 BO&CO 的电脑的环境或 Claude Code 设置中删除或替换该变量，然后重启 BO&CO。",
+  "error.provider.claudeEnvTokenRefusedSetting":
+    "Claude 拒绝了 Claude 设置“环境”部分中 CLAUDE_CODE_OAUTH_TOKEN 的登录令牌。重新登录不会替换它。请在那里删除或替换该变量，然后重新发送消息。",
   "error.provider.claudeExternalApiKeyRefused":
     "Claude Code 正在使用一个无效的 Anthropic API 密钥，而不是你的 Claude 套餐。请从 Claude Code 设置或环境变量中移除该密钥，然后重启 BO&CO。",
   "error.provider.claudeCustomEndpointBilling":
@@ -436,12 +459,20 @@ export const messages = {
     "已保存的历史记录中，同一次工具调用有两个结果，因此模型未接受此聊天。BO&CO 已带着聊天记录开启新的 {provider} 会话，请重试。",
   "error.provider.codexHistoryItemMissing":
     "Codex 保存的历史记录中缺少一项内容，因此无法继续此聊天。BO&CO 已带着聊天记录开启新的 Codex 会话，请重试。",
+  "error.provider.codexHistoryStepIncomplete":
+    "Codex 保存的历史记录中有一个步骤不完整，因此无法继续此聊天。你的下一条消息将发送到带有聊天记录的新 Codex 会话，请重试。",
   "error.provider.codexRequestRefused":
     "{provider} 拒绝了此聊天的请求，但没有给出原因。在包含大量图片的长聊天中可能出现这种情况。BO&CO 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.codexSafetyBlocked":
     "{provider} 因其安全规则拦截了此消息：{reason} 智能体现在看不到此消息，因此它不会阻止你后续的消息。请换一种说法重新发送你的请求。",
   "error.provider.codexSafetyBlockedKept":
     "{provider} 因其安全规则拦截了此消息：{reason} 如果 {provider} 也拦截你后续的消息，请开始新对话。",
+  "error.provider.codexChatStopped":
+    "出于预防考虑，{provider} 已停止该对话：{reason} 换一种说法或换用其他模型可能没有帮助。要继续使用同一助手，请开始新聊天。",
+  "error.provider.codexConversationStopped":
+    "出于预防考虑，{provider} 已停止该对话：{reason} 换一种说法或换用其他模型可能没有帮助。要继续，请使用新的侧边线程，或在频道设置中开始新对话。",
+  "error.provider.codexLinkedChatStopped":
+    "出于预防考虑，{provider} 已停止该关联聊天：{reason} 换一种说法或换用其他模型可能没有帮助。要在此处继续，请为该助手选择其他服务商。",
   "error.provider.claudeSafetyBlocked":
     "{provider} 因其安全规则拦截了此消息。智能体现在看不到此消息，因此它不会阻止你后续的消息。请换一种说法重新发送你的请求。",
   "error.provider.claudeSafetyBlockedKept":
@@ -462,12 +493,16 @@ export const messages = {
     "此聊天中的图片太多，模型再次未接受此聊天。一个任务打开的图片超过此模型接受的数量，因此新会话也无法解决。请选择“新对话”，并让智能体在每一步打开更少的图片，或者选择一个可以接受更多图片的模型。",
   "error.provider.imageUnreadable":
     "模型无法读取此聊天中的一张图片。BO&CO 已使用聊天记录开始新的 {provider} 会话。请重试。如果你发送了图片，请换一张图片。",
+  "error.provider.mediaUnreadable":
+    "模型无法读取该对话中的一个文件。BO&CO 已带着对话历史开始新的 {provider} 会话。请重试。如果你发送了图片或文件，请换一个文件。如果错误仍然出现，请选择其他模型。",
   "error.provider.requestTooLarge":
     "此聊天太大，无法发送给模型。这通常是聊天中的图片导致的。BO&CO 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.opencodeSessionRejected":
     "OpenCode 拒绝了该请求，但没有说明原因。长对话中或更换模型后可能出现这种情况。BO&CO 已带着对话历史开启了新的 OpenCode 会话。请重试。如果错误仍然出现，请选择其他模型或降低强度。",
   "error.provider.opencodeInputRefused":
     "模型拒绝了这个聊天的内容，但没有给出原因。聊天中的文件（例如 PDF 或图片）可能导致这种情况。BO&CO 已带着聊天记录开启新的 OpenCode 会话。请去掉该文件后重新发送消息，或换一个模型。",
+  "error.provider.opencodeImageRequestCancelled":
+    "模型提供商停止了包含你的图片的请求，但没有给出原因。BO&CO 将在不带图片的情况下继续这个聊天。请去掉图片后重新发送消息，或换一个能读取图片的模型。",
   "error.provider.opencodeCompactionFailed":
     "模型无法总结这段长对话，因此无法在上下文窗口中腾出空间。BO&CO 已带着聊天记录开启新的 OpenCode 会话，请重试。如果仍然报错，请选择更强的模型。",
   "error.provider.museMcpStartupFault":
@@ -512,6 +547,15 @@ export const messages = {
     "Gemini 无法打开此电脑上的设置文件，因此无法登录。请退出其他使用 Gemini 的应用，然后退出并重新打开 BO&CO。",
   "error.provider.geminiVerificationRequired":
     "Gemini 回答前，Google 需要验证你的账号。在浏览器中验证你的 Google 账号，然后重新发送消息。",
+  "error.provider.geminiSignInVerifyAccount":
+    "Gemini 使用该 Google 账号前，Google 需要验证该账号。在浏览器的第一个 Antigravity 标签页中点击“Verify”，并完成 Google 的步骤。然后重试。",
+  "error.provider.geminiSignInAccountRefused":
+    "Google 不允许该 Google 账号使用 Gemini。浏览器中的第一个 Antigravity 标签页会显示原因。在该页面上解决问题，或使用其他 Google 账号。然后重试。",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini 无法连接 Google 来检查登录状态。请检查运行 BO&CO 的电脑的网络连接，以及所用的 VPN 或代理，然后重试。",
+  "error.provider.geminiSignInGoogleUnreachable":
+    "Google 已接受登录，但之后 Gemini 无法连接到 Google。请检查运行 BO&CO 的电脑的网络连接；如果使用代理，也请检查代理。然后重试。",
+  "error.provider.geminiSignInSetupFailed": "Google 已接受登录，但无法为该账号设置 Gemini。请稍后重试。",
   "error.provider.keyProviderRefused": "{provider} 拒绝了已保存的 API 密钥。请在设置中更换或移除该密钥，然后重试。",
   "error.provider.keyProviderNoBalance": "已保存 API 密钥的 {provider} 账户没有余额。请为账户充值，然后重试。",
   "error.provider.keyProviderLowCredit":
@@ -519,6 +563,10 @@ export const messages = {
   "error.provider.modelServiceRefused": "模型服务拒绝了该请求。请选择其他模型，或在该服务中检查你对此模型的访问权限。",
   "error.provider.modelServiceRefusedReason":
     "模型服务拒绝了该请求：{reason}。请选择其他模型，或在该服务中检查你对此模型的访问权限。",
+  "error.provider.openrouterGuardrailBlocked":
+    "OpenRouter 的提示注入防护拦截了此请求。你的密钥可以使用。在 openrouter.ai 上，把 Prompt injection detection 设为 Flag 或 Off。此聊天或线程会保留被拦截的文本。如果无法更改此设置，请在新的聊天或线程中继续。",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "OpenRouter 的提示注入防护拦截了此请求。你的密钥可以使用。在 openrouter.ai 上，把 Prompt injection detection 设为 Flag 或 Off。此聊天或线程会保留被拦截的文本。如果无法更改此设置，请在新的聊天或线程中继续。\n模式：{patterns}",
   "error.provider.messageTooLarge": "BO&CO 停止了 {provider}，因为它发送了超过 {limit} MB 的消息。",
   "error.provider.customAgentIdInvalid": "助手 ID 必须由小写字母、数字或 `-` 组成，且不能是内置服务商的 ID。",
   "error.provider.customAgentEnvInvalid":
@@ -528,6 +576,8 @@ export const messages = {
   "error.provider.customAgentArgsInvalid": "参数不能包含换行。最多使用 32 个参数。",
   "error.provider.customAgentWindowsScript": ".cmd 或 .bat 命令的参数只能包含字母、数字和 - _ . , : = @ + / \\。",
   "error.provider.customAgentNotFound": "BO&CO 找不到 {command}。请输入该命令的完整路径。",
+  "error.provider.customAgentProgramMissing":
+    "BO&CO 找不到 {agent} 的程序。请在“服务器设置 → 服务商”中从 ACP 注册表重新安装，或在“自定义助手”中更改它的命令。",
   "error.provider.customAgentCheckTimedOut": "该助手在 20 秒内没有响应。",
   "error.provider.customAgentCheckStopped": "该助手在响应之前就停止了。",
   "error.provider.customAgentProtocolVersion": "该助手使用 ACP 版本 {version}。BO&CO 使用版本 1。",
@@ -593,6 +643,7 @@ export const messages = {
   "error.provider.piResumeCancelled": "Pi 取消了会话恢复。请重试。",
   "error.provider.piSessionIdentity": "Pi 返回了另一个会话。已保存的会话没有被替换。",
   "error.provider.piExtensionFailed": "Pi 无法加载某个扩展，因此已停止。请移除或更新该扩展，然后重试。{detail}",
+  "error.provider.piWorkspaceOnlyBlocked": "“仅工作区”阻止了 Pi 使用的文件，因此 Pi 已停止。请尝试“完全访问”。",
   "error.provider.piThreadStopped": "Pi 在完成本轮之前意外停止。发送一条消息以继续。",
   "error.provider.piModelInvalid": "请选择包含提供商信息的 Pi 模型。",
   "error.provider.piToolInvalid": "该工具返回了无效的结果。",
@@ -656,4 +707,6 @@ export const messages = {
   "error.provider.hermesInstallFailed": "Hermes Agent 未能安装。请重试，或使用安装指南。",
   "error.provider.hermesNeedsGitCurl": "Hermes Agent 需要 git 和 curl。请先安装它们，然后重试。",
   "error.provider.registryRemoveBusy": "请等助手安装和正在进行的 ACP 工作完成后，再移除它。",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} 在这台电脑内存不足时停止了。请减少同时工作的智能体数量，然后重新发送消息。",
 } as const satisfies PartialTranslation<typeof source>;

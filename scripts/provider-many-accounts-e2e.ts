@@ -310,6 +310,8 @@ function providersAdmin(store: ProviderAccountStore, agents: AgentService): Team
         startKeyProviderCli: () => Effect.succeed(false),
       },
       customProviders: {
+        listUnreadable: () => [],
+        removeUnreadable: () => Effect.succeed([]),
         list: notUsed,
         save: unused,
         peerUpdate: unused,

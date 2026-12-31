@@ -2,9 +2,15 @@ import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS, type AgentEvent, routineConversationEvent } from "@openbot/contracts/ipc";
+import {
+  AGENT_PROVIDERS,
+  type AgentEvent,
+  isQueuedMessageReceipt,
+  routineConversationEvent,
+} from "@openbot/contracts/ipc";
 import type { EventActivity, EventRoutine } from "@openbot/contracts/ipc-events";
 import {
   STANDARD_WEBHOOKS_FORMAT,
@@ -29,13 +35,17 @@ const fakeCodex = join(root, "codex");
 const fakeLog = join(root, "codex.jsonl");
 const turnInputLog = join(root, "turn-inputs.jsonl");
 
-process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
+const { CodexAppServerClient } = await import("../src/backend/app-server-client");
+class TemporaryCodexClient extends CodexAppServerClient {
+  override homeDirectory(): string {
+    return join(home, ".codex");
+  }
+}
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
@@ -45,9 +55,16 @@ const { agentWebhookRoutineWriter, HostEventsService, hostAgentWebhookKeys } = a
 const { AgentApiKeys } = await import("../src/backend/agent-api-keys");
 const { VaultService } = await import("../src/main/vault-service");
 const { VaultStore } = await import("../src/main/vault-store");
+const { AgentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
+const { routeAgentConversation } = await import("../src/main/team-api/route-agent-conversation");
+const { TEAM_PROTOCOL_V9 } = await import("@openbot/contracts/team-protocol/v9");
+const { TEAM_API_ROUTES } = await import("@openbot/contracts/team-api-routes");
+const { TEAM_PROTOCOL_VERSION_HEADER } = await import("@openbot/contracts/team-protocol");
 
 const RELAY_ORIGIN = "https://signal.example.test";
 const CALL_MARK = "WEBHOOK-CALL";
+const ADMIN = { id: "admin-remote", name: "Ada" };
+const MEMBER = { id: "member-remote", name: "Sam" };
 
 const FAKE_CODEX = `#!/usr/bin/env node
 const { appendFileSync } = require("node:fs");
@@ -85,6 +102,8 @@ const answer = (message) => {
     case "config/batchWrite": return write({ id: message.id, result: {} });
     case "thread/start": return write({ id: message.id, result: { thread: { id: "thread-" + (++threads), turns: [] } } });
     case "thread/resume": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
+    case "thread/name/set":
+    case "thread/archive": return write({ id: message.id, result: {} });
     case "thread/unsubscribe": return write({ id: message.id, result: { status: "Unsubscribed" } });
     case "thread/turns/list":
     case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
@@ -165,8 +184,8 @@ interface WebhookToolBody {
   error?: string;
   deleted?: boolean;
   webhookRoutines?: { routineId: string; eventType: string | null; filters: unknown[]; instruction?: string }[];
-  routines?: { id: string; instruction: string; instructionTruncated?: boolean; instructionLength?: number }[];
-  truncatedInstructions?: string;
+  routines?: { id: string; instruction?: string; instructionLength?: number }[];
+  omittedInstructions?: string;
   eventType?: string | null;
   filters?: { pointer: string; value: string }[];
   routineId?: string;
@@ -323,9 +342,12 @@ const agents = new AgentService({
   mailbox,
   browser,
   preferredProvider: "codex",
+  clientFactory: (_provider, cli) => new TemporaryCodexClient(cli.executable, 30_000),
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
   agentApiKeys: apiKeys,
   webhookRoutines: () => agentWebhookRoutineWriter(events),
+  channelRemotePerson: (personId) => personId === ADMIN.id || personId === MEMBER.id,
+  personCanAdminister: (personId) => personId !== MEMBER.id,
 });
 const events = new HostEventsService({
   routines: agents.routineRecords,
@@ -353,10 +375,63 @@ const events = new HostEventsService({
 const agentEvents: AgentEvent[] = [];
 agents.on("event", (event) => agentEvents.push(event));
 
-async function callTool(name: string, agentId: string, args: WebhookToolArgs) {
-  const receipt = await runCauseEffect(
-    agents.sendMessage({ agentId, text: `${CALL_MARK} <<ARGS${JSON.stringify(args)}ARGS>>` }),
-  );
+let teamOrigin = "";
+const teamServer = createServer((request, response) => {
+  const person = request.headers["x-fixture-person"] === ADMIN.id ? ADMIN : MEMBER;
+  const url = new URL(request.url ?? "/", "http://localhost");
+  const json = (status: number, body: object | null) => {
+    response.writeHead(status, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(body));
+    return "handled" as const;
+  };
+  void routeAgentConversation(
+    {
+      request,
+      response,
+      method: request.method ?? "POST",
+      url,
+      protocol: TEAM_PROTOCOL_V9,
+      capabilities: new Set(),
+      member: {
+        id: person.id,
+        username: person.id,
+        email: null,
+        name: person.name,
+        role: person.id === ADMIN.id ? "admin" : "member",
+        createdAt: new Date().toISOString(),
+        disabled: false,
+      },
+      token: "fixture",
+      sessionId: "fixture",
+      sessionExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+      fromChrome: false,
+      sentMessage: () => {},
+      agentLevel: () => "chat",
+      json,
+      empty: (status) => json(status, null),
+    },
+    { agentId: url.searchParams.get("agentId") ?? "", action: "messages" },
+    { agents },
+  ).catch(() => json(500, null));
+});
+
+async function callTool(name: string, agentId: string, args: WebhookToolArgs, sender?: typeof MEMBER, taskId?: string) {
+  const input = { agentId, text: `${CALL_MARK} <<ARGS${JSON.stringify(args)}ARGS>>`, ...(taskId ? { taskId } : {}) };
+  const remote = sender && !taskId;
+  const response = remote
+    ? await fetch(`${teamOrigin}${TEAM_API_ROUTES.agent.messages(agentId)}?agentId=${encodeURIComponent(agentId)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-fixture-person": sender.id,
+          [TEAM_PROTOCOL_VERSION_HEADER]: String(TEAM_PROTOCOL_V9),
+        },
+        body: JSON.stringify({ text: input.text, replyToMessageId: null, attachmentDraftIds: [] }),
+      })
+    : null;
+  if (response) assert.equal(response.status, 202, name);
+  const receipt = response ? await response.json() : await runCauseEffect(agents.sendMessage(input, sender));
+  assert.ok(isQueuedMessageReceipt(receipt), `${name}: invalid receipt`);
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${name}: no delivery`);
   const turnId = await waitFor(`${name} turn`, () => mailbox.getDelivery(deliveryId)?.delivery.turnId);
@@ -373,6 +448,10 @@ async function callTool(name: string, agentId: string, args: WebhookToolArgs) {
 
 try {
   await runCauseEffect(agents.initialize());
+  await new Promise<void>((done) => teamServer.listen(0, "127.0.0.1", done));
+  const teamAddress = teamServer.address();
+  assert.ok(teamAddress && typeof teamAddress !== "string");
+  teamOrigin = `http://127.0.0.1:${teamAddress.port}`;
   const agent = await runCauseEffect(
     agents.createAgent({
       name: "Builds",
@@ -494,6 +573,192 @@ try {
       !afterRun.some((item) => item.name === "From a run"),
   );
 
+  const fromAdmin = await callTool(
+    "admin create",
+    agent.id,
+    { name: "Admin builds", instruction: "Report the failed build.", eventType: "build.failed" },
+    ADMIN,
+  );
+  pass(
+    "A server admin's message creates a webhook routine with the chat card",
+    fromAdmin.entry.result?.success === true && fromAdmin.body?.secret?.includes("card in this chat") === true,
+    fromAdmin.text,
+  );
+  const adminRoutineId = fromAdmin.body?.routineId ?? "";
+  const adminUpdate = await callTool(
+    "admin update",
+    agent.id,
+    {
+      __tool: "update_webhook_routine",
+      routineId: adminRoutineId,
+      instruction: "Report the failed build with its job.",
+    },
+    ADMIN,
+  );
+  pass(
+    "A server admin changes the webhook routine through the Team API",
+    adminUpdate.entry.result?.success === true,
+    adminUpdate.text,
+  );
+  const fromMember = await callTool(
+    "member create",
+    agent.id,
+    { name: "Member builds", instruction: "Never." },
+    MEMBER,
+  );
+  const memberUpdate = await callTool(
+    "member update",
+    agent.id,
+    { __tool: "update_webhook_routine", routineId: adminRoutineId, instruction: "Changed by a member." },
+    MEMBER,
+  );
+  const memberDelete = await callTool(
+    "member delete",
+    agent.id,
+    { __tool: "delete_routine", routineId: adminRoutineId },
+    MEMBER,
+  );
+  const afterMember = await Effect.runPromise(events.listRoutines({ owner }));
+  const adminRoutine = afterMember.find((item) => item.id === adminRoutineId);
+  pass(
+    "A server member's message cannot create, change or delete a webhook routine",
+    [fromMember, memberUpdate, memberDelete].every((call) => call.entry.result?.success === false) &&
+      !afterMember.some((item) => item.name === "Member builds") &&
+      adminRoutine?.instruction === "Report the failed build with its job.",
+    `${fromMember.text} ${memberUpdate.text} ${memberDelete.text}`,
+  );
+  pass(
+    "The member refusal names the cause and the next step, and says not to retry",
+    [fromMember, memberUpdate, memberDelete].every(
+      (call) =>
+        call.body?.error?.includes("not an owner or admin") === true &&
+        call.body.error.includes("ask an owner or admin") &&
+        call.body.error.includes("Do not retry"),
+    ),
+    fromMember.text,
+  );
+  const adminDelete = await callTool(
+    "admin routine delete",
+    agent.id,
+    {
+      __tool: "delete_routine",
+      routineId: adminRoutineId,
+    },
+    ADMIN,
+  );
+  pass(
+    "A server admin deletes the webhook routine through the Team API",
+    adminDelete.entry.result?.success === true,
+    adminDelete.text,
+  );
+
+  const personThread = await runCauseEffect(
+    agents.startTask({ agentId: agent.id, text: "An admin's side thread." }, ADMIN),
+  );
+  await waitFor("the person thread's first answer", () =>
+    agents.readTask(agent.id, personThread.id).messages.some((message) => message.text === "Done."),
+  );
+  const fromPersonThread = await callTool(
+    "admin person thread",
+    agent.id,
+    { name: "Person thread builds", instruction: "Report." },
+    ADMIN,
+    personThread.id,
+  );
+  pass(
+    "An admin's message in a person-opened thread creates a webhook routine",
+    fromPersonThread.entry.result?.success === true,
+    fromPersonThread.text,
+  );
+  await callTool(
+    "delete person-thread routine",
+    agent.id,
+    { __tool: "delete_routine", routineId: fromPersonThread.body?.routineId },
+    ADMIN,
+  );
+
+  const agentThread = new AgentThreadStore(database).create({
+    agentId: agent.id,
+    origin: "agent",
+    title: "Agent thread",
+    titleSource: "agent",
+  });
+  const fromAgentThread = await callTool(
+    "admin agent thread",
+    agent.id,
+    { name: "Agent thread builds", instruction: "Never." },
+    ADMIN,
+    agentThread.taskId,
+  );
+  pass(
+    "An admin cannot create a webhook routine in an agent-opened thread",
+    fromAgentThread.entry.result?.success === false &&
+      fromAgentThread.body?.error?.includes("You started this thread") === true &&
+      fromAgentThread.body.error.includes("Do not retry here"),
+    fromAgentThread.text,
+  );
+  pass(
+    "A refused agent-thread request creates no routine",
+    !(await Effect.runPromise(events.listRoutines({ owner }))).some((item) => item.name === "Agent thread builds"),
+  );
+
+  const channelId = randomUUID();
+  await runCauseEffect(
+    agents.channels.command(
+      {
+        type: "save",
+        operationId: randomUUID(),
+        channelId,
+        draft: {
+          name: "Webhook permission",
+          title: "Webhook permission",
+          instructions: "",
+          members: [{ agentId: agent.id }],
+          leadAgentId: agent.id,
+        },
+      },
+      ADMIN,
+    ),
+  );
+  const channelMark = toolLogs().length;
+  await runCauseEffect(
+    agents.channels.command(
+      {
+        type: "send",
+        operationId: randomUUID(),
+        channelId,
+        text: `${CALL_MARK} <<ARGS${JSON.stringify({ name: "Channel builds", instruction: "Never." })}ARGS>>`,
+        recipientAgentId: agent.id,
+        replyToMessageId: null,
+        attachmentDraftIds: [],
+      },
+      ADMIN,
+    ),
+  );
+  const channelCall = await waitFor("the channel webhook tool result", () => toolLogs()[channelMark]);
+  const channelText = channelCall.result?.contentItems.map((item) => item.text).join("\n") ?? "";
+  const channelBody: WebhookToolBody | null = channelText ? JSON.parse(channelText) : null;
+  report.calls.push({
+    name: "admin channel",
+    turnId: channelCall.turnId,
+    success: channelCall.result?.success ?? null,
+    body: channelBody,
+  });
+  pass(
+    "A channel request gets the outside-chat refusal even from an admin",
+    channelCall.result?.success === false &&
+      channelBody?.error?.includes("channel or a chat app") === true &&
+      channelBody.error.includes("Do not retry here"),
+    channelText,
+  );
+  await waitFor("the channel turn to end", () =>
+    agents.channels.store.assignments(channelId).some((item) => item.state === "completed"),
+  );
+  pass(
+    "A refused channel request creates no routine",
+    !(await Effect.runPromise(events.listRoutines({ owner }))).some((item) => item.name === "Channel builds"),
+  );
+
   const { secret } = await Effect.runPromise(events.rotateSecret({ owner, id: result.routineId }));
   const routeId = new URL(result.url ?? "").pathname.split("/").at(-1) ?? "";
   const body = new TextEncoder().encode(JSON.stringify({ type: "build.failed", data: { branch: "main" } }));
@@ -606,20 +871,19 @@ try {
   const listedAll = (await callTool("list long", agent.id, { __tool: "list_routines" })).body;
   const listedLong = listedAll?.routines?.find((item) => item.id === longRoutine.id);
   pass(
-    "list_routines cuts a long instruction and marks it",
-    Boolean(listedAll?.truncatedInstructions) &&
-      listedLong?.instructionTruncated === true &&
-      listedLong.instructionLength === longInstruction.length &&
-      listedLong.instruction.length < longInstruction.length &&
-      longInstruction.startsWith(listedLong.instruction),
+    "list_routines leaves out a long instruction and gives its length",
+    Boolean(listedAll?.omittedInstructions) &&
+      listedLong !== undefined &&
+      listedLong.instruction === undefined &&
+      listedLong.instructionLength === longInstruction.length,
   );
   const readLong = await callTool("read long", agent.id, { __tool: "list_routines", routineId: longRoutine.id });
   pass(
     "list_routines with a routineId gives the full long instruction",
     readLong.body?.routines?.length === 1 &&
       readLong.body.routines[0]?.instruction === longInstruction &&
-      readLong.body.routines[0].instructionTruncated === undefined &&
-      readLong.body.truncatedInstructions === undefined &&
+      readLong.body.routines[0].instructionLength === undefined &&
+      readLong.body.omittedInstructions === undefined &&
       readLong.body.webhookRoutines?.length === 0,
     readLong.text,
   );
@@ -1075,6 +1339,8 @@ try {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
   process.exitCode = 1;
 } finally {
+  if (teamServer.listening)
+    await new Promise<void>((done, fail) => teamServer.close((error) => (error ? fail(error) : done())));
   await runCauseEffect(agents.stop()).catch(() => {});
   database.close();
   mkdirSync(OUT, { recursive: true });

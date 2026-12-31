@@ -98,6 +98,7 @@ const waits = new AgentWaits({
     requireKnownAgent: (agentId) => {
       conversation.requireKnownAgent(agentId);
     },
+    wokenWaitClosed: () => null,
     isSideThread: (agentId, taskId) => tasks.isSideThread(agentId, taskId),
   },
 });
@@ -126,7 +127,7 @@ const scheduler = new RoutineScheduler({
     excludedAgents: () => new Set(),
     isRunning: () => false,
     usageLimited: () => false,
-    routineThread: () => null,
+    routineThread: (agentId, routineId, name) => tasks.routineThread(agentId, routineId, name),
     waitThread: (agentId, taskId) => tasks.waitThread(agentId, taskId),
     queueHold: () => null,
     routineDeleted: () => Effect.void,
@@ -220,8 +221,8 @@ try {
     const sideTurn = await requestInTurn(agent.id, "Build the release and tell me the result.", side.taskId);
     const fromSide = awaitEvent(agent.id, side.threadId, sideTurn, "Release build runs");
     assert.equal(fromSide.success, true, "await_event works in a side thread.");
-    assert.equal(waits.sideThreadOfWait(agent.id, String(fromSide.value.waitId)), side.taskId);
-    assert.equal(waits.sideThreadOfWait(agent.id, String(chat.value.waitId)), null);
+    assert.equal(waits.chatOfWait(agent.id, String(fromSide.value.waitId)), side.taskId);
+    assert.equal(waits.chatOfWait(agent.id, String(chat.value.waitId)), null);
     return { chatWait: String(chat.value.waitId), sideWait: String(fromSide.value.waitId) };
   });
 
@@ -260,13 +261,53 @@ try {
       "The run does the task.",
     );
     assert.equal(
-      waits.sideThreadOfWait(agent.id, opened.sideWait),
-      null,
+      waits.chatOfWait(agent.id, opened.sideWait),
+      undefined,
       "A script event does not take a side thread while its wake is pending.",
     );
     await finish(agent.id, [run.deliveryId, sideWait.wakeDeliveryId]);
     return { runDelivery: run.deliveryId, sideDelivery: sideWait.wakeDeliveryId };
   });
+
+  await step(
+    "An explicit main-chat wake uses one delivery even for a routine configured in its own thread",
+    async () => {
+      const own = scheduler.create(
+        parseCreateRoutine({
+          agentId: agent.id,
+          name: "Own thread routine",
+          instruction: "Report the result.",
+          active: false,
+          timezone: "UTC",
+          schedule: { kind: "custom", expression: "0 9 * * *" },
+          runIn: "thread",
+        }),
+        { recordConversationEvent: false },
+      );
+      const before = new Set(mailbox.listQueue(agent.id).deliveries.map((delivery) => delivery.id));
+      const run = await runCauseEffect(
+        scheduler.runWithPayload({
+          agentId: agent.id,
+          routineId: own.id,
+          payload: "finished",
+          source: "script",
+          waitId: opened.chatWait,
+        }),
+      );
+      assert.equal(deliveryTask(run.deliveryId), null);
+      const added = mailbox.listQueue(agent.id).deliveries.filter((delivery) => !before.has(delivery.id));
+      assert.equal(added.length, 1);
+      assert.ok(run.deliveryId);
+      mailbox.noteClosedWait(run.deliveryId);
+      assert.equal(mailbox.getDelivery(run.deliveryId)?.waitClosed, true);
+      const reloaded = new MailboxStore(join(root, "state"), store.sharedRoot, store.database);
+      await runCauseEffect(reloaded.initialize());
+      assert.equal(reloaded.getDelivery(run.deliveryId)?.waitClosed, true);
+      assert.match(promptText(agent.id, run.deliveryId), /Write the full result|Write the result/);
+      await finish(agent.id, [run.deliveryId]);
+      return { delivery: run.deliveryId, copies: added.length };
+    },
+  );
 
   await step("A script event that names a side-thread wait runs in that side thread", async () => {
     const run = await runCauseEffect(
@@ -337,6 +378,34 @@ try {
     assert.equal(tasks.isSideThread(agent.id, delegated.taskId), false);
     assert.equal(tasks.waitThread(agent.id, delegated.taskId), null);
     return { taskId: delegated.taskId };
+  });
+
+  await step("Deleting an agent removes only its queued direct work and preserves other senders", async () => {
+    const recipient = await runCauseEffect(
+      store.createAgent({ name: "Recipient", description: "Fixture", avatarSeed: "recipient", avatarHue: null }),
+    );
+    const another = await runCauseEffect(
+      store.createAgent({ name: "Another", description: "Fixture", avatarSeed: "another", avatarHue: null }),
+    );
+    const fromDeleted = await runCauseEffect(
+      mailbox.enqueue({
+        sender: { kind: "agent", agentId: agent.id },
+        recipientAgentIds: [recipient.id],
+        text: "Old work",
+      }),
+    );
+    const kept = await runCauseEffect(
+      mailbox.enqueue({
+        sender: { kind: "agent", agentId: another.id },
+        recipientAgentIds: [recipient.id],
+        text: "Current work",
+      }),
+    );
+    const removed = await runCauseEffect(mailbox.deleteAgentData(agent.id));
+    assert.ok(removed.queueAgentIds.includes(recipient.id));
+    assert.equal(mailbox.getDelivery(fromDeleted.deliveries[0]?.id ?? ""), null);
+    assert.ok(mailbox.getDelivery(kept.deliveries[0]?.id ?? ""));
+    return { recipient: recipient.id };
   });
 
   report.passed = true;

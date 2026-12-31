@@ -103,7 +103,11 @@ export function ConversationThread() {
   const { card: nearPaymentCard } = useNearPaymentApproval(() => nearWalletApi(props.server, props.runtime));
   const readingPlaces = createMemo(() => threadReadingPlaces(props.server?.id ?? LOCAL_SERVER_ID));
   const [picker, setPicker] = createSignal<HTMLInputElement>();
-  const [graphifyRun, setGraphifyRun] = createSignal<{ taskId?: string; agentId: string; since: number } | null>(null);
+  const [graphifyRun, setGraphifyRun] = createSignal<{
+    taskId: string | undefined;
+    agentId: string;
+    since: number;
+  } | null>(null);
   createEffect(
     () => ({ run: graphifyRun(), taskId: props.threads?.open?.id, agentId: props.agent?.id }),
     ({ run, taskId, agentId }) => {
@@ -371,8 +375,8 @@ export function ConversationThread() {
             }}
             onStop={() => current().threads.onStop()}
             onOpenLink={(url) => void openExternalMessageUrl(url, { fromThread: true })}
-            onOpenFile={(kind, agentId, path, asWritten) =>
-              fromThread(() => openThreadFile(kind, agentId, path, asWritten))
+            onOpenFile={(kind, agentId, path, asWritten, cutPath) =>
+              fromThread(() => openThreadFile(kind, agentId, path, asWritten, cutPath))
             }
             onSelectAgent={props.onSelectAgent}
             changeMarkerActions={changeMarkerActions}

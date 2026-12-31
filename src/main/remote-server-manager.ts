@@ -297,7 +297,6 @@ interface RemoteServerManagerOptions {
   localNotificationLevels?: LocalNotificationLevels;
   localNotificationRules?: LocalNotificationRules;
   computerActivity?: ComputerActivityOptions;
-  headlessHost?: boolean;
 }
 
 interface ComputerActivityOptions {
@@ -417,7 +416,6 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     this.#background(this.request(serverId, FOCUS_USE_ROUTES.ping, acceptEmpty, { method: "POST", body: {} })),
   );
   readonly #computerActivity: ComputerActivityReport | null;
-  readonly #headlessHost: boolean;
   readonly #remoteViewerProxy: RemoteViewerProxy | null;
   #selections = Semaphore.makeUnsafe(1);
   readonly #directorySync = Semaphore.makeUnsafe(1);
@@ -462,7 +460,6 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     this.#accountReady = options.accountReady ?? Effect.void;
     this.#localLevels = options.localNotificationLevels ?? null;
     this.#localRules = options.localNotificationRules ?? null;
-    this.#headlessHost = options.headlessHost ?? false;
     const activity = options.computerActivity;
     this.#computerActivity = activity
       ? new ComputerActivityReport({
@@ -559,6 +556,9 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     });
     this.sync.agentPages.onPage((serverId, _agentId, page) => {
       this.emit("agent", serverId, { type: "conversation-page", page });
+    });
+    this.sync.agentPages.onStale((serverId, agentId, meta) => {
+      this.#background(this.#owned(this.#refresh.refreshConversationPage(serverId, agentId, meta.revision)));
     });
     this.sync.agents.onSynced((serverId, agents) => this.#refresh.rememberSyncedRoster(serverId, agents));
     this.#events = new RemoteEventStream({
@@ -852,7 +852,6 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
   }).bind(this);
 
   connectActiveServer(): void {
-    if (this.#headlessHost) return;
     const transport = this.#webrtcTransport;
     const server = this.#store.find(this.#store.activeServerId);
     if (!transport || server?.transport !== "webrtc-v2") return;
@@ -1302,7 +1301,6 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
   readonly startEventConnections = Effect.fn("RemoteManager.startEventConnections")(function* (
     this: RemoteServerManager,
   ) {
-    if (this.#headlessHost) return;
     this.#computerActivity?.start();
     yield* this.#events.start();
   }).bind(this);
@@ -1311,7 +1309,6 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     this: RemoteServerManager,
     serverId?: string,
   ) {
-    if (this.#headlessHost) return;
     yield* this.#events.refreshRuntimeSnapshots(serverId);
   }).bind(this);
 
@@ -3055,6 +3052,23 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
           }),
         ),
       );
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly attachmentPresence = Effect.fn("RemoteManager.attachmentPresence")(
+    function* (
+      this: RemoteServerManager,
+      attachmentId: string,
+      serverId: string,
+    ): Effect.fn.Return<number, RemoteWorkflowError, RemoteRequest> {
+      const server = yield* remoteDecode(() => this.#store.require(serverId));
+      const route = this.supportsCapability(serverId, ATTACHMENT_PREVIEW_CAPABILITY)
+        ? TEAM_API_ROUTES.attachmentPreview(attachmentId)
+        : TEAM_API_ROUTES.attachment(attachmentId);
+      const response = yield* this.#client.fetch(server, new URL(route, server.apiUrl));
+      void response.body?.cancel();
+      return response.status;
     },
     (operation) => this.#owned(operation),
   ).bind(this);

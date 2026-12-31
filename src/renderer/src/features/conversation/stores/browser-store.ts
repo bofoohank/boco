@@ -1,7 +1,10 @@
 import type { BrowserElementNotesChange, BrowserPreview, BrowserTab, BrowserTeachStep } from "@openbot/contracts/ipc";
 import { BROWSER_TEACH_CAPABILITY } from "@openbot/contracts/team-protocol/browser-teach-v1";
 import { BROWSER_USER_CONTROL_CAPABILITY } from "@openbot/contracts/team-protocol/browser-user-control-v1";
-import { TEAM_BROWSER_NAVIGATION_CAPABILITY } from "@openbot/contracts/team-protocol/current";
+import {
+  TEAM_BROWSER_NAVIGATION_CAPABILITY,
+  TEAM_BROWSER_PRESS_HOLD_CAPABILITY,
+} from "@openbot/contracts/team-protocol/current";
 import { classifyFailure } from "@openbot/telemetry";
 import { toast } from "@openbot/ui";
 import type { AgentProfile } from "@openbot/ui/data";
@@ -21,6 +24,7 @@ import { serverSupportsCapability } from "../../servers/server-capabilities";
 import { conversationPort } from "../conversation-port";
 import { conversationRuntime } from "../conversation-runtime";
 import type { ConversationProps, ConversationTarget, RightPanelMode } from "../conversation-types";
+import { createBrowserPressHold } from "./browser-press-hold";
 
 export interface BrowserTakeoverPreviewState {
   status: "idle" | "loading" | "ready" | "failed";
@@ -263,10 +267,26 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     if (resolution && resolution.messageMarker !== messageMarker) setBrowserTakeoverResolution(null);
   });
   let takeoverFullViewTabId: string | null = null;
+  const [takeoverPageFocusTabId, setTakeoverPageFocusTabId] = createSignal<string | null>(null);
   createEffect(
     () => deps.panels.activeRightPanel() === "browser-expanded",
     (expanded) => {
-      if (!expanded) takeoverFullViewTabId = null;
+      if (expanded) return;
+      takeoverFullViewTabId = null;
+      setTakeoverPageFocusTabId(null);
+    },
+  );
+  createEffect(
+    () => {
+      const tabId = takeoverPageFocusTabId();
+      return (
+        tabId !== null &&
+        deps.props.browserTakeover?.tabId !== tabId &&
+        !(deps.props.takeoverTabIds ?? []).includes(tabId)
+      );
+    },
+    (takeoverEnded) => {
+      if (takeoverEnded) setTakeoverPageFocusTabId(null);
     },
   );
   const respondToBrowserTakeover = async (decision: "complete" | "cancel") => {
@@ -322,21 +342,24 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     },
   );
 
-  function openBrowserTakeoverTab(tab = browserTakeoverTab()) {
+  function openBrowserTakeoverTab(tab = browserTakeoverTab(), focusPage = true, requestedTakeover = false) {
     if (!tab) return;
+    const takeover = focusPage && (requestedTakeover || deps.props.browserTakeover?.tabId === tab.id);
     if (browserTabs().some((entry) => entry.id === tab.id)) {
       if (deps.props.activeBrowserTabId !== tab.id) activateBrowserTab(tab.id);
+      if (takeover) setTakeoverPageFocusTabId(tab.id);
       deps.panels.setActiveRightPanel("browser-expanded");
       takeoverFullViewTabId = tab.id;
       return;
     }
     const owner = browserTabOwner(tab);
-    if (owner && showTabInAgentChat(tab, owner.id)) deps.props.onSelectAgent(owner.id);
+    if (owner && showTabInAgentChat(tab, owner.id, takeover)) deps.props.onSelectAgent(owner.id);
   }
 
-  function showTabInAgentChat(tab: BrowserTab, agentId: string): boolean {
+  function showTabInAgentChat(tab: BrowserTab, agentId: string, takeover: boolean): boolean {
     if (!browserInteractionAvailable() || closingBrowserTabIds.has(tab.id)) return false;
     deps.props.onActivateBrowserTab(tab.id);
+    if (takeover) setTakeoverPageFocusTabId(tab.id);
     deps.panels.setActiveRightPanel("browser-expanded", agentId);
     return true;
   }
@@ -346,7 +369,7 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     const tabId =
       wait?.kind === "waiting" && wait.reason === "takeover" ? deps.props.agentTakeoverTabIds?.[agentId] : undefined;
     const tab = tabId ? allBrowserTabs().find((entry) => entry.id === tabId) : undefined;
-    if (tab) showTabInAgentChat(tab, agentId);
+    if (tab) showTabInAgentChat(tab, agentId, true);
     deps.props.onSelectAgent(agentId, MAIN_THREAD_ID);
   }
 
@@ -435,7 +458,7 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
       if (!target) return;
       deps.setTakeoverPageRequest(null);
       if (!target.signInFromCard) {
-        untrack(() => openBrowserTakeoverTab(target.tab));
+        untrack(() => openBrowserTakeoverTab(target.tab, true, true));
         return;
       }
       if (untrack(deps.panels.activeRightPanel) === "browser-expanded") deps.panels.setActiveRightPanel("browser");
@@ -475,7 +498,7 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
   function signInTakeoverTabLocally() {
     const tab = browserTakeoverTab();
     if (!tab) return;
-    openBrowserTakeoverTab();
+    openBrowserTakeoverTab(tab, false);
     startLocalSignIn(tab.id);
   }
 
@@ -785,6 +808,20 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     }
   }
 
+  const browserPressHold = createBrowserPressHold({
+    offered: () =>
+      browserExpandedOpen() &&
+      deps.props.agent !== undefined &&
+      deps.props.server?.kind === "remote" &&
+      serverSupportsCapability(deps.props.server, BROWSER_USER_CONTROL_CAPABILITY) &&
+      serverSupportsCapability(deps.props.server, TEAM_BROWSER_PRESS_HOLD_CAPABILITY),
+    tab: activeBrowserTab,
+    toolTurn: (tab) => browserControlForTab(tab)?.turnId,
+    activeTurnId: () => deps.props.activeTurnId,
+    asksForPage: (tab) => deps.props.browserTakeover?.tabId === tab.id,
+    runtime: () => conversationRuntime(deps.props).browser,
+  });
+
   let fullViewWasOpen = false;
   createEffect(browserExpandedOpen, (open) => {
     const closed = fullViewWasOpen && !open;
@@ -894,6 +931,7 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     setTeach({ phase: "ready", pending: true, threadId, agentId });
     try {
       await conversationRuntime(deps.props).browser.startTeach(tab.id);
+      browserPressHold.keep(tab.id);
       takenBrowserTabIds.add(tab.id);
       setTeach({
         phase: "recording",
@@ -957,6 +995,8 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     respondToBrowserTakeover,
     openBrowserTakeoverTab,
     openWaitingAgent,
+    takeoverPageFocusTabId,
+    clearTakeoverPageFocus: () => setTakeoverPageFocusTabId(null),
     canOpenBrowserTakeoverTab,
     browserTabNotice,
     noticeBrowserTabs,
@@ -990,6 +1030,7 @@ export function createBrowserStore(deps: BrowserStoreDeps) {
     navigateBrowserTab,
     takeBrowserControl,
     releaseBrowserControl,
+    browserPressHold,
     changeBrowserElementNotes,
     takeBrowserElementNotes,
     startedBrowserElementPickers,

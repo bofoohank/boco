@@ -121,6 +121,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.channelRoutingTooLong":
     "This request exceeds the routing context limit. Select a member or send a shorter request.",
   "error.backend.channelTaskMemberRequired": "Choose a member for this task.",
+  "error.backend.channelPromptBlocked":
+    "Codex blocked the request before the task started. Change the request or reassign the task.",
   "error.backend.channelTaskStopped": "Stopped. Continue or reassign this task.",
   "error.backend.channelSteerUnconfirmed":
     "The agent did not confirm that it got your new message. Check its last reply, then continue or reassign this task.",
@@ -143,6 +145,8 @@ export const messages = defineMessages("error.backend", {
     "The lead's model reached its usage limit. Choose a member, or choose another model for the lead.",
   "error.backend.channelLeadBlocked":
     "The lead's provider blocked this request. Change the request, or choose a member.",
+  "error.backend.channelLeadSafetyBlocked":
+    "The lead's model blocked this request because of its safety rules. Earlier messages in this channel can also cause this. To continue, reassign this task to a member. Or select Cancel task, start a new conversation in Channel settings, and send the request again with different words.",
   "error.backend.channelLeadNoAnswer": "The lead's model gave no answer. Try again, or choose a member.",
   "error.backend.channelLeadProviderError":
     "The lead's provider had an error. Try again in a few minutes, or choose a member.",
@@ -265,6 +269,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.interruptSharedWork":
     "This agent's turn works on your message and also on a message from the user or another agent. Only the user can stop it, with Stop agent in that agent's chat.",
   "error.backend.interruptStarting": "This agent is still starting a turn. Try again after the turn starts.",
+  "error.backend.interruptStartingCancelled":
+    "Your queued requests were cancelled. The turn is still starting. To stop it, try again after it starts.",
   "error.backend.interruptNoSession": "BO&CO cannot interrupt this agent because its provider session is unavailable.",
   "error.backend.memoryTextRequired": "Memory text is required.",
   "error.backend.memoryTextTooLong": "Memory text is too long.",
@@ -331,6 +337,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpSignInAppSecretMissing":
     "The sign-in server needs a client secret. Enter the client secret in the sign-in app of this server, then sign in again.",
   "error.backend.mcpCommandNotFound": "Command not found: {command}",
+  "error.backend.mcpPaperDesktopMissing":
+    "BO&CO could not find Paper. Install Paper Desktop on the computer that runs BO&CO. Start Paper Desktop, open a file, then connect again. Or connect the Paper Cloud app, which works without Paper Desktop.",
   "error.backend.mcpProviderLimit":
     "This agent can use only a limited number of MCP servers. To use this server, turn off an MCP server that the agent does not need.",
   "error.backend.mcpRegistrationRefused":
@@ -503,6 +511,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.steerQueuedOnly": "Only queued messages can be steered.",
   "error.backend.promptInactive": "This prompt is no longer active.",
   "error.backend.promptAnswerMismatch": "A prompt answer does not match an active question.",
+  "error.backend.promptChoiceOnly": "This question accepts only its listed choices. Answer with one of them.",
   "error.backend.uiBlockAnswerInvalid": "This answer does not fit the agent's block.",
   "error.backend.uiBlockActionNotAllowed": "Only the server owner or an admin can choose this action.",
   "error.backend.approvalInactive": "This approval is no longer active.",
@@ -569,6 +578,7 @@ export const messages = defineMessages("error.backend", {
     "This popup uses an unsupported address. Use an HTTP or HTTPS sign-in option on the page.",
   "error.backend.popupTabLimit": "The browser tab limit was reached. Close a tab, then retry from the page.",
   "error.backend.popupLoadFailed": "The popup could not load. Retry sign-in from the original page.",
+  "error.backend.browserTabClosed": "Browser tab was closed.",
   "error.backend.browserTabNotFound": "Browser tab not found.",
   "error.backend.authActive": "Authentication is already active.",
   "error.backend.authWebPageRequired": "Secure authentication requires HTTP or HTTPS.",
@@ -584,6 +594,8 @@ export const messages = defineMessages("error.backend", {
     "The page moved focus away from the target before typing. Nothing was typed. Take a fresh snapshot.",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "The page moved focus away before all the text was typed. Only the first part of the text is in the field. Take a fresh snapshot and check the field before you type again.",
+  "error.backend.browserScreenshotViewportCut":
+    "The screenshot could not show the whole emulated viewport, because the browser view changed size during the capture. Take the screenshot again.",
   "error.backend.browserTypingSubmitSkipped":
     "The text is in the field, but the page moved focus away, so Enter was not sent. Do not type the text again. Take a fresh snapshot.",
   "error.backend.mcpServerHttpCredentials": "The server answered {status}. Check the API key or other credentials.",
@@ -643,4 +655,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.webhookDomainNotForwarded":
     "{domain} does not send webhook requests unchanged to hooks.openbot.run. Check the proxy, then try again.",
   "error.backend.dashboardPageChanged": "The Dashboard page changed. Review it and try again.",
+  "error.backend.mcpSignInRenewalUnreached":
+    "BO&CO could not renew the sign-in to this server now, because its sign-in service did not answer. You are still signed in. Try again in a few minutes.",
+  "error.backend.mcpOAuthRenewalFailed":
+    "BO&CO could not renew the sign-in to this MCP server now. The sign-in is kept, and the next request tries again. If this error continues, the user can sign out of the server in BO&CO and sign in again.",
 });

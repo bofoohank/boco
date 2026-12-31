@@ -1,3 +1,4 @@
+import { RequestError } from "@agentclientprotocol/sdk";
 import type {
   AgentProviderId,
   AgentSessionSettingsSnapshot,
@@ -34,11 +35,20 @@ export interface AppliedCompaction {
   readonly contextTokens: number;
 }
 
+export type ThreadMcpTools = readonly string[] | "pending" | "unreadable";
+
+export interface UnsentPrompt {
+  readonly handoff: string | undefined;
+  readonly sent: Effect.Effect<void> | null;
+}
+
 export interface AgentClient {
+  threadMcpTools?(externalThreadId: string, serverKey: string): Effect.Effect<ThreadMcpTools>;
   readonly provider: AgentProvider;
   readonly cliVersion?: string;
   readonly contextCompaction?: "events" | "request" | "native" | "handoff" | "unsupported";
   readonly compactsOnDemand?: boolean;
+  cancelCompaction?(externalThreadId: string): Effect.Effect<void>;
   promptCacheTtlMs?(externalThreadId: string): number | null;
   contextWindow?(externalThreadId: string): number | null;
   servesLocalModel?(externalThreadId: string): boolean;
@@ -57,12 +67,15 @@ export interface AgentClient {
   readonly quietAnswerMarker?: (externalThreadId: string) => boolean;
   readonly openCodeExecute?: (model: string) => boolean;
   readonly sessionMcpServerName?: (config: McpServerConfig, cwd: string) => string;
+  readonly holdsRetiredMcpServers?: () => boolean;
   readonly imageInput?: (externalThreadId: string) => boolean;
   readonly structuredOutput?: boolean;
   readonly canReleaseProcess?: () => boolean;
   readonly runsBackgroundWork?: () => boolean;
   readonly backgroundWorkThreads?: () => readonly string[];
   runsTurn?(externalThreadId: string, turnId: string): boolean;
+  unsentPrompt?(externalThreadId: string): UnsentPrompt | null;
+  runsTypedCommand?(externalThreadId: string, text: string): Effect.Effect<boolean>;
   blockedThreads?(): ReadonlySet<string>;
   readonly replaceForNextTurn?: (threadIds: readonly string[]) => Effect.Effect<boolean>;
   prepareCompaction?(
@@ -79,6 +92,7 @@ export interface AgentClient {
   stop(): Effect.Effect<void, ProviderClientOperationError>;
   markTurnsStoppedForShutdown?(): void;
   releaseThread?(externalThreadId: string, resumes?: boolean): Effect.Effect<void, ProviderClientOperationError>;
+  forgetBackgroundStop?(externalThreadId: string): void;
   callRelayedMcpTool?(
     externalThreadId: string,
     config: McpServerConfig,
@@ -87,10 +101,13 @@ export interface AgentClient {
   ): Effect.Effect<RelayedMcpToolOutcome | null>;
   relaysMcpServer?(externalThreadId: string, config: McpServerConfig): boolean;
   holdsBackgroundWork?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
+  endReplacedTurn?(externalThreadId: string, turnId: string): void;
   wakesAfterBackgroundWork?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
+  waitsOnBackgroundSubagent?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
   wakeAfterLostWork?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
   archiveThread?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
   deleteThread?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
+  deleteSessionHistory?(externalThreadId: string): Effect.Effect<boolean, ProviderClientOperationError>;
   newestTurnId?(externalThreadId: string): Effect.Effect<string | null, ProviderClientOperationError>;
   nameThread?(externalThreadId: string, name: string): Effect.Effect<void, ProviderClientOperationError>;
   threadProjectId?(externalThreadId: string): Effect.Effect<string | null, ProviderClientOperationError>;
@@ -98,6 +115,7 @@ export interface AgentClient {
   releaseIdleThreads?(): Effect.Effect<void, ProviderClientOperationError>;
   releaseFolderProcesses?(folder: string): Effect.Effect<boolean | null>;
   releaseQuietBackgroundThreads?(): Effect.Effect<void, ProviderClientOperationError>;
+  stopBackgroundWork?(externalThreadId: string): Effect.Effect<void, ProviderClientOperationError>;
   readSessionSettings?(
     externalThreadId: string,
   ): Effect.Effect<AgentSessionSettingsSnapshot, ProviderClientOperationError>;
@@ -155,6 +173,15 @@ export class ProviderSessionBusyError extends ProviderTurnActiveError {
 
 export class ProviderSessionOpenTimedOutError extends Error {}
 
+export class RetryableSessionSetupError extends RequestError {
+  constructor(
+    error: RequestError,
+    readonly recoveryMessage: string,
+  ) {
+    super(error.code, error.message, error.data);
+  }
+}
+
 export class ProviderSettingsConflictError extends Error {
   constructor(readonly providerName: string) {
     super(sourceText("error.provider.acpSettingsConflict", { provider: providerName }));
@@ -168,6 +195,17 @@ export class ProviderStoppedError extends Error {
   ) {
     super(message);
     this.name = "ProviderStoppedError";
+  }
+}
+
+export class ProviderSignInUnreachableError extends ProviderStoppedError {}
+
+export class ProviderExitedBeforeStartError extends ProviderStoppedError {
+  constructor(
+    providerName: string,
+    readonly exitError: AgentProcessExitError | null,
+  ) {
+    super(providerName, sourceText("error.provider.stoppedBeforeStart", { provider: providerName }));
   }
 }
 

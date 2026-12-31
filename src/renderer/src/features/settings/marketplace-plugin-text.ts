@@ -153,6 +153,15 @@ const PLUGIN_TEXT = {
       "prompt-tokens": "marketplace.plugin.paper.prompt.tokens",
     },
   },
+  "paper-cloud": {
+    tagline: "marketplace.plugin.paperCloud.tagline",
+    description: "marketplace.plugin.paperCloud.description",
+    apps: { "app-paper-cloud-mcp": "marketplace.plugin.paperCloud.app" },
+    prompts: {
+      "prompt-code-to-design": "marketplace.plugin.paper.prompt.codeToDesign",
+      "prompt-tokens": "marketplace.plugin.paperCloud.prompt.tokens",
+    },
+  },
   higgsfield: {
     tagline: "marketplace.plugin.higgsfield.tagline",
     description: "marketplace.plugin.higgsfield.description",

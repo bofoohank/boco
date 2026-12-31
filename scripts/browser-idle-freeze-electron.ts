@@ -41,6 +41,24 @@ const TIMER_PAGE = `<!doctype html><meta charset="utf-8"><title>tick 0</title>
   }, 50);
 </script>`;
 
+const SIGN_IN_PAGE = `<!doctype html><meta charset="utf-8"><title>sign-in</title>
+<main><p>Sign-in page</p></main>
+<script>
+  const query = new URLSearchParams(location.search);
+  if (query.has("seed") && localStorage.seeded !== "yes") {
+    localStorage.seeded = "yes";
+    localStorage.token = "signed-in";
+  }
+  const token = localStorage.getItem("token");
+  localStorage.removeItem("token");
+  document.title = token === null ? "signed out" : "signed in";
+  addEventListener("beforeunload", (event) => {
+    if (event.isTrusted && token !== null) localStorage.token = token;
+    if (query.has("guard")) event.preventDefault();
+    if (query.has("hang")) for (;;);
+  });
+</script>`;
+
 const LAUNCH_PAGE = `<!doctype html><meta charset="utf-8"><title>launcher</title>
 <a id="independent" href="/timer?independent" target="_blank">independent</a>
 <a id="linked" href="/timer?linked" target="_blank" rel="opener">linked</a>`;
@@ -58,7 +76,8 @@ const cases: string[] = [];
 const measurements: Record<string, number | string | boolean> = {};
 const server = createServer((request, response) => {
   response.setHeader("Content-Type", "text/html; charset=utf-8");
-  response.end(request.url === "/launch" ? LAUNCH_PAGE : TIMER_PAGE);
+  if (request.url?.startsWith("/sign-in")) response.end(SIGN_IN_PAGE);
+  else response.end(request.url === "/launch" ? LAUNCH_PAGE : TIMER_PAGE);
 });
 
 let browser: BrowserHost | undefined;
@@ -258,6 +277,82 @@ async function main(): Promise<void> {
     await runCauseEffect(restored.setVisible({ visible: true, bounds: VIEW_BOUNDS }));
     await waitForContents(timerUrl, "The replacement tab did not load when shown.");
     recordCases("shown-replacement-loads");
+
+    phase("leaving-page-saves-sign-in");
+    await runCauseEffect(restored.destroy());
+    const fixtureWindow = window;
+    browser = undefined;
+    const signInHost = () =>
+      new BrowserHost(fixtureWindow, join(fixtureRoot, "downloads"), join(fixtureRoot, "sign-in-tabs.json"), {
+        idleMemoryLow: Effect.sync(() => lowMemory),
+        tabSleep: { sweepMs: 100, awakeGraceMs: 10 * 60_000, freezeMs: 500, lowMemoryMs: 0 },
+        browserProfile: (agentId) => (agentId === "own-session-agent" ? { kind: "agent" } : { kind: "shared" }),
+      });
+    const openSignIn = async (host: BrowserHost, url: string) => {
+      const opened = await runCauseEffect(host.open(url, "fixture-thread", "fixture-agent"));
+      return { tabId: opened.id, contents: await waitForContents(url, "The sign-in page did not load.") };
+    };
+    const expectSignedIn = (contents: WebContents, message: string) =>
+      assert.equal(contents.getTitle(), "signed in", message);
+    let signIn = signInHost();
+    browser = signIn;
+    for (const query of ["seed", "seed&guard", "seed&hang"]) {
+      const url = `${origin}/sign-in?${query}`;
+      const sleeper = await openSignIn(signIn, url);
+      expectSignedIn(sleeper.contents, "The sign-in page did not start signed in.");
+      lowMemory = true;
+      if (!sleeper.contents.isDestroyed())
+        await once(sleeper.contents, "destroyed", { signal: AbortSignal.timeout(STATE_DEADLINE_MS) });
+      lowMemory = false;
+      await runCauseEffect(signIn.screenshot(sleeper.tabId));
+      expectSignedIn(
+        await waitForContents(url, "The page did not wake."),
+        `A page (${query}) lost its sign-in asleep.`,
+      );
+      await runCauseEffect(signIn.close(sleeper.tabId));
+      assert(!liveContents().some((item) => item.getURL() === url), "The closed page still ran after the close.");
+    }
+    recordCases("sleeping-page-saves-sign-in", "leave-guard-does-not-stop-sleep", "endless-leave-does-not-stop-sleep");
+    const signInUrl = `${origin}/sign-in?seed`;
+    expectSignedIn((await openSignIn(signIn, signInUrl)).contents, "The closed page lost its sign-in.");
+    recordCases("closed-page-saves-sign-in");
+    await runCauseEffect(signIn.destroy());
+    assert(
+      !liveContents().some((item) => item.getURL() === signInUrl),
+      "The page still ran after the browser stopped.",
+    );
+    signIn = signInHost();
+    browser = signIn;
+    expectSignedIn(
+      (await openSignIn(signIn, signInUrl)).contents,
+      "The page lost its sign-in when the browser stopped.",
+    );
+    recordCases("stopped-browser-saves-sign-in");
+    const openOwnSignIn = async (url: string) => {
+      const opened = await runCauseEffect(signIn.open(url, "own-session-thread", "own-session-agent"));
+      return { tabId: opened.id, contents: await waitForContents(url, "The page of the own session did not load.") };
+    };
+    const busy = await openOwnSignIn(`${origin}/sign-in?seed&own`);
+    expectSignedIn(busy.contents, "The page of the own session did not start signed in.");
+    const busyCall = runCauseEffect(
+      signIn.handleDynamicTool({
+        ...params("run_script", {
+          tabId: busy.tabId,
+          script:
+            'return await evaluate("window.busy = true, new Promise((resolve) => setTimeout(resolve, 2000, 1))");',
+        }),
+        ownerAgentId: "own-session-agent",
+        threadId: "own-session-thread",
+      }),
+    );
+    while (!(await busy.contents.executeJavaScript("window.busy === true")))
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    const closing = runCauseEffect(signIn.close(busy.tabId));
+    await runCauseEffect(signIn.clearAgentSession("own-session-agent"));
+    await Promise.all([closing, busyCall]);
+    const cleared = await openOwnSignIn(`${origin}/sign-in?own`);
+    assert.equal(cleared.contents.getTitle(), "signed out", "A closing page wrote its sign-in back after the clear.");
+    recordCases("closing-page-does-not-undo-session-clear");
 
     const report = {
       status: "passed",

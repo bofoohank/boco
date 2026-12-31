@@ -18,10 +18,14 @@ import {
   AgentDatabaseSupervisor,
 } from "../src/backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../src/backend/agent-data/agent-tables";
+import { AgentStore } from "../src/backend/agent-store";
+import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const OUT = resolve(import.meta.dirname, "../.boco-build/agent-database-host-start-e2e");
 const HOST = resolve(import.meta.dirname, "../src/backend/agent-data/agent-database-host.ts");
 const STATEMENT_DEADLINE_MS = 1_000;
+const WRITE_DEADLINE_MS = 4_000;
+const SLOW_REPLY_MS = 2_000;
 const READY_DELAY_MS = 2_000;
 const START_DEADLINE_MS = 3_000;
 const NOT_STARTED = "The database process did not start. Nothing was run. Try the call again.";
@@ -51,7 +55,11 @@ interface Report {
   repeatedFailure?: { failures: string[]; starts: number; reasons: string[]; recovered: string[] };
   triggers?: TriggerStep[];
   pages?: Awaited<ReturnType<typeof checkQueryPages>>;
+  deadlines?: Awaited<ReturnType<typeof checkDeadlines>>;
   concurrentCatalog?: { createdOwner: string | null; afterRemoval: number };
+  deletedOwner?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
+  twoProfiles?: { protectedWhilePresent: boolean; availableAfterDeletion: boolean };
+  wholeTableWrites?: Awaited<ReturnType<typeof checkWholeTableWrites>>;
   failure?: string;
 }
 
@@ -66,6 +74,113 @@ const queryPage = z.object({
   limit: z.enum(["bytes", "rows"]).optional(),
   note: z.string().optional(),
 });
+
+async function checkTwoProfiles(home: string) {
+  const openProfile = async (name: string) => {
+    const userData = join(home, name);
+    await mkdir(userData, { recursive: true });
+    const store = new AgentStore(userData, home, new OpenBotDatabase(userData));
+    await Effect.runPromise(store.initialize());
+    const tables = new AgentTables({
+      sharedRoot: store.sharedRoot,
+      agentExists: (agentId) => store.mayExistInAnyProfile(agentId),
+      supervisor: new AgentDatabaseSupervisor({
+        spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
+      }),
+    });
+    return { store, tables };
+  };
+  const first = await openProfile("first");
+  const second = await openProfile("second");
+  try {
+    const owner = await Effect.runPromise(first.store.getOrCreate("owner"));
+    const caller = await Effect.runPromise(second.store.getOrCreate("caller"));
+    assert.ok(!second.store.has(owner.id));
+    const created = await Effect.runPromise(
+      first.tables.execute(owner.id, "CREATE TABLE kept (id INTEGER PRIMARY KEY)", []),
+    );
+    assert.ok(created.ok);
+    const protectedResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(!protectedResult.ok);
+    await Effect.runPromise(first.store.deleteAgent(owner.id));
+    const availableResult = await Effect.runPromise(second.tables.remove(caller.id, "kept"));
+    assert.ok(availableResult.ok);
+    return { protectedWhilePresent: !protectedResult.ok, availableAfterDeletion: availableResult.ok };
+  } finally {
+    for (const profile of [first, second]) {
+      profile.tables.dispose();
+      profile.store.database.close();
+    }
+  }
+}
+
+async function checkAddedColumns(execute: (agent: string, sql: string) => Promise<string>, otherAgent: string) {
+  const addDone = "ADD COLUMN done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1))";
+  assert.equal(await execute("A", 'CREATE TABLE "Added ""columns""" (id INTEGER PRIMARY KEY)'), "ok");
+  assert.equal(await execute("A", 'INSERT INTO "Added ""columns""" (id) VALUES (1)'), "ok");
+  assert.match(await execute("B", `ALTER TABLE "Added ""columns""" ${addDone}`), new RegExp(otherAgent));
+  assert.equal(
+    await execute("A", `ALTER TABLE "added ""COLUMNS""" ${addDone}`),
+    "ok",
+    "an agent could not add a column with a CHECK to its own table",
+  );
+  assert.match(await execute("A", 'UPDATE "Added ""columns""" SET done = 2 WHERE true'), /CHECK constraint failed/);
+  assert.equal(
+    await execute(
+      "A",
+      'ALTER TABLE "Added ""columns""" ADD COLUMN next_id INTEGER NOT NULL GENERATED ALWAYS AS (id + 1)',
+    ),
+    "ok",
+  );
+  assert.match(
+    await execute("A", 'ALTER TABLE "Added ""columns""" ADD COLUMN bad INTEGER DEFAULT 5 CHECK (bad IN (0, 1))'),
+    /CHECK constraint failed/,
+    "rows that break the new CHECK did not give the reason",
+  );
+  for (const argument of ["", "(5)", "('Added \"columns\"')", "('b_table')", "('openbot_metadata')"])
+    assert.match(
+      await execute("A", `INSERT INTO "Added ""columns""" (id) SELECT 9 FROM pragma_quick_check${argument}`),
+      /PRAGMA/,
+      `an agent ran a database check: ${argument}`,
+    );
+  assert.equal(await execute("A", 'DROP TABLE "Added ""columns"""'), "ok");
+}
+
+async function checkWholeTableWrites(tables: AgentTables, execute: (agent: string, sql: string) => Promise<string>) {
+  const notes = async () => {
+    const result = await Effect.runPromise(tables.query("SELECT note FROM shared_notes ORDER BY id", []));
+    assert.ok(result.ok, "the notes could not be read");
+    return result.value.rows.flat();
+  };
+  assert.equal(await execute("A", "CREATE TABLE shared_notes (id INTEGER PRIMARY KEY, note TEXT NOT NULL)"), "ok");
+  assert.equal(await execute("A", "INSERT INTO shared_notes (note) VALUES ('a'), ('b'), ('c')"), "ok");
+  const refused = [
+    "UPDATE shared_notes SET note = 'x'",
+    "DELETE FROM shared_notes",
+    "UPDATE shared_notes SET note = 'WHERE id = 1' -- WHERE id = 1",
+    "UPDATE shared_notes SET note = (SELECT note FROM shared_notes WHERE id = 1)",
+    "WITH one AS (SELECT id FROM shared_notes WHERE id = 1) DELETE FROM shared_notes",
+  ];
+  for (const sql of refused) assert.match(await execute("B", sql), /has no WHERE clause/, sql);
+  assert.deepEqual(await notes(), ["a", "b", "c"], "a refused statement changed rows");
+  assert.equal(await execute("B", "UPDATE shared_notes SET note = 'one' WHERE id = 1"), "ok");
+  const oneRow = await notes();
+  assert.deepEqual(oneRow, ["one", "b", "c"]);
+  assert.equal(
+    await execute(
+      "B",
+      "INSERT INTO shared_notes (id, note) VALUES (2, 'two') ON CONFLICT (id) DO UPDATE SET note = excluded.note",
+    ),
+    "ok",
+    "an upsert needs no WHERE",
+  );
+  assert.equal(await execute("B", "UPDATE shared_notes SET note = 'all' WHERE true"), "ok");
+  const everyRow = await notes();
+  assert.deepEqual(everyRow, ["all", "all", "all"]);
+  assert.equal(await execute("B", "DELETE FROM shared_notes WHERE true"), "ok");
+  assert.deepEqual(await notes(), []);
+  return { refused, oneRow, everyRow };
+}
 
 async function checkQueryPages(tables: AgentTables) {
   const sql =
@@ -170,7 +285,7 @@ async function checkQueryPages(tables: AgentTables) {
   return { hostBytes, reads, wideTables: shared.length, maskedRows: expanded.returnedRows };
 }
 
-function stdioHost(args: string[], readyDelayMs = 0): AgentDatabaseHostProcess {
+function stdioHost(args: string[], readyDelayMs = 0, replyDelayMs = 0): AgentDatabaseHostProcess {
   const child = spawn(process.platform === "win32" ? "node.exe" : "node", args, {
     stdio: ["pipe", "pipe", "inherit"],
   });
@@ -181,7 +296,8 @@ function stdioHost(args: string[], readyDelayMs = 0): AgentDatabaseHostProcess {
     const deliver = () => {
       for (const listener of listeners) listener(message);
     };
-    if ("kind" in message && readyDelayMs > 0) setTimeout(deliver, readyDelayMs);
+    const delayMs = "kind" in message ? readyDelayMs : replyDelayMs;
+    if (delayMs > 0) setTimeout(deliver, delayMs);
     else deliver();
   });
   return {
@@ -205,6 +321,55 @@ function select(supervisor: AgentDatabaseSupervisor): Promise<AgentDatabaseOutco
       limits: AGENT_DATABASE_LIMITS,
     }),
   );
+}
+
+async function checkDeadlines() {
+  const openSupervisor = (replyDelayMs: number) =>
+    new AgentDatabaseSupervisor({
+      spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST], 0, replyDelayMs),
+      statementDeadlineMs: STATEMENT_DEADLINE_MS,
+      writeDeadlineMs: WRITE_DEADLINE_MS,
+    });
+  const send = async (supervisor: AgentDatabaseSupervisor, mode: "read" | "write", sql: string) => {
+    const outcome = await Effect.runPromise(
+      supervisor.send({
+        kind: "statement",
+        databasePath: join(root, "deadlines.db"),
+        mode,
+        provision: mode === "write",
+        protectedTables: [],
+        sql,
+        parameters: [],
+        limits: AGENT_DATABASE_LIMITS,
+      }),
+    );
+    return outcome.ok ? `ok ${JSON.stringify(outcome.result.rows)}` : outcome.failure.message;
+  };
+  const endless = "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq)";
+
+  const slow = openSupervisor(SLOW_REPLY_MS);
+  const slowWrite = await send(slow, "write", "CREATE TABLE notes (id INTEGER PRIMARY KEY)");
+  const slowRead = await send(slow, "read", "SELECT count(*) FROM notes");
+  slow.dispose();
+
+  const normal = openSupervisor(0);
+  const [stoppedWrite, queuedRead] = await Promise.all([
+    send(normal, "write", `${endless} INSERT INTO notes (id) SELECT n FROM seq WHERE n < 0`),
+    send(normal, "read", "SELECT count(*) FROM notes"),
+  ]);
+  normal.dispose();
+  await waitForExits();
+
+  assert.equal(slowWrite, "ok []", "a write that is slower than the read limit was stopped");
+  assert.match(slowRead, /ran longer than allowed/, "a read got the write limit");
+  assert.match(stoppedWrite, /may have been saved.*read the rows it writes.*disk can be slow/);
+  assert.equal(queuedRead, "ok [[0]]", "a call that waited behind a stopped write failed");
+  assert.ok(
+    AGENT_DATABASE_LIMITS.queueWaitMs >
+      AGENT_DATABASE_LIMITS.writeDeadlineMs + AGENT_DATABASE_LIMITS.hostStartDeadlineMs,
+    "a call can be refused as busy behind one stopped write and a new start",
+  );
+  return { slowWrite, slowRead, stoppedWrite, queuedRead };
 }
 
 function alive(): number {
@@ -306,6 +471,9 @@ try {
   await waitForExits();
 
   children.length = 0;
+  report.deadlines = await checkDeadlines();
+
+  children.length = 0;
   const hosts = [
     ["-e", "process.exit(3)"],
     ["-e", "process.exit(3)"],
@@ -335,8 +503,10 @@ try {
   report.triggers = steps;
   children.length = 0;
   let onStatement: (() => void) | undefined;
+  const deletedAgents = new Set<string>();
   const tables = new AgentTables({
     sharedRoot: join(root, "triggers"),
+    agentExists: (agentId) => !deletedAgents.has(agentId),
     supervisor: new AgentDatabaseSupervisor({
       spawnHost: () => stdioHost(["--disable-warning=ExperimentalWarning", HOST]),
       onStatementSettled: () => onStatement?.(),
@@ -348,8 +518,9 @@ try {
     steps.push({ agent, sql, result: text });
     return text;
   };
-  const OTHER_AGENT = "given a trigger";
+  const OTHER_AGENT = "a table another agent created cannot";
   try {
+    report.wholeTableWrites = await checkWholeTableWrites(tables, execute);
     assert.equal(await execute("A", "CREATE TABLE item_revisions (id INTEGER PRIMARY KEY, body TEXT NOT NULL)"), "ok");
     assert.equal(
       await execute(
@@ -360,7 +531,7 @@ try {
       "a trigger was refused",
     );
     assert.equal(await execute("A", "INSERT INTO item_revisions (body) VALUES ('a')"), "ok");
-    assert.match(await execute("B", "UPDATE item_revisions SET body = 'b'"), /Revisions are immutable/);
+    assert.match(await execute("B", "UPDATE item_revisions SET body = 'b' WHERE id = 1"), /Revisions are immutable/);
     assert.match(
       await execute(
         "A",
@@ -385,6 +556,7 @@ try {
     );
 
     assert.equal(await execute("B", "CREATE TABLE b_table (id INTEGER PRIMARY KEY)"), "ok");
+    await checkAddedColumns(execute, OTHER_AGENT);
     assert.equal(await execute("A", "CREATE TABLE parent (id INTEGER PRIMARY KEY)"), "ok");
     assert.equal(
       await execute(
@@ -430,6 +602,19 @@ try {
     });
     assert.deepEqual(after, before);
     report.concurrentCatalog = { createdOwner: added.ownerAgentId, afterRemoval: after.length };
+    assert.equal(await execute("GONE", "CREATE TABLE left_by_agent (id INTEGER PRIMARY KEY)"), "ok");
+    const protectedResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(!protectedResult.ok);
+    deletedAgents.add("GONE");
+    const orphaned = await Effect.runPromise(tables.list());
+    assert.ok(orphaned.ok && orphaned.value.find((table) => table.name === "left_by_agent")?.ownerDeleted);
+    const availableResult = await Effect.runPromise(tables.remove("A", "left_by_agent"));
+    assert.ok(availableResult.ok);
+    report.deletedOwner = {
+      protectedWhilePresent: !protectedResult.ok,
+      availableAfterDeletion: availableResult.ok,
+    };
+    report.twoProfiles = await checkTwoProfiles(join(root, "profiles"));
   } finally {
     tables.dispose();
   }

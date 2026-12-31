@@ -9,14 +9,16 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Cause, Clock, Duration, Effect, Schema } from "effect";
-import { type AgentProvider, MissingPiSessionError, RequestTimeoutError } from "../agent-client";
+import { type AgentClient, type AgentProvider, MissingPiSessionError, RequestTimeoutError } from "../agent-client";
 import type { AgentStore } from "../agent-store";
 import { mergeConversationSnapshots } from "../conversation-snapshots";
 import { FIRST_RETENTION_PRUNE_CURSOR, type RetentionPruneCursor } from "../database/retention-pruner";
 import { causeHelpers, reportOriginalFailure } from "../effect-boundary";
 import { LineTooLongError } from "../jsonl";
 import type { DeliveryContext, MailboxStore } from "../mailbox-store";
+import type { ProviderSession } from "../openbot-database";
 import { providerSync } from "../provider-client-effects";
+import type { ReadProviderHistory } from "../provider-history";
 import {
   compactImportedProviderHistory,
   importProviderHistory,
@@ -33,10 +35,16 @@ import { closedQuestionTitle } from "./prompts";
 import type { ProviderRuntime } from "./provider-runtime";
 import { answeredRequestId } from "./routine-quiet-runs";
 import { stopRunningSubagents } from "./subagent-updates";
-import { isCodexMissingRollout, isCodexRolloutPending, providerForAgent } from "./thread-items";
+import { isCodexMissingRollout, isCodexRolloutPending, isTextBeforeWake, providerForAgent } from "./thread-items";
 import type { ThreadLifecycle } from "./thread-lifecycle";
 
 type UnresolvedDelivery = DeliveryContext["delivery"];
+
+interface UnclosedChat {
+  delivery: UnresolvedDelivery;
+  threadId: string | null;
+  close: Effect.Effect<void, BootRecoveryFailed>;
+}
 
 const logger = createOpenBotLogger("provider-history");
 const eventLogger = createOpenBotLogger("thread-event-compaction");
@@ -60,6 +68,9 @@ export interface BootRecoveryHooks {
   deliveryThreadId?(deliveryId: string): string | null;
   deliverySettled?(deliveryId: string, terminal: "completed" | "failed" | "interrupted"): void;
   taskOpen(taskId: string): boolean;
+  startInProgress(deliveryId: string): boolean;
+  retryRecovery(agentId: string): void;
+  recoverRoutineReport(deliveryId: string, turnId: string): Effect.Effect<void>;
   quietRoutineDelivery(deliveryId: string): boolean;
   redactModelText(text: string): string;
   quietRunDelivery(deliveryId: string): boolean;
@@ -92,8 +103,13 @@ export class BootRecovery {
   readonly #planContinuation: PlanContinuation;
   readonly #hooks: BootRecoveryHooks;
   readonly #orphanedDeliveryIds = new Set<string>();
+  readonly #recoveringDeliveryIds = new Set<string>();
+  readonly #failedRecoveryIds = new Set<string>();
+  readonly #unclosedChats = new Map<string, UnclosedChat>();
   readonly #lostToProviderExit = new Map<string, string | null>();
+  readonly #leftToStart = new Set<string>();
   readonly #unreadableHistory = new Set<string>();
+  readonly #slowCodexClients = new WeakSet<AgentClient>();
   readonly #restartNoticeThreads = new Set<string>();
   #historyCompacted = false;
   #threadEventsCompacted = false;
@@ -156,6 +172,22 @@ export class BootRecovery {
     this.#lostToProviderExit.set(deliveryId, lowMemoryStop);
   }
 
+  forgetRequeuedProviderExit(deliveryId: string): void {
+    if (this.#mailbox.getDelivery(deliveryId)?.delivery.status !== "queued") return;
+    if (this.#lostToProviderExit.delete(deliveryId)) this.#orphanedDeliveryIds.delete(deliveryId);
+  }
+
+  startEnded(deliveryIds: readonly string[], turnRunning: (turnId: string) => boolean): boolean {
+    let unsettled = false;
+    for (const id of deliveryIds) {
+      if (!this.#leftToStart.delete(id)) continue;
+      const delivery = this.#mailbox.getDelivery(id)?.delivery;
+      if (delivery?.turnId && !turnRunning(delivery.turnId)) unsettled = true;
+      else if (this.#lostToProviderExit.delete(id)) this.#orphanedDeliveryIds.delete(id);
+    }
+    return unsettled;
+  }
+
   #personTurnWithoutAnswer(
     delivery: UnresolvedDelivery,
     agentId: string,
@@ -173,14 +205,26 @@ export class BootRecovery {
         (context) =>
           (context?.delivery.status !== "starting" && context?.delivery.status !== "running") || fromPerson(context),
       ) &&
-      !this.#conversation
-        .ensureSnapshot(agentId, threadId)
-        .messages.some((message) => message.turnId === turnId && isAgentAnswer(message))
+      !this.#answeredTurn(agentId, threadId, turnId)
     );
+  }
+
+  #answeredTurn(agentId: string, threadId: string, turnId: string): boolean {
+    const agent = this.#store.list().find((candidate) => candidate.id === agentId);
+    const wakesInTurn = agent !== undefined && providerForAgent(agent) === "antigravity";
+    return this.#conversation
+      .ensureSnapshot(agentId, threadId)
+      .messages.some(
+        (message) => message.turnId === turnId && isAgentAnswer(message) && !(wakesInTurn && isTextBeforeWake(message)),
+      );
   }
 
   isOrphanedDelivery(deliveryId: string): boolean {
     return this.#orphanedDeliveryIds.has(deliveryId);
+  }
+
+  awaitsRecovery(deliveryId: string): boolean {
+    return this.#orphanedDeliveryIds.has(deliveryId) || this.#recoveringDeliveryIds.has(deliveryId);
   }
 
   hasOrphanedOwnChatDelivery(agentId: string): boolean {
@@ -189,7 +233,8 @@ export class BootRecovery {
       if (
         delivery &&
         (delivery.status === "starting" || delivery.status === "running") &&
-        this.#inOwnChatOf(delivery, agentId)
+        this.#inOwnChatOf(delivery, agentId) &&
+        !this.#hooks.startInProgress(id)
       )
         return true;
     }
@@ -198,6 +243,48 @@ export class BootRecovery {
 
   #inOwnChatOf(delivery: UnresolvedDelivery, agentId: string): boolean {
     return delivery.recipientAgentId === agentId && this.#mailbox.laneIdForDelivery(delivery.id) === null;
+  }
+
+  forgetThread(threadId: string): void {
+    for (const [id, chat] of this.#unclosedChats) if (chat.threadId === threadId) this.#unclosedChats.delete(id);
+  }
+
+  hasUnfinishedRecovery(agentId: string): boolean {
+    for (const chat of this.#unclosedChats.values()) if (chat.delivery.recipientAgentId === agentId) return true;
+    for (const id of this.#orphanedDeliveryIds)
+      if (this.#mailbox.getDelivery(id)?.delivery.recipientAgentId === agentId) return true;
+    return false;
+  }
+
+  #closeChat(id: string): Effect.Effect<void, BootRecoveryFailed> {
+    return Effect.suspend(() => {
+      const chat = this.#unclosedChats.get(id);
+      if (!chat) return Effect.void;
+      this.#unclosedChats.delete(id);
+      return chat.close.pipe(Effect.tapCause(() => Effect.sync(() => this.#unclosedChats.set(id, chat))));
+    });
+  }
+
+  #recover(delivery: UnresolvedDelivery, recovery: Effect.Effect<void, BootRecoveryFailed>) {
+    return Effect.suspend(() => {
+      this.#recoveringDeliveryIds.add(delivery.id);
+      return recovery.pipe(
+        Effect.tap(() => Effect.sync(() => this.#failedRecoveryIds.delete(delivery.id))),
+        Effect.catchCause((cause) =>
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.failCause(cause)
+            : reportOriginalFailure(cause, (failure) => {
+                const known = this.#failedRecoveryIds.has(delivery.id);
+                this.#failedRecoveryIds.add(delivery.id);
+                if (!this.#unclosedChats.has(delivery.id)) this.#orphanedDeliveryIds.add(delivery.id);
+                if (known) logger.warn("Could not save the end of a lost message yet.", toLogValue(failure));
+                else this.#hooks.emitError("delivery_reconcile_failed", failure, delivery.recipientAgentId);
+                this.#hooks.retryRecovery(delivery.recipientAgentId);
+              }),
+        ),
+        Effect.ensuring(Effect.sync(() => this.#recoveringDeliveryIds.delete(delivery.id))),
+      );
+    });
   }
 
   #personMessageInOwnChat(
@@ -216,9 +303,7 @@ export class BootRecovery {
   ): boolean {
     return (
       this.#personMessageInOwnChat(delivery, agent, threadId) &&
-      !this.#conversation
-        .ensureSnapshot(agent.id, threadId)
-        .messages.some((message) => turnId !== null && message.turnId === turnId && isAgentAnswer(message))
+      (turnId === null || !this.#answeredTurn(agent.id, threadId, turnId))
     );
   }
 
@@ -250,6 +335,7 @@ export class BootRecovery {
   readonly reconcileUnresolvedDeliveries = Effect.fn("BootRecovery.reconcileUnresolvedDeliveries")(function* (
     this: BootRecovery,
     ownChatAgentId?: string,
+    laneId: string | null = null,
   ) {
     const unresolved = yield* recoveryStep(() => this.#mailbox.unresolvedDeliveries());
     const unresolvedIds = new Set(unresolved.map(({ delivery }) => delivery.id));
@@ -259,6 +345,13 @@ export class BootRecovery {
     for (const id of this.#lostToProviderExit.keys()) {
       if (!unresolvedIds.has(id)) this.#lostToProviderExit.delete(id);
     }
+    for (const id of this.#failedRecoveryIds)
+      if (!unresolvedIds.has(id) && !this.#unclosedChats.has(id)) this.#failedRecoveryIds.delete(id);
+    for (const [id, chat] of this.#unclosedChats)
+      if (!this.#store.has(chat.delivery.recipientAgentId)) this.#unclosedChats.delete(id);
+    for (const chat of [...this.#unclosedChats.values()])
+      if (ownChatAgentId === undefined || chat.delivery.recipientAgentId === ownChatAgentId)
+        yield* this.#recover(chat.delivery, this.#closeChat(chat.delivery.id));
     const laneOf = (delivery: { id: string; recipientAgentId: string }) =>
       `${delivery.recipientAgentId}\u0000${this.#mailbox.laneIdForDelivery(delivery.id) ?? ""}`;
     const unconfirmedStarts = new Map<string, Set<string>>();
@@ -268,19 +361,18 @@ export class BootRecovery {
       unconfirmedStarts.set(laneOf(delivery), ids.add(delivery.id));
     }
     for (const { delivery } of unresolved) {
-      if (ownChatAgentId !== undefined && !this.#inOwnChatOf(delivery, ownChatAgentId)) continue;
+      if (
+        ownChatAgentId !== undefined &&
+        !(delivery.recipientAgentId === ownChatAgentId && this.#mailbox.laneIdForDelivery(delivery.id) === laneId)
+      )
+        continue;
+      if (this.#lostToProviderExit.has(delivery.id) && this.#hooks.startInProgress(delivery.id)) {
+        this.#leftToStart.add(delivery.id);
+        continue;
+      }
       if (!this.#orphanedDeliveryIds.delete(delivery.id)) continue;
       const batchIds = delivery.turnId ? null : (unconfirmedStarts.get(laneOf(delivery)) ?? null);
-      yield* this.#reconcileOrphanedDelivery(delivery, batchIds).pipe(
-        Effect.catchCause((cause) =>
-          Cause.hasInterruptsOnly(cause)
-            ? Effect.failCause(cause)
-            : reportOriginalFailure(cause, (failure) => {
-                this.#orphanedDeliveryIds.add(delivery.id);
-                this.#hooks.emitError("delivery_reconcile_failed", failure, delivery.recipientAgentId);
-              }),
-        ),
-      );
+      yield* this.#recover(delivery, this.#reconcileOrphanedDelivery(delivery, batchIds));
     }
   });
 
@@ -293,6 +385,7 @@ export class BootRecovery {
       terminal: "interrupted" as const,
       reason: "BO&CO restarted before this delivery reached a confirmed terminal state.",
     };
+    let finishRoutineReport: Effect.Effect<void, BootRecoveryFailed> = Effect.void;
     const recovered = yield* Effect.gen({ self: this }, function* () {
       const { agent, client, session } = yield* recoveryStep(() => {
         const agent = this.#store.list().find((candidate) => candidate.id === delivery.recipientAgentId);
@@ -345,6 +438,14 @@ export class BootRecovery {
           yield* this.#mailbox.markRunning(delivery.id, turn.id).pipe(toBootRecoveryFailed);
         }
         if (turn?.status === "completed") {
+          if (delivery.sender.kind === "routine" && this.#hooks.isRoutineThread(session.threadId))
+            finishRoutineReport = this.#importSession(
+              agent,
+              session,
+              client.readHistory.bind(client),
+              agent.workspacePath,
+              false,
+            ).pipe(Effect.andThen(() => this.#hooks.recoverRoutineReport(delivery.id, turn.id)));
           return { terminal: "completed" as const, reason: null };
         } else if (turn?.status === "failed") {
           return { terminal: "failed" as const, reason: "The recovered Codex turn failed." };
@@ -358,15 +459,16 @@ export class BootRecovery {
       if (!agent || !threadId) return null;
       const recoveryTurnId =
         delivery.turnId ?? this.#store.database.readConversationRuntime(agent.id, threadId).activeTurnId;
-      const streaming = this.#store.database
-        .readConversationRecoveryMessages(agent.id, threadId)
-        .filter((message) => message.turnId === recoveryTurnId && message.status === "streaming");
+      const streaming = () =>
+        this.#store.database
+          .readConversationRecoveryMessages(agent.id, threadId)
+          .filter((message) => message.turnId === recoveryTurnId && message.status === "streaming");
       return { agent, threadId, turnId: recoveryTurnId, streaming };
     });
     const lowMemoryStop = this.#lostToProviderExit.get(delivery.id) ?? null;
     const cut =
       recovered.terminal === "interrupted" &&
-      target?.streaming.some((message) => message.author === "assistant" && message.text.trim() !== "") === true;
+      target?.streaming().some((message) => message.author === "assistant" && message.text.trim() !== "") === true;
     const stoppedBeforeAnswer = yield* recoveryStep(() =>
       !cut &&
       recovered.terminal === "interrupted" &&
@@ -406,7 +508,9 @@ export class BootRecovery {
         taskId: null,
         deliveryIds,
         plan: messages.find((message) => message.id === `${ownChat.turnId}:plan`)?.plan ?? null,
-        earlierPlan: earlierPlanOf(messages, ownChat.turnId),
+        earlierPlan: earlierPlanOf(messages, ownChat.turnId, (planTurnId) =>
+          this.#mailbox.planWaitedForUser(ownChat.agent.id, planTurnId),
+        ),
       });
     });
     const { terminal, reason } =
@@ -474,10 +578,14 @@ export class BootRecovery {
       this.#hooks.emitError("agent_error", reason, ownChat.agent.id);
       if (ownChat.turnId) this.#hooks.turnFailed?.(ownChat.agent.id, ownChat.turnId);
     }
-    yield* recoveryStep(() => {
-      if (target) {
+    let chatSaved = false;
+    const saveChat = recoveryStep(() => {
+      if (target && !chatSaved) {
         const { agent, threadId } = target;
-        const changedMessages = target.streaming.map((message) => {
+        const openTurnId = this.#conversation.ensureSnapshot(agent.id, threadId).activeTurnId;
+        const activeTurnId =
+          this.#failedRecoveryIds.has(delivery.id) && openTurnId !== target.turnId ? openTurnId : null;
+        const changedMessages = target.streaming().map((message) => {
           const changed = structuredClone(message);
           changed.status = terminal;
           markIncompleteMediaGeneration(changed, terminal);
@@ -509,7 +617,7 @@ export class BootRecovery {
         const revision = this.#store.database.persistConversationChanges({
           agentId: agent.id,
           threadId,
-          activeTurnId: null,
+          activeTurnId,
           changedMessages,
           eventType: "turn.reconciled-after-restart",
           detail: { turnId: delivery.turnId, status: terminal },
@@ -520,15 +628,24 @@ export class BootRecovery {
         snapshot.messages = snapshot.messages.map((message) => changedById.get(message.id) ?? message);
         if (continuationLine) snapshot.messages.push(continuationLine);
         if (restartLine) snapshot.messages.push(restartLine);
-        snapshot.activeTurnId = null;
+        snapshot.activeTurnId = activeTurnId;
         snapshot.revision = revision;
         this.#conversation.setSnapshot(agent.id, snapshot);
+        chatSaved = true;
         this.#conversation.publishConversation(snapshot);
       }
+    });
+    const announceEnd = recoveryStep(() => {
       this.#mailboxSync.emitQueue(delivery.recipientAgentId);
       if (!continuation)
         for (const id of deliveryIds) if (!requeued.has(id)) this.#hooks.deliverySettled?.(id, terminal);
     });
+    this.#unclosedChats.set(delivery.id, {
+      delivery,
+      threadId: target?.threadId ?? null,
+      close: saveChat.pipe(Effect.andThen(finishRoutineReport), Effect.andThen(announceEnd)),
+    });
+    yield* this.#closeChat(delivery.id);
   });
 
   recoverPersistedTurns(): void {
@@ -592,6 +709,45 @@ export class BootRecovery {
     }
   }
 
+  readonly #importSession = Effect.fn("BootRecovery.importSession")(function* (
+    this: BootRecovery,
+    agent: AgentSummary,
+    session: ProviderSession,
+    readHistory: ReadProviderHistory,
+    cwd: string,
+    background: boolean,
+  ) {
+    const publicThreadId = session.threadId;
+    yield* importProviderHistory({
+      database: this.#store.database,
+      readHistory: (request, consume) => readHistory({ ...request, background }, consume),
+      sessionId: session.id,
+      provider: session.provider,
+      externalSessionId: session.externalSessionId,
+      agentId: agent.id,
+      publicThreadId,
+      cwd,
+      retired: session.state === "inactive",
+      findDelivery: (deliveryId) => this.#mailbox.deliveryForProviderMessage(agent.id, deliveryId),
+      findMessageDelivery: (messageId) => this.#mailbox.deliveryForMessage(messageId, agent.id),
+      redactModelText: (text) => this.#hooks.redactModelText(text),
+      skippableTaskReport: (deliveryId) => this.#mailbox.isSkippableTaskReport(deliveryId),
+      quietRoutineDelivery: (deliveryId) => this.#hooks.quietRoutineDelivery(deliveryId),
+      quietTeammateThread:
+        !this.#conversation.isExecutionThread(publicThreadId) || this.#hooks.isRoutineThread(publicThreadId),
+      continuesQuietRun: (delivery) => {
+        const requestId = answeredRequestId(delivery);
+        const run = requestId ? this.#mailbox.routineDeliveryOfRequest(agent.id, requestId) : null;
+        return run !== null && this.#hooks.quietRunDelivery(run.delivery.id);
+      },
+      requestAnswered: (deliveryId) =>
+        this.#mailbox.hasOwnReplyFrom(deliveryId) || this.#mailbox.hasSentResultFor(deliveryId),
+      requestReplied: (deliveryId) => this.#mailbox.hasOwnReplyFrom(deliveryId),
+      followsUpOwnAnswer: (delivery) => this.#mailbox.followsUpOwnAnswer(delivery),
+    }).pipe(toBootRecoveryFailed);
+    yield* recoveryStep(() => this.#refreshBackfilledConversation(agent.id, publicThreadId));
+  });
+
   readonly backfillProviderHistory = Effect.fn("BootRecovery.backfillProviderHistory")(function* (this: BootRecovery) {
     for (const agent of yield* recoveryStep(() => this.threads())) {
       const publicThreadId = agent.threadId;
@@ -607,7 +763,7 @@ export class BootRecovery {
           session.externalSessionId === active?.externalSessionId
             ? this.#providers.historyClientForAgent(agent)
             : this.#providers.clientFor(session.provider);
-        if (!client) continue;
+        if (!client || this.#slowCodexClients.has(client)) continue;
         const historyKey = `${session.provider}:${session.externalSessionId}`;
         if (this.#unreadableHistory.has(historyKey)) continue;
         yield* Effect.gen({ self: this }, function* () {
@@ -615,34 +771,15 @@ export class BootRecovery {
             session.externalSessionId === active?.externalSessionId
               ? yield* this.#threads.threadParams(agent, client, session.externalSessionId).pipe(toBootRecoveryFailed)
               : { threadId: session.externalSessionId };
-          if (!client.readHistory) return;
-          yield* importProviderHistory({
-            database: this.#store.database,
-            readHistory: client.readHistory.bind(client),
-            sessionId: session.id,
-            provider: session.provider,
-            externalSessionId: session.externalSessionId,
-            agentId: agent.id,
-            publicThreadId,
-            cwd: typeof params.cwd === "string" ? params.cwd : agent.workspacePath,
-            retired: session.state === "inactive",
-            findDelivery: (deliveryId) => this.#mailbox.deliveryForProviderMessage(agent.id, deliveryId),
-            findMessageDelivery: (messageId) => this.#mailbox.deliveryForMessage(messageId, agent.id),
-            redactModelText: (text) => this.#hooks.redactModelText(text),
-            quietRoutineDelivery: (deliveryId) => this.#hooks.quietRoutineDelivery(deliveryId),
-            quietTeammateThread:
-              !this.#conversation.isExecutionThread(publicThreadId) || this.#hooks.isRoutineThread(publicThreadId),
-            continuesQuietRun: (delivery) => {
-              const requestId = answeredRequestId(delivery);
-              const run = requestId ? this.#mailbox.routineDeliveryOfRequest(agent.id, requestId) : null;
-              return run !== null && this.#hooks.quietRunDelivery(run.delivery.id);
-            },
-            requestAnswered: (deliveryId) =>
-              this.#mailbox.hasOwnReplyFrom(deliveryId) || this.#mailbox.hasSentResultFor(deliveryId),
-            requestReplied: (deliveryId) => this.#mailbox.hasOwnReplyFrom(deliveryId),
-            followsUpOwnAnswer: (delivery) => this.#mailbox.followsUpOwnAnswer(delivery),
-          }).pipe(toBootRecoveryFailed);
-          yield* recoveryStep(() => this.#refreshBackfilledConversation(agent.id, publicThreadId));
+          const readHistory = client.readHistory?.bind(client);
+          if (!readHistory) return;
+          yield* this.#importSession(
+            agent,
+            session,
+            readHistory,
+            typeof params.cwd === "string" ? params.cwd : agent.workspacePath,
+            true,
+          );
         }).pipe(
           Effect.catch((failure) =>
             Effect.sync(() => {
@@ -654,6 +791,11 @@ export class BootRecovery {
               }
               if (containsCause(failure, (cause) => cause instanceof RequestTimeoutError)) {
                 logger.warn("A provider history read timed out.", { provider: session.provider, agentId: agent.id });
+                if (client.provider === "codex") this.#slowCodexClients.add(client);
+                return;
+              }
+              if (client.provider === "codex" && !client.running) {
+                logger.warn("Codex stopped during a history read.", { agentId: agent.id });
                 return;
               }
               if (!containsCause(failure, (cause) => missingHistory(cause) || isCodexRolloutPending(cause)))
@@ -663,6 +805,9 @@ export class BootRecovery {
         );
       }
     }
+  });
+
+  readonly compactImportedHistory = Effect.fn("BootRecovery.compactImportedHistory")(function* (this: BootRecovery) {
     if (this.#historyCompacted) return;
     this.#historyCompacted = true;
     yield* compactImportedProviderHistory(this.#store.database).pipe(

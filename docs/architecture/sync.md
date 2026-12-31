@@ -389,7 +389,27 @@ does not subscribe to `conversation-meta.v1` or `channel-meta.v1`.
   `sync-unavailable` or a failure clears it.
 - The decoder refuses a `meta` that is not an object or that is larger than 1 MiB.
 
+Channel sync metadata can use `ChannelStore.latestMetaWindow` to read message sizes and
+references without building a message page. The store validates each message body once per
+change sequence and bounds the validation map to the recent window. A database connection
+or data-version change clears that cache. An unreadable message, a missing marker capability
+or a window near the frame limit uses the existing page path. Task visibility and page
+limits use the same helpers on both paths.
+
 ## Clients
+
+The shared client can decode one received collection, log-row or reference batch with
+`decodeBatch`. It checks the result count and each key before it commits the batch. A spec
+without that callback keeps its per-row decoder. The desktop decodes message rows when
+they arrive and keeps the decoded result per server and scope. An invalid row or a used
+invalid reference clears the page; a later valid replacement can restore it. Preview URLs
+are still scoped to the joined server. These changes do not change the sync wire format.
+
+On the host, mailbox reconciliation can skip a changed conversation when there is no
+mailbox activity, the mailbox generation and live snapshot are unchanged, and the changed
+rows have no exchange or reaction data. Reaction or exchange changes still use the full
+reconciliation path.
+
 
 | Client | Owner of the sync client | Exposure |
 | --- | --- | --- |
@@ -594,6 +614,13 @@ messages again on the `events` channel.
 - After a live connection drops, the first new connection starts after 50–150 ms. Later attempts
   wait 500 ms, then 1 s, 2 s and more, up to the same limits as before. A connection that drops
   again in less than 30 s does not get the short first wait.
+
+For protocol 8 and later, HTTP codecs can return an owned JSON value. The server adds
+capability-gated message extensions to that value before it writes the final JSON text.
+Sync collections and logs use the value directly. Older codecs keep their text adapter.
+Visibility projection preserves JSON normalization, including the key passed to `toJSON`.
+The cursor tag cache is bounded; sorted-set keys use the immutable capability and hidden-ID
+set instances of a viewer. A capability change replaces the connection's set.
 
 ## Compatibility
 

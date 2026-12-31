@@ -202,6 +202,7 @@ export interface UiBlockVaultRequest {
 }
 
 export interface ConversationUiBlock {
+  adminActionIds?: string[];
   version: typeof UI_BLOCK_VERSION;
   blockId: string;
   spec: UiBlockSpec;
@@ -678,6 +679,12 @@ function readConversationUiBlock(value: unknown): ConversationUiBlock {
   if (record.location === true && spec.type === "form") block.location = true;
   const health = spec.type === "form" ? parseHealthRequest(record.health) : null;
   if (health) block.health = health;
+  if (spec.type === "confirm" && Array.isArray(record.adminActionIds)) {
+    const listed: readonly unknown[] = record.adminActionIds;
+    const adminActionIds = spec.actions.flatMap(({ id }) => (listed.includes(id) ? [id] : []));
+    if (adminActionIds.length > 0) block.adminActionIds = adminActionIds;
+  }
+
   return block;
 }
 

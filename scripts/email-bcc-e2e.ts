@@ -172,6 +172,28 @@ await step("IPC send and draft inputs accept bcc and old inputs stay valid", () 
   assert.equal(isEmailDraftInput({ ...base, replaces: null, bcc: BCC }), true);
 });
 
+for (const scope of ["account", "all"] as const) {
+  await step(`closing ${scope} cancels a transport still loading`, async () => {
+    const loadingPool = new SmtpPool();
+    const message = await Effect.runPromise(
+      composeMessage(
+        stored,
+        { from: FROM, to: [TO], cc: [], subject: "Closed", text: "Do not send." },
+        null,
+        [],
+        noTemplatePictures,
+      ),
+    );
+    const before = deliveries.length;
+    const sending = Effect.runPromise(Effect.result(loadingPool.send(access, message)));
+    Effect.runSync(scope === "account" ? loadingPool.close(stored.id) : loadingPool.closeAll());
+    const result = await sending;
+    assert.equal(result._tag, "Failure");
+    assert.equal(deliveries.length, before);
+    await Effect.runPromise(loadingPool.closeAll());
+  });
+}
+
 await step("a new email without bcc keeps one copy and the old recipients", async () => {
   const { message, delivery } = await send(
     { from: FROM, to: [TO], cc: [CC], subject: "No Bcc", text: "Plain message." },

@@ -53,6 +53,7 @@ const scheduler = new RoutineScheduler({
       ownsRoutine: () => true,
       hasRoutine: () => true,
       requireKnownAgent: () => {},
+      wokenWaitClosed: () => null,
       isSideThread: () => false,
     },
   }),

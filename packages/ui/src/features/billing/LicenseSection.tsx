@@ -122,7 +122,7 @@ export function LicenseSection(props: LicenseSectionProps): JSX.Element {
         <>
           <SettingsSection title={t("billing.license.title")} description={t("billing.license.description")}>
             <div class="billing-license">
-              <Show when={props.store.state.actionError}>
+              <Show when={cancelling() && open() ? null : props.store.state.actionError}>
                 {(message) => (
                   <Alert tone="danger" role="alert">
                     <AlertIcon>
@@ -167,7 +167,10 @@ export function LicenseSection(props: LicenseSectionProps): JSX.Element {
                     onChangeUsers={() => setChanging(true)}
                     onChangePlan={() => setPlanning(true)}
                     onManagePayment={props.onManagePayment}
-                    onCancel={() => setCancelling(true)}
+                    onCancel={() => {
+                      props.store.clearActionError();
+                      setCancelling(true);
+                    }}
                     onRenew={() => void props.store.setRenewal(false)}
                   />
                 )}
@@ -208,10 +211,12 @@ export function LicenseSection(props: LicenseSectionProps): JSX.Element {
                 open={cancelling()}
                 onCancel={() => {
                   setCancelling(false);
+                  props.store.clearActionError();
                   props.store.track("cancel_kept");
                 }}
                 title={t("billing.license.cancel.title")}
                 description={<CancelDescription license={license()} />}
+                error={props.store.state.actionError ?? undefined}
                 confirmLabel={t("billing.license.action.cancel")}
                 cancelLabel={t("billing.license.cancel.keep")}
                 pending={props.store.state.pending === "renewal"}

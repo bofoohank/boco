@@ -952,6 +952,10 @@ the list again; the desktop main process adds the list to the snapshot that it f
 the usage-limit card for that host. Only an owner or admin sees "Next time, switch without asking" on
 the card, because the backup models use `agent-backup-models-v1`.
 
+The optional `agent-setup-guide-v1` capability adds `setupGuide: true` to current agent and avatar responses and roster events. The host rejects deletion of the setup guide even when the client lacks the capability. An administrator gets HTTP 409. Other roles keep their usual permission checks. The desktop, web and mobile menus use the field to hide Delete; hide, restore and copy remain available.
+
+The optional `agent-quiet-start-v1` capability adds `quietStart: true` to `POST /v1/agents`. The host creates the agent without a first turn. `initialMessage` remains required. Invalid values get HTTP 400. Clients send the flag only when the host supports it. Both flags are V10 additions. The current extension bridges in the V8-named adapters carry setup metadata only when explicitly enabled by the current protocol; frozen schemas, the protocol 9 baseline and old capability lists stay unchanged. `scripts/team-protocol-v10-e2e.ts` and `scripts/agent-create-retry-e2e.ts` check host routes and compatibility.
+
 The optional `agent-pending-runtime-v1` capability (protocol 9 only) adds
 `POST /v1/agent-pending-runtime/update` (`agentId`, and one or more of `provider`, `model`,
 `reasoningEffort` and `providerAccountId`, where `default` is the provider's own sign-in). It changes the

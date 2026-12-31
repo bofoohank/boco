@@ -1,12 +1,13 @@
 import type { BrowserTarget } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { WebContents } from "electron";
+import type { Event, WebContents } from "electron";
 import { type BrowserOperationError, browserFailure, browserSync } from "./browser-effects";
 
 const NAVIGATION_TIMED_OUT = "Navigation timed out.";
 const TAB_CLOSED = "Browser tab was closed during navigation.";
 const ERR_ABORTED = -3;
 const SUCCESSOR_TIMEOUT_MS = 10_000;
+const PAGE_LEAVE_TIMEOUT_MS = 3_000;
 
 class NavigationTimeoutError extends Error {
   constructor(readonly committed: boolean) {
@@ -30,6 +31,30 @@ export function navigateAndWait(
   end: NavigationEnd = "load",
 ): Effect.Effect<void, BrowserOperationError> {
   return watchNavigation(contents, initiate, timeoutMs, committedPage, end);
+}
+
+export function closeAfterPageLeaves(contents: WebContents): Effect.Effect<void> {
+  return Effect.callback<void>((resume) => {
+    if (contents.isDestroyed()) {
+      resume(Effect.void);
+      return;
+    }
+    const forceClose = setTimeout(() => {
+      if (!contents.isDestroyed()) contents.close();
+      resume(Effect.void);
+    }, PAGE_LEAVE_TIMEOUT_MS);
+    const allowClose = (event: Event) => event.preventDefault();
+    const destroyed = () => resume(Effect.void);
+    contents.on("will-prevent-unload", allowClose);
+    contents.once("destroyed", destroyed);
+    contents.close({ waitForBeforeUnload: true });
+    return Effect.sync(() => {
+      clearTimeout(forceClose);
+      contents.off("will-prevent-unload", allowClose);
+      contents.off("destroyed", destroyed);
+      if (!contents.isDestroyed()) contents.close();
+    });
+  });
 }
 
 export function waitForLoading(

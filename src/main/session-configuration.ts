@@ -29,11 +29,31 @@ import { REMOTE_ATTACHMENT_BUFFER_PIECES, REMOTE_ATTACHMENT_PIECE_BYTES } from "
 import { RemoteRequestError } from "./remote-server-errors";
 import type { RemoteServerManager } from "./remote-server-manager";
 import { parseRemoteAvatarUrl, remoteAttachmentPreviewSize } from "./remote-server-urls";
+import type { RendererEntryHold } from "./renderer-entry-hold";
 import { canCheckRendererPermission, canRequestRendererPermission } from "./renderer-permissions";
 import type { TeamStore } from "./team-store";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 
+let contentSecurityPolicyConfigured = false;
+let rendererPermissionsConfigured = false;
+let applicationProtocolConfigured = false;
+let applicationEntryHold: RendererEntryHold | null = null;
+export const RENDERER_ROOT = resolve(__dirname, "../renderer");
+
+export function isDefaultSessionConfigured(): boolean {
+  return contentSecurityPolicyConfigured || rendererPermissionsConfigured || applicationProtocolConfigured;
+}
+
+export function ensureDefaultSessionConfigured(entryHold: RendererEntryHold | null = null): void {
+  if (entryHold) applicationEntryHold = entryHold;
+  configureContentSecurityPolicy();
+  configureRendererPermissions();
+  configureApplicationProtocol();
+}
+
 export function configureContentSecurityPolicy(): void {
+  if (contentSecurityPolicyConfigured) return;
+  contentSecurityPolicyConfigured = true;
   const policy = buildContentSecurityPolicy(
     app.isPackaged,
     process.env.REMOTE_SIGNAL_URL,
@@ -55,6 +75,8 @@ export function configureContentSecurityPolicy(): void {
 }
 
 export function configureRendererPermissions(): void {
+  if (rendererPermissionsConfigured) return;
+  rendererPermissionsConfigured = true;
   session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin, details) =>
     canCheckRendererPermission(permission, requestingOrigin, details),
   );
@@ -106,6 +128,15 @@ function asksForPreview(url: URL): boolean {
   return url.searchParams.get("preview") === "1";
 }
 
+function asksForCheck(url: URL): boolean {
+  return url.searchParams.get("check") === "1";
+}
+
+function presenceStatus(hostStatus: number): 204 | 404 | 502 {
+  if (hostStatus === 404) return 404;
+  return hostStatus < 300 || hostStatus === 415 ? 204 : 502;
+}
+
 function asksToOpen(url: URL): boolean {
   return url.searchParams.get("open") === "1";
 }
@@ -133,6 +164,13 @@ export function configureAttachmentProtocol({
     try {
       const url = new URL(request.url);
       const id = url.pathname.split("/").filter(Boolean).at(-1);
+      if (id && asksForCheck(url)) {
+        const found = await runCauseEffect(mailbox.resolveAttachment(id)).then(
+          (resolved) => (resolved ? 204 : 404),
+          () => 502,
+        );
+        return new Response(null, { status: found, headers: attachmentCorsHeaders(request.headers.get("Origin")) });
+      }
       const attachment = id ? await runCauseEffect(mailbox.resolveAttachment(id)) : null;
       if (!id || !attachment) return new Response("Not found", { status: 404 });
       const copy =
@@ -164,6 +202,15 @@ export function configureAttachmentProtocol({
       const serverId = decodeURIComponent(url.hostname);
       const attachmentId = decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "");
       if (!serverId || !attachmentId) return new Response("Not found", { status: 404 });
+      if (asksForCheck(url)) {
+        const hostStatus = await runCauseEffect(remoteServers.attachmentPresence(attachmentId, serverId)).catch(
+          (error: unknown) => hostRequestStatus(error) ?? 502,
+        );
+        return new Response(null, {
+          status: presenceStatus(hostStatus),
+          headers: attachmentCorsHeaders(request.headers.get("Origin")),
+        });
+      }
       const shownHeaders = (attachment: RemoteAttachment) => ({
         "Content-Type": attachment.mimeType,
         "Cache-Control": "no-store",
@@ -354,19 +401,23 @@ export function configureServerLogoProtocols({ teamStore, remoteServers }: Serve
   });
 }
 
-export function configureApplicationProtocol(): void {
-  const rendererRoot = resolve(__dirname, "../renderer");
+function configureApplicationProtocol(): void {
+  if (applicationProtocolConfigured) return;
+  applicationProtocolConfigured = true;
   session.defaultSession.protocol.handle("openbot-app", async (request) => {
     try {
       const url = new URL(request.url);
       if (url.host !== "app") return new Response("Not found", { status: 404 });
       const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
-      const filePath = resolve(rendererRoot, `.${pathname}`);
-      const candidate = relative(rendererRoot, filePath);
+      const filePath = resolve(RENDERER_ROOT, `.${pathname}`);
+      const candidate = relative(RENDERER_ROOT, filePath);
       if (candidate.startsWith("..") || isAbsolute(candidate)) {
         return new Response("Not found", { status: 404 });
       }
-      return new Response(await readFile(filePath), {
+      const body = await readFile(filePath);
+      const entryHold = applicationEntryHold;
+      if (filePath === entryHold?.entryPath) await entryHold.released;
+      return new Response(body, {
         headers: {
           "Content-Type": applicationContentType(filePath),
           "Cache-Control": "no-store",

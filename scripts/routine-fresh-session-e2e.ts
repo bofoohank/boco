@@ -651,7 +651,10 @@ try {
   );
   pass(
     "Routine usage belongs to the routine session",
-    routineTurns.every((turn) => turn.sessionId === `routine:${turn.threadId}`),
+    routineTurns.every(
+      (turn) =>
+        turn.sessionId !== null && store.database.listProviderSessionIds(turn.threadId).includes(turn.sessionId),
+    ),
   );
   pass(
     "The second run reads the first run's answer",
@@ -670,7 +673,10 @@ try {
   report.routineAnswersInChat = conversation.messages
     .map((message) => message.text)
     .filter((text) => text.startsWith("Routine report") || text.startsWith("Second routine report"));
-  pass("No routine answer shows in the chat", report.routineAnswersInChat.length === 0);
+  pass(
+    "Each completed routine reports once in the main chat",
+    conversation.messages.filter((message) => message.id.startsWith("task-report:")).length === 3,
+  );
   const runStatuses = () =>
     [routine, secondRoutine].flatMap((item) =>
       agents.listRoutineRuns({ agentId: agent.id, routineId: item.id }).map((run) => run.status),
@@ -704,9 +710,18 @@ try {
   const heldChatTurn = fakeEntries().find(
     (entry) => entry.method === "turn/start" && entry.threadId === mainBefore && entry.text?.includes("Are you there?"),
   );
+  const heldIndex = entries.findIndex(
+    (entry) => entry.method === "turn/start" && entry.turnId === heldChatTurn?.turnId,
+  );
   pass(
-    "The chat turn during a routine run reads the earlier run",
-    heldChatTurn?.text?.includes("Routine report 1") === true,
+    "The main session received the earlier report before the overlapping chat turn",
+    heldIndex >= 0 &&
+      entries
+        .slice(0, heldIndex)
+        .some(
+          (entry) =>
+            entry.method === "turn/start" && entry.threadId === mainBefore && entry.text?.includes("Routine report 1"),
+        ),
   );
 
   await send(agent.id, "What did the routine find?", "chat turn after the routines");
@@ -714,9 +729,12 @@ try {
     .filter((entry) => entry.method === "turn/start" && entry.threadId === mainBefore)
     .at(-1);
   assert.ok(next?.text);
-  const answers = ["Routine report 2", "Second routine report"].filter((answer) => next.text?.includes(answer));
+  const mainInputs = fakeEntries().filter((entry) => entry.method === "turn/start" && entry.threadId === mainBefore);
+  const answers = ["Routine report 2", "Second routine report"].filter((answer) =>
+    mainInputs.some((entry) => entry.text?.includes(answer)),
+  );
   report.digestInNextTurn = { marker: next.text.includes("routine run in its own session"), answers };
-  pass("The next chat turn reads the later routine answers", report.digestInNextTurn.marker && answers.length === 2);
+  pass("The next chat turn reads the later routine answers", next.threadId === mainBefore && answers.length === 2);
   pass(
     "The chat did not resume or restart its session",
     !fakeEntries().some((entry) => entry.method === "thread/resume") &&

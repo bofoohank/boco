@@ -103,6 +103,13 @@ export const messages = {
     "{name}: Chỉ có {limit} đầu tiên của các kỹ năng {total} được lưu trong tệp, vì một tác nhân có thể có {limit} kỹ năng.",
   "error.import.transferFilesGone":
     "Tệp {number} đã bị xóa khi quá trình xuất đang chạy, do đó chúng không nằm trong tệp.",
+  "error.import.transferFileBusy":
+    "Chương trình khác đang dùng “{item}” nên không thể đọc tệp để xuất. Hãy đóng chương trình đó rồi thử lại.",
+  "error.import.transferFileNoAccess": "BO&CO không có quyền đọc “{item}”. Hãy đổi quyền truy cập rồi thử lại.",
+  "error.import.transferFilePathLong":
+    "Đường dẫn của “{item}” quá dài nên không thể đọc tệp để xuất. Hãy di chuyển hoặc đổi tên để rút ngắn đường dẫn rồi thử lại.",
+  "error.import.transferFileUnreadable":
+    "Không thể đọc “{item}” để xuất. Hãy đóng chương trình đang dùng tệp hoặc chuyển nó ra khỏi thư mục này rồi thử lại.",
   "error.import.transferProviderKey": "{name}: Vui lòng nhập lại khóa API của nó trong Cài đặt.",
   "error.import.transferAgentEnv": "{name}: Vui lòng nhập lại các giá trị của {names} trong Cài đặt.",
   "error.import.transferMcpValues":
@@ -146,4 +153,6 @@ export const messages = {
   "error.import.transferPartInvalid": "Phần tệp chuyển phát không được gửi đúng. Vui lòng thử lại.",
   "error.import.transferStepFailed": "Tài khoản này không được lưu trữ.",
   "error.import.transferNoSpace": "Không đủ không gian trống trên máy chủ để chuyển tệp này.",
+  "error.import.transferFoldersLeftOut":
+    "Các thư mục như node_modules, .venv và .git được bỏ qua khi xuất tệp workspace.",
 } as const satisfies PartialTranslation<typeof source>;

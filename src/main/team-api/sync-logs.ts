@@ -12,7 +12,6 @@ import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
 import { TEAM_HISTORY_EXTENT_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { SYNC_SNAPSHOT_KEY } from "@openbot/contracts/team-protocol/sync-collections";
 import { SYNC_LOG_META_CAPABILITY } from "@openbot/contracts/team-protocol/sync-log-meta-v1";
 import {
@@ -38,7 +37,7 @@ import { runCauseEffect } from "../../backend/effect-boundary";
 import type { OpenBotDatabase } from "../../backend/openbot-database";
 import type { TeamApiAgents } from "./dependencies";
 import { markerExclusionsForCapabilities, messageTextCut } from "./request-helpers";
-import { channelReadPage, channelVisible, peerChannel, shownChannelMessage } from "./route-channels";
+import { channelReadMeta, channelVisible, peerChannel, shownChannelMessage } from "./route-channels";
 import { type TeamSyncViewer, teamSyncSharedKey, wireRowKey } from "./sync-collections";
 import type { SyncEntries, SyncHostCollection, SyncHostLog, SyncLogDiff, SyncLogPage, SyncLogWindow } from "./sync-hub";
 
@@ -176,12 +175,12 @@ function channelMeta(
   channels: TeamSyncChannels,
   channelId: string,
 ): DynamicRecord {
-  const page = channelReadPage(channels, channelId, undefined, {
+  const page = channelReadMeta(channels, channelId, {
     capabilities: viewer.capabilities,
     hiddenAgentIds: viewer.hiddenAgentIds,
     channelHiddenAgentIds: channelHiddenAgentIds(viewer),
   });
-  const body = sources.response(viewer, "POST", CHANNEL_ROUTES.read, { ...page, messages: [] });
+  const body = sources.response(viewer, "POST", CHANNEL_ROUTES.read, page);
   if (!isDynamicRecord(body)) throw new Error("Team sync channel page is not a record.");
   const { messages: _messages, ...meta } = body;
   CHANNEL_PAGE_META_SYNC_COLLECTION.decode(meta);
@@ -285,6 +284,17 @@ function agentMessagesLog(sources: TeamSyncLogSources): SyncHostLog<TeamSyncView
         messages.push(message);
         orders.set(message.id, threadRowOrder(change));
       }
+      if (messages.length === 0) {
+        return {
+          rows: [],
+          references: [],
+          deletes: removedKeys(
+            changes.map((change) => requiredStringColumn(change, "changed_id")),
+            [],
+          ),
+          cursor: queueCursor(changeCursor(range.through, tag), mark),
+        };
+      }
       const { rows, references } = agentRows(
         sources,
         viewer,
@@ -367,7 +377,7 @@ function channelMessagesLog(sources: TeamSyncLogSources): SyncHostLog<TeamSyncVi
   ): SyncLogPage => {
     const page = channels.store.pageWithoutExtent(channelId, before, Math.min(limit, CHANNEL_PAGE_LIMIT));
     const messages = page.messages.filter((item) =>
-      shownChannelMessage(item, viewer.hiddenAgentIds, settingLinks(viewer)),
+      shownChannelMessage(item, viewer.hiddenAgentIds, viewer.capabilities),
     );
     return {
       rows: channelRows(sources, viewer, { ...page, channel: peerChannel(page.channel), messages }),
@@ -418,7 +428,7 @@ function channelMessagesLog(sources: TeamSyncLogSources): SyncHostLog<TeamSyncVi
       );
       const messages = changed.flatMap((messageId) => {
         const item = stored.get(messageId);
-        return item && shownChannelMessage(item, viewer.hiddenAgentIds, settingLinks(viewer)) ? [item] : [];
+        return item && shownChannelMessage(item, viewer.hiddenAgentIds, viewer.capabilities) ? [item] : [];
       });
       const rows = channelRows(sources, viewer, {
         channel: peerChannel(channels.store.get(channelId)),
@@ -485,10 +495,6 @@ function replyTargets(
       decodeConversationMessageJson(requiredStringColumn(row, "message_json")),
     ]),
   );
-}
-
-function settingLinks(viewer: TeamSyncViewer): boolean {
-  return viewer.capabilities.has(SETTING_LINK_MARKERS_CAPABILITY);
 }
 
 function agentRows(
@@ -610,11 +616,17 @@ function prefixed(table: string, columns: string): string {
     .join(", ");
 }
 
+const cursorTags = new Map<string, string>();
+const CURSOR_TAG_CACHE_LIMIT = 512;
+
 function cursorTag(viewer: TeamSyncViewer, scope: ChangeScope, ownerId: string | null): string {
-  return createHash("sha256")
-    .update(`${teamSyncSharedKey(viewer)}\n${scope}\n${ownerId ?? ""}`)
-    .digest("hex")
-    .slice(0, 12);
+  const input = `${teamSyncSharedKey(viewer)}\n${scope}\n${ownerId ?? ""}`;
+  const cached = cursorTags.get(input);
+  if (cached !== undefined) return cached;
+  const tag = createHash("sha256").update(input).digest("hex").slice(0, 12);
+  if (cursorTags.size >= CURSOR_TAG_CACHE_LIMIT) cursorTags.clear();
+  cursorTags.set(input, tag);
+  return tag;
 }
 
 function changeCursor(sequence: number, tag: string): string {

@@ -35,10 +35,17 @@ const scriptSchema = z.object({
   snapshot: snapshotSchema.optional(),
 });
 
+let answeredOnce = false;
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   response.setHeader("Content-Type", "text/html; charset=utf-8");
   if (url.pathname === "/stalled-image" || url.pathname === "/never-commit") return;
+  if (url.pathname === "/answers-once") {
+    if (answeredOnce) return;
+    answeredOnce = true;
+    response.end(PAGES["/form"]);
+    return;
+  }
   if (url.pathname === "/slow-instances") {
     setTimeout(() => response.end("Instances: vm-1, vm-2"), 2_500);
     return;
@@ -535,6 +542,13 @@ async function main(): Promise<void> {
     assert.equal(longInterstitial.page.url, `${origin}/form`, "The snapshot did not wait for a long interstitial.");
     assert.equal(longInterstitial.page.challenge?.status, "cleared");
     recordCases("snapshot-waits-for-long-interstitial");
+    const akamaiCheck = await readPage("navigate", { tabId: settleTab.id, url: `${origin}/akamai-challenge` });
+    assert.equal(akamaiCheck.page.url, `${origin}/form`, "The snapshot did not wait for a visible Akamai check.");
+    assert.equal(akamaiCheck.page.challenge?.status, "cleared");
+    const akamaiLeftover = await readPage("navigate", { tabId: settleTab.id, url: `${origin}/akamai-leftover` });
+    assert.equal(akamaiLeftover.page.challenge, undefined, "Hidden Akamai check elements read as a check.");
+    assert(akamaiLeftover.ms < 5_000, `A page with hidden Akamai check elements waited: ${akamaiLeftover.ms} ms.`);
+    recordCases("snapshot-waits-for-visible-akamai-check", "snapshot-ignores-hidden-akamai-elements");
     const redirected = await readPage("open", { url: `${origin}/redirect-during-read` });
     assert.equal(redirected.page.url, `${origin}/form`, "`open` did not read the page after the redirect.");
     await call("close_tab", { tabId: redirected.page.tabId });
@@ -542,6 +556,16 @@ async function main(): Promise<void> {
     const captcha = await readPage("navigate", { tabId: settleTab.id, url: `${origin}/captcha` });
     assert.equal(captcha.page.challenge?.status, "needs-user");
     assert(captcha.ms < 5_000, `An interactive check waited: ${captcha.ms} ms.`);
+    assert.equal(host.untriedCheckHost(settleTab.id), "127.0.0.1", "A check that nobody tried was not reported.");
+    await call("click", { tabId: settleTab.id, target: { kind: "point", x: 20, y: 60 } });
+    await call("snapshot", { tabId: settleTab.id, image: "never" });
+    assert.equal(host.untriedCheckHost(settleTab.id), undefined, "A check that the agent tried read as untried.");
+    await readPage("navigate", { tabId: settleTab.id, url: `${origin}/form` });
+    await readPage("navigate", { tabId: settleTab.id, url: `${origin}/captcha` });
+    assert.equal(host.untriedCheckHost(settleTab.id), "127.0.0.1", "A new check read as tried.");
+    await runScript({ tabId: settleTab.id, script: 'await click({ kind: "point", x: 20, y: 60 });' });
+    assert.equal(host.untriedCheckHost(settleTab.id), undefined, "A check that a script tried read as untried.");
+    recordCases("check-is-untried-until-an-action", "script-action-marks-a-check-as-tried");
     const ordinary = await readPage("navigate", { tabId: settleTab.id, url: `${origin}/article` });
     assert.equal(ordinary.page.challenge, undefined, "A long page that mentions a captcha read as a check.");
     recordCases("snapshot-reports-interactive-check", "snapshot-ignores-long-page");
@@ -693,6 +717,26 @@ async function main(): Promise<void> {
     recordCases("crashed-tool-call-stops");
     await close(crashing.tab.id);
 
+    phase("close-crashed-tab");
+    const closingTab = await open("/answers-once");
+    const closingPageGone = new Promise<void>((resolve) =>
+      closingTab.contents.once("render-process-gone", () => resolve()),
+    );
+    closingTab.contents.forcefullyCrashRenderer();
+    await closingPageGone;
+    const reloadStarted = new Promise<void>((resolve) =>
+      closingTab.contents.once("did-start-navigation", () => resolve()),
+    );
+    const waitingNavigate = call("navigate", { tabId: closingTab.tab.id, url: `${origin}/form` });
+    await reloadStarted;
+    await close(closingTab.tab.id);
+    const lateNavigate = await waitingNavigate;
+    assert.equal(lateNavigate.success, false, "A waiting call loaded a page in a closed tab.");
+    assert.match(text(lateNavigate), /Browser tab was closed\./u);
+    const openedAfterClose = await open("/form");
+    await close(openedAfterClose.tab.id);
+    recordCases("closed-crashed-tab-refuses-waiting-calls");
+
     phase("busy-page-after-navigation");
     const busy = await open("/form");
     const busyStarted = Date.now();
@@ -703,7 +747,7 @@ async function main(): Promise<void> {
     });
     measurements.busyNavigateMs = Date.now() - busyStarted;
     assert.equal(busyNavigate.success, false, "A navigation to a page that never answers did not fail.");
-    assert(text(busyNavigate).includes("OpenBot stopped the page"), text(busyNavigate));
+    assert(text(busyNavigate).includes("stopped the page"), text(busyNavigate));
     assert(busy.contents.isCrashed(), "The page that never answers kept its renderer.");
     assert(measurements.busyNavigateMs < 30_000, "Stopping the page that never answers took too long.");
     const afterBusy = await readPage("navigate", { tabId: busy.tab.id, url: `${origin}/form` });
@@ -906,6 +950,14 @@ const PAGES: Record<string, string> = {
     <p>Verifying the security of your connection.</p>
     <div role="dialog"><p>${"This site uses cookies to improve your experience. ".repeat(200)}</p></div>
     <script>setTimeout(() => location.replace("/form"), 3000);</script>`,
+  "/akamai-challenge": `<!doctype html><meta charset="utf-8"><title>Challenge Validation</title>
+    <div class="sec-container"><div id="sec-if-cpt-container"><p>Your request is being processed.</p>
+    <iframe id="sec-cpt-if" style="width:400px;height:240px;border:0"></iframe></div></div>
+    <script>setTimeout(() => location.replace("/form"), 3000);</script>`,
+  "/akamai-leftover": `<!doctype html><meta charset="utf-8"><title>Mail</title>
+    <nav>Inbox Sent Drafts</nav><label>Search<input value="Construcenter"></label>
+    <p>No messages match your search.</p>
+    <div id="sec-container" style="display:none"><div id="sec-if-cpt-container"><iframe id="sec-cpt-if"></iframe></div></div>`,
   "/redirect-during-read": `<!doctype html><meta charset="utf-8"><title>Redirect</title><p>One moment.</p>
     <script>setTimeout(() => location.replace("/form"), 100);</script>`,
   "/stuck-challenge": `<!doctype html><meta charset="utf-8"><title>Just a moment...</title>

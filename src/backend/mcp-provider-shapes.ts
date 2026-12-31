@@ -15,6 +15,7 @@ import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-
 import { sourceText } from "@openbot/i18n/source";
 import { Deferred, Effect, Option, Schema } from "effect";
 import { agentLaunchPath, isExecutable, isWindowsRunnable, windowsPathExtensions } from "./cli";
+import { withDockerInit } from "./docker-init";
 import { causeHelpers } from "./effect-boundary";
 import { isMissingFileError } from "./file-errors";
 import type { McpOperationError } from "./mcp-effects";
@@ -56,6 +57,7 @@ export type McpEndpointSource = (
 export type McpReconnectSource = (mcpServerId: string) => number;
 
 export const MCP_RECONNECT_HEADER = "X-OpenBot-Reconnect";
+const MCP_RECONNECT_ENV = "OPENBOT_MCP_RECONNECT";
 export const GITHUB_TEXT_PAGES_HEADER = "x-openbot-github-text-pages";
 
 type McpDropReason =
@@ -173,7 +175,7 @@ export const usableMcpServer = Effect.fnUntraced(function* (
       proxied: false,
     };
   const command =
-    (yield* resolveMcpCommand(config.command, path)) ??
+    (yield* resolveMcpCommand(config, path)) ??
     tools.commandAliases[config.command.trim()] ??
     currentManagedCommand(config.command, tools);
   if (!command)
@@ -185,7 +187,11 @@ export const usableMcpServer = Effect.fnUntraced(function* (
   return {
     config,
     command,
-    args: [...config.args],
+    args: yield* withDockerInit(command, config.args, {
+      ...process.env,
+      ...mcpEnvironment(config),
+      ...(path ? { PATH: path } : {}),
+    }),
     workingDirectory: expandHomePath(config.workingDirectory),
     path,
     url: "",
@@ -216,12 +222,24 @@ function expandHomePath(value: string): string {
   return rest ? join(homedir(), rest) : homedir();
 }
 
+export function isPaperDesktopServer(config: McpServerConfig): boolean {
+  return (
+    config.transport === "stdio" &&
+    config.command.trim() === "~/.paper/bin/paper" &&
+    config.args.length === 1 &&
+    config.args[0] === "mcp"
+  );
+}
+
 const resolvedCommands = new Map<string, Deferred.Deferred<string | null, McpShapeFailed>>();
 
-const resolveMcpCommand = Effect.fn("McpShape.resolveCommand")(function* (command: string, path: string | null = null) {
-  const trimmed = expandHomePath(command);
+const resolveMcpCommand = Effect.fn("McpShape.resolveCommand")(function* (
+  config: McpServerConfig,
+  path: string | null,
+) {
+  const trimmed = expandHomePath(config.command);
   if (!trimmed) return null;
-  if (isAbsolute(trimmed)) return (yield* isMissingCommandFile(trimmed)) ? null : trimmed;
+  if (isAbsolute(trimmed)) return (yield* isMissingCommandFile(trimmed, isPaperDesktopServer(config))) ? null : trimmed;
   if (trimmed.startsWith(".")) return trimmed;
   const key = `${path ?? ""}\u0000${trimmed}`;
   const cached = resolvedCommands.get(key);
@@ -241,18 +259,28 @@ const resolveMcpCommand = Effect.fn("McpShape.resolveCommand")(function* (comman
 
 const COMMAND_FILE_CHECK_MS = 2_000;
 
-const isMissingCommandFile = Effect.fn("McpShape.isMissingCommandFile")(function* (command: string) {
-  if (process.platform === "win32" && !isWindowsRunnable(command, process.env.PATHEXT)) return false;
-  return yield* mcpShapeIo(() => access(command)).pipe(
-    Effect.as(false),
-    Effect.catch(({ cause }) =>
-      Effect.succeed(
-        isMissingFileError(cause) || (cause instanceof Error && "code" in cause && cause.code === "ENOTDIR"),
-      ),
-    ),
-    Effect.timeoutOrElse({ duration: COMMAND_FILE_CHECK_MS, orElse: () => Effect.succeed(false) }),
-  );
-});
+const isMissingCommandFile = Effect.fn("McpShape.isMissingCommandFile")(
+  function* (command: string, checkWindowsExtensions = false) {
+    let candidates = [command];
+    if (process.platform === "win32" && !isWindowsRunnable(command, process.env.PATHEXT)) {
+      if (!checkWindowsExtensions) return false;
+      candidates = [...new Set([`${command}.exe`, ...windowsCommandNames(command, process.env.PATHEXT)])];
+    }
+    for (const candidate of candidates) {
+      const missing = yield* mcpShapeIo(() => access(candidate)).pipe(
+        Effect.as(false),
+        Effect.catch(({ cause }) =>
+          Effect.succeed(
+            isMissingFileError(cause) || (cause instanceof Error && "code" in cause && cause.code === "ENOTDIR"),
+          ),
+        ),
+      );
+      if (!missing) return false;
+    }
+    return true;
+  },
+  Effect.timeoutOrElse({ duration: COMMAND_FILE_CHECK_MS, orElse: () => Effect.succeed(false) }),
+);
 
 export function clearMcpCommandCache(): void {
   resolvedCommands.clear();
@@ -450,12 +478,14 @@ export type CodexMcpServer =
       env: Record<string, string>;
       cwd?: string;
       enabled?: boolean;
+      tool_input_schema_max_bytes?: number;
       tools?: DynamicRecord;
     }
-  | { url: string; http_headers: Record<string, string> };
+  | { url: string; http_headers: Record<string, string>; tool_input_schema_max_bytes?: number };
 
 export const CODEX_PLACEHOLDER_COMMAND = "openbot-mcp";
 export const CODEX_PLACEHOLDER_URL = "http://127.0.0.1:1";
+const CODEX_TOOL_INPUT_SCHEMA_MAX_BYTES = 65_536;
 
 export type CodexOwnTransports = Readonly<Record<string, McpTransport>>;
 
@@ -476,18 +506,29 @@ export function codexOwnTransports(configured: DynamicRecord | null): CodexOwnTr
   );
 }
 
+export function codexTurnedOffServers(configured: DynamicRecord | null): Record<string, CodexDisabledMcpServer> {
+  return Object.fromEntries(
+    Object.keys(configured ?? {}).map((name) => {
+      const entry = getRecord(configured, name);
+      const tools = getRecord(entry, "tools");
+      return [name, { enabled: false, ...codexPlaceholderTransport(entry), ...(tools ? { tools } : {}) }];
+    }),
+  );
+}
+
+function codexPlaceholderTransport(entry: DynamicRecord | null): Pick<CodexDisabledMcpServer, "command" | "url"> {
+  if (typeof entry?.command === "string") return { command: CODEX_PLACEHOLDER_COMMAND };
+  if (typeof entry?.url === "string") return { url: CODEX_PLACEHOLDER_URL };
+  return {};
+}
+
 export const codexDisabledServers = Effect.fn("McpShape.codexDisabledServers")(function* (
   readConfig: () => Effect.Effect<DynamicRecord, McpShapeFailed>,
 ): Effect.fn.Return<CodexOwnServers, McpShapeFailed> {
   const config = yield* readConfig();
   const configured = getRecord(getRecord(config, "config"), "mcp_servers");
   return {
-    disabled: Object.fromEntries(
-      Object.keys(configured ?? {}).map((name) => {
-        const tools = getRecord(getRecord(configured, name), "tools");
-        return [name, { enabled: false, ...(tools ? { tools } : {}) } satisfies CodexDisabledMcpServer];
-      }),
-    ),
+    disabled: codexTurnedOffServers(configured),
     transports: codexOwnTransports(configured),
     read: config,
   };
@@ -495,6 +536,8 @@ export const codexDisabledServers = Effect.fn("McpShape.codexDisabledServers")(f
 
 export interface CodexDisabledMcpServer {
   enabled: false;
+  command?: string;
+  url?: string;
   tools?: DynamicRecord;
 }
 
@@ -524,10 +567,19 @@ function codexMcpServerKeyTaken(
 export function codexThreadMcpServers(
   disabled: Readonly<Record<string, CodexDisabledMcpServer>>,
   servers: Readonly<Record<string, CodexMcpServer>>,
+  loadsToolsOnDemand: boolean,
 ): Record<string, CodexMcpServer | CodexDisabledMcpServer> {
   const record: Record<string, CodexMcpServer | CodexDisabledMcpServer> = { ...disabled, ...servers };
   for (const [name, server] of Object.entries(servers)) {
-    record[name] = { ...disabled[name], ...server, enabled: true };
+    const tools = disabled[name]?.tools;
+    record[name] = {
+      ...(tools ? { tools } : {}),
+      ...server,
+      ...(loadsToolsOnDemand && name !== COMPUTER_USE_MCP_SERVER_NAME
+        ? { tool_input_schema_max_bytes: CODEX_TOOL_INPUT_SCHEMA_MAX_BYTES }
+        : {}),
+      enabled: true,
+    };
   }
   return record;
 }
@@ -547,6 +599,7 @@ export function openCodeMcpServers(configs: readonly McpServerConfig[]): McpServ
 export function codexMcpServers(
   servers: readonly UsableMcpServer[],
   own: CodexOwnTransports = {},
+  reconnects: McpReconnectSource = () => 0,
 ): McpHandoff<Record<string, CodexMcpServer>> {
   const record: Record<string, CodexMcpServer> = {};
   const dropped: McpServerDrop[] = [];
@@ -560,11 +613,12 @@ export function codexMcpServers(
       dropped.push({ name: server.config.name, reason: "name_conflict", detail: NAME_CONFLICT });
       continue;
     }
+    const reconnect = reconnects(server.config.id);
     if (server.config.transport === "stdio") {
       record[name] = {
         command: server.command,
         args: server.args,
-        env: mcpLaunchEnvironment(server),
+        env: withReconnectValue(mcpLaunchEnvironment(server), MCP_RECONNECT_ENV, reconnect),
         ...(server.workingDirectory ? { cwd: server.workingDirectory } : {}),
       };
     } else {
@@ -573,11 +627,16 @@ export function codexMcpServers(
         headers[GITHUB_TEXT_PAGES_HEADER] = "1";
       record[name] = {
         url: server.url,
-        http_headers: headers,
+        http_headers: withReconnectValue(headers, MCP_RECONNECT_HEADER, reconnect),
       };
     }
   }
   return { servers: record, dropped };
+}
+
+function withReconnectValue(values: Record<string, string>, name: string, reconnect: number): Record<string, string> {
+  const taken = Object.keys(values).some((key) => key.toLowerCase() === name.toLowerCase());
+  return reconnect === 0 || taken ? values : { ...values, [name]: String(reconnect) };
 }
 
 export function mcpFingerprintValues(configs: readonly McpServerConfig[]): string[] {

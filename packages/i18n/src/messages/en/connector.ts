@@ -1,6 +1,8 @@
 import { defineMessages } from "../../message";
 
 export const messages = defineMessages("connector", {
+  "connector.whatsapp.helpReconnecting":
+    "BO&CO lost the connection to WhatsApp and connects again by itself. Agent posts wait a few minutes for it.",
   "connector.github.title": "GitHub",
   "connector.github.description":
     "Every agent on this computer can use your GitHub repositories, issues and pull requests, and gh and git.",
@@ -338,6 +340,7 @@ export const messages = defineMessages("connector", {
     "Link a WhatsApp number to this server. The WhatsApp Orchestrator asks the right agent and answers.",
   "connector.whatsapp.statusConnected": "Connected",
   "connector.whatsapp.statusAttention": "Needs attention",
+  "connector.whatsapp.statusReconnecting": "Reconnecting",
   "connector.whatsapp.summaryConnected": {
     one: "{count} number · WhatsApp Orchestrator answers",
     other: "{count} numbers · WhatsApp Orchestrator answers",
@@ -346,6 +349,7 @@ export const messages = defineMessages("connector", {
     one: "{count} number · No agent answers yet",
     other: "{count} numbers · No agent answers yet",
   },
+  "connector.whatsapp.summaryReconnecting": "BO&CO connects to WhatsApp again",
   "connector.whatsapp.attentionTitle": {
     one: "{count} number needs attention",
     other: "{count} numbers need attention",

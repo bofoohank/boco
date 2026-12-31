@@ -42,10 +42,15 @@ import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows
 import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
 import type { AgentDuplicationFailed } from "../../backend/agent/duplication-gate";
-import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "../../backend/agent/inactive-attention-request";
+import {
+  ForbiddenAttentionAnswer,
+  InactiveAttentionRequest,
+  UnlistedPromptAnswer,
+} from "../../backend/agent/inactive-attention-request";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { parseSidebarLayoutAction } from "../ipc/agent-inputs";
 import type { ModelVisibility } from "../model-visibility";
+import { VaultInputError } from "../vault-inputs";
 import type {
   TeamApiAgents,
   TeamApiDashboard,
@@ -453,10 +458,13 @@ function inactiveAsConflict(error: unknown): never {
 
 function refusedPromptAnswer(error: unknown): never {
   if (error instanceof ForbiddenAttentionAnswer) throw new HttpError(403, error.message);
+  if (error instanceof VaultInputError || error instanceof UnlistedPromptAnswer)
+    throw new HttpError(400, error.message);
   return inactiveAsConflict(error);
 }
 
 const DELETE_REFUSALS = () => [
+  sourceText("error.agent.setupGuideProtected"),
   sourceText("error.agent.stopBeforeDelete"),
   sourceText("error.agent.deletionBusy"),
   sourceText("error.agent.deleteWhenFolderFree"),

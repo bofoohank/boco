@@ -17,6 +17,7 @@ import {
   decodeProviderRuntimeSnapshot,
   decodeProviderRuntimeSnapshotV8,
   decodeSignInRelayFlow,
+  decodeUnreadableCustomProviders,
   type McpTestResult,
   type PasteProviderRelaySignInInput,
   type ProviderRelaySignInStatus,
@@ -25,6 +26,10 @@ import {
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
+import {
+  CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY,
+  CUSTOM_PROVIDER_ALL_MODELS_ROUTES,
+} from "@openbot/contracts/team-protocol/custom-provider-all-models-v1";
 import {
   CUSTOM_PROVIDER_EDIT_CAPABILITY,
   CUSTOM_PROVIDER_EDIT_ROUTES,
@@ -44,6 +49,10 @@ import {
   decodeCustomProviderModelSettingsResult,
   decodeCustomProviderModelSettingsSummaries,
 } from "@openbot/contracts/team-protocol/custom-provider-model-settings-v1";
+import {
+  CUSTOM_PROVIDER_UNREADABLE_CAPABILITY,
+  CUSTOM_PROVIDER_UNREADABLE_ROUTES,
+} from "@openbot/contracts/team-protocol/custom-provider-unreadable-v1";
 import {
   decodeLiveVoiceAccount,
   LIVE_VOICE_ACCOUNT_CAPABILITY,
@@ -139,6 +148,7 @@ import { type SignInRelayClient, signInRelayRemote } from "../sign-in-relay-clie
 import { parseProviderId, parseSetup } from "./app-inputs";
 import {
   parseDeleteCustomProvider,
+  parseRemoveUnreadableCustomProvider,
   parseSaveCustomProvider,
   parseUpdateCustomProvider,
 } from "./custom-provider-inputs";
@@ -387,12 +397,17 @@ export function providerAdminIpcHandlers({
     if (running) await Effect.runPromise(Fiber.interrupt(running.fiber));
   }
 
-  function sendsModelSettings(serverId: string): boolean {
-    return remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY);
+  function modelSettingsRoutes(serverId: string) {
+    if (remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY))
+      return CUSTOM_PROVIDER_ALL_MODELS_ROUTES;
+    return remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY)
+      ? CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES
+      : undefined;
   }
 
   function customRoutes(serverId: string) {
-    if (sendsModelSettings(serverId)) return CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES;
+    const settingsRoutes = modelSettingsRoutes(serverId);
+    if (settingsRoutes) return settingsRoutes;
     if (remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY))
       return CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES;
     if (remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_EDIT_CAPABILITY)) return CUSTOM_PROVIDER_EDIT_ROUTES;
@@ -683,16 +698,17 @@ export function providerAdminIpcHandlers({
             serverId,
             customRoutes(serverId).customList,
             {},
-            sendsModelSettings(serverId) ? decodeCustomProviderModelSettingsSummaries : decodeCustomProviderSummaries,
+            modelSettingsRoutes(serverId) ? decodeCustomProviderModelSettingsSummaries : decodeCustomProviderSummaries,
           ),
       }),
       saveCustomProvider: scopedHandler(parseSaveCustomProvider, {
         local: (input) => runCauseEffect(customProviders.save(input)),
         remote: (input, serverId) => {
-          if (sendsModelSettings(serverId))
+          const settingsRoutes = modelSettingsRoutes(serverId);
+          if (settingsRoutes)
             return remote(
               serverId,
-              CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES.customSave,
+              settingsRoutes.customSave,
               {
                 ...input,
                 models: input.models.map(customProviderModelSettingsBody),
@@ -711,10 +727,11 @@ export function providerAdminIpcHandlers({
       updateCustomProvider: scopedHandler(parseUpdateCustomProvider, {
         local: (input) => runCauseEffect(customProviders.update(input)),
         remote: (input, serverId) => {
-          if (sendsModelSettings(serverId))
+          const settingsRoutes = modelSettingsRoutes(serverId);
+          if (settingsRoutes)
             return remote(
               serverId,
-              CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES.customUpdate,
+              settingsRoutes.customUpdate,
               {
                 id: input.id,
                 name: input.name,
@@ -756,8 +773,20 @@ export function providerAdminIpcHandlers({
             serverId,
             customRoutes(serverId).customDelete,
             input,
-            sendsModelSettings(serverId) ? decodeCustomProviderModelSettingsResult : decodeCustomProviderResult,
+            modelSettingsRoutes(serverId) ? decodeCustomProviderModelSettingsResult : decodeCustomProviderResult,
           ),
+      }),
+      listUnreadableCustomProviders: scopedQueryHandler({
+        local: () => customProviders.listUnreadable(),
+        remote: async (serverId) =>
+          remoteServers.supportsCapability(serverId, CUSTOM_PROVIDER_UNREADABLE_CAPABILITY)
+            ? remote(serverId, CUSTOM_PROVIDER_UNREADABLE_ROUTES.unreadableList, {}, decodeUnreadableCustomProviders)
+            : [],
+      }),
+      removeUnreadableCustomProvider: scopedHandler(parseRemoveUnreadableCustomProvider, {
+        local: ({ key }) => runCauseEffect(customProviders.removeUnreadable(key)),
+        remote: (input, serverId) =>
+          remote(serverId, CUSTOM_PROVIDER_UNREADABLE_ROUTES.unreadableRemove, input, decodeUnreadableCustomProviders),
       }),
     },
   };

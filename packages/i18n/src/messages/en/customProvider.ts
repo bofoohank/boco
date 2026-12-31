@@ -260,9 +260,17 @@ export const messages = defineMessages("customProvider", {
   "customProvider.list.label": "Custom endpoints",
   "customProvider.list.apiKeySaved": "API key saved",
   "customProvider.list.runsOn": "Runs on {name}",
+  "customProvider.list.tooManyModels":
+    "An endpoint can have no more than {max} models. Edit this one and remove the models that you do not need.",
   "customProvider.list.editLabel": "Edit {name}",
   "customProvider.list.deleteLabel": "Delete {name}",
   "customProvider.list.confirmTitle": "Remove {name}?",
   "customProvider.list.confirmDescription":
     "Its API key is discarded, its models disappear from the picker, and any agent using one falls back to a default model.",
+  "customProvider.unreadable.unnamed": "Endpoint with no name",
+  "customProvider.unreadable.summary": "Cannot be read: {names}",
+  "customProvider.unreadable.description":
+    "BO&CO cannot read this saved endpoint, so agents cannot use its models. Remove it, then add it again.",
+  "customProvider.unreadable.confirmDescription":
+    "This deletes its saved address, models and API key. You cannot undo this.",
 });

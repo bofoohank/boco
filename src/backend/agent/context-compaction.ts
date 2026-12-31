@@ -272,7 +272,7 @@ export class ContextCompaction {
           : null;
         if (!display) return [];
         const usage =
-          display.usage && this.#providers.clientForAgent(agent)?.contextCompaction === "handoff"
+          display.usage && this.#providers.lastCompactionMode(agent) === "handoff"
             ? { ...display.usage, autoCompactAt: null }
             : this.#currentUsage(display.usage, agent.provider);
         return [{ agentId, threadId, usage, compaction: display.compaction }];
@@ -415,6 +415,16 @@ export class ContextCompaction {
     if (!report) return;
     this.#pendingReports.delete(threadId);
     this.#reported(threadId, afterTokens === null ? report : { ...report, afterTokens });
+  }
+
+  clearRunningCompaction(threadId: string): void {
+    const display = this.#display.get(threadId);
+    if (display?.compaction?.status !== "running") return;
+    display.compaction = null;
+    this.#triggers.delete(threadId);
+    this.#usageWhileCompacting.delete(threadId);
+    this.#estimating.delete(threadId);
+    this.#emitChanged();
   }
 
   abandonCompaction(threadId: string): void {
@@ -727,8 +737,7 @@ export class ContextCompaction {
         Effect.catch((failure) =>
           Effect.sync(() => {
             if (budget.phase === "running" || budget.phase === "stopping") return;
-            const current = this.#compacting.get(threadId);
-            if (current && current !== hold) return;
+            if (this.#compacting.get(threadId) !== hold) return;
             budget.lastCompactedTokens = budget.usedTokens;
             this.#emitError("context_compaction_failed", failure.cause, agentId);
             if (budget.phase === "requested") this.#countFailure(threadId, agentId);
@@ -1018,7 +1027,10 @@ export class ContextCompaction {
       if (budget) budget.lastCompactedTokens = budget.usedTokens;
       const turnId = budget?.compactionTurnId;
       if (budget?.phase === "running" && turnId) this.#stop(agentId, threadId, client, turnId);
-      else this.#abandon(agentId, threadId);
+      else {
+        if (client.cancelCompaction) Effect.runFork(client.cancelCompaction(threadId));
+        this.#abandon(agentId, threadId);
+      }
     }, ms);
     timer.unref?.();
     this.#timers.set(threadId, timer);

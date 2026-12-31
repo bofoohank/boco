@@ -27,6 +27,10 @@ export interface ResolvedWorkspaceFile extends ResolvedSharedFile {
 
 const LOCATION_SUFFIX = /(?::\d+(?::\d+)?|#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?)$/u;
 
+export function withoutLocationSuffix(path: string): string {
+  return path.replace(LOCATION_SUFFIX, "");
+}
+
 function withoutSlashBeforeDrive(path: string): string {
   return process.platform === "win32" && /^[/\\][A-Za-z]:[/\\]/u.test(path) ? path.slice(1) : path;
 }
@@ -83,7 +87,7 @@ export function isWithin(root: string, candidate: string): boolean {
   );
 }
 
-function decodePath(value: string): string {
+export function decodePath(value: string): string {
   try {
     return decodeURIComponent(value);
   } catch {
@@ -191,7 +195,7 @@ const resolveWorkspacePath = Effect.fn("Workspace.resolveWorkspacePath")(functio
   return { workspaceRoot, mayAccess, resolvedPath, insideWorkspace, metadata };
 });
 
-function realRoots(roots: readonly string[]) {
+export function realRoots(roots: readonly string[]) {
   return Effect.forEach(roots, (root) => attachmentCall(() => realpath(root)).pipe(Effect.orElseSucceed(() => null)), {
     concurrency: "unbounded",
   }).pipe(Effect.map((found) => found.filter((root): root is string => root !== null)));

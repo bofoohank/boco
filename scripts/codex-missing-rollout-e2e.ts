@@ -30,6 +30,7 @@ const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
 
+const emptyRollout = process.argv.includes("--empty");
 const FAKE_CODEX = `#!/usr/bin/env node
 const fs = require("node:fs");
 const path = require("node:path");
@@ -72,7 +73,7 @@ const answer = (message) => {
     }
     case "thread/resume":
       if (!loaded.has(params.threadId) && !hasRollout(params.threadId))
-        return write({ id: message.id, error: { code: -32600, message: "no rollout found for thread id " + params.threadId } });
+        return write({ id: message.id, error: { code: ${emptyRollout ? -32603 : -32600}, message: ${emptyRollout ? JSON.stringify("failed to read thread: rollout at /fixture/session.jsonl is empty") : '"no rollout found for thread id " + params.threadId'} } });
       loaded.add(params.threadId);
       return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
     case "thread/unsubscribe": return write({ id: message.id, result: { status: "unsubscribed" } });
@@ -92,7 +93,7 @@ const answer = (message) => {
     case "turn/start": {
       if (control().refuseTurns) return write({ id: message.id, error: { code: -32603, message: "Fake turn refusal." } });
       if (!loaded.has(params.threadId))
-        return write({ id: message.id, error: { code: -32600, message: "thread not found: " + params.threadId } });
+        return write({ id: message.id, error: { code: ${emptyRollout ? -32603 : -32600}, message: ${emptyRollout ? JSON.stringify("failed to read thread: rollout at /fixture/session.jsonl is empty") : '"thread not found: " + params.threadId'} } });
       const turnId = "turn-" + process.pid + "-" + (++turns);
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });

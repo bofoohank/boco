@@ -43,17 +43,27 @@ export class CodexArchiveRetries {
     );
   });
 
+  archiveUnlessContinued(threadId: string, lastOwnTurnId: string | null): Effect.Effect<void> {
+    return this.#writes.withPermit(
+      Effect.gen({ self: this }, function* () {
+        const pending = yield* this.#load();
+        pending.set(threadId, lastOwnTurnId);
+        yield* this.#save(pending);
+      }),
+    );
+  }
+
   readonly retry = Effect.fn("CodexArchiveRetries.retry")(function* (this: CodexArchiveRetries, client: AgentClient) {
     if (!client.archiveThread || !client.newestTurnId) return;
     const pending = [...(yield* this.#writes.withPermit(this.#load()))];
-    const settled: string[] = [];
+    const settled: [string, string | null][] = [];
     for (const [threadId, turnId] of pending)
-      if (yield* this.#settles(client, threadId, turnId)) settled.push(threadId);
+      if (yield* this.#settles(client, threadId, turnId)) settled.push([threadId, turnId]);
     if (settled.length === 0) return;
     yield* this.#writes.withPermit(
       Effect.gen({ self: this }, function* () {
         const current = yield* this.#load();
-        for (const threadId of settled) current.delete(threadId);
+        for (const [threadId, turnId] of settled) if (current.get(threadId) === turnId) current.delete(threadId);
         yield* this.#save(current);
       }),
     );

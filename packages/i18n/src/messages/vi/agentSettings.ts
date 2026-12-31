@@ -206,7 +206,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "Xóa",
   "agentSettings.deleteHistory.confirmTitle": "Xóa lịch sử trò chuyện với {name}?",
   "agentSettings.deleteHistory.confirmDescription":
-    "Tất cả tin nhắn và tệp của cuộc trò chuyện này đều đến từ BO&CO và tác nhân hỗ trợ sẽ quên chúng. Bạn không thể hoàn tác việc này. Chủ đề phụ, hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Tất cả tin nhắn và tệp của cuộc trò chuyện này đều đến từ BO&CO và tác nhân hỗ trợ sẽ quên chúng. Bạn không thể hoàn tác việc này. Chủ đề phụ, hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt không thay đổi. BO&CO cũng xóa lịch sử chat do nhà cung cấp CLI lưu. Một phần có thể còn lại vì Codex chỉ lưu trữ chat, một số nhà cung cấp không hỗ trợ xóa và máy chủ phiên bản cũ vẫn giữ lịch sử này.",
   "agentSettings.deleteHistory.confirm": "Xóa lịch sử",
   "agentSettings.deleteHistory.failed": "Không thể xóa lịch sử.",
   "agentSettings.deleteAgent.title": "Xóa tác nhân",

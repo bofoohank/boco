@@ -11,16 +11,21 @@ const BUILT_IN = [
   { modelId: "grok-4.5", name: "Grok 4.5" },
 ];
 const CATALOGUE = [{ modelId: "grok-4.7", name: "Grok 4.7" }, ...BUILT_IN];
-const control = JSON.parse(readFileSync(process.env.FAKE_CONTROL ?? "", "utf8"));
-const partial = Number(control.partial) || 0;
-const marksLists = control.markLists === true;
 let setups = 0;
 let count = 0;
 
 function setup(request: AcpRequest, peer: AcpPeer, sessionId: string): void {
+  const control = JSON.parse(readFileSync(process.env.FAKE_CONTROL ?? "", "utf8"));
+  const partial = Number(control.partial) || 0;
+  const marksLists = control.markLists === true;
   setups += 1;
   const short = marksLists ? [...BUILT_IN, { modelId: `grok-list-${setups}`, name: `Grok list ${setups}` }] : BUILT_IN;
-  const models = setups <= partial ? short : CATALOGUE;
+  const models =
+    control.markLive === true
+      ? [...CATALOGUE, { modelId: `grok-list-${setups}`, name: `Grok list ${setups}` }]
+      : setups <= partial
+        ? short
+        : CATALOGUE;
   logEntry({
     event: "setup",
     pid: process.pid,

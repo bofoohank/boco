@@ -1,6 +1,15 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("mobile.server", {
+  "mobile.server.customProviders.tooManyModels":
+    "An endpoint can have no more than {max} models. Edit this one and remove the models that you do not need.",
+  "mobile.server.customProviders.unreadableRemoveBody":
+    "This deletes its saved address, models and API key. You cannot undo this.",
+  "mobile.server.customProviders.unreadable":
+    "BO&CO cannot read this saved endpoint, so agents cannot use its models. Remove it, then add it again.",
+  "mobile.server.customProviders.unreadableUnnamed": "Endpoint with no name",
+  "mobile.server.connectors.whatsapp.helpReconnecting":
+    "BO&CO lost the connection to WhatsApp and connects again by itself. Agent posts wait a few minutes for it.",
   "mobile.server.incomingMcp.title": "MCP access",
   "mobile.server.incomingMcp.refresh": "Refresh connections",
   "mobile.server.incomingMcp.empty": "No apps or servers have access.",
@@ -403,7 +412,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.settings.leave": "Leave server",
   "mobile.server.settings.removeTitle": "Remove {name}?",
   "mobile.server.settings.removeBody":
-    "This removes the server from the account service for all members. Files and chats on its computer stay. To use it again, register it from that computer.",
+    "This removes the server from your account on all your devices and for all members. Files and chats on its computer stay. To use it again, turn on Publish this server in Server settings > Members in the BO&CO app on that computer. If that computer has no BO&CO window, run openbot mobile-connect there. Other members need a new invitation.",
   "mobile.server.settings.remove": "Remove server",
   "mobile.server.settings.hide": "Hide server",
   "mobile.server.settings.show": "Show server",
@@ -1579,6 +1588,8 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.environment.invalid": "Correct the names first.",
   "mobile.server.providers.disconnect": "Disconnect",
   "mobile.server.providers.disconnectTitle": "Disconnect {name}?",
+  "mobile.server.providers.disconnectUsesKeyBody":
+    "BO&CO signs {provider} out on the server. Its agents then use the saved API key, and Anthropic bills the key's API credit.",
   "mobile.server.providers.disconnectBody":
     "BO&CO signs {provider} out on the server. Its agents wait until you connect {provider} again.",
   "mobile.server.providers.resetUsage": "Reset usage",
@@ -1605,11 +1616,14 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.providers.geminiKeyInUse":
     "Gemini uses this key, not your Google AI plan. The plan's usage is not shown.",
   "mobile.server.providers.claudeKeyInUse":
-    "Anthropic bills the key's API credit, not your Claude plan. Select the API key account in an agent's model menu. When Claude is not signed in, all agents use the key.",
+    "Anthropic bills the key's API credit, not your Claude plan. Select the API key account in an agent's model menu. If you never signed in to Claude, or you disconnect it, all agents use the key. If your Claude sign-in expires, agents on that account stop until you sign in again.",
   "mobile.server.providers.codexKeyInUse":
     "ChatGPT uses this key, not your ChatGPT plan. OpenAI bills each request to the key. The plan's usage is not shown.",
   "mobile.server.providers.codexKeyAlternative":
     "Or log in with an OpenAI API key. OpenAI bills each request to the key.",
+  "mobile.server.providers.claudeKeyAlternative":
+    "Or use an Anthropic API key. It works without a Claude plan. Anthropic bills each request to the key.",
+  "mobile.server.providers.claudePlanHint": "A Claude sign-in needs a Claude plan that includes Claude Code.",
   "mobile.server.providers.museKeyInUse": "Muse uses this key, not your sign-in. To use your sign-in, remove the key.",
   "mobile.server.providers.sectionUse": "Use",
   "mobile.server.providers.useProvider": "Use {name}",
@@ -2184,7 +2198,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.transfer.loading": "Reading the agents…",
   "mobile.server.transfer.loadFailed": "Could not read the agents of this server.",
   "mobile.server.transfer.contains": "What the file contains",
-  "mobile.server.transfer.filesSize": "{size} of files",
+  "mobile.server.transfer.filesSize": "{size} of workspace files",
   "mobile.server.transfer.noFiles": "No files",
   "mobile.server.transfer.settings": "Server settings",
   "mobile.server.transfer.noSettings": "No server settings",

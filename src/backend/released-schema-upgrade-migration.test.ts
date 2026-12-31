@@ -20,7 +20,7 @@ import {
   seedEveryTable,
   sortedRows,
 } from "./migration-harness";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
+import { LATEST_SCHEMA_VERSION, migrateOpenBotDatabase, NewerDatabaseError } from "./openbot-database-schema";
 
 const connections: DatabaseSync[] = [];
 afterEach(() => {
@@ -102,5 +102,48 @@ describe("upgrade from each shipped version made by this build", () => {
     buildDatabaseAtVersion(db, version);
     expect(latestAppliedVersion(db)).toBe(version);
     expectUpgradeKeepsData(db);
+  });
+});
+
+describe("BOCO 0.3.2 source baseline upgrade", () => {
+  it("keeps every table and is idempotent from schema 85", () => {
+    const db = open();
+    buildDatabaseAtVersion(db, 85);
+    expectUpgradeKeepsData(db);
+  });
+
+  it("rolls back a failed migration marker and retries without losing rows", () => {
+    const db = open();
+    buildDatabaseAtVersion(db, 85);
+    seedEveryTable(db);
+    const before = readTableRows(db);
+    db.exec(`CREATE TRIGGER fixture_migration_failure BEFORE INSERT ON schema_migrations
+      WHEN NEW.version = 87 BEGIN SELECT RAISE(ABORT, 'fixture marker failure'); END`);
+    expect(() => migrateOpenBotDatabase(db, { appliedAt: HARNESS_APPLIED_AT })).toThrow("version 87 failed");
+    expect(latestAppliedVersion(db)).toBe(86);
+    const partial = expectedRowsAfterUpgrade(before, 85, 86);
+    expect(actualRows(db, partial)).toEqual(sortedRows(partial));
+    expect(healthProblems(db)).toEqual([]);
+    expect(query(db, "PRAGMA foreign_keys")).toEqual([{ foreign_keys: 1 }]);
+    db.exec("DROP TRIGGER fixture_migration_failure");
+    migrateOpenBotDatabase(db, { appliedAt: HARNESS_APPLIED_AT });
+    const expected = expectedRowsAfterUpgrade(before, 85, LATEST_SCHEMA_VERSION);
+    expect(actualRows(db, expected)).toEqual(sortedRows(expected));
+    expect(latestAppliedVersion(db)).toBe(LATEST_SCHEMA_VERSION);
+    expect(healthProblems(db)).toEqual([]);
+  });
+
+  it("refuses a newer database before changing stored data", () => {
+    const db = open();
+    buildDatabaseAtVersion(db, 85);
+    seedEveryTable(db);
+    migrateOpenBotDatabase(db, { appliedAt: HARNESS_APPLIED_AT });
+    db.prepare("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)").run(
+      LATEST_SCHEMA_VERSION + 1,
+      HARNESS_APPLIED_AT,
+    );
+    const before = readTableRows(db);
+    expect(() => migrateOpenBotDatabase(db)).toThrow(NewerDatabaseError);
+    expect(readTableRows(db)).toEqual(before);
   });
 });

@@ -91,6 +91,7 @@ export const messages = {
     'Mô hình "{model}" không hỗ trợ nỗ lực suy luận "{effort}". Các nỗ lực hỗ trợ: {efforts}.',
   "error.agent.reasoningEffortNotConfigurable":
     'Mô hình "{model}" không có cài đặt nỗ lực suy luận, do đó bạn không thể thay đổi nỗ lực của nó.',
+  "error.agent.providerNotConnected": "{provider} chưa được kết nối. Hãy kết nối trong Cài đặt máy chủ → Nhà cung cấp.",
   "error.agent.noStartingModelInSettings":
     "{provider} không có mô hình khả dụng, và không có nhà cung cấp nào khác đã đăng nhập có mô hình. Đăng nhập vào một nhà cung cấp, hoặc thay đổi nhà cung cấp mặc định trong Cài đặt máy chủ → Nhà cung cấp.",
   "error.agent.noStartingModel":
@@ -153,6 +154,7 @@ export const messages = {
   "error.agent.profileNotStarted": "Cung cấp viên không thể bắt đầu tạo profile.",
   "error.agent.deletionBusy": "Xóa tác nhân đang được thực hiện.",
   "error.agent.stopBeforeDelete": "Dừng tác nhân và hủy các thông điệp đã được xếp hàng trước khi xóa nó.",
+  "error.agent.setupGuideProtected": "Bạn có thể ẩn hoặc di chuyển tác nhân BO&CO, nhưng không thể xóa.",
   "error.agent.deleteIncomplete": "Dữ liệu tác nhân không thể được xóa hoàn toàn. Hãy thử xóa tác nhân lại.",
   "error.agent.deleteFolderInUse":
     "Công việc của tác nhân khác vẫn đang sử dụng thư mục của tác nhân này. Vui lòng xóa tác nhân này lại sau khi công việc đó kết thúc, hoặc sau khi bạn khởi động lại BO&CO.",
@@ -249,9 +251,15 @@ export const messages = {
   "error.agent.screenCaptureFailed": "Ghi màn hình đã thất bại. Hãy thử lại.",
   "error.agent.screenCaptureDenied":
     "Máy tính của bạn không cho phép BO&CO chụp màn hình. Cho phép chụp màn hình cho BO&CO trong cài đặt riêng tư của máy tính, sau đó thử lại.",
+  "error.agent.screenCaptureMonitorUnknown":
+    "BO&CO không xác định được màn hình mà hệ thống đã chụp. Hãy đính kèm ảnh chụp vào chat.",
   "error.agent.terminalNoAgent": "Thư mục của tác nhân này không nằm trên máy tính này.",
   "error.agent.terminalFailed": "Terminal không thể khởi động.",
   "error.agent.retryUnavailable": "Lần này không thể thử lại.",
   "error.agent.retryModelUnavailable": "Mô hình này không khả dụng cho tác nhân này lúc này.",
   "error.agent.memorySourceAccount": "Vui lòng đăng nhập vào ứng dụng bộ nhớ cho tác nhân này trước.",
+  "error.agent.repetitionStopped":
+    "{provider} lặp lại cùng một nội dung nên BO&CO đã dừng lượt này. Gửi lại tin nhắn hoặc chọn mô hình khác.",
+  "error.agent.lowMemoryComputer":
+    "Máy tính này đang thiếu bộ nhớ. Tin nhắn của bạn chờ trong hàng đợi và bắt đầu khi có bộ nhớ trống. Hãy đóng các ứng dụng không dùng để giải phóng bộ nhớ.",
 } as const satisfies PartialTranslation<typeof source>;

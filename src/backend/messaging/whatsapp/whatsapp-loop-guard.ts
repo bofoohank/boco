@@ -1,10 +1,11 @@
 import { TRANSLATED_LOCALES } from "@openbot/i18n/locale";
-import { sourceTranslateFor } from "@openbot/i18n/source";
+import { sourceTranslateOnce } from "@openbot/i18n/source";
 import { CANCEL_TEXT, chatFailureReason } from "../messaging-types";
 import { whatsAppText } from "./whatsapp-render";
 
 const OLD_SPACER = /\n⠀{8,}\s*$/u;
 const OLD_QUEUED = "Waiting: OpenBot is working on another request. The answer comes here.";
+export const WHATSAPP_HISTORY_KEEP_MS = 90 * 24 * 60 * 60_000;
 export const GROUP_FAILURE_PREFIX = "BO&CO · ";
 export const FAILURE_NOTICE_SUFFIX = Buffer.from("OB-Notice").toString("hex").toUpperCase();
 const NAMED_POSTS = ["status.messaging.delegatedTo", "status.messaging.delegatedToBusy"] as const;
@@ -27,7 +28,7 @@ function openBotPosts(): NonNullable<typeof known> {
   const named: { start: string; end: string }[] = [];
   const menus = new Set<string>();
   for (const locale of TRANSLATED_LOCALES) {
-    const t = sourceTranslateFor(locale);
+    const t = sourceTranslateOnce(locale);
     for (const key of NAMED_POSTS) {
       const [start, end] = whatsAppText(t(key, { agent: "{name}" })).split("{name}");
       if (start !== undefined && end !== undefined && (start || end)) named.push({ start, end });
@@ -39,7 +40,7 @@ function openBotPosts(): NonNullable<typeof known> {
     posts: new Set([
       OLD_QUEUED,
       ...TRANSLATED_LOCALES.flatMap((locale) => {
-        const t = sourceTranslateFor(locale);
+        const t = sourceTranslateOnce(locale);
         return [
           t("status.messaging.stopped"),
           t("status.messaging.queued"),

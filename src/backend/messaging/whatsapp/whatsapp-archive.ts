@@ -11,7 +11,8 @@ import type { WhatsAppSession } from "./whatsapp-session";
 
 const logger = createOpenBotLogger("whatsapp");
 
-export const WHATSAPP_HISTORY_KEEP_MS = 90 * 24 * 60 * 60_000;
+export { WHATSAPP_HISTORY_KEEP_MS } from "./whatsapp-loop-guard";
+
 const WHATSAPP_FILES_MAX_BYTES = 2 * 1024 ** 3;
 const DOWNLOAD_DEADLINE_MS = 10 * 60_000;
 
@@ -65,6 +66,13 @@ export class WhatsAppArchive {
 
   recent(chatJid: string, threadKey: string | null, limit: number, filter: HistoryFilter): AuthoredEntry[] {
     return this.#store.recent(this.connectionId, chatJid, threadKey, limit, filter);
+  }
+
+  authorNames(chatJid: string, authorIds: readonly string[]): Map<string, string> | null {
+    return this.#try(
+      () => this.#store.authorNames(this.connectionId, chatJid, authorIds),
+      "The names in the saved WhatsApp messages could not be read.",
+    );
   }
 
   async savedFile(file: InboundFile): Promise<string | null> {
@@ -125,10 +133,14 @@ export class WhatsAppArchive {
   }
 
   #write<T>(write: () => T): T | null {
+    return this.#try(write, "A WhatsApp message could not be saved.");
+  }
+
+  #try<T>(run: () => T, failure: string): T | null {
     try {
-      return write();
+      return run();
     } catch (cause) {
-      logger.warn("A WhatsApp message could not be saved.", { cause: cause instanceof Error ? cause.name : "unknown" });
+      logger.warn(failure, { cause: cause instanceof Error ? cause.name : "unknown" });
       return null;
     }
   }

@@ -138,6 +138,25 @@ async function main(): Promise<void> {
   await mkdir(OUT, { recursive: true });
   const work = await mkdtemp(join(tmpdir(), "openbot-plugin-catalog-e2e-"));
   const bundledServers = await Effect.runPromise(loadCatalogPluginServers(BUNDLED_SNAPSHOT));
+  await check("Plugent and Monid connect through the bundled catalog on host, desktop, and phone", async () => {
+    const response = pluginCatalogResponse(new Request(`https://openbot.run${PLUGIN_CATALOG_PATH}`));
+    const catalog = decodePluginCatalog(await response.json());
+    for (const slug of ["plugent", "monid"]) {
+      const mobile = MOBILE_PLUGINS.find((entry) => entry.slug === slug);
+      const published = catalog.plugins.find((entry) => entry.slug === slug);
+      assert.ok(mobile && published);
+      const app = mobile.apps[0];
+      assert.ok(app);
+      const config = pluginAppConfig(app);
+      assert.equal(config.transport, "http");
+      assert.ok(app.server.auth?.some((flow) => flow.kind === "link"));
+      assert.equal(catalogPluginSlug(config, bundledServers, tmpdir()), slug);
+      assert.ok(isPluginAppConfig(config, { ...app, iconUrl: null }));
+      assert.ok(pluginInstalled(mobile, [config]));
+      assert.ok(pluginsForHost([published], new Set([slug]), false).some((entry) => entry.slug === slug));
+    }
+    return { apps: ["plugent", "monid"], liveSignIn: false };
+  });
   await check("a renamed first app account stays connected on host, desktop, and phone", () => {
     const plugin = MOBILE_PLUGINS.find((entry) => entry.slug === "gmail");
     assert.ok(plugin);

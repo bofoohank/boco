@@ -9,7 +9,7 @@ import { withoutElectronRuntimeFlags } from "./electron-spawn-env";
 
 class FixtureProcessTimeout extends Error {}
 
-const DIALOG_CASES = 32;
+const DIALOG_CASES = 41;
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const buildRoot = await mkdtemp(join(tmpdir(), "openbot-dialogs-"));
@@ -29,6 +29,15 @@ try {
     "--external=@jitl/quickjs-wasmfile-release-sync",
     `--outfile=${entry}`,
   ]);
+  const pagePreload = join(buildRoot, "browser-page.js");
+  await run(process.execPath, [
+    "build",
+    join(projectRoot, "src/preload/browser-page.ts"),
+    "--target=node",
+    "--format=cjs",
+    "--external=electron",
+    `--outfile=${pagePreload}`,
+  ]);
   sourceSha = (await output("git", ["rev-parse", "HEAD"])).trim();
   const bunVersion = await output(process.execPath, ["--version"]);
   await run(
@@ -37,6 +46,7 @@ try {
       ...(process.platform === "linux" ? ["--no-sandbox"] : []),
       entry,
       `--fixture-root=${buildRoot}`,
+      `--page-preload=${pagePreload}`,
       `--report-path=${reportPath}`,
       `--source-sha=${sourceSha}`,
       `--run-id=${runId}`,

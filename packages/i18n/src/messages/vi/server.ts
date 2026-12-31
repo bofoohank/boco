@@ -654,9 +654,11 @@ export const messages = {
     "Xóa máy chủ này khỏi dịch vụ tài khoản cho tất cả thành viên. Sử dụng khi máy tính của nó không còn khả dụng.",
   "server.settings.removeConfirmTitle": "Xóa {name}?",
   "server.settings.removeConfirmDescription":
-    "Đây sẽ loại bỏ máy chủ khỏi dịch vụ tài khoản của tất cả các thành viên và kết thúc truy cập từ xa. Các tập tin và cuộc trò chuyện trên máy tính của nó vẫn nguyên vẹn. Để sử dụng lại, bạn cần đăng ký từ máy tính đó.",
+    "Thao tác này xóa máy chủ khỏi tài khoản trên mọi thiết bị và với mọi thành viên, đồng thời chấm dứt truy cập từ xa. Tệp và chat trên máy chủ vẫn được giữ. Để dùng lại, bật Xuất bản máy chủ này trong Cài đặt máy chủ > Thành viên trên ứng dụng BO&CO của máy đó. Nếu không có cửa sổ BO&CO, chạy openbot mobile-connect trên máy đó. Thành viên khác cần lời mời mới.",
   "server.settings.removing": "Đang gỡ bỏ…",
   "server.settings.removedTitle": "Đã loại bỏ {name}",
+  "server.settings.removedDescription":
+    "Để dùng lại, bật Xuất bản máy chủ này trong Cài đặt máy chủ > Thành viên trên ứng dụng BO&CO của máy đó. Nếu không có cửa sổ BO&CO, chạy openbot mobile-connect trên máy đó.",
   "server.settings.leaveTitle": "Để máy chủ",
   "server.settings.leaveDescription":
     "Loại máy chủ này khỏi danh sách máy chủ của bạn. Máy chủ và các thành viên khác của nó vẫn tồn tại.",

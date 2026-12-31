@@ -221,6 +221,8 @@ import type {
   SentMessageStats,
   SetAnalyticsPreferenceInput,
   SetCompanySignInEnabledInput,
+  SetupHistoryProvider,
+  SetupHistorySummary,
   TelemetryPreference,
   TestCompanySignInInput,
   TestCompanySignInResult,
@@ -391,7 +393,9 @@ import type {
   CustomProviderResult,
   CustomProviderSummary,
   DeleteCustomProviderInput,
+  RemoveUnreadableCustomProviderInput,
   SaveCustomProviderInput,
+  UnreadableCustomProvider,
   UpdateCustomProviderInput,
 } from "./ipc-custom-providers";
 import type {
@@ -976,6 +980,7 @@ export const IPC_ENDPOINTS = {
   app: {
     getAppInfo: request<undefined, AppInfo>()("app:get-info"),
     getSetupState: request<undefined, AppSetupState>()("app:get-setup-state"),
+    analyzeSetupHistory: request<SetupHistoryProvider, SetupHistorySummary | null>()("app:analyze-setup-history"),
     saveSetup: request<SaveSetupInput, AppSetupState>()("app:save-setup"),
     setupState: event<AppSetupState>()("app:setup-state"),
     getAnalyticsPreference: request<undefined, AnalyticsPreference>()("app:get-analytics-preference"),
@@ -1031,6 +1036,7 @@ export const IPC_ENDPOINTS = {
     openExternal: request<ExternalDestination, void>()("app:open-external"),
     getSentMessageStats: request<undefined, SentMessageStats>()("app:get-sent-message-stats"),
     openUrl: request<string, void>()("app:open-url"),
+    saveLocalStorage: request<undefined, void>()("app:save-local-storage"),
     getExternalLinkPreference: request<undefined, ExternalLinkPreference>()("app:get-external-link-preference"),
     setExternalLinkPreference: request<ExternalLinkPreference, ExternalLinkPreference>()(
       "app:set-external-link-preference",
@@ -1218,6 +1224,7 @@ export const IPC_ENDPOINTS = {
     startPermissionAppDrag: request<undefined, void>()("computer-use:start-permission-app-drag"),
     revealPermissionApp: request<undefined, void>()("computer-use:reveal-permission-app"),
     highlightPlacement: event<readonly ComputerUseHighlightPlacement[]>()("computer-use:highlight-placement"),
+    stateChanged: event<ComputerUseState>()("computer-use:state-changed"),
   },
   macAutomation: {
     request: request<readonly MacAutomationTarget[], MacAutomationResult[]>()("mac-automation:request"),
@@ -1258,6 +1265,10 @@ export const IPC_ENDPOINTS = {
     save: request<SaveCustomProviderInput, CustomProviderResult>()("custom-providers:save"),
     delete: request<DeleteCustomProviderInput, CustomProviderResult>()("custom-providers:delete"),
     update: request<UpdateCustomProviderInput, CustomProviderResult>()("custom-providers:update"),
+    listUnreadable: request<undefined, UnreadableCustomProvider[]>()("custom-providers:list-unreadable"),
+    removeUnreadable: request<RemoveUnreadableCustomProviderInput, UnreadableCustomProvider[]>()(
+      "custom-providers:remove-unreadable",
+    ),
   },
   localPlugins: {
     list: request<undefined, LocalPlugin[]>()("local-plugins:list"),
@@ -1380,6 +1391,14 @@ export const IPC_ENDPOINTS = {
     deleteCustomProvider: scopedRequest<DeleteCustomProviderInput, CustomProviderResult, "required">()(
       "provider-admin:delete-custom-provider",
     ),
+    listUnreadableCustomProviders: scopedQuery<UnreadableCustomProvider[], "required">()(
+      "provider-admin:list-unreadable-custom-providers",
+    ),
+    removeUnreadableCustomProvider: scopedRequest<
+      RemoveUnreadableCustomProviderInput,
+      UnreadableCustomProvider[],
+      "required"
+    >()("provider-admin:remove-unreadable-custom-provider"),
     providerUse: scopedQuery<AgentProviderId[], "required">()("provider-admin:provider-use"),
     setProviderUse: scopedRequest<{ provider: AgentProviderId; on: boolean }, AgentProviderId[], "required">()(
       "provider-admin:set-provider-use",
@@ -2026,6 +2045,7 @@ export const IPC_ENDPOINTS = {
     reorderQueue: scopedRequest<ReorderQueueInput, void>()("agent:reorder-queue"),
     interrupt: scopedRequest<InterruptTurnInput, void>()("agent:interrupt"),
     retryTurn: scopedRequest<RetryTurnInput, void>()("agent:retry-turn"),
+    stopBackgroundWork: scopedRequest<string, void>()("agent:stop-background-work"),
     clearContext: scopedRequest<string, void>()("agent:clear-context"),
     deleteHistory: scopedRequest<string, void>()("agent:delete-history"),
     compactContext: scopedRequest<string, void>()("agent:compact-context"),
@@ -2516,6 +2536,7 @@ export const IPC_ENDPOINTS = {
     discard: scopedRequest<string, void, "required">()("instance-transfer:discard"),
     copy: scopedRequest<CopyInstanceAgentsInput, InstanceTransferResult, "required">()("instance-transfer:copy"),
     uploadProgress: event<InstanceTransferUploadProgress>()("instance-transfer:upload-progress"),
+    downloadProgress: event<InstanceTransferUploadProgress>()("instance-transfer:download-progress"),
   },
   plugins: {
     takePendingListing: request<undefined, string | null>()("plugins:take-pending-listing"),

@@ -194,7 +194,7 @@ export const messages = {
   "provider.geminiKey.label": "Khóa API Gemini",
   "provider.claudeKey.title": "Khóa API Anthropic",
   "provider.claudeKey.description":
-    "Lưu khóa API Anthropic trên máy chủ. Anthropic tính phí cho mỗi yêu cầu đến tín dụng API của khóa, không phải cho kế hoạch Claude của bạn. Để sử dụng cho một tác nhân, chọn tài khoản khóa API trong menu mô hình của tác nhân. Khi Claude không được đăng nhập, tất cả các tác nhân sẽ sử dụng khóa.",
+    "Lưu API key Anthropic trên máy chủ. Anthropic tính phí mỗi yêu cầu vào tín dụng API của key, không dùng gói Claude. Để dùng cho một tác nhân, chọn tài khoản API key trong menu mô hình của tác nhân. Nếu bạn chưa từng đăng nhập Claude hoặc chủ động ngắt kết nối, tất cả tác nhân dùng key. Nếu phiên đăng nhập Claude hết hạn, tác nhân dùng tài khoản đó sẽ dừng cho đến khi bạn đăng nhập lại.",
   "provider.claudeKey.label": "Khóa API Anthropic",
   "provider.codexKey.title": "Đăng nhập bằng khóa API OpenAI",
   "provider.codexKey.description":
@@ -352,11 +352,14 @@ export const messages = {
   "provider.settings.geminiKeyReplacesAccount":
     "Một chìa khóa API Gemini đã lưu được sử dụng thay vì đăng nhập Google. Để sử dụng kế hoạch Google và các mô hình của nó, hãy xóa chìa khóa.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic tính phí cho tín dụng API của chìa khóa này, không phải kế hoạch Claude của bạn. Chọn tài khoản chìa khóa API trong menu mô hình của một tác nhân. Khi Claude không đăng nhập, tất cả các tác nhân sẽ sử dụng chìa khóa.",
+    "Anthropic tính phí vào tín dụng API của key, không dùng gói Claude. Chọn tài khoản API key trong menu mô hình của tác nhân. Nếu bạn chưa từng đăng nhập Claude hoặc chủ động ngắt kết nối, tất cả tác nhân dùng key. Nếu phiên đăng nhập Claude hết hạn, tác nhân dùng tài khoản đó sẽ dừng cho đến khi bạn đăng nhập lại.",
   "provider.settings.codexKeyInUse":
     "ChatGPT sử dụng chìa khóa này, không phải kế hoạch ChatGPT của bạn. OpenAI tính phí cho mỗi yêu cầu đến chìa khóa. Sử dụng của kế hoạch không được hiển thị.",
   "provider.settings.codexKeyAlternative":
     "Hoặc đăng nhập bằng chìa khóa API OpenAI. OpenAI tính phí cho mỗi yêu cầu đến chìa khóa.",
+  "provider.settings.claudeKeyAlternative":
+    "Hoặc dùng khóa API Anthropic. Bạn không cần gói Claude; Anthropic tính phí theo từng yêu cầu dùng khóa.",
+  "provider.settings.claudePlanHint": "Đăng nhập Claude cần gói Claude có Claude Code.",
   "provider.settings.museKeyInUse":
     "Muse sử dụng chìa khóa này, không phải đăng nhập của bạn. Để sử dụng đăng nhập của bạn, hãy xóa chìa khóa.",
   "provider.settings.addKey": "Thêm chìa khóa",

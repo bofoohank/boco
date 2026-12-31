@@ -156,6 +156,7 @@ interface Report {
   pagesRead?: number;
   equivalence: EquivalenceCase[];
   queueViews?: QueueViews;
+  emptyMailboxStream?: { streamReads: number; reactionReads: number };
   passed: boolean;
   error?: string;
 }
@@ -202,6 +203,7 @@ try {
       ownsRoutine: () => true,
       hasRoutine: () => true,
       requireKnownAgent: () => {},
+      wokenWaitClosed: () => null,
       isSideThread: () => false,
     },
   });
@@ -464,6 +466,52 @@ try {
       result.writesOnNextRead === 0;
     report.equivalence.push(result);
   }
+  const pure = await runCauseEffect(
+    store.createAgent({
+      name: "Stream only",
+      description: "No mailbox work",
+      avatarSeed: "stream-only",
+      avatarHue: null,
+    }),
+  );
+  const pureThread = store.ensureThreadIdNow(pure.id);
+  const pureAgent = { ...pure, threadId: pureThread };
+  const pureMessage: ConversationMessage = {
+    id: "pure-answer",
+    turnId: "pure-turn",
+    author: "assistant",
+    text: "start",
+    createdAt: new Date(BASE).toISOString(),
+    status: "streaming",
+    reactions: [],
+    reaction: null,
+  };
+  const savePure = (message: ConversationMessage) =>
+    persist({
+      agentId: pure.id,
+      threadId: pureThread,
+      activeTurnId: null,
+      changedMessages: [message],
+      eventType: "e2e.stream",
+    });
+  savePure(pureMessage);
+  sync.reconcilePersistedMailboxMessages(pureAgent);
+  let pureReads = 0;
+  const readLatest = database.readLatestConversation.bind(database);
+  database.readLatestConversation = (agentId, threadId) => {
+    if (agentId === pure.id) pureReads += 1;
+    return readLatest(agentId, threadId);
+  };
+  for (let delta = 0; delta < 25; delta++) {
+    savePure({ ...pureMessage, text: `delta ${delta}` });
+    sync.reconcilePersistedMailboxMessages(pureAgent);
+  }
+  const streamReads = pureReads;
+  savePure({ ...pureMessage, reaction: "👍" });
+  sync.reconcilePersistedMailboxMessages(pureAgent);
+  report.emptyMailboxStream = { streamReads, reactionReads: pureReads - streamReads };
+  if (streamReads !== 0 || pureReads <= streamReads)
+    throw new Error(`Unexpected mailbox stream reads: ${JSON.stringify(report.emptyMailboxStream)}`);
   report.passed =
     report.equivalence.every((result) => result.passed) &&
     sameContentPages > 0 &&

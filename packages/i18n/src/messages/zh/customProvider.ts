@@ -259,9 +259,15 @@ export const messages = {
   "customProvider.list.apiKeySaved": "已保存 API 密钥",
 
   "customProvider.list.runsOn": "运行于 {name}",
+  "customProvider.list.tooManyModels": "一个端点的模型数量上限为 {max} 个。请编辑此端点，移除不需要的模型。",
   "customProvider.list.editLabel": "修改 {name}",
   "customProvider.list.deleteLabel": "移除 {name}",
   "customProvider.list.confirmTitle": "要移除 {name} 吗？",
   "customProvider.list.confirmDescription":
     "它的 API 密钥会被丢弃，它的模型会从选择器中消失，使用其中任一模型的助手会改用默认模型。",
+  "customProvider.unreadable.unnamed": "未命名的端点",
+  "customProvider.unreadable.summary": "无法读取：{names}",
+  "customProvider.unreadable.description":
+    "BO&CO 无法读取这个已保存的端点，因此助手无法使用它的模型。请移除它，然后重新添加。",
+  "customProvider.unreadable.confirmDescription": "它已保存的地址、模型和 API 密钥会被删除。你无法撤销此操作。",
 } as const satisfies PartialTranslation<typeof source>;

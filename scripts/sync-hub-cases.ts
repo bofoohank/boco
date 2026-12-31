@@ -176,6 +176,52 @@ async function liveChangeWithBuffer(levels: readonly number[]) {
 
 export const syncHubCases: readonly { readonly name: string; run(): Promise<unknown> }[] = [
   {
+    name: "hub log snapshot: serializes once per viewer and isolates different viewers",
+    async run() {
+      let encoded = 0;
+      const log: SyncHostLog<Viewer> = {
+        name: "messages",
+        latest(viewer) {
+          return {
+            rows: [
+              {
+                key: "m1",
+                order: "1",
+                value: {
+                  viewer: viewer.id,
+                  toJSON() {
+                    encoded += 1;
+                    return { viewer: viewer.id };
+                  },
+                },
+              },
+            ],
+            cursor: "c1",
+            olderCursor: null,
+          };
+        },
+        since: () => "reset",
+        older: () => ({ rows: [], olderCursor: null }),
+      };
+      const { connect, errors } = createHub([], [log]);
+      const first = connect();
+      const second = connect();
+      const other = connect("member-b");
+      first.subscribeLog("messages:thread-1", null, 10);
+      second.subscribeLog("messages:thread-1", null, 10);
+      other.subscribeLog("messages:thread-1", null, 10);
+      await first.barrier();
+      await second.barrier();
+      await other.barrier();
+      assert.equal(encoded, 2, "Each viewer's shared snapshot is encoded once.");
+      assert.equal(JSON.stringify(logChanges(first.messages)), JSON.stringify(logChanges(second.messages)));
+      assert.match(JSON.stringify(logChanges(other.messages)), /member-b/u);
+      assert.doesNotMatch(JSON.stringify(logChanges(other.messages)), /member-a/u);
+      assert.deepEqual(errors, []);
+      return { viewers: 2 };
+    },
+  },
+  {
     name: "hub log reset: a reset sends no more rows than the subscriber limit",
     async run() {
       const { log, calls } = resettingLog("messages", 1_500);

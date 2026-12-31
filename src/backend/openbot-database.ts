@@ -47,6 +47,7 @@ import {
 import {
   type ProviderHistoryCompactionBatch,
   type ProviderHistoryImportState,
+  type ProviderHistoryItemCursor,
   type ProviderHistorySessionInput,
   type ProviderHistoryStagedItem,
   type ProviderHistoryStagedTurn,
@@ -171,6 +172,10 @@ export class OpenBotDatabase {
     return this.#core.commandResult(commandId);
   }
 
+  deleteEventsAndReceipt(commandId: string): void {
+    this.#core.deleteEventsAndReceipt(commandId);
+  }
+
   hasAggregateEvents(aggregateType: string, aggregateId: string): boolean {
     return this.#core.hasAggregateEvents(aggregateType, aggregateId);
   }
@@ -241,6 +246,10 @@ export class OpenBotDatabase {
 
   readTurnAssistantMessages(agentId: string, turnId: string): ConversationMessage[] {
     return this.#conversations.readTurnAssistantMessages(agentId, turnId);
+  }
+
+  readLastSessionTurnId(providerSessionId: string): string | null {
+    return this.#conversations.readLastSessionTurnId(providerSessionId);
   }
 
   readActiveTurnId(agentId: string, threadId: string | null): string | null {
@@ -546,7 +555,6 @@ export class OpenBotDatabase {
     messages: readonly ConversationMessage[];
     throughItemIndex?: number;
     complete: boolean;
-    compact?: boolean;
     detail?: unknown;
   }): void {
     withTransaction(this.connection, () => {
@@ -562,10 +570,7 @@ export class OpenBotDatabase {
       if (input.throughItemIndex !== undefined) {
         this.#providerHistory.markItemsImportedThrough(input.sessionId, input.turnId, input.throughItemIndex);
       }
-      if (input.complete) {
-        this.#providerHistory.markTurnImported(input.sessionId, input.turnId);
-        if (input.compact) this.#providerHistory.compactImportedTurn(input.sessionId, input.turnId);
-      }
+      if (input.complete) this.#providerHistory.markTurnImported(input.sessionId, input.turnId);
     });
   }
 
@@ -721,6 +726,14 @@ export class OpenBotDatabase {
     return this.#providerHistory.readStagedItems(input);
   }
 
+  compactImportedProviderHistoryTurn(
+    sessionId: string,
+    turnId: string,
+    after?: ProviderHistoryItemCursor,
+  ): ProviderHistoryItemCursor | null {
+    return this.#providerHistory.compactImportedTurn(sessionId, turnId, after);
+  }
+
   compactImportedProviderHistory(afterRowId: number): ProviderHistoryCompactionBatch {
     return this.#providerHistory.compactImportedItems(afterRowId);
   }
@@ -743,6 +756,10 @@ export class OpenBotDatabase {
     cursor?: unknown,
   ): void {
     this.#providerHistory.markImportState(sessionId, state, cursor);
+  }
+
+  closeDeletedProviderSessions(sessions: readonly ProviderSession[]): void {
+    this.#providerHistory.closeDeletedSessions(sessions);
   }
 
   saveThreadSummary(
@@ -812,6 +829,10 @@ export class OpenBotDatabase {
 
   isMessageSearchReady(): boolean {
     return this.#conversations.isMessageSearchReady();
+  }
+
+  messageSearchIndexed(): Promise<void> {
+    return this.#core.messageSearchIndexed();
   }
 }
 

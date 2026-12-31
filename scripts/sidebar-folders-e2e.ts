@@ -28,12 +28,14 @@ import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
 import { sourceText } from "@openbot/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
+import { handleSidebarTool } from "../src/backend/agent/sidebar-tools";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { AgentService } from "../src/backend/agent-service";
 import { AgentStore } from "../src/backend/agent-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { OPENBOT_TOOL_DEFINITIONS } from "../src/backend/openbot-tools";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import type { TeamApiBrowser } from "../src/main/team-api/dependencies";
 
@@ -692,6 +694,60 @@ try {
     assert.equal(parentOf(layout, tree.internal), undefined, "A folder kept a deleted parent.");
     assertTreeOrder(layout);
     return { sections: layout.sections.map((section) => section.name) };
+  });
+
+  await step("agent tools: nested folders reach the host API and both client generations", async () => {
+    assert.ok(OPENBOT_TOOL_DEFINITIONS.some((tool) => tool.name === "move_section"));
+    const invoke = (tool: string, args: unknown) =>
+      runCauseEffect(
+        handleSidebarTool(
+          tool,
+          args,
+          current().sidebar,
+          () => new Set([setup.shownId]),
+          () => new Set(),
+        ),
+      );
+    const toolLayout = async (tool: string, args: unknown) => {
+      const result = await invoke(tool, args);
+      assert.equal(result?.success, true, JSON.stringify(result));
+      const content = result?.contentItems[0];
+      assert.ok(content?.type === "inputText");
+      return layoutOf(JSON.parse(content.text));
+    };
+    const parent = sectionIdNamed(
+      await toolLayout("create_section", { name: "Agent root", parentId: null }),
+      "Agent root",
+    );
+    const capableCreated = foldersEventWith(capable, "Agent nested");
+    const legacyCreated = legacyEventWith(legacy, "Agent nested");
+    let layout = await toolLayout("create_section", { name: "Agent nested", parentId: parent });
+    const nested = sectionIdNamed(layout, "Agent nested");
+    assert.equal(parentOf((await capableCreated).layout, nested), parent);
+    assert.ok(sectionsOf(await legacyCreated).every((section) => !("parentId" in section)));
+    await toolLayout("assign_agent_section", { agentId: setup.shownId, sectionId: nested });
+    const leaf = sectionIdNamed(await toolLayout("create_section", { name: "Agent leaf" }), "Agent leaf");
+    layout = await toolLayout("move_section", { sectionId: leaf, parentId: nested });
+    assert.equal(parentOf(layout, leaf), nested);
+    assert.equal(layout.agentAssignments[setup.shownId], nested);
+    const before = current().sidebar.getSnapshot();
+    assert.equal((await invoke("move_section", { sectionId: parent, parentId: leaf }))?.success, false);
+    assert.equal((await invoke("create_section", { name: "Unknown parent", parentId: randomUUID() }))?.success, false);
+    await assert.rejects(toolLayout("create_section", { name: "Fourth level", parentId: leaf }));
+    assert.deepEqual(await toolLayout("move_section", { sectionId: nested, parentId: parent }), before);
+    assert.deepEqual(current().sidebar.getSnapshot(), before);
+    layout = await toolLayout("move_section", { sectionId: nested, parentId: null });
+    assert.equal(parentOf(layout, nested), undefined);
+    assert.equal(parentOf(layout, leaf), nested);
+    layout = await toolLayout("move_section", { sectionId: nested, parentId: parent });
+    assert.equal(parentOf(layout, nested), parent);
+    layout = await toolLayout("delete_section", { sectionId: nested });
+    assert.equal(parentOf(layout, leaf), parent);
+    assert.equal(layout.agentAssignments[setup.shownId], parent);
+    const read = await folders(SIDEBAR_FOLDERS_ROUTES.read, setup.memberToken, {});
+    assert.equal(read.status, 200);
+    assert.deepEqual(layoutOf(read.body), layout);
+    return { parent, leaf, revision: layout.revision };
   });
 
   await step("events: the capable socket got only sidebar-folders-changed", async () => {

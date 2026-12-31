@@ -79,6 +79,7 @@ export const messages = {
     "你的模型“{model}”当前不在模型列表中，因此新智能体无法使用它启动。请几秒后重试，或将 provider 和 model 设为 list_models 显示的模型。",
   "error.agent.reasoningEffortUnsupported": "模型“{model}”不支持“{effort}”推理强度。可用的强度有：{efforts}。",
   "error.agent.reasoningEffortNotConfigurable": "模型“{model}”没有推理强度设置，因此无法更改其推理强度。",
+  "error.agent.providerNotConnected": "{provider} 未连接。请在“服务器设置 > 服务商”中连接。",
   "error.agent.noStartingModelInSettings":
     "{provider} 没有可用的模型，其他已登录的服务商也没有。请登录一个服务商，或在“服务器设置 > 服务商”中更改默认服务商。",
   "error.agent.noStartingModel":
@@ -132,6 +133,7 @@ export const messages = {
   "error.agent.profileNotStarted": "提供商未能开始生成资料。",
   "error.agent.deletionBusy": "智能体正在删除中。",
   "error.agent.stopBeforeDelete": "请先停止该助手并取消其排队消息，再删除它。",
+  "error.agent.setupGuideProtected": "你可以隐藏或移动 BO&CO 助手，但无法将其删除。",
   "error.agent.deleteIncomplete": "无法完全移除该助手的数据。请重试删除该助手。",
   "error.agent.deleteFolderInUse":
     "另一个助手的工作仍在使用此助手的文件夹。请在该工作结束后，或重启 BO&CO 后，再次删除此助手。",
@@ -215,9 +217,13 @@ export const messages = {
     "Windows 返回了空图像。请让用户解锁电脑并关闭受保护的内容。组织的策略也可能阻止屏幕截取。",
   "error.agent.screenCaptureFailed": "屏幕截取失败。请重试。",
   "error.agent.screenCaptureDenied": "桌面没有允许 BO&CO 截图。在桌面的隐私设置中允许 BO&CO 截图，然后重试。",
+  "error.agent.screenCaptureMonitorUnknown": "BO&CO 无法判断系统截取的是哪个显示器。请改为将截图附加到对话中。",
   "error.agent.terminalNoAgent": "此助手的文件夹不在这台电脑上。",
   "error.agent.terminalFailed": "无法启动终端。",
   "error.agent.retryUnavailable": "现在无法重试此轮。",
   "error.agent.retryModelUnavailable": "此代理现在无法使用该模型。",
   "error.agent.memorySourceAccount": "请先为此助手登录记忆应用。",
+  "error.agent.repetitionStopped": "{provider} 重复输出相同文本，因此 BO&CO 已停止此轮。请重新发送消息或选择其他模型。",
+  "error.agent.lowMemoryComputer":
+    "这台电脑内存不足。你的消息会在队列中等待，内存释放后自动开始。请关闭不用的应用以释放内存。",
 } as const satisfies PartialTranslation<typeof source>;

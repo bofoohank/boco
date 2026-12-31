@@ -1,6 +1,10 @@
 import { defineMessages } from "../../message";
 
 export const messages = defineMessages("prompt", {
+  "prompt.approval.skill.replaceTitle": "Replace the {skill} skill with v{version}?",
+  "prompt.approval.skill.removeTitle": "Remove the {skill} skill?",
+  "prompt.approval.skill.editsLost": "Your edits in {files} will be lost.",
+  "prompt.approval.skill.keepEdits": "Keep my edits",
   "prompt.question.label": "Agent questions",
   "prompt.question.cancelled": "Questions cancelled",
   "prompt.question.expired": "Questions expired",
@@ -73,6 +77,8 @@ export const messages = defineMessages("prompt", {
   "prompt.inputRequiredAnnouncement": "Input required. {question}",
   "prompt.mediaApproval.imageTitle": "Generate an image",
   "prompt.mediaApproval.videoTitle": "Generate a video",
+  "prompt.mediaApproval.titleProgress": "{title} · {position} of {total}",
+  "prompt.mediaApproval.titleProgressAtLeast": "{title} · {position} of {total}+",
   "prompt.mediaApproval.allowed": "Allowed",
   "prompt.mediaApproval.denied": "Denied",
   "prompt.mediaApproval.imageModel": "Image model",

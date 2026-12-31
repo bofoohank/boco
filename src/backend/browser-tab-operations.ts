@@ -1,4 +1,5 @@
 import type { BrowserDiagnosticEntry, BrowserSiteMemory, BrowserSnapshot, BrowserTarget } from "@openbot/contracts/ipc";
+import { sourceText } from "@openbot/i18n/source";
 import { Context, Deferred, Effect, Fiber, Option, Result } from "effect";
 import type { WebContents } from "electron";
 import type { BrowserDialog, BrowserDialogOwner, BrowserPageStatus, SnapshotReadResult } from "./browser-cdp";
@@ -11,7 +12,7 @@ import {
   httpSignInChallenge,
   TURNSTILE_SELF_PASS_MS,
 } from "./browser-challenge";
-import { type BrowserOperationError, browserFailure, browserSync } from "./browser-effects";
+import { BrowserInputHold, type BrowserOperationError, browserFailure, browserSync } from "./browser-effects";
 import {
   BrowserFillFieldsFailure,
   type BrowserFillFieldsProgress,
@@ -102,6 +103,7 @@ export const enqueueTabOperation = Effect.fn("BrowserTab.enqueue")(function* <A>
           yield* Deferred.await(previous);
           yield* Deferred.succeed(started, undefined);
           if (cancelled) return yield* Effect.interrupt;
+          if (tab.pageClosing) return yield* browserFailure(new Error(sourceText("error.backend.browserTabClosed")));
           if (heldByUser(tab.id)) return yield* browserFailure(new BrowserUserControlHeld(tab.id));
           if (tab.secret?.submitted && !allowProtected) {
             return yield* browserFailure(
@@ -110,7 +112,16 @@ export const enqueueTabOperation = Effect.fn("BrowserTab.enqueue")(function* <A>
           }
           tab.operations = (tab.operations ?? 0) + 1;
           active = yield* Effect.forkIn(
-            browserSync(() => operation(tab, (work) => drains.push(work))).pipe(Effect.flatten, Effect.interruptible),
+            browserSync(() => operation(tab, (work) => drains.push(work))).pipe(
+              Effect.flatten,
+              Effect.provideService(BrowserInputHold, () =>
+                heldByUser(tab.id) ? new BrowserUserControlHeld(tab.id) : null,
+              ),
+              Effect.mapError((failure) =>
+                heldByUser(tab.id) ? browserFailure(new BrowserUserControlHeld(tab.id)) : failure,
+              ),
+              Effect.interruptible,
+            ),
             tab.scope,
             { startImmediately: true },
           );
@@ -284,6 +295,8 @@ export const readTabSnapshot = Effect.fn("BrowserTab.readTabSnapshot")(function*
       clickOnce,
       afterTakeover,
     );
+    if (!detected) tab.triedCheckOrigin = undefined;
+    tab.untriedCheckOrigin = challenge?.status === "needs-user" && tab.triedCheckOrigin !== origin ? origin : undefined;
     if (challenge) result.snapshot.challenge = challenge;
     else if (tab.httpSignIn) result.snapshot.challenge = httpSignInChallenge();
   }

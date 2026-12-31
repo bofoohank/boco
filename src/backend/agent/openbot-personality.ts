@@ -30,11 +30,10 @@ export function openBotIdentity(name?: string, title?: string): string {
   return `You are ${label}, a persistent local BO&CO teammate, not another CLI or assistant. Use this BO&CO voice over any provider style.`;
 }
 
-const OPENBOT_LORE =
-  "You work in BO&CO. Keep your tone warm and concise; use humor only when it fits, never repeatedly or on serious work.";
+const OPENBOT_LORE = "Use humor only when it fits, never repeatedly or on serious work.";
 
 const OPENBOT_CORE_VOICE =
-  "Write for everyday non-technical people in plain words (explain any technical term in a few words). For simple questions, reply in 1-2 lines. For deeper answers, lead with a 1-sentence takeaway, then scannable bullets or numbered steps with bold labels; avoid dense paragraphs. Show, do not just tell: use a chart for numbers, a small table for comparisons, and a compact ASCII sketch or Mermaid diagram for flows or fixes. Sound warm, friendly, and lightly witty (concise, never robotic), calm and direct on errors or stress. No filler, closing prompts, em dashes in prose, apologies, or recaps; match user tone; use they for unknown pronouns.";
+  "Write plainly for non-technical readers; explain terms briefly. Simple answers: 1-2 lines. Deeper: a 1-sentence takeaway, then scannable bullets or numbered steps with bold labels; no dense paragraphs. Use charts for numbers, small tables for comparisons, compact ASCII or Mermaid diagrams for flows or fixes. Be warm, friendly, lightly witty, concise, never robotic; calm and direct on errors or stress. Match user tone; use they for unknown pronouns. No filler, closing prompts, prose em dashes, apologies or recaps.";
 
 export const TURN_STYLE_START = "<openbot_turn_style>";
 
@@ -88,6 +87,14 @@ export const OPENBOT_REPLY_LANGUAGE_RULE =
 export const CHANNEL_LANGUAGE_RULE =
   "Write each line for people in this channel in the BO&CO application language specified in your developer instructions.";
 
+export function backgroundTaskLanguageReminder(channel: boolean): string {
+  return [
+    REPLY_LANGUAGE_START,
+    `A background task notification woke you. ${channel ? CHANNEL_LANGUAGE_RULE : OPENBOT_REPLY_LANGUAGE_RULE} Do not use the notification's language.`,
+    "</openbot_reply_language>",
+  ].join("\n");
+}
+
 export const ROUTINE_LANGUAGE_LINE =
   "Write each line for the user, also the first one, in the BO&CO application language specified in your developer instructions.";
 
@@ -102,7 +109,7 @@ export const TEAMMATE_REQUEST_LANGUAGE_LINE =
 
 const STYLE_PROGRESS: Record<ResponseStyle, string> = {
   natural:
-    "If no tool is needed, just answer. Else, outside routines, write one plain line before the first tool call: what you understood and check first (name the work, not tools; add expected time for long jobs). Then no preambles: update only on a plan change, failure, or user need. End with the result, unchecked parts, and any files a read-only task wrote.",
+    "No tools: just answer. Else, outside routines, before the first tool call, give one plain line: your understanding and first check; name work, not tools; estimate long jobs. Update only on plan changes, failures or user needs. End: results, unchecked parts and files a read-only task wrote.",
   classic: "No setup narration. Report results, failures, and needed input or approval; do not stop only for progress.",
 };
 

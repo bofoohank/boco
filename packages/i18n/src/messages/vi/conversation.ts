@@ -52,6 +52,10 @@ export const messages = {
   "conversation.header.modelsUnavailable": "Các mô hình sẽ khả dụng sau khi tác nhân CLI kết nối.",
   "conversation.header.modelNextTurn": "Sau lượt này",
   "conversation.header.modelNextTurnDetail": "{running} kết thúc lượt này. {next} bắt đầu với lượt tiếp theo.",
+  "conversation.header.modelAfterThreads": "Sau các luồng phụ",
+  "conversation.header.modelAfterThreadsDetail":
+    "{next} sẽ bắt đầu khi các luồng phụ kết thúc. Tin nhắn mới sẽ đợi đến lúc đó.",
+  "conversation.header.modelKeepRunning": "Giữ {running}",
   "conversation.sidePanel.label": "Panels bên",
   "conversation.sidePanel.open": "Mở panel bên",
   "conversation.sidePanel.close": "Đóng panel bên",

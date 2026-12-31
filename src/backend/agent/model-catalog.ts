@@ -38,6 +38,11 @@ function withPublicIds(models: AgentModelOption[]): AgentModelOption[] {
   return models;
 }
 
+export interface ModelRefreshScope {
+  readonly provider: AgentProvider;
+  readonly firstReadMs: number;
+}
+
 export interface ModelCatalogOptions {
   client(provider: AgentProvider): AgentClient | undefined;
   isSignedOut(provider: AgentProvider): boolean;
@@ -100,6 +105,7 @@ export class ModelCatalog {
     client: AgentClient,
     catalog: ProviderModelCatalog = {},
     timeoutMs?: number,
+    options: { localPiModels?: true } = {},
   ) {
     const serverModels = new Map<string, ModelListResponse["data"][number]>();
     const cursors = new Set<string>();
@@ -107,7 +113,7 @@ export class ModelCatalog {
     do {
       const response = yield* client.request(
         "model/list",
-        { limit: 100, includeHidden: true, ...(cursor ? { cursor } : {}) },
+        { limit: 100, includeHidden: true, ...options, ...(cursor ? { cursor } : {}) },
         decodeModelListResponse,
         providerCheckTimeoutMs(timeoutMs ?? (catalog.slowList ? this.#options.requestTimeoutMs : 5_000)),
       );
@@ -193,14 +199,17 @@ export class ModelCatalog {
     };
   });
 
-  readonly refresh = Effect.fn("ModelCatalog.refresh")(function* (this: ModelCatalog) {
+  readonly refresh = Effect.fn("ModelCatalog.refresh")(function* (this: ModelCatalog, scope?: ModelRefreshScope) {
     const timeouts = new Map<AgentProvider, unknown>();
+    const clients = new Map(BUILT_IN_PROVIDER_DRIVERS.map(({ id }) => [id, this.#options.client(id)]));
     const discovered = yield* Effect.forEach(
       BUILT_IN_PROVIDER_DRIVERS,
       ({ id: provider, catalog = {} }) =>
         Effect.gen({ self: this }, function* () {
           const previous = this.#models.filter((model) => model.provider === provider);
-          const client = this.#options.client(provider);
+          if (scope && scope.provider !== provider)
+            return { provider, models: previous, fresh: false, timedOut: false, failed: false };
+          const client = clients.get(provider);
           const signedOut = this.#options.isSignedOut(provider);
           if (catalog.hiddenWhenSignedOut && signedOut && !client)
             return { provider, models: [], fresh: false, timedOut: false, failed: false };
@@ -208,7 +217,7 @@ export class ModelCatalog {
           const startedAt = performance.now();
           return yield* Effect.gen({ self: this }, function* () {
             const [{ models: sorted, listed }, sourceChanged] = yield* Effect.all(
-              [this.read(client, catalog), this.#readSource(provider, client, catalog)],
+              [this.read(client, catalog, scope?.firstReadMs), this.#readSource(provider, client, catalog)],
               { concurrency: "unbounded" },
             );
             logger.info("A provider listed its models.", {
@@ -250,9 +259,22 @@ export class ModelCatalog {
         }),
       { concurrency: "unbounded" },
     );
-    this.#models = withPublicIds(discovered.flatMap((entry) => entry.models));
+    const replaced = (provider: AgentProvider) => {
+      const client = this.#options.client(provider);
+      return client !== undefined && client !== clients.get(provider);
+    };
+    const current = this.#models;
+    this.#models = withPublicIds(
+      discovered.flatMap((entry) =>
+        (scope && entry.provider !== scope.provider) || replaced(entry.provider)
+          ? current.filter((model) => model.provider === entry.provider)
+          : entry.models,
+      ),
+    );
     return {
-      fresh: new Set(discovered.filter((entry) => entry.fresh).map((entry) => entry.provider)),
+      fresh: new Set(
+        discovered.filter((entry) => entry.fresh && !replaced(entry.provider)).map((entry) => entry.provider),
+      ),
       timedOut: timeouts,
       failed: new Set(discovered.filter((entry) => entry.failed).map((entry) => entry.provider)),
       sourceChanged: discovered.some((entry) => "sourceChanged" in entry && entry.sourceChanged),
@@ -286,12 +308,16 @@ export class ModelCatalog {
     if ((catalog.fallback || options.quiet) && listed === 0) return false;
     yield* this.#readSource(provider, client, catalog);
     if (this.#options.client(provider) !== client) return false;
+    this.replaceProviderModels(provider, models);
+    return true;
+  });
+
+  replaceProviderModels(provider: AgentProvider, models: AgentModelOption[]): void {
     const current = this.#models;
     this.#models = withPublicIds(
       BUILT_IN_PROVIDER_DRIVERS.flatMap(({ id }) =>
         id === provider ? models : current.filter((model) => model.provider === id),
       ),
     );
-    return true;
-  });
+  }
 }

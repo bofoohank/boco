@@ -6,6 +6,29 @@ Bản desktop tắt credit, máy chủ từ xa, ví NEAR, báo cáo gửi qua t�
 
 **Đường dẫn dữ liệu của BO&CO khác bản OpenBot trong phần tham khảo bên dưới:** dữ liệu ứng dụng ở `~/Library/Application Support/BoCo` trên macOS, `%APPDATA%\BoCo` trên Windows và `~/.config/BoCo` trên Linux; workspace tác nhân ở `~/BoCo`. Cơ sở dữ liệu mới là `boco.db`. BO&CO không đọc hoặc xóa `openbot.db` cũ khi tạo cơ sở dữ liệu mới.
 
+Khi đọc chính tả bằng model cục bộ hoặc máy chủ giọng nói đã lưu bị lỗi hay trả về quá ít văn bản, BO&CO có thể giữ bản ghi âm trong bộ nhớ của phiên desktop/web để bạn thử lại, kể cả sau khi đổi chat. Bản ghi này không được ghi vào cơ sở dữ liệu bởi cơ chế thử lại. Nút Thử lại gửi cùng bản ghi tới đường chuyển giọng nói của kết nối đã dùng để ghi; model áp dụng theo cấu hình của dịch vụ đó.
+
+
+Trong thiết lập desktop, khi kết nối ChatGPT, Claude hoặc Gemini, BO&CO có thể đọc tối đa 100 yêu cầu gần đây, không trùng nhau, từ lịch sử Codex, Claude Code hoặc Gemini trên máy này để đề xuất ba tác nhân. Lịch sử có thể thuộc các lần đăng nhập khác dưới cùng tài khoản máy tính. BO&CO không tải lịch sử chat trực tuyến, không lưu hoặc gửi nội dung yêu cầu cho bước phân loại này. Chỉ nhóm công việc, số lượng và tên công cụ đã nhận diện được đưa tới màn hình thiết lập. Các đề xuất đều chưa được chọn; chỉ tác nhân bạn chọn mới được tạo. Tác nhân chuyên môn chưa bắt đầu công việc cho đến khi bạn gửi yêu cầu.
+
+Tên, mục tiêu và công việc đầu tiên bạn nhập được lưu trong bản nháp thiết lập trên máy. Sau khi hoàn tất, thông tin được chọn có thể nằm trong hồ sơ hoặc hướng dẫn của tác nhân trên máy chủ workspace và được gửi tới nhà cung cấp AI như các hướng dẫn khác. Bạn có thể sửa hướng dẫn đó. Câu trả lời cho các gợi ý đầu chat được giữ cho đến khi bạn trả lời hoặc bỏ qua; nếu có đề xuất lịch hằng tuần, chúng có thể được giữ đến khi bạn lưu hoặc bỏ qua lịch. Chỉ thao tác lưu lịch mới tạo lịch chạy. Bước cài từ kho ứng dụng điện thoại của OpenBot bị ẩn trong thiết lập BO&CO hiện tại.
+
+During desktop setup, BO&CO can read up to 100 recent, distinct local Codex, Claude Code or Gemini requests for the connected provider to suggest three specialist agents. Files can include other sign-ins under the same computer account. This check does not fetch online history, save prompts or send prompts over the network. Only task categories, counts and recognized tool names reach the setup screen. Suggestions start unselected. Selected profiles and instructions, including recognized tool names, can later reach their AI provider. Specialists start without a work turn.
+
+Setup answers and first-chat choices remain in this app's local storage to support restart and resume. Selected names, goals and tasks can become agent instructions on the workspace host. The user can edit those instructions. First-chat choices are cleared after completion or Skip; a pending weekly routine can keep them until it is saved or skipped. A suggested routine does not run until the user saves it. BO&CO does not enable OpenBot account services, analytics transport or public mobile-store onboarding through this change.
+
+Plugent và Monid là các tích hợp tùy chọn trong Marketplace. Khi bạn kết nối và dùng Plugent, yêu cầu đi qua máy chủ Plugent; Plugent giữ khóa truy cập của các ứng dụng bạn kết nối tại đó. Khi bạn dùng Monid, yêu cầu đi qua Monid tới nhà cung cấp công cụ; công cụ trả phí dùng số dư Monid của bạn. Việc thêm hai mục vào danh mục BO&CO không tự kết nối tài khoản hoặc chạy công cụ.
+
+Plugent and Monid are optional Marketplace apps. When you connect and use Plugent, requests pass through Plugent, which keeps the access keys of the apps you connect there. Monid passes requests to the tool provider; paid tools use your Monid balance. Adding these catalog entries does not connect an account or run a tool.
+
+Kiểm tra hoàn tất có thể gửi phần hướng dẫn hiện tại đã lưu của tác nhân, sau khi che thông tin nhạy cảm, tới nhà cung cấp AI của tác nhân cùng yêu cầu và kết quả công việc. Kiểm tra hoàn tất và rà soát bộ nhớ của Gemini có thể dùng Hydrogen từ cùng nhà cung cấp nếu có và rẻ hơn.
+
+The finish check can send the agent's current saved instructions, with secrets masked, to the agent's AI provider with the request and work results. Gemini finish checks and memory reviews can use Hydrogen from the same provider when it is listed and costs less.
+
+Khi bước agent hoặc LLM trong workflow có nhiều đầu vào văn bản, đầu vào gửi tới nhà cung cấp AI của bước đó gồm tên các bước nguồn, hoặc loại bước và đoạn trích ngắn khi bước nguồn chưa được đặt tên. Các nhãn này giúp nhà cung cấp phân biệt từng đầu vào.
+
+When an agent or LLM workflow step has several text inputs, the input sent to that step's AI provider includes source-step names, or the step kind and a short excerpt when a source step has no name. These labels identify each input.
+
 ---
 
 # Privacy
@@ -438,7 +461,7 @@ emit host lifecycle events again. Agent/host token and cost reports remain separ
 
 The production Chrome extension records its install and update, side panel opens, sign-in and
 sign-out results, message sends from the side panel (to a chat, a thread or a channel), dictation
-results and lengths, the agents, channels and folders made in it, answers to agent questions, the
+results and lengths, the agents, channels and folders made in it, answers to agent questions and approval decisions (accept or decline, without approval contents), the
 steps of X replies (queued, sent, retried, dropped, notification opened), and shared-tab events
 (a site removed, and the kind of each question and your answer). It labels them
 as extension. It never sends message text, post text, X handles, addresses, sites, tab titles, or
@@ -1644,6 +1667,10 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   of the main process, the heap sizes and DOM node count of the app windows, the main process delay
   and its phase, the number of agent database statements, active turns and browser tabs. It holds
   no process IDs, program names, command lines or paths. It is kept to two files of 1 MB each and is never sent.
+  The local_server group includes other BO&CO server processes started by this app on the same computer.
+  When product analytics is on, the daily summary includes their aggregate memory and CPU use and
+  the percentage of collected samples in which each provider was present. It sends no process IDs,
+  program names, command lines, paths or content. Existing consent and build gates still apply.
   `~/Library/Application Support/OpenBot/openbot-resource-summary-v1.json` holds the totals of
   today and of the previous day for the daily analytics summary and the diagnostics export.
 - `~/Library/Application Support/OpenBot/logs/stall-profiles.ndjson` holds one line for a minute in
@@ -1845,7 +1872,7 @@ Chrome's debugger on that tab, and Chrome shows its own bar while it does. What 
 to your server: the page text and the list of its buttons, links and fields (not the values of
 password or payment fields), screenshots of the visible page, and addresses. Text that an agent types
 goes from your server to the page. Nothing goes to OpenBot. Your server forgets the shared tabs at the
-latest 75 seconds after the extension stops.
+latest 75 seconds after the extension stops. A known short connection loss keeps the tab list in server memory for up to 15 seconds so the extension can reconnect. Sign-out or session revocation ends sharing immediately. An action that was sent before the loss is not sent again automatically, because it might already have run.
 
 ## Sharing your computer with a joined server
 
@@ -1943,7 +1970,9 @@ Network traffic can also occur when:
   OpenBot does not know, the computer that runs OpenBot, or the joined server, asks the domain of the
   address for its settings file (`autoconfig.<domain>` and `<domain>/.well-known/autoconfig`, with
   the address, as mail apps do), asks Mozilla's settings list at `autoconfig.thunderbird.net` with the
-  domain only, and reads the MX and SRV records of the domain through the system's DNS. Then it
+  domain only, and reads the MX and SRV records of the domain through the system's DNS. It checks MX
+  records in parallel with the settings files; Google Workspace mail records take priority over a
+  web host settings file. Then it
   connects to the IMAP and SMTP servers of the account over TLS, signs in with the password, reads
   folders and messages, sends the messages that a user writes, and keeps one connection open to the
   inbox, so new mail shows at once and sender rules move it. While Email is on, it also checks the
@@ -2970,6 +2999,8 @@ that you use, to see that you signed in. Hermes can also use the network
 for its own tools and plugins, as you set them up in Hermes. Nous Research's terms apply. Team
 members see the host's Hermes agents, as for the other providers, when their app supports Hermes.
 
+BO&CO asks Hermes to delete helper sessions that it opened for provider checks, profile generation or a memory review. It keeps the sessions of your chats. If Hermes cannot delete a helper through ACP, BO&CO uses `hermes sessions delete <session-id> --yes` with the same Hermes profile. A busy helper gets one delayed retry. This cleanup uses the local Hermes CLI and does not upload the session files.
+
 ### Inception
 
 Inception agents run in the Pi CLI that OpenBot downloads for Pi. On this computer, Sign in on the
@@ -3376,6 +3407,14 @@ Permission approval remains in macOS System Settings on the host.
 
 ## Secure browser authentication
 
+When you approve it, an agent can solve a site's security checks on your requested tasks. The
+permission is a local, site-specific memory of that agent; deleting the memory removes it. After
+password entry, a browser tool can send the detected check rectangle to the configured model while
+full-page capture stays blocked. The host checks for overlapping password fields, known secret
+text or attributes and unrelated frames before and after capture. It cannot detect secrets drawn
+on a canvas, in a picture or inside a closed shadow root. Existing secure-entry restrictions still
+apply to the rest of the page.
+
 Passwords, email/SMS codes, and authenticator codes entered in a secure chat card are sent to the
 shown HTTPS site for one submission. Connected desktop, mobile and browser clients send the value through
 the authenticated Team API to the computer running the browser. The handoff does not add the value
@@ -3458,3 +3497,9 @@ Registry install records remain on the host, separate from conversations and cre
 An authorized remote administrator can install, update, cancel, or remove a registry runtime on
 the host through the encrypted Team connection. Removal does not delete agent configuration,
 credentials, or conversations. The existing cloud service does not store those files.
+
+When you delete the history of an agent chat or a channel, BO&CO also asks its CLI providers to
+delete their copies. Claude and Pi transcript files are removed within their configured session
+folders. Codex archives chats, and providers without a delete operation can keep their copies.
+Older joined servers keep their existing behavior. Deleting a chat in BO&CO can also remove it
+from the provider's own application. Other chats and side threads keep their data.

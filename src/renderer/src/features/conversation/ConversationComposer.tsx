@@ -64,6 +64,7 @@ import {
 } from "@openbot/ui/features/conversation/ContextUsage";
 import { type OpenWaitItem, OpenWaits } from "@openbot/ui/features/conversation/OpenWaits";
 import { SpeakingBar } from "@openbot/ui/features/conversation/SpeakingBar";
+import { localizeTeammateAnswer, teammateTurnIds } from "@openbot/ui/features/conversation/teammate-reply-labels";
 import { ComposerVoiceControls } from "@openbot/ui/features/conversation/VoiceRecordingMorph";
 import { useText } from "@openbot/ui/text";
 import { usesTouchLayout } from "@openbot/ui/utils";
@@ -86,6 +87,7 @@ import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { appsToConnect } from "./marketplace-app-state";
 import { suggestionForLatestTurn } from "./prompt-suggestions";
+import { isMissingAttachmentUpload } from "./restored-draft-attachments";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
 import { voiceStopNoticeText } from "./voice-status";
 
@@ -122,6 +124,7 @@ export function ConversationComposer() {
     currentChatErrorDetails,
     currentChatErrorNotice,
     currentChatErrorRetry,
+    currentVoiceRetry,
     currentRetryModels,
     currentRetriedTurn,
     retryingTurn,
@@ -161,6 +164,7 @@ export function ConversationComposer() {
     startVoiceRecording,
     stopVoiceRecording,
     cancelVoiceRecording,
+    voiceDownloading,
     submitComposer,
     steerComposer,
     composerAnswersPrompt,
@@ -200,7 +204,7 @@ export function ConversationComposer() {
   } = useConversationViewScope();
   const { t, format, errorMessage, sourceText: localizeSourceText } = useText();
   const connectableApps = createMemo(() =>
-    props.onOpenMarketplaceApp
+    props.onOpenMarketplaceApp && !channel
       ? appsToConnect({
           connectors: props.connectors,
           plugins: marketplacePluginsForServer(props.server),
@@ -263,6 +267,7 @@ export function ConversationComposer() {
         size: file.size,
         sent: upload.files.length === 1 ? upload.sent : null,
         error: upload.error,
+        reattach: isMissingAttachmentUpload(upload.requestId),
       })),
     ),
   );
@@ -437,6 +442,19 @@ export function ConversationComposer() {
   };
   const errorBannerAction = () => {
     if (currentChatErrorRetry()) return retryActions(currentRetryModels());
+    const retryVoice = currentVoiceRetry();
+    if (retryVoice)
+      return (
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          disabled={sharedVoicePhase() !== "idle"}
+          onClick={() => void retryVoice()}
+        >
+          {t("common.tryAgain")}
+        </Button>
+      );
     const updateKey = updateOpenCodeKey();
     if (updateKey)
       return (
@@ -480,7 +498,7 @@ export function ConversationComposer() {
     !steerRefused() &&
     !editingDeliveryId() &&
     composerHasContent() &&
-    sharedVoicePhase() === "idle" &&
+    (sharedVoicePhase() === "idle" || voiceDownloading()) &&
     agentReady() &&
     !attachmentBusy() &&
     !uploadFailed() &&
@@ -666,8 +684,8 @@ export function ConversationComposer() {
         submitting() ||
         !agentReady() ||
         Boolean(providerUpdateRequired()) ||
-        threadVoiceBusy() ||
-        voicePhase() === "preparing" ||
+        (threadVoiceBusy() && !voiceDownloading()) ||
+        (voicePhase() === "preparing" && !voiceDownloading()) ||
         voicePhase() === "requesting" ||
         voicePhase() === "transcribing"
       }
@@ -915,7 +933,7 @@ export function ConversationComposer() {
           <ComposerStackCard when={replyTarget()}>
             {(message) => (
               <ComposerReplyPreview
-                message={message()}
+                message={localizeTeammateAnswer(message(), teammateTurnIds(props.messages), t)}
                 agents={props.agents}
                 skills={installedSkills()}
                 disabled={voicePhase() === "transcribing"}
@@ -996,7 +1014,7 @@ export function ConversationComposer() {
                 title={chatErrorTitle()}
                 tone={chatErrorTone()}
                 reference={currentChatErrorReference()}
-                onShown={() => reportErrorBanner(message(), "turn")}
+                onShown={(error) => reportErrorBanner(error, "turn")}
                 conversationKey={currentChatConversationKey()}
                 onDismiss={() => {
                   dismissCurrentChatErrors();
@@ -1027,7 +1045,10 @@ export function ConversationComposer() {
             pending={currentPastePreviews()}
             uploads={uploadFiles()}
             onRemoveUpload={removeUpload}
-            onRetryUpload={retryUpload}
+            onRetryUpload={(requestId) => {
+              retryUpload(requestId);
+              if (isMissingAttachmentUpload(requestId)) openAttachmentPicker();
+            }}
             removeDisabled={voicePhase() === "transcribing" || savePending()}
             onRemove={(attachment) => removeAttachment(attachment.id)}
             macWindowControls={props.platform === "darwin"}

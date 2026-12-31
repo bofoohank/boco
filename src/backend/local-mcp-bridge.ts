@@ -46,6 +46,7 @@ export interface LocalMcpSession {
   setThreadId(threadId: string): void;
   reached(): boolean;
   dropped(sentAt: number, limitMs: number): boolean;
+  unlistedSince(sentAt: number): boolean;
   listedWithin(from: number, limitMs: number): boolean;
   calledSince(from: number): boolean;
   renew(): LocalMcpSession["servers"];
@@ -85,9 +86,13 @@ const DROP_JUDGE_MARGIN_MS = 2_000;
 
 const LISTED_TIMES_KEPT = 16;
 
+const LIST_RECEIVED_CURSOR = "openbot-list-received";
+
 const LOCAL_MCP_KEEP_ALIVE_MS = 95_000;
 
 const EXCHANGES_KEPT = 12;
+
+const MAX_CLOSED_ROUTES = 256;
 
 const TRAFFIC_EVENTS_KEPT = 64;
 
@@ -120,6 +125,8 @@ interface BridgeRoute {
   namespace: DynamicToolNamespace;
   members: BridgeMember[];
   shareKey: string | null;
+  streamsProgress: boolean;
+  confirmsLists: boolean;
   call: (
     params: {
       threadId: string;
@@ -139,6 +146,7 @@ interface BridgeRoute {
   sentBy: BridgeMember;
   listedAt: number | null;
   listedTimes: number[];
+  receivedTimes: number[];
   dropped: boolean;
   exchanges: BridgeExchange[];
 }
@@ -162,6 +170,8 @@ export class LocalMcpBridge {
     activeTurnId: () => string | null,
     call: BridgeRoute["call"],
     directory?: string,
+    streamsProgress = true,
+    confirmsLists = false,
   ): Effect.fn.Return<LocalMcpSession, McpOperationError> {
     const closes = this.#closes;
     if (this.#closing) return yield* mcpFailure(new Error("The local OpenBot MCP bridge closed."));
@@ -202,6 +212,8 @@ export class LocalMcpBridge {
         namespace,
         members: [member],
         shareKey,
+        streamsProgress,
+        confirmsLists,
         call,
         running: new Map(),
         reached: false,
@@ -209,6 +221,7 @@ export class LocalMcpBridge {
         sentBy: member,
         listedAt: null,
         listedTimes: [],
+        receivedTimes: [],
         dropped: false,
         exchanges: [],
       };
@@ -239,6 +252,16 @@ export class LocalMcpBridge {
             route.listedAt === null
               ? now - sentAt >= limitMs - DROP_JUDGE_MARGIN_MS
               : route.listedAt - sentAt >= limitMs;
+          dropped ||= route.dropped;
+        }
+        return dropped;
+      },
+      unlistedSince: (sentAt) => {
+        let dropped = false;
+        for (const route of routes) {
+          if (route.sentBy !== member || route.dropped) continue;
+          const times = route.confirmsLists ? route.receivedTimes : route.listedTimes;
+          route.dropped = !times.some((at) => at >= sentAt);
           dropped ||= route.dropped;
         }
         return dropped;
@@ -279,6 +302,10 @@ export class LocalMcpBridge {
           if (route.shareKey !== null && route.tokens.includes(this.#shared.get(route.shareKey) ?? "")) {
             this.#shared.delete(route.shareKey);
             this.#closedShared.set(route.shareKey, route);
+            for (const oldest of this.#closedShared.keys()) {
+              if (this.#closedShared.size <= MAX_CLOSED_ROUTES) break;
+              this.#closedShared.delete(oldest);
+            }
           }
         }
       },
@@ -291,6 +318,7 @@ export class LocalMcpBridge {
     route.sentBy = member;
     route.listedAt = null;
     route.listedTimes = [];
+    route.receivedTimes = [];
     route.dropped = false;
     member.calledAt = null;
     this.#routes.set(token, route);
@@ -415,7 +443,12 @@ export class LocalMcpBridge {
         ...(route.namespace.description === undefined ? {} : { instructions: route.namespace.description }),
       },
     );
-    mcp.setRequestHandler(ListToolsRequestSchema, async () => {
+    mcp.setRequestHandler(ListToolsRequestSchema, async ({ params }) => {
+      if (route.confirmsLists && params?.cursor === LIST_RECEIVED_CURSOR) {
+        if (token === route.tokens.at(-1))
+          route.receivedTimes = [...route.receivedTimes, Date.now()].slice(-LISTED_TIMES_KEPT);
+        return { tools: [] };
+      }
       if (token === route.tokens.at(-1)) {
         const now = Date.now();
         route.listedAt ??= now;
@@ -427,6 +460,7 @@ export class LocalMcpBridge {
           description: tool.description,
           inputSchema: tool.inputSchema,
         })),
+        ...(route.confirmsLists ? { nextCursor: LIST_RECEIVED_CURSOR } : {}),
       };
     });
     mcp.setRequestHandler(CallToolRequestSchema, ({ params }, extra) =>
@@ -452,7 +486,7 @@ export class LocalMcpBridge {
           const progressToken = extra._meta?.progressToken;
           let progress = 0;
           const keepAlive =
-            progressToken === undefined
+            progressToken === undefined || !route.streamsProgress
               ? undefined
               : setInterval(() => {
                   progress += 1;
@@ -503,11 +537,15 @@ export class LocalMcpBridge {
       ),
     );
 
-    const transport = new StreamableHTTPServerTransport({});
+    let transport: StreamableHTTPServerTransport | undefined;
     yield* Effect.gen({ self: this }, function* () {
       try {
-        mcpResult(yield* Effect.result(mcpCall(() => mcp.connect(transport))));
         const body = mcpResult(yield* Effect.result(readJsonBody(request)));
+        transport = new StreamableHTTPServerTransport({
+          enableJsonResponse: !route.streamsProgress || !hasProgressToken(body),
+        });
+        const currentTransport = transport;
+        mcpResult(yield* Effect.result(mcpCall(() => mcp.connect(currentTransport))));
         exchange.rpcMethods = rpcMethods(body);
         if (isJSONRPCRequest(body) && body.method === DISCOVER_METHOD) {
           response.writeHead(200, { "content-type": "application/json" });
@@ -525,7 +563,7 @@ export class LocalMcpBridge {
           const requestId = cancelled.success ? cancelled.data.params.requestId : undefined;
           if (requestId !== undefined) route.running.get(requestId)?.abort(PROVIDER_STOPPED_WAITING);
         }
-        mcpResult(yield* Effect.result(mcpCall(() => transport.handleRequest(request, response, body))));
+        mcpResult(yield* Effect.result(mcpCall(() => currentTransport.handleRequest(request, response, body))));
       } catch {
         if (!response.headersSent) {
           response.writeHead(500, { "content-type": "application/json" });
@@ -541,7 +579,8 @@ export class LocalMcpBridge {
     }).pipe(
       Effect.ensuring(
         Effect.gen(function* () {
-          yield* mcpCall(() => transport.close()).pipe(Effect.catch(() => Effect.void));
+          const currentTransport = transport;
+          if (currentTransport) yield* mcpCall(() => currentTransport.close()).pipe(Effect.catch(() => Effect.void));
           yield* mcpCall(() => mcp.close()).pipe(Effect.catch(() => Effect.void));
         }),
       ),
@@ -647,6 +686,16 @@ function recordExchange(
     exchange.status = response.writableFinished ? response.statusCode : null;
   });
   return exchange;
+}
+
+function hasProgressToken(body: JSONRPCMessage | JSONRPCMessage[] | undefined): boolean {
+  const messages = Array.isArray(body) ? body : body ? [body] : [];
+  return messages.some(
+    (message) =>
+      isJSONRPCRequest(message) &&
+      message.method === "tools/call" &&
+      message.params?._meta?.progressToken !== undefined,
+  );
 }
 
 function rpcMethods(body: JSONRPCMessage | JSONRPCMessage[] | undefined): string[] {

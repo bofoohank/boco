@@ -72,6 +72,7 @@ function startRuntime(
       ownsRoutine: () => true,
       hasRoutine: () => true,
       requireKnownAgent: () => {},
+      wokenWaitClosed: () => null,
       isSideThread: () => false,
     },
   });

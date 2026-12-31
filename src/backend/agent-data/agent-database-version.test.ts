@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { Effect } from "effect";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   AGENT_DATABASE_METADATA_TABLE,
   AGENT_DATABASE_SCHEMA_VERSION,
@@ -61,10 +61,11 @@ async function releasedFile(name: string, userVersion: number): Promise<{ shared
   return { sharedRoot, path };
 }
 
-function tables(sharedRoot: string): AgentTables {
+function tables(sharedRoot: string, supervisor = new AgentDatabaseSupervisor({ spawnHost: stdioHost })): AgentTables {
   const agentTables = new AgentTables({
     sharedRoot,
-    supervisor: new AgentDatabaseSupervisor({ spawnHost: stdioHost }),
+    agentExists: () => true,
+    supervisor,
   });
   opened.push(agentTables);
   return agentTables;
@@ -101,7 +102,10 @@ beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), "openbot-agent-database-version-"));
 });
 
-afterEach(stopHosts);
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await stopHosts();
+});
 
 afterAll(async () => {
   await rm(root, { recursive: true, force: true });
@@ -144,5 +148,60 @@ describe("agent database schema version", () => {
     await stopHosts();
     expect(await digest(path)).toBe(before);
     expect(inspect(path)).toEqual({ userVersion: AGENT_DATABASE_SCHEMA_VERSION + 1, notes: ["first", "second"] });
+  });
+});
+
+describe("shared table ownership", () => {
+  it.each(["DROP TABLE notes", "ALTER TABLE notes ADD COLUMN lost TEXT", "CREATE INDEX foreign_index ON notes(body)"])(
+    "refuses %s while ownership cannot be read and recovers after the failure",
+    async (sql) => {
+      const { sharedRoot, path } = await releasedFile(`ownership-${sql.split(" ")[0]}`, 1);
+      const supervisor = new AgentDatabaseSupervisor({ spawnHost: stdioHost });
+      const agentTables = tables(sharedRoot, supervisor);
+      expect((await Effect.runPromise(agentTables.list())).ok).toBe(true);
+      const send = supervisor.send.bind(supervisor);
+      let failOwners = true;
+      const blocked = vi.spyOn(supervisor, "send").mockImplementation((request) =>
+        request.kind === "statement" && request.sql.startsWith("SELECT table_name, owner_agent_id") && failOwners
+          ? Effect.succeed({
+              ok: false as const,
+              failure: { kind: "busy" as const, message: "ownership unavailable" },
+            })
+          : send(request),
+      );
+      const changed = await Effect.runPromise(agentTables.execute("agent-b", sql, []));
+      expect(changed.ok).toBe(false);
+      expect(changed.ok ? "" : changed.message).toContain("ownership unavailable");
+      expect((await Effect.runPromise(agentTables.remove("agent-b", "notes"))).ok).toBe(false);
+      expect(blocked.mock.calls.some(([request]) => request.kind === "statement" && request.sql === sql)).toBe(false);
+      failOwners = false;
+      const listed = await Effect.runPromise(agentTables.list());
+      expect(listed.ok && listed.value[0]?.ownerAgentId).toBe("agent-a");
+      expect(
+        (await Effect.runPromise(agentTables.execute("agent-a", "INSERT INTO notes(body) VALUES ('third')", []))).ok,
+      ).toBe(true);
+      await stopHosts();
+      expect(inspect(path).notes).toEqual(["first", "second", "third"]);
+    },
+  );
+
+  it("protects another agent's indexes, denies new views and keeps released views readable", async () => {
+    const { sharedRoot, path } = await releasedFile("indexes", 1);
+    const db = new DatabaseSync(path);
+    db.exec("CREATE VIEW old_notes AS SELECT * FROM notes");
+    db.close();
+    const agentTables = tables(sharedRoot);
+    const execute = (agentId: string, sql: string) => Effect.runPromise(agentTables.execute(agentId, sql, []));
+    expect((await execute("agent-a", "CREATE INDEX notes_body ON notes(body)")).ok).toBe(true);
+    expect((await execute("agent-b", "CREATE UNIQUE INDEX foreign_index ON notes(body)")).ok).toBe(false);
+    expect((await execute("agent-b", "DROP INDEX notes_body")).ok).toBe(false);
+    expect((await execute("agent-a", "CREATE VIEW new_notes AS SELECT * FROM notes")).ok).toBe(false);
+    expect((await execute("agent-b", "CREATE TEMP VIEW temp_notes AS SELECT * FROM notes")).ok).toBe(false);
+    const view = await Effect.runPromise(agentTables.query("SELECT body FROM old_notes ORDER BY id", []));
+    expect(view.ok && view.value.rows).toEqual([["first"], ["second"]]);
+    expect((await execute("agent-a", "DROP INDEX notes_body")).ok).toBe(true);
+    expect((await execute("agent-b", "DROP VIEW old_notes")).ok).toBe(true);
+    await stopHosts();
+    expect(inspect(path).notes).toEqual(["first", "second"]);
   });
 });

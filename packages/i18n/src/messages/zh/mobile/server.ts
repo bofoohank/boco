@@ -2,6 +2,13 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/server";
 
 export const messages = {
+  "mobile.server.customProviders.tooManyModels": "一个端点的模型数量上限为 {max} 个。请编辑此端点，移除不需要的模型。",
+  "mobile.server.customProviders.unreadableRemoveBody": "它已保存的地址、模型和 API 密钥会被删除。你无法撤销此操作。",
+  "mobile.server.customProviders.unreadable":
+    "BO&CO 无法读取这个已保存的端点，因此助手无法使用它的模型。请移除它，然后重新添加。",
+  "mobile.server.customProviders.unreadableUnnamed": "未命名的端点",
+  "mobile.server.connectors.whatsapp.helpReconnecting":
+    "OpenBot 与 WhatsApp 的连接已断开，正在自动重新连接。助手的消息会等待几分钟。",
   "mobile.server.incomingMcp.title": "MCP 访问",
   "mobile.server.incomingMcp.refresh": "刷新连接",
   "mobile.server.incomingMcp.empty": "没有应用或服务器具有访问权限。",
@@ -394,7 +401,7 @@ export const messages = {
   "mobile.server.settings.leave": "退出该服务器",
   "mobile.server.settings.removeTitle": "要移除 {name} 吗？",
   "mobile.server.settings.removeBody":
-    "这会把该服务器从账户服务中为所有成员移除。其所在电脑上的文件和聊天会保留。如需再次使用，请在那台电脑上重新注册。",
+    "这会在你的所有设备上为所有成员从你的账号中移除该服务器。其所在电脑上的文件和对话会保留。如需再次使用，请在那台电脑的 BO&CO 应用中打开服务器选项 > 成员管理，然后开启“发布此服务器”。如果那台电脑没有 BO&CO 窗口，请在其上运行 openbot mobile-connect。其他成员需要新的邀请。",
   "mobile.server.settings.remove": "移除该服务器",
   "mobile.server.settings.hide": "隐藏服务器",
   "mobile.server.settings.show": "显示服务器",
@@ -1489,6 +1496,8 @@ export const messages = {
   "mobile.server.environment.invalid": "请先修正名称。",
   "mobile.server.providers.disconnect": "断开连接",
   "mobile.server.providers.disconnectTitle": "断开 {name}？",
+  "mobile.server.providers.disconnectUsesKeyBody":
+    "BO&CO 会在服务器上退出 {provider}。之后其助手会使用已保存的 API 密钥，Anthropic 从该密钥的 API 额度计费。",
   "mobile.server.providers.disconnectBody":
     "BO&CO 会在服务器上退出 {provider}。其智能体会等待，直到你重新连接 {provider}。",
   "mobile.server.providers.resetUsage": "重置用量",
@@ -1514,10 +1523,13 @@ export const messages = {
   "mobile.server.providers.keyOptional": "可选。添加密钥后可使用付费模型。",
   "mobile.server.providers.geminiKeyInUse": "Gemini 使用该密钥，而不是你的 Google AI 套餐。不显示该套餐的用量。",
   "mobile.server.providers.claudeKeyInUse":
-    "Anthropic 从该密钥的 API 额度计费，而不是你的 Claude 套餐。在助手的模型菜单中选择 API 密钥账户。Claude 未登录时，所有助手都使用该密钥。",
+    "Anthropic 从该密钥的 API 额度计费，而不是你的 Claude 套餐。在助手的模型菜单中选择 API 密钥账户。如果你从未登录 Claude，或断开了它的连接，所有助手都使用该密钥。如果你的 Claude 登录过期，该账户上的助手会停止，直到你再次登录。",
   "mobile.server.providers.codexKeyInUse":
     "ChatGPT 使用该密钥，而不是你的 ChatGPT 套餐。OpenAI 按每个请求向该密钥计费。不显示套餐用量。",
   "mobile.server.providers.codexKeyAlternative": "或使用 OpenAI API 密钥登录。OpenAI 按每个请求向该密钥计费。",
+  "mobile.server.providers.claudeKeyAlternative":
+    "或使用 Anthropic API 密钥。没有 Claude 套餐也能用，Anthropic 按密钥对每个请求计费。",
+  "mobile.server.providers.claudePlanHint": "登录 Claude 需要包含 Claude Code 的 Claude 套餐。",
   "mobile.server.providers.museKeyInUse": "Muse 使用此密钥，而不是你的登录。要使用你的登录，请移除该密钥。",
   "mobile.server.providers.sectionUse": "使用",
   "mobile.server.providers.useProvider": "使用 {name}",
@@ -2064,7 +2076,7 @@ export const messages = {
   "mobile.server.transfer.loading": "正在读取助手…",
   "mobile.server.transfer.loadFailed": "无法读取该服务器的助手。",
   "mobile.server.transfer.contains": "文件内容",
-  "mobile.server.transfer.filesSize": "{size} 的文件",
+  "mobile.server.transfer.filesSize": "{size} 的工作区文件",
   "mobile.server.transfer.noFiles": "无文件",
   "mobile.server.transfer.settings": "服务器设置",
   "mobile.server.transfer.noSettings": "无服务器设置",

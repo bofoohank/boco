@@ -15,8 +15,9 @@ import {
   ProviderSessionBusyError,
   ProviderStoppedError,
   RequestTimeoutError,
+  type ThreadMcpTools,
 } from "./agent-client";
-import { cliSpawnTarget } from "./cli";
+import { cliSpawnTarget, codexReportsThreadMcpTools } from "./cli";
 import { encodedAfterProvider, listedModelValue } from "./encoded-model-id";
 import { JsonLineDecoder, LineTooLongError } from "./jsonl";
 import { codexHomeDirectory, type SpawnTarget } from "./process-confinement";
@@ -41,7 +42,7 @@ import {
   type ProviderHistoryFragment,
   type ProviderHistoryRequest,
 } from "./provider-history";
-import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP } from "./provider-process-group";
+import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP, withParentDeathSignal } from "./provider-process-group";
 import { registerProviderProcess } from "./provider-processes";
 import { createDiagnosticStream } from "./stderr-diagnostics";
 import { endProcessTree } from "./windows-process-tree";
@@ -67,6 +68,19 @@ const LINUX_SANDBOX_FAILURE =
 const CODEX_APP_SANDBOX_ENV = "CODEX_WINDOWS_REGISTERED_CORE";
 const LINUX_SANDBOX_PROBE_TIMEOUT_MS = 10_000;
 const LINUX_SANDBOX_PROBE_OUTPUT_LIMIT = 64 * 1024;
+const decodeThreadMcpServers = Schema.decodeUnknownSync(
+  Schema.Struct({
+    data: Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        runtimeStatus: Schema.optional(Schema.NullOr(Schema.String)),
+        tools: Schema.Record(Schema.String, Schema.Struct({ name: Schema.String })),
+        toolsError: Schema.optional(Schema.NullOr(Schema.String)),
+      }),
+    ),
+  }),
+);
+const CODEX_MCP_STATUS_TIMEOUT_MS = 5_000;
 const decodeBackgroundTerminals = Schema.decodeUnknownSync(Schema.Struct({ data: Schema.Array(Schema.Unknown) }));
 const SUBAGENT_OWNER_TOOLS: ReadonlySet<unknown> = new Set(["spawnAgent", "resumeAgent", "sendInput"]);
 const CODEX_STOP_GRACE_MS = 10_000;
@@ -77,6 +91,7 @@ const CODEX_TOOL_STALL_MS = 60 * 60_000;
 const CODEX_RETRY_STALL_MS = 25 * 60_000;
 const CODEX_PERSISTENT_TURN_STALL_MS = 25 * 60 * 60_000;
 const CODEX_STALL_CHECK_MS = 60_000;
+const CODEX_BACKGROUND_HISTORY_READ_MS = 10 * 60_000;
 const OUTPUT_ITEM_TYPES: ReadonlySet<unknown> = new Set(["agentMessage", "reasoning", "userMessage", "plan"]);
 
 const logger = createOpenBotLogger("codex-app-server");
@@ -170,6 +185,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
   readonly #hearingModels = new Set<string>();
   readonly #turnModels = new Map<string, string>();
   readonly #userInputs = new Map<string, Set<string>>();
+  readonly #hostNotes = new Map<string, string[]>();
   readonly #threadClosings = new Map<string, Deferred.Deferred<void>>();
   #stallCheck: { timer: ReturnType<typeof setInterval>; at: number } | null = null;
   #threadWork = 0;
@@ -406,15 +422,26 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     return getString(getRecord(read, "thread"), "projectId") || null;
   });
 
+  #requestInBackground<T>(method: string, params: DynamicRecord, decoder: ResponseDecoder<T>) {
+    const child = this.#process;
+    const checkWhileWaiting = Effect.sleep(this.#requestTimeoutMs).pipe(
+      Effect.andThen(Effect.sync(() => this.#checkAnswering(child, this.#requestTimeoutMs))),
+      Effect.forever,
+    );
+    return Effect.raceFirst(this.request(method, params, decoder, CODEX_BACKGROUND_HISTORY_READ_MS), checkWhileWaiting);
+  }
+
   readonly readHistory = Effect.fn("CodexAppServer.readHistory")(function* (
     this: CodexAppServerClient,
     request: ProviderHistoryRequest,
     consume: ProviderHistoryConsumer,
   ) {
+    const readPage = <T>(method: string, params: DynamicRecord, decoder: ResponseDecoder<T>) =>
+      request.background ? this.#requestInBackground(method, params, decoder) : this.request(method, params, decoder);
     let cursor: string | undefined;
     const seenTurnCursors = new Set<string>();
     while (true) {
-      const page = yield* this.request(
+      const page = yield* readPage(
         "thread/turns/list",
         {
           threadId: request.threadId,
@@ -436,7 +463,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
         const seenItemCursors = new Set<string>();
         let itemOffset = 0;
         while (true) {
-          const itemPage = yield* this.request(
+          const itemPage = yield* readPage(
             "thread/items/list",
             {
               threadId: request.threadId,
@@ -478,6 +505,34 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
       cursor = nextTurnCursor;
     }
   });
+
+  readonly threadMcpTools = Effect.fn("CodexAppServer.threadMcpTools")(function* (
+    this: CodexAppServerClient,
+    threadId: string,
+    serverKey: string,
+  ): Effect.fn.Return<ThreadMcpTools> {
+    if (!this.running) return "pending";
+    if (this.cliVersion !== undefined && !codexReportsThreadMcpTools(this.cliVersion)) return "unreadable";
+    const listed = yield* Effect.result(
+      this.#send(
+        "mcpServerStatus/list",
+        { threadId, serverName: serverKey, detail: "toolsAndAuthOnly" },
+        decodeThreadMcpServers,
+        CODEX_MCP_STATUS_TIMEOUT_MS,
+      ),
+    );
+    if (Result.isFailure(listed)) {
+      const { cause } = listed.failure;
+      logger.warn("Codex did not give the MCP tools of a chat.", {
+        message: cause instanceof Error ? cause.message : String(cause),
+      });
+      return "pending";
+    }
+    const server = listed.success.data.find((row) => row.name === serverKey);
+    if (!server) return [];
+    if (server.toolsError || (server.runtimeStatus && server.runtimeStatus !== "connected")) return "pending";
+    return Object.values(server.tools).map((tool) => tool.name);
+  }).bind(this);
 
   readonly request = Effect.fn("CodexAppServer.request")(function* <T>(
     this: CodexAppServerClient,
@@ -585,6 +640,11 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
       !isString(params.clientUserMessageId)
     )
       return null;
+    if (params.hostNote === true) {
+      const key = JSON.stringify([params.threadId, params.expectedTurnId]);
+      this.#hostNotes.set(key, [...(this.#hostNotes.get(key) ?? []), inputText(params.input)]);
+      return null;
+    }
     const steer: SteerInFlight = {
       threadId: params.threadId,
       turnId: params.expectedTurnId,
@@ -622,9 +682,15 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     if (inputs.has(item.id)) return;
     inputs.add(item.id);
     this.#userInputs.set(turnKey, inputs);
+    const text = inputText(item.content);
+    const notes = this.#hostNotes.get(turnKey);
+    const note = notes?.indexOf(text) ?? -1;
+    if (notes && note >= 0) {
+      notes.splice(note, 1);
+      return;
+    }
     const steers = this.#steers.get(turnKey);
     if (!steers) return;
-    const text = inputText(item.content);
     const matched = steers.findIndex((steer) => steer.text === text);
     const taken = matched >= 0 ? matched : inputs.size > 1 ? 0 : -1;
     if (taken >= 0) steers.splice(taken, 1);
@@ -635,6 +701,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     const steers = this.#steers.get(turnKey) ?? [];
     this.#steers.delete(turnKey);
     this.#userInputs.delete(turnKey);
+    this.#hostNotes.delete(turnKey);
     const stopped = this.#interruptedTurns.has(turnKey);
     for (const steer of steers) steer.turnEnd = stopped ? "stopped" : "unread";
     const unreadSteers = stopped ? [] : steers.filter((steer) => steer.accepted).map((steer) => steer.deliveryId);
@@ -660,8 +727,10 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     if (method === "thread/start") return withoutTurnContextParams(params);
     if (method === "thread/resume") return { ...withoutTurnContextParams(params), excludeTurns: true };
     if (!isRecord(params) || !isString(params.threadId) || !Array.isArray(params.input)) return params;
-    if (method === "turn/steer")
-      return { ...params, input: this.#heardInput(this.#turnModels.get(params.threadId), params.input) };
+    if (method === "turn/steer") {
+      const { hostNote: _hostNote, ...steer } = params;
+      return { ...steer, input: this.#heardInput(this.#turnModels.get(params.threadId), params.input) };
+    }
     if (method !== "turn/start") return params;
     if (isString(params.model)) this.#turnModels.set(params.threadId, params.model);
     const blocks = this.#turnContext.take(params.threadId, params);
@@ -937,6 +1006,13 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     return [...new Set(Array.from(this.#linuxSandboxCommands.values(), (running) => running.threadId))];
   }
 
+  endReplacedTurn(threadId: string, turnId: string): void {
+    this.#handleMessage({
+      method: "turn/completed",
+      params: { threadId, turn: { id: turnId, status: "interrupted" } },
+    });
+  }
+
   #abandonStoppedTurn(
     threadId: string,
     turnId: string,
@@ -1141,6 +1217,7 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     this.#hostRequests.clear();
     this.#steers.clear();
     this.#userInputs.clear();
+    this.#hostNotes.clear();
     for (const threadId of [...this.#threadClosings.keys()]) this.#threadClosed(threadId);
     if (this.#stallCheck) clearInterval(this.#stallCheck.timer);
     this.#stallCheck = null;
@@ -1223,7 +1300,8 @@ function startCodexProcess(
     child.once("spawn", () => registerProviderProcess(child, "codex"));
     return child;
   }
-  const child = spawn(target.command, target.args, {
+  const launch = withParentDeathSignal(target.command, target.args, { env });
+  const child = spawn(launch.command, launch.args, {
     stdio: ["pipe", "pipe", "pipe"],
     env,
     windowsVerbatimArguments: target.windowsVerbatimArguments,

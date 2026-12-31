@@ -327,12 +327,26 @@ thread is never replaced. Provider sessions, turns, questions, approvals, attach
 and restart recovery use the explicit execution thread. These internal execution records do not
 create extra navigation entries. The per-agent drain scheduler remains the authority for work.
 
+A Codex or Claude Code prompt hook that blocks a channel assignment before work starts makes its
+task, assignment and delivery fail with the safe rejection reason. It does not retry as an empty
+answer. A Codex hook event must belong to the current client, thread and turn. A rejection-only reply
+can also identify the block; a model answer, quoted text, a work step or an already posted result
+keeps its existing outcome. The task error leaves out Claude's appended original prompt, while the
+reply keeps its text. Main chats keep their existing policy.
+
 `ChannelService` selects the owners of a request. A selected recipient has priority, followed by the
 task attached to a reply, a reply to a member message that has no task, a clear follow-up to the sole
 open task or to the open root tasks that several members own for one request, and a channel with one
 available member. These selections use no model. Other requests use
 the lead's provider, model, and reasoning setting in a separate session with no work tools. The
 request supplies the accepted result schema and the channel summary in place of the transcript.
+A routing turn can use the lead's saved model and effort while a provider with a partial model
+list at start has not confirmed its list. The confirmation belongs to that provider client and
+comes from the recheck after start or a late relist. Member fallback still runs first. A confirmed
+list keeps the existing unavailable-model error, and background summaries keep their model rules.
+A failed certificate check in the final routing error shows the existing connection-problem
+message. A retry notice alone does not select this message. Authentication, billing and rate-limit
+causes keep their own mapping. The provider still validates certificates.
 Routing selects each member whose role or area the request touches, and only those (`agentIds`). A
 request in the area of one member goes to that member. A request that tells one member to get parts from
 other members or to combine their answers goes to that member only, and it gives out the parts. A greeting, a question about the channel, an
@@ -357,6 +371,14 @@ only itself adds none: its reply shows who answers. A routing answer that does n
 lead, as an unclear request does. The log gets the answer length and its field names only, not its
 text.
 
+A Claude `model_refusal_no_fallback` event gives the failed routing call the typed cause
+`content_blocked`. Authentication, billing, missing-model, stall and process-exit causes keep their
+priority. The channel pauses the unowned task and posts one Coordinator message that explains the
+safety refusal and that earlier channel messages can also cause it. The guidance names reassignment,
+or cancelling the task and starting a new channel conversation. The host does not clear context,
+retry the request or change ownership as part of this error mapping. The previous generic blocked
+message stays in the source catalog for older records and clients.
+
 A message that opens with agent mentions ("@A @B what do you think?") goes to each mentioned member
 that can take work, with no routing turn. A quote tag before or between the mentions does not end
 the address, because the composer puts a quote where the caret is. A message that opens with `@everyone` goes to each member
@@ -380,9 +402,15 @@ them. A lead change does not move a task that already has an owner. The member p
 Channel tools retrieve history, assign a child task, transfer ownership, and report results. The
 runtime supplies channel and caller identity. A child keeps its parent owner; a transfer changes it.
 Only assignments and awaited results start turns. Completed child results are combined before the
-owner returns. `channel_assign` and `channel_transfer` refuse a member that answers the same request in a root
-task of its own: another task made it post the same answer again (#11082). The limit is eight automatic assignments per root request and two active assignments
-per channel (`CHANNEL_PARALLEL_LIMIT`).
+owner returns. `channel_assign` and `channel_transfer` refuse a member whose own root task for the same
+request is queued, running or waiting. This prevents a second task from repeating the same answer.
+When that root task is completed, the refusal gives its answer and task id, because the caller's
+packet leaves that answer out. A call with that id in `dependencies` can start a later step. After
+the member completes such a step, more steps need no id. The new assignment tells the member to do
+its current step and not repeat its earlier answer. The answer excerpt keeps its first and last
+1,000 characters when it is longer than 2,000 characters, and skips system and superseded messages.
+The limit is eight automatic assignments per root request and two active assignments per channel
+(`CHANNEL_PARALLEL_LIMIT`).
 
 An agent can also give work to a channel from another conversation, such as its direct chat with
 the user. `list_channels` lists the open channels with their lead and members.
@@ -594,6 +622,15 @@ channel sees them and can answer. Screen capture in a channel turn always asks, 
 access, and the reason names the channel (`status.agent.screenCaptureChannel`). Messaging links
 still refuse these tools. `history_search`, `history_read` and `start_task` stay refused in a
 channel turn; `channel_history` gives the channel history.
+
+The channel also copies the MCP Sign in card, the setting card and the Marketplace app card
+(`suggest_marketplace_app`) from the agent's thread for the channel (`channelCandidate` in
+`src/backend/channel-service.ts`). These cards stay out of the unread count, the channel preview of
+the app card and the history that the other members get. The Team API sends the app card in a
+channel only to a client with `channel-app-suggestions-v1`, and the setting card only to a client
+with `setting-link-markers-v1` (`shownChannelMessage`). In a channel the tool result tells the agent
+that the card is in the channel and to give the Marketplace path too, for an older app. A member who
+cannot manage apps asks an owner or admin.
 
 A hidden lead does not route. When the user hides an agent, `ChannelService.releaseAgent` gives its
 queued and starting assignments back to the channel. The task keeps its owner and gets a new
@@ -918,6 +955,15 @@ must not reach any host. Only Signal has it (`TELEGRAM_BOT_TOKENS`), and the con
   socket, and `answerCallbackQuery` only for a press it delivered to it. It returns only message IDs
   and tokens. `getFile` and `sendDocument` give signed one-use tokens for
   `GET /v1/telegram/files/<token>` and `POST /v1/telegram/uploads/<token>` (20 MB).
+- **Upload failures.** The Telegram adapter returns optional per-file skip reasons: empty,
+  too large, unreadable, relay offline, no answer, or a safe platform error code. `messaging_post`
+  gives those reasons for files-only and mixed text/file posts. A transfer with no answer keeps
+  the warning that the file can have arrived, so the agent must not post it again only because
+  of that error. Files with the same name count separately; their different reasons are combined.
+  Older adapters without this metadata keep the existing generic fallback. The log records only
+  the reason and a safe refusal code, without file names, paths or provider descriptions. BO&CO's
+  upload guidance names the relay without adding an OpenBot account sign-in requirement; existing
+  relay setup and other Telegram refusal text stay unchanged.
 - **Conversations.** In a supergroup, each reply chain is one conversation: Telegram gives it a
   `message_thread_id`, the ID of its first message. A forum topic is one conversation, a direct chat
   is one, and a basic group finds the chain in an in-memory reply map, which a restart forgets. A
@@ -1003,6 +1049,12 @@ transport for its events. `messaging-types.ts` is the seam; the core never reads
   turn with a delivery that has a `messaging` origin or a `messagingReturn`, or that an agent sent
   from such a turn (`MailboxStore.turnServesExternalChat` follows the chain of requests), so a
   person in an external chat cannot make an agent or a teammate in the chain read a different place.
+  Slack thread context reads use cursor pages and remove duplicate message IDs. History keeps at
+  most 100 human messages: the opening message, when in range, and the newest available replies.
+  The after/before bounds and bot filter still apply. Recent thread reads use the same pagination
+  without history's human-only filter. Both paths keep the five-page limit of 200 records per page.
+  A later page failure keeps data already read and does not retry a rate limit; a first-page failure
+  still reaches the caller. Threads beyond that page limit have partial context.
   A Slack post with live user mentions (`slackPingedUsers`) stores one `projection_messaging_pings`
   row for each person, with the calling agent and the redacted post, unless a person's mention opened
   the thread. In a thread with pings, a reply without a mention counts only from a pinged person,
@@ -1013,15 +1065,14 @@ transport for its events. `messaging-types.ts` is the seam; the core never reads
   left to its `app_mention` event, so the order of the two events does not decide the route.
 - **Quiet answer.** In Slack threads the guidance lets the agent answer only `NO_REPLY` when a
   message needs no answer. In WhatsApp chats it does so when the agent must not answer, for example
-  when its instructions say not to answer a contact. `finalPost` then keeps the reaction and posts
+  when its instructions say not to answer a contact. `[[no-update]]` and `[silent]` use the same rule. The shared `isQuietLine` also lets `messaging_post` refuse a text that contains only a quiet marker. `finalPost` then keeps the reaction and posts
   nothing, and the adapter's `remove` deletes the status post. An adapter without `remove` edits it
   to the no-answer text.
 - **Quiet end.** On a personal WhatsApp number, a post in another person's chat shows as the
   owner's own message (`WhatsAppConnect.postsAsOwner`). There OpenBot posts no waiting or
   "Working on it…" post: WhatsApp shows "This message was deleted" for each deleted post, and a
   quiet answer would delete it. The reactions show the progress, and the answer comes as a new
-  message. A request that fails or stops keeps its reaction and posts no "could not finish" or
-  "Stopped." text, also when a restart ends the request. The failure shows in OpenBot. A status
+  message. A request that fails, stops, has no answer or goes to a teammate keeps its reaction and posts no internal status text, also when a restart ends the request. The result shows in OpenBot. A status
   post that an earlier version made is still deleted at the end. When a later part of an answer
   that replaced such a post fails, the WhatsApp adapter reports `WhatsAppAnswerPartlySent`: the
   post holds the first part, so OpenBot leaves it. The owner's "Message yourself" chat, a number
@@ -1176,6 +1227,11 @@ is one linked number (`workspace_id` is the number in digits).
   as sent after a slow ack. Posts wait up to 5 minutes
   for the socket, keep at least a second between posts to one chat, and get their message id before
   the send, so an echo in the owner's own chat is never read as a request.
+- **Startup.** `MessagingService` loads the WhatsApp runtime and driver when a saved number
+  exists or a WhatsApp action needs them. An unused workspace does not load the WhatsApp SDK.
+  Concurrent actions share the load. A load failure stays a typed messaging failure, and a
+  later action can try again. If stop finishes before the load, the service closes the returned
+  runtime and does not install it. Saved connections and the injected-runtime path stay supported.
 - **Link.** `WhatsAppConnect` pairs a new device in a new store (QR code, or a pairing code for a
   phone number); the page reads the link state about every second. When the device opens, the store
   becomes the connection's store, the store of an earlier device of the number is deleted, and the
@@ -1201,7 +1257,10 @@ is one linked number (`workspace_id` is the number in digits).
   download stops after 10 minutes or when the connection closes. The copies of one connection stay
   under 2 GB (`trimFiles`, the oldest first, by the size on disk). A delete for everyone deletes the row
   and its copy, and an edit changes the text, only when the sender is the saved `author_id`: the sender
-  chooses the message id. A group admin's delete of another person's message is not followed. `MessagingService` deletes the rows and copies older than 90 days at start and
+  chooses the message id. A group admin's delete of another person's message is not followed. The saved
+  text has names for the people in WhatsApp's mention list (`historyText`): the account name for the
+  linked number, else the last name that the person used, or the name of the allowed contact. A person
+  with no known name keeps the number, and digits that somebody typed do not change. `MessagingService` deletes the rows and copies older than 90 days at start and
   each hour, also those of a number that is off; a disconnect deletes all of them for the connection.
   `messaging_history` gives each WhatsApp message a `direction` from the saved `author_id`: `outgoing`
   when it is the linked number (the owner's messages from any device and OpenBot's posts), else

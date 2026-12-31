@@ -199,7 +199,12 @@ the CLI data. The phone shows the connector with no action.
 
 The GitHub connector is built in and has no SQLite row. `src/main/github-connector-service.ts` signs
 in to the `openbotgit` GitHub App with the device flow, which needs only the public Client ID, and keeps
-the tokens in `openbot-github-connector-v1.json`, encrypted with `safeStorage`. While it is
+the tokens in `openbot-github-connector-v1.json`, encrypted with `safeStorage`. A renewal that
+returns `bad_refresh_token` or `incorrect_client_credentials` expires only that connection and
+shows Reconnect. The same Client ID error at sign-in keeps its existing meaning. At quit, a renewal
+that has started can finish and save its new tokens if the stored connection still holds the old
+ones. It cannot restore a connection that the user removed. BO&CO keeps its `appClientId` filter.
+While it is
 connected, `McpGateway.enabled()` adds the `openbot-github` server (`api.githubcopilot.com/mcp/`),
 and `mcpAuthorization()` gives it a fresh bearer at each hand-off. An enabled server that the user added
 with the name `github` wins. For `gh` and `git`, the service writes the token to

@@ -94,6 +94,7 @@ async function openFixture(root: string): Promise<Fixture> {
         ownsRoutine: () => true,
         hasRoutine: () => true,
         requireKnownAgent: () => {},
+        wokenWaitClosed: () => null,
         isSideThread: () => false,
       },
     });
@@ -271,6 +272,7 @@ async function agentTool(tool: string, args: ToolArguments): Promise<{ success: 
       },
       current().agentId,
       () => false,
+      () => "not_person",
     ),
   );
   assert.ok(result, `The scheduler handles ${tool}.`);

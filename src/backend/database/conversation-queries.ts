@@ -78,6 +78,7 @@ interface ThreadExtent {
 }
 
 const THREAD_EXTENT_CACHE_LIMIT = 256;
+const LATEST_REPLY_CACHE_LIMIT = 1_024;
 
 export class ConversationQueries {
   readonly #core: DatabaseCore;
@@ -132,6 +133,10 @@ export class ConversationQueries {
              SELECT 1 FROM thread_message_search_map fts_map
              WHERE fts_map.thread_id = message.thread_id AND fts_map.message_id = message.message_id
            )
+           AND NOT EXISTS (
+             SELECT 1 FROM thread_message_search_pending pending
+             WHERE pending.thread_id = message.thread_id AND pending.message_id = message.message_id
+           )
          LIMIT 1`,
       )
       .get(this.#backfillAfterRowid);
@@ -157,6 +162,10 @@ export class ConversationQueries {
                AND NOT EXISTS (
                  SELECT 1 FROM thread_message_search_map fts_map
                  WHERE fts_map.thread_id = message.thread_id AND fts_map.message_id = message.message_id
+               )
+               AND NOT EXISTS (
+                 SELECT 1 FROM thread_message_search_pending pending
+                 WHERE pending.thread_id = message.thread_id AND pending.message_id = message.message_id
                )
              ORDER BY message.rowid ASC
              LIMIT ?`,
@@ -278,11 +287,23 @@ export class ConversationQueries {
     return rows.map((row) => JSON.parse(requiredStringColumn(row, "message_json")));
   }
 
+  readLastSessionTurnId(providerSessionId: string): string | null {
+    const row = databaseRow(
+      this.#core
+        .statement(
+          `SELECT turn_id FROM projection_turns WHERE provider_session_id = ?
+           ORDER BY started_at DESC, last_event_sequence DESC LIMIT 1`,
+        )
+        .get(providerSessionId),
+    );
+    return row ? requiredStringColumn(row, "turn_id") : null;
+  }
+
   readActiveTurnId(agentId: string, threadId: string | null): string | null {
     if (!threadId) return null;
     const row = databaseRow(
-      this.#core.connection
-        .prepare("SELECT active_turn_id FROM projection_threads WHERE thread_id = ? AND agent_id = ?")
+      this.#core
+        .statement("SELECT active_turn_id FROM projection_threads WHERE thread_id = ? AND agent_id = ?")
         .get(threadId, agentId),
     );
     return row ? optionalStringColumn(row, "active_turn_id") : null;
@@ -291,7 +312,7 @@ export class ConversationQueries {
   readRunningTurnIds(): Map<string, string[]> {
     const turns = new Map<string, string[]>();
     for (const row of databaseRows(
-      this.#core.connection.prepare("SELECT thread_id, turn_id FROM projection_turns WHERE status = 'running'").all(),
+      this.#core.statement("SELECT thread_id, turn_id FROM projection_turns WHERE status = 'running'").all(),
     )) {
       const threadId = requiredStringColumn(row, "thread_id");
       turns.set(threadId, [...(turns.get(threadId) ?? []), requiredStringColumn(row, "turn_id")]);
@@ -360,8 +381,8 @@ export class ConversationQueries {
       return { activeTurnId, latestMessage: known.message };
     }
     const row = databaseRow(
-      this.#core.connection
-        .prepare(
+      this.#core
+        .statement(
           `SELECT message.message_json AS latest_message_json
                    FROM projection_thread_messages message
                    WHERE message.thread_id = ?
@@ -381,7 +402,14 @@ export class ConversationQueries {
     );
     const latestJson = row ? optionalStringColumn(row, "latest_message_json") : null;
     const latestMessage = latestJson ? decodeConversationMessageJson(latestJson) : null;
-    if (cached) this.#latestReplies.set(threadId, { agentId, revision, message: latestMessage });
+    if (cached) {
+      this.#latestReplies.delete(threadId);
+      this.#latestReplies.set(threadId, { agentId, revision, message: latestMessage });
+      for (const oldest of this.#latestReplies.keys()) {
+        if (this.#latestReplies.size <= LATEST_REPLY_CACHE_LIMIT) break;
+        this.#latestReplies.delete(oldest);
+      }
+    }
     return { activeTurnId, latestMessage };
   }
 
@@ -457,8 +485,8 @@ export class ConversationQueries {
 
   readConversationMessagesOfItemType(agentId: string, threadId: string, itemType: string): ConversationMessage[] {
     return databaseRows(
-      this.#core.connection
-        .prepare(
+      this.#core
+        .statement(
           `SELECT message_json FROM projection_thread_messages INDEXED BY thread_messages_shown_order
            WHERE thread_id = ? AND item_type = ?
            AND EXISTS (SELECT 1 FROM projection_threads AS owner WHERE owner.thread_id = projection_thread_messages.thread_id AND owner.agent_id = ?)
@@ -493,9 +521,15 @@ export class ConversationQueries {
     const rows = databaseRows(
       this.#core
         .statement(
-          `SELECT message_json FROM projection_thread_messages
+          `SELECT message_json FROM projection_thread_messages INDEXED BY thread_messages_recovery
            WHERE thread_id = ?
              AND EXISTS (SELECT 1 FROM projection_threads AS owner WHERE owner.thread_id = projection_thread_messages.thread_id AND owner.agent_id = ?)
+             AND (
+               status = 'streaming'
+               OR message_json GLOB '*"questionPrompt"*'
+               OR message_json GLOB '*"nearPayment"*'
+               OR message_json GLOB '*"subagents"*'
+             )
              AND (
                status = 'streaming'
                OR message_json GLOB '*"questionPrompt"*'
