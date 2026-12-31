@@ -500,6 +500,8 @@ try {
           startKeyProviderCli: () => Effect.succeed(false),
         },
         customProviders: {
+          listUnreadable: () => [],
+          removeUnreadable: () => Effect.succeed([]),
           list: notUsed,
           save: unused,
           peerUpdate: unused,

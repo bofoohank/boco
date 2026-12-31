@@ -85,6 +85,7 @@ import {
   Scope,
   Semaphore,
 } from "effect";
+import type { QueuedWait } from "../agent/delivery-content";
 import { isNoUpdateAnswer } from "../agent/routine-quiet-runs";
 import type { AgentProvider } from "../agent-client";
 import { coalescedPasses } from "../coalesced-passes";
@@ -214,9 +215,11 @@ import {
   nextActions,
   runScope,
   soloInputs,
+  stepInputText,
   stepRecord,
   unsupportedNode,
   usedMediaSettings,
+  type WalkInput,
   walksAlike,
 } from "./workflow-walk";
 
@@ -332,6 +335,7 @@ export interface WorkflowsDependencies {
   store: WorkflowStore;
   runs: WorkflowRunStore;
   delivery(deliveryId: string): WorkflowDelivery | null;
+  queuedWait?: (deliveryId: string) => QueuedWait | null;
   turnAnswer(agentId: string, turnId: string): string | null;
   sendHandoff(input: {
     run: { id: string; routineId: string; routineName: string; scheduledFor: string };
@@ -480,6 +484,7 @@ interface WorkflowsShape {
   decide(input: DecideWorkflowStepInput): Effect.Effect<void, WorkflowFailed>;
   runs(input: WorkflowRunsInput): Effect.Effect<WorkflowRunPage, WorkflowFailed>;
   run(runId: string): Effect.Effect<WorkflowRunDetail, WorkflowFailed>;
+  stepWait(stepId: string): Effect.Effect<QueuedWait | null, WorkflowFailed>;
   stepSettings(stepId: string): Effect.Effect<WorkflowStepSettings, WorkflowFailed>;
   workflowOf(ref: { runId: string } | { stepId: string }): Effect.Effect<WorkflowRunScope | null, WorkflowFailed>;
   giveAnswer(deliveryIds: readonly string[], value: unknown): Effect.Effect<WorkflowToolAnswer, WorkflowFailed>;
@@ -1435,19 +1440,20 @@ class Workflows extends Context.Service<Workflows, WorkflowsShape>()("openbot/ba
         const stepInput = (
           node: WorkflowNode,
           workflowId: string,
-          inputs: readonly string[],
+          inputs: readonly WalkInput[],
           graph: WorkflowGraph,
           latest: ReadonlyMap<string, StoredWorkflowStep>,
         ) => {
           if (node.kind === "output") {
+            const texts = inputs.map((input) => input.text);
             const message = fieldText(node, "message");
             const filled = message.trim()
               ? fillWorkflowTemplate(message, templateValues(graph, node.id, latest, "person"))
               : null;
-            if (fieldText(node, "target") === "github") return githubOutputInput(inputs, filled);
-            return filled ?? inputText(readableAnswerInputs(graph, node.id, latest, inputs));
+            if (fieldText(node, "target") === "github") return githubOutputInput(texts, filled);
+            return filled ?? inputText(readableAnswerInputs(graph, node.id, latest, texts));
           }
-          const text = inputText(inputs);
+          const text = stepInputText(graph, node, inputs);
           if (node.kind !== "agent") return text;
           const task = fillWorkflowTemplate(fieldText(node, "task"), templateValues(graph, node.id, latest));
           const fields = workflowAnswerFieldsOf(node);
@@ -2848,6 +2854,13 @@ class Workflows extends Context.Service<Workflows, WorkflowsShape>()("openbot/ba
           return yield* attempt(() => runDetail(found));
         });
 
+        const stepWait = Effect.fn("Workflows.stepWait")(function* (stepId: string) {
+          return yield* attempt(() => {
+            const step = runs.step(stepId);
+            return step?.deliveryId && waitsInQueue(step) ? (dependencies.queuedWait?.(step.deliveryId) ?? null) : null;
+          });
+        });
+
         const stepSettings = Effect.fn("Workflows.stepSettings")(function* (stepId: string) {
           const step = yield* attempt(() => runs.step(stepId));
           if (!step) return yield* refuse("missing", sourceText("error.workflow.stepMissing"));
@@ -2942,6 +2955,7 @@ class Workflows extends Context.Service<Workflows, WorkflowsShape>()("openbot/ba
           runs: runPage,
           run,
           stepSettings,
+          stepWait,
           workflowOf,
           giveAnswer,
           sweep,

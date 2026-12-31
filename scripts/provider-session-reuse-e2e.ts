@@ -40,11 +40,11 @@ const mcpScript = join(root, "echo-mcp.js");
 const agyInstall = join(root, "antigravity");
 const fakeAgy = join(agyInstall, "1.5.4", "bin", "antigravity");
 const agyLog = join(root, "agy.jsonl");
+const finishSideTurn = join(root, "finish-side-turn");
 const groupSocket = join(root, "group.sock");
 const CLAUDE_MODEL = defaultProviderModel("claude");
 
-process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
+process.env.CLAUDE_CONFIG_DIR = join(home, ".claude");
 process.env.GEMINI_HOME = join(home, ".gemini");
 process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
@@ -52,6 +52,12 @@ process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
+const { CodexAppServerClient } = await import("../src/backend/app-server-client");
+class TemporaryCodexClient extends CodexAppServerClient {
+  override homeDirectory(): string {
+    return join(home, ".codex");
+  }
+}
 const { AgentStore } = await import("../src/backend/agent-store");
 const { ClaudeAgentClient } = await import("../src/backend/claude-client");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
@@ -211,6 +217,14 @@ function handle(message) {
   if (message.method === "session/prompt") {
     const text = params.prompt.map((block) => block.text ?? "").join("");
     log({ sessionId: params.sessionId, length: text.length, text });
+    if (text.includes("hold-side-turn")) {
+      const timer = setInterval(() => {
+        if (!fs.existsSync(${JSON.stringify(finishSideTurn)})) return;
+        clearInterval(timer);
+        write({ id: message.id, result: { stopReason: "end_turn" } });
+      }, 25);
+      return;
+    }
     const used = text.includes("usage-high") ? 900000 : text.includes("usage-drop") ? 1000 : 400000;
     write({ method: "session/update", params: { sessionId: params.sessionId, update: { sessionUpdate: "usage_update", used, size: 1000000 } } });
     write({ method: "session/update", params: { sessionId: params.sessionId, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Done." } } } });
@@ -400,6 +414,8 @@ async function runCase(
   const database = new OpenBotDatabase(join(root, `user-data-${name}`));
   const store = new AgentStore(database.userDataPath, home, database);
   const mailbox = new MailboxStore(database.userDataPath, store.sharedRoot, store.database);
+  const factory: AgentClientFactory | undefined =
+    clientFactory ?? (provider === "codex" ? (_provider, cli) => new TemporaryCodexClient(cli.executable) : undefined);
   const agents = new AgentService({
     store,
     mailbox,
@@ -407,7 +423,7 @@ async function runCase(
     preferredProvider: provider,
     offProviders: AGENT_PROVIDERS.filter((candidate) => candidate !== provider),
     timezone: () => "UTC",
-    ...(clientFactory ? { clientFactory } : {}),
+    ...(factory ? { clientFactory: factory } : {}),
     ...(apiReference ? { apiReference } : {}),
   });
   let connection: DatabaseSync | null = null;
@@ -451,8 +467,13 @@ async function createAgent(agents: Service, name: string, provider: AgentProvide
   return agent;
 }
 
-async function sendTurn({ agents, mailbox }: Profile, agentId: string, text: string): Promise<void> {
-  const receipt = await runCauseEffect(agents.sendMessage({ agentId, text }));
+async function sendAndWait(
+  { agents, mailbox }: Profile,
+  agentId: string,
+  text: string,
+  taskId?: string,
+): Promise<void> {
+  const receipt = await runCauseEffect(agents.sendMessage({ agentId, text, ...(taskId ? { taskId } : {}) }));
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, `${text}: no delivery`);
   const status = await waitFor(`${text} to end`, () => {
@@ -460,7 +481,11 @@ async function sendTurn({ agents, mailbox }: Profile, agentId: string, text: str
     return value === "completed" || value === "failed" || value === "interrupted" ? value : null;
   });
   assert.equal(status, "completed", `${text}: ${mailbox.getDelivery(deliveryId)?.delivery.error ?? status}`);
-  await waitFor(`${text}: the queue to be idle`, () => idle(agents, agentId));
+}
+
+async function sendTurn(profile: Profile, agentId: string, text: string): Promise<void> {
+  await sendAndWait(profile, agentId, text);
+  await waitFor(`${text}: the queue to be idle`, () => idle(profile.agents, agentId));
 }
 
 function sessionRows(sqlite: () => DatabaseSync, threadId: string) {
@@ -889,6 +914,49 @@ try {
     assert.equal(changes, 3);
   });
 
+  await runCase("antigravity-refresh-busy-sibling", "antigravity", async (profile, details) => {
+    const { agents, store, sqlite } = profile;
+    const agent = await createAgent(agents, "Gemini refresh", "antigravity");
+    const main = store.get(agent.id)?.threadId;
+    assert.ok(main);
+    const side = await runCauseEffect(agents.startTask({ agentId: agent.id, text: "hold-side-turn" }));
+    const task = () => agents.listTasks(agent.id).tasks.find((candidate) => candidate.id === side.id);
+    await waitFor("the side turn to start", () => task()?.activeTurnId);
+    const original = sessionRows(sqlite, side.threadId);
+    assert.equal(original[0]?.state, "active");
+    try {
+      store.setSessionSettingOverrides(agent.id, {}, agent.provider);
+      for (const refresh of [agents.skillsChanged(agent.id, "manual"), agents.refreshAllAgentRuntimes("now")]) {
+        const before = sessionRows(sqlite, main);
+        await runCauseEffect(refresh);
+        await sendAndWait(profile, agent.id, "after refresh");
+        const refreshed = sessionRows(sqlite, main);
+        assert.equal(refreshed.length, before.length + 1);
+        assert.equal(refreshed.at(-2)?.state, "inactive");
+        assert.equal(refreshed.at(-1)?.state, "active");
+        await sendAndWait(profile, agent.id, "same session");
+        details.sessionRows = sessionRows(sqlite, main);
+        assert.deepEqual(details.sessionRows, refreshed);
+        assert.deepEqual(sessionRows(sqlite, side.threadId), original);
+        assert.ok(task()?.activeTurnId);
+        assert.ok(store.get(agent.id)?.sessionSettingResets?.includes(agent.provider));
+      }
+    } finally {
+      writeFileSync(finishSideTurn, "");
+    }
+    await waitFor("the side turn to finish", () => task()?.outcome === "completed");
+    await sendAndWait(profile, agent.id, "side after refresh", side.id);
+    assert.ok(!store.get(agent.id)?.sessionSettingResets?.includes(agent.provider));
+    const resumed = sessionRows(sqlite, side.threadId);
+    assert.deepEqual(
+      resumed.map((row) => row.state),
+      ["inactive", "active"],
+    );
+    await sendAndWait(profile, agent.id, "same side session", side.id);
+    assert.deepEqual(sessionRows(sqlite, side.threadId), resumed);
+    assert.deepEqual(sessionRows(sqlite, main), details.sessionRows);
+  });
+
   await runCase("antigravity-channel-delta", "antigravity", async (profile, details) => {
     const { agents } = profile;
     const agent = await createAgent(agents, "Gemini reuse", "antigravity");
@@ -974,7 +1042,7 @@ try {
   const stopService = (profile: Profile) => runCauseEffect(profile.agents.stop());
   await runGroupCase("codex-stop-ends-process-group", "codex", stopService);
 
-  report.passed = report.cases.length === 9 && report.cases.every((entry) => entry.passed);
+  report.passed = report.cases.length === 10 && report.cases.every((entry) => entry.passed);
 } finally {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);

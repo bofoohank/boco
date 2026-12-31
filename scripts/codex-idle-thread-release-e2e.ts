@@ -108,6 +108,10 @@ const answer = (message) => {
       const complete = () => {
         if (control().holdTurns) return setTimeout(complete, 25);
         fs.writeFileSync(rolloutsPath, JSON.stringify([...rollouts(), { threadId: params.threadId, turnId }]));
+        if (control().usage) {
+          const tokens = { totalTokens: 21000, inputTokens: 20000, cachedInputTokens: 0, outputTokens: 1000, reasoningOutputTokens: 0 };
+          write({ method: "thread/tokenUsage/updated", params: { threadId: params.threadId, turnId, tokenUsage: { total: tokens, last: tokens, modelContextWindow: 272000 } } });
+        }
         const item = { type: "agentMessage", id: "message-" + turnId, text: "Done.", phase: "final_answer" };
         write({ method: "item/completed", params: { threadId: params.threadId, turnId, item } });
         write({ method: "turn/completed", params: { threadId: params.threadId, turn: { id: turnId, status: "completed" } } });
@@ -170,6 +174,7 @@ interface Report {
     newerReleasedAfterOlderTurn: boolean;
   };
   delete?: { thread: string; archivedBeforeReturn: boolean; workspaceRemoved: boolean };
+  statusReads?: { threadsWithUsage: number; stoppedDuringReads: boolean; next: ResumedTurn };
   errors?: { agentId: string; code: string; message: string }[];
   error?: string;
 }
@@ -217,7 +222,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
   }
 }
 
-const control = (value: { terminals?: boolean; holdList?: boolean; holdTurns?: boolean }) =>
+const control = (value: { terminals?: boolean; holdList?: boolean; holdTurns?: boolean; usage?: boolean }) =>
   writeFileSync(controlPath, JSON.stringify(value));
 const requested = (method: string, threadId: string, from = 0) =>
   protocol()
@@ -230,7 +235,10 @@ const count = (method: string, threadId: string, from = 0) =>
 
 await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
 
-async function startApp(codexIdleSessions: { releaseAfterMs: number; idleLimit: number }) {
+async function startApp(
+  codexIdleSessions: { releaseAfterMs: number; idleLimit: number },
+  providerIdleRelease?: { afterMs: number; checkMs: number },
+) {
   const database = new OpenBotDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -241,6 +249,7 @@ async function startApp(codexIdleSessions: { releaseAfterMs: number; idleLimit: 
     preferredProvider: "codex",
     offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
     codexIdleSessions,
+    ...(providerIdleRelease ? { providerIdleRelease } : {}),
   });
   const errors: { agentId: string; code: string; message: string }[] = [];
   agents.on("event", (event) => {
@@ -292,6 +301,43 @@ async function nextTurn(app: App, agentId: string, thread: string): Promise<Resu
 
 const resumedCleanly = (turn: ResumedTurn) =>
   turn.sameSession && turn.resumedBeforeTurn && turn.turnStarts === 1 && turn.newThreads === 0;
+
+const codexRuns = () =>
+  protocol().some(({ pid, start }) => {
+    if (!start) return false;
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+async function stopDuringStatusReads(): Promise<NonNullable<Report["statusReads"]>> {
+  control({ usage: true });
+  const { agentId, thread } = await createAgent(app, "Status");
+  const task = await runCauseEffect(
+    app.agents.startTask({ agentId, text: "Stay open.", clientMessageId: crypto.randomUUID() }),
+  );
+  await waitFor("the turn of the open thread", () =>
+    app.agents.listTasks(agentId).tasks.some(({ id, state, outcome }) => id === task.id && state === "idle" && outcome),
+  );
+  const readThreadsWithUsage = () =>
+    (app.agents.getRuntimeSnapshot().threadContextStates ?? []).filter(
+      ({ threadId, usage }) => threadId === task.threadId && usage,
+    ).length;
+  const threadsWithUsage = readThreadsWithUsage();
+  const stoppedDuringReads = await waitFor(
+    "Codex to stop during status reads",
+    () => {
+      readThreadsWithUsage();
+      return !codexRuns();
+    },
+    6000,
+  ).catch(() => false);
+  control({});
+  return { threadsWithUsage, stoppedDuringReads, next: await nextTurn(app, agentId, thread) };
+}
 
 control({});
 let app = await startApp({ releaseAfterMs: 300, idleLimit: 1 });
@@ -425,6 +471,13 @@ try {
     workspaceRemoved: workspace !== "" && !existsSync(workspace),
   };
   errors.push(...app.errors);
+  await runCauseEffect(app.agents.stop());
+  app.database.close();
+  app = await startApp({ releaseAfterMs: 300, idleLimit: 1 }, { afterMs: 1500, checkMs: 100 });
+  await runCauseEffect(app.agents.initialize());
+  await waitFor("Codex to be ready for status reads", () => app.agents.getStatus().phase === "ready");
+  report.statusReads = await stopDuringStatusReads();
+  errors.push(...app.errors);
   report.errors = errors;
 
   report.passed =
@@ -449,6 +502,9 @@ try {
     ) &&
     report.delete.archivedBeforeReturn &&
     report.delete.workspaceRemoved &&
+    report.statusReads.threadsWithUsage === 1 &&
+    report.statusReads.stoppedDuringReads &&
+    resumedCleanly(report.statusReads.next) &&
     errors.length === 0;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

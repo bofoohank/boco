@@ -82,10 +82,12 @@ import { CONVERSATION_UNREAD_FROM_CODECS } from "./conversation-unread-from-v1";
 import { CREDITS_HOLD_OWN_CODECS } from "./credits-hold-own-v1";
 import { CRM_CODECS } from "./crm-v1";
 import { CUSTOM_AGENTS_CODECS } from "./custom-agents-v1";
+import { CUSTOM_PROVIDER_ALL_MODELS_CODECS } from "./custom-provider-all-models-v1";
 import { CUSTOM_PROVIDER_EDIT_CODECS } from "./custom-provider-edit-v1";
 import { CUSTOM_PROVIDER_HARNESS_CHOICE_CODECS } from "./custom-provider-harness-choice-v1";
 import { CUSTOM_PROVIDER_HARNESS_CODECS } from "./custom-provider-harness-v1";
 import { CUSTOM_PROVIDER_MODEL_SETTINGS_CODECS } from "./custom-provider-model-settings-v1";
+import { CUSTOM_PROVIDER_UNREADABLE_CODECS } from "./custom-provider-unreadable-v1";
 import { CUSTOM_WIDGETS_CODECS } from "./custom-widgets-v1";
 import { DASHBOARD_PAGES_CODECS } from "./dashboard-pages-v1";
 import { DASHBOARD_CODECS } from "./dashboard-v1";
@@ -274,6 +276,8 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...CUSTOM_PROVIDER_EDIT_CODECS,
   ...CUSTOM_PROVIDER_HARNESS_CHOICE_CODECS,
   ...CUSTOM_PROVIDER_MODEL_SETTINGS_CODECS,
+  ...CUSTOM_PROVIDER_ALL_MODELS_CODECS,
+  ...CUSTOM_PROVIDER_UNREADABLE_CODECS,
   ...FEEDBACK_WITHDRAW_CODECS,
   ...CUSTOM_AGENTS_CODECS,
   ...AGENT_MEET_MODEL_CODECS,

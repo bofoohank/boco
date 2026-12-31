@@ -664,3 +664,7 @@ A loaded session keeps the plugins of its start, so the session fingerprint has 
 `codex-computer-use-off`. A session that started with Codex's own Computer Use on is replaced once at
 the next turn, with the usual handoff. Other sessions keep their fingerprint: a resumed session gets
 the new browser value, and is not replaced.
+
+## Missing driver sockets
+
+For a Unix-socket driver, state reads check the driver socket and the tap's open agent sockets with lstat. A missing file restarts only this runtime at its existing paths. A one-minute background check waits for a quiet interval, up to five minutes, and applies a bounded retry gap. Slow or refused permission responses do not trigger this repair. Stop and child exit cancel the watcher. scripts/computer-use-lost-socket-e2e.ts exercises owned fake drivers and sockets; its native Linux session check needs an installed driver and display.

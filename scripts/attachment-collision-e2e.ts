@@ -2,14 +2,38 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, open, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { attachmentReferences, serializeAttachmentReference } from "@openbot/contracts/attachment-references";
 import { Effect } from "effect";
 import { AttachmentFiles } from "../src/backend/attachment-files";
 
 const workspace = dirname(dirname(import.meta.filename));
 const artifactPath = join(workspace, ".boco-build", "attachment-collision-e2e.json");
+
+const storedNames = [
+  ["🏝️ Offshore notes.md", "🏝️ Offshore notes.md"],
+  ["Plain notes.md", "Plain notes.md"],
+  ["Report (final), Q&A #2.md", "Report (final), Q&A #2.md"],
+  ["👩\u200D👩\u200D👧 family.md", "👩\u200D👩\u200D👧 family.md"],
+  [
+    "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} Plan.md",
+    "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} Plan.md",
+  ],
+  ["re\u0301sume\u0301.md", "r\u00E9sum\u00E9.md"],
+  ["a\u{E0068}\u{E0069}b.md", "ab.md"],
+  ["invoice\u202Egpj.md", "invoicegpj.md"],
+  ['a<b>c|d?e*f:g"h.md', "a-b-c-d-e-f-g-h.md"],
+  ["x$(id)`y`'z'%20.md", "x-(id)-y-z-20.md"],
+  ["report[1].md", "report-1-.md"],
+  ["Screenshot 3.45.12\u202FPM.md", "Screenshot 3.45.12 PM.md"],
+  ["Price\u00A0list.md", "Price list.md"],
+  ["会議\u3000メモ.md", "会議\u3000メモ.md"],
+  ["con.md", process.platform === "win32" ? "_con.md" : "con.md"],
+  ["notes.md..", "notes.md"],
+  [`${"🏝️".repeat(80)}.md`, `${"🏝️".repeat(33)}.md`],
+] as const;
 
 interface AttachmentSource {
   name: string;
@@ -34,6 +58,38 @@ async function filenameCollision(root: string, first: string, second: string): P
     if (error !== null && typeof error === "object" && "code" in error && error.code === "EEXIST") return true;
     throw error;
   }
+}
+
+async function checkStoredNames(root: string) {
+  const files = new AttachmentFiles({ sharedRoot: join(root, "names-shared"), userDataPath: join(root, "names-data") });
+  await Effect.runPromise(files.initialize());
+  const path = join(root, "source.md");
+  const bytes = Buffer.from("# Source\n");
+  await writeFile(path, bytes);
+  const checked = [];
+  for (const [given, expected] of storedNames) {
+    const [draft] = await Effect.runPromise(
+      files.prepareDrafts([], [{ name: given, mimeType: "text/markdown", bytes }]),
+    );
+    const handle = await open(path, "r");
+    const [generated] = await Effect.runPromise(files.stageGenerated({ sources: [{ path: given, handle }] })).finally(
+      () => handle.close(),
+    );
+    assert.ok(draft && generated);
+    for (const stored of [draft, generated]) {
+      assert.equal(stored.name, expected);
+      assert.equal(basename(stored.path), expected);
+      assert.equal(attachmentReferences(serializeAttachmentReference(stored.name, stored.id))[0]?.name, expected);
+    }
+    assert.ok(await Effect.runPromise(files.resolveDraft(draft)));
+    assert.ok(await Effect.runPromise(files.resolveTransfer(generated)));
+    const exported = await Effect.runPromise(files.exportAttachment(generated));
+    assert.ok(exported);
+    const archiveName = basename(exported.relativePath);
+    assert.ok(archiveName.endsWith(".md") && Buffer.byteLength(archiveName) <= 255);
+    checked.push({ given, stored: expected, archiveNameBytes: Buffer.byteLength(archiveName) });
+  }
+  return checked;
 }
 
 async function run() {
@@ -129,6 +185,7 @@ async function run() {
     return {
       status: "pass",
       filesystem: { asciiCollision, sigmaCollision },
+      storedNames: await checkStoredNames(root),
       attachments: attachments.map((attachment, index) => ({
         sourceName: sources[index]?.name,
         name: attachment.name,

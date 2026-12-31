@@ -150,4 +150,6 @@ export const messages = defineMessages("error.import", {
   "error.import.transferPartInvalid": "Part of the transfer file did not arrive correctly. Try again.",
   "error.import.transferStepFailed": "This server did not save it.",
   "error.import.transferNoSpace": "There is not enough free disk space on the server for this transfer file.",
+  "error.import.transferFoldersLeftOut":
+    "Folders such as node_modules, .venv and .git are left out of the workspace files.",
 });

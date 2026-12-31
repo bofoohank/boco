@@ -3,14 +3,13 @@ import { basename } from "node:path";
 import type { Readable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 import { stripVTControlCharacters } from "node:util";
-import {
-  Client as ModernClient,
-  StreamableHTTPClientTransport as ModernHttpTransport,
-} from "@modelcontextprotocol/client";
-import { getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport, type StdioServerParameters } from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
+  getDefaultEnvironment,
+  StdioClientTransport,
+  type StdioServerParameters,
+} from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport, StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   AccessDeniedError,
@@ -55,6 +54,7 @@ import {
 } from "./mcp-provider-shapes";
 import { redactMcpSecrets, redactMcpValues } from "./mcp-redaction";
 import { hasSchemaLoop } from "./mcp-schema-loops";
+import { forgetLearnedServers } from "./mcp-stdio-lists";
 import { withMicrosoftGraphMcpFetch } from "./microsoft-graph-mcp";
 import { MICROSOFT_AUTHORIZATION_SERVER } from "./microsoft-mcp-sign-in";
 import { UNTRUSTED_CERTIFICATE_CODES } from "./tls-certificate-errors";
@@ -79,6 +79,7 @@ export const MCP_PROBE_TOOL_NAME_LENGTH = 128;
 
 export interface McpProbeOutcome extends McpProbeResult {
   tools: string[];
+  toolSignature?: string;
   needs: McpProbeNeed | null;
   scopeRefused?: true;
 }
@@ -111,6 +112,7 @@ export const inspectMcpServer = Effect.fnUntraced(function* (
   recordScopeRefusal?: McpOAuthAuthority["recordScopeRefusal"],
 ) {
   clearMcpCommandCache();
+  forgetLearnedServers();
   return yield* Effect.acquireUseRelease(
     Effect.sync(() => (config.transport === "http" ? (oauth?.signIn(config.url) ?? null) : null)),
     (signIn) =>
@@ -246,7 +248,7 @@ export interface McpToolSessionOwner {
   readonly owner: string;
 }
 
-function toolSessionFingerprint(server: ResolvedMcpServer): string {
+export function mcpServerFingerprint(server: ResolvedMcpServer): string {
   return createHash("sha256")
     .update(JSON.stringify([server.config, server.url, server.authorization, server.proxied]))
     .digest("base64url");
@@ -332,7 +334,7 @@ export class McpToolSessions {
 
   #open(key: string, server: ResolvedMcpServer): Effect.Effect<KeptMcpToolSession, McpProbeFailure> {
     return Effect.gen({ self: this }, function* () {
-      const fingerprint = toolSessionFingerprint(server);
+      const fingerprint = mcpServerFingerprint(server);
       const current = this.#kept.get(key);
       if (current?.fingerprint === fingerprint) {
         current.active += 1;
@@ -475,6 +477,7 @@ const probeMcpServerEffect = Effect.fnUntraced(function* (
     toolCount: listed.count,
     error: null,
     tools: listed.names,
+    toolSignature: listed.signature,
     needs: null,
   });
   const afterSignIn = Effect.fnUntraced(function* (active: McpSignIn) {
@@ -642,11 +645,22 @@ const connectAndCountEffect = Effect.fnUntraced(function* (
 });
 
 const LISTED_TOOLS_PAGE = z.object({
-  tools: z.array(z.object({ name: z.string(), inputSchema: z.unknown().optional() })),
+  tools: z.array(
+    z.object({ name: z.string(), description: z.string().nullish(), inputSchema: z.unknown().optional() }),
+  ),
   nextCursor: z.string().optional(),
 });
 
 const connectAndCountModernEffect = Effect.fnUntraced(function* (server: ResolvedMcpServer, timeoutMs: number) {
+  const { Client: ModernClient, StreamableHTTPClientTransport: ModernHttpTransport } = yield* Effect.tryPromise({
+    try: () => import("@modelcontextprotocol/client"),
+    catch: (cause) => new McpProbeFailure({ cause }),
+  }).pipe(
+    Effect.timeoutOrElse({
+      duration: timeoutMs,
+      orElse: () => Effect.fail(new McpProbeFailure({ cause: new McpTimeout(timeoutMs) })),
+    }),
+  );
   return yield* countOverEffect(timeoutMs, () => {
     const client = new ModernClient(PROBE_CLIENT_INFO, {
       capabilities: {},
@@ -665,7 +679,10 @@ interface ProbeClient {
   listTools(
     params: { cursor: string } | undefined,
     options: { signal: AbortSignal },
-  ): Promise<{ tools: ReadonlyArray<{ name: string; inputSchema?: unknown }>; nextCursor?: string | undefined }>;
+  ): Promise<{
+    tools: ReadonlyArray<{ name: string; description?: string | null | undefined; inputSchema?: unknown }>;
+    nextCursor?: string | undefined;
+  }>;
   close(): Promise<void>;
 }
 
@@ -760,6 +777,7 @@ class TailedStdioTransport extends StdioClientTransport {
 interface ListedTools {
   count: number;
   names: string[];
+  signature: string;
   recursive: string | null;
 }
 
@@ -768,9 +786,27 @@ export const findRecursiveMcpTool = Effect.fnUntraced(function* (server: Resolve
   return Result.isSuccess(listed) ? listed.success.recursive : undefined;
 });
 
+export const isSilentMcpServer = Effect.fn("McpProbe.isSilentServer")(function* (
+  server: ResolvedMcpServer,
+  timeoutMs: number,
+) {
+  const listed = yield* Effect.result(connectAndCountEffect(server, timeoutMs, null, () => {}));
+  if (Result.isSuccess(listed)) return false;
+  const { cause } = listed.failure;
+  if (server.config.id === GITHUB_CONNECTOR_MCP_SERVER_ID && isGitHubToolServerUnreachable(cause)) return true;
+  return cause instanceof McpTimeout || CONNECT_TIMEOUT_CODES.has(networkFailureCode(cause) ?? "");
+});
+
+const CONNECT_TIMEOUT_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "ETIMEDOUT"]);
+
 const countToolsEffect = Effect.fnUntraced(function* (client: ProbeClient) {
   const seen = new Set<string>();
   const names: string[] = [];
+  const digests: string[] = [];
+  const signature = () =>
+    createHash("sha256")
+      .update([...digests].sort().join("\n"))
+      .digest("hex");
   let recursive: string | null = null;
   let count = 0;
   let cursor: string | undefined;
@@ -780,13 +816,21 @@ const countToolsEffect = Effect.fnUntraced(function* (client: ProbeClient) {
     );
     for (const tool of page.tools) {
       if (names.length < MCP_PROBE_TOOL_NAMES) names.push(tool.name.slice(0, MCP_PROBE_TOOL_NAME_LENGTH));
+      digests.push(
+        JSON.stringify([tool.name, tool.description ?? null, tool.inputSchema], (_key, value) =>
+          value && typeof value === "object" && !Array.isArray(value)
+            ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+            : value,
+        ),
+      );
       if (recursive === null && hasSchemaLoop(tool.inputSchema)) recursive = tool.name.slice(0, 128);
     }
     count += page.tools.length;
     if (count >= INPUT_LIMITS.mcpToolCount)
-      return { count: INPUT_LIMITS.mcpToolCount, names, recursive } satisfies ListedTools;
+      return { count: INPUT_LIMITS.mcpToolCount, names, recursive, signature: signature() } satisfies ListedTools;
     cursor = page.nextCursor;
-    if (cursor === undefined || seen.has(cursor)) return { count, names, recursive } satisfies ListedTools;
+    if (cursor === undefined || seen.has(cursor))
+      return { count, names, recursive, signature: signature() } satisfies ListedTools;
     seen.add(cursor);
   }
 });

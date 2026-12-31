@@ -45,6 +45,7 @@ import { DASHBOARD_PAGE_TOOL_DESCRIPTION, dashboardPageToolSchema } from "./agen
 import { dashboardToolSchema } from "./agent/dashboard-tools";
 import { DATA_TOOL_DEFINITIONS } from "./agent/data-tools";
 import { deleteAgentToolSchema } from "./agent/delete-agent-tool";
+import { readDocumentToolShape } from "./agent/document-reader";
 import { EMAIL_TOOL_DEFINITIONS } from "./agent/email-tool";
 import { HISTORY_TOOL_DEFINITIONS } from "./agent/history-tools";
 import { readImageToolShape } from "./agent/image-reader";
@@ -69,6 +70,7 @@ import {
   assignAgentSectionToolSchema,
   createSectionToolSchema,
   deleteSectionToolSchema,
+  moveSectionToolSchema,
   renameSectionToolSchema,
 } from "./agent/sidebar-tools";
 import { LOCAL_SKILL_TOOL_DEFINITIONS } from "./agent/skill-tools";
@@ -513,9 +515,13 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   },
   {
     name: "read_image",
-    description:
-      "Look at a local PNG or JPEG image, such as a photo. Returns it upright, made smaller when large, with its size.",
+    description: "Read a local PNG/JPEG, upright and resized if large, with dimensions.",
     shape: readImageToolShape,
+  },
+  {
+    name: "read_document",
+    description: "Read local PDF text, up to 30 numbered pages per call. No OCR.",
+    shape: readDocumentToolShape,
   },
   {
     name: "list_sections",
@@ -526,8 +532,14 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "create_section",
     description:
-      "Create a sidebar section (folder) to group agents and channels. List sections first; reuse a matching one.",
+      "Create a sidebar section (folder) to group agents and channels, inside parentId if set. List sections first; reuse a matching one.",
     shape: createSectionToolSchema.shape,
+  },
+  {
+    name: "move_section",
+    description:
+      "Move a sidebar section (folder) and all it holds into parentId. Null parentId moves it to the top level.",
+    shape: moveSectionToolSchema.shape,
   },
   {
     name: "rename_section",
@@ -571,7 +583,7 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "list_agents",
     description:
-      "List local BO&CO agents: name, title, description (300 characters; read_agent has all), status, queuedMessages, turnStartedAt, waitingFor (approval, answer, browser), lastActivityAt, openWaits. Changed files are not tracked.",
+      "List local BO&CO agents: name, title, description (300 characters; read_agent has all), status, queuedMessages, queuedThreadMessages, queuedBecause, limitResetsAt, turnStartedAt, waitingFor (approval, answer, browser), lastActivityAt, openWaits. Changed files are not tracked.",
     shape: {},
   },
   {
@@ -637,7 +649,7 @@ const ALL_OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "start_new_chat",
     description:
-      "Start a new chat for yourself, or with agentId from list_agents for another agent that allows it, such as before a new task. For yourself: when this chat is long and its earlier messages no longer matter, or when a routine asks for it. First keep what you need with remember or notes in a workspace file. The user still sees the earlier messages; you find them with history_search. It starts when this turn ends and your queue is empty or holds only routine runs; a queued message that runs first ends the request. Only from your own chat, when the user allows it in your settings.",
+      "Start a new chat for yourself, or with agentId from list_agents for another agent that allows it, such as before a new task. For yourself: when this chat is long and its earlier messages no longer matter, or when a routine asks for it. First keep what you need with remember or notes in a workspace file. The user still sees the earlier messages; you find them with history_search. It starts when this turn ends and your queue is empty or holds only routine runs; a queued message that runs first ends the request. Only from your own chat or routine, if your settings allow it.",
     shape: startNewChatToolSchema.shape,
   },
   {

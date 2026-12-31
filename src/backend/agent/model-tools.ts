@@ -16,6 +16,7 @@ import {
   composedCustomModelId,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   defaultProviderModel,
+  firstChatModel,
   sameAgentModelChoice,
 } from "@openbot/contracts/ipc";
 import { CLAUDE_API_KEY_ACCOUNT_ID } from "@openbot/contracts/team-protocol/claude-api-key-v1";
@@ -46,7 +47,7 @@ function providerDefault(
 }
 
 function preferredDefault(provider: AgentProvider, own: AgentModelOption[]): AgentModelOption | null {
-  return own.find((model) => model.id === defaultProviderModel(provider)) ?? own[0] ?? null;
+  return own.find((model) => model.id === defaultProviderModel(provider)) ?? firstChatModel(own) ?? null;
 }
 
 export type ProviderAccountRows = (provider: AgentProvider) => ProviderAccountStatus[] | undefined;
@@ -424,11 +425,13 @@ export function requestedBackupModels(
   own: AgentModelChoice,
   statuses: readonly ProviderStatusRow[],
   saved: AgentBackupModels | null | undefined,
-): AgentBackupModels | null {
-  if (request === null) return null;
+): { backups: AgentBackupModels | null; ownRequested: boolean } {
+  if (request === null) return { backups: null, ownRequested: false };
   const order: AgentBackupModelChoice[] = [];
+  let ownRequested = false;
   const add = (choice: AgentBackupModelChoice) => {
-    if (![own, ...order].some((other) => sameAgentModelChoice(other, choice))) order.push(choice);
+    if (sameAgentModelChoice(own, choice)) ownRequested = true;
+    else if (!order.some((other) => sameAgentModelChoice(other, choice))) order.push(choice);
   };
   for (const { provider, model, providerAccountId, reasoningEffort } of request.order) {
     const rows = accounts(provider);
@@ -466,7 +469,18 @@ export function requestedBackupModels(
     };
     add(choice);
   }
-  return request.automatic || order.length > 0 ? { automatic: request.automatic, order } : null;
+  return {
+    backups: request.automatic || order.length > 0 ? { automatic: request.automatic, order } : null,
+    ownRequested,
+  };
+}
+
+export function ownBackupNote(own: AgentModelChoice, returnsToOwn: boolean): string {
+  const account = own.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID;
+  const named = `${own.provider} ${own.model} (account ${account})`;
+  return returnsToOwn
+    ? `${named} is not saved in backupModels: it is this agent's own model, the one that it goes back to from the backup in use. A model cannot be its own backup.`
+    : `${named} is not saved in backupModels: it is this agent's own model. A model cannot be its own backup.`;
 }
 
 export function modelList(models: AgentModelOption[], provider?: AgentProvider, hiddenModels?: HiddenModels): string {

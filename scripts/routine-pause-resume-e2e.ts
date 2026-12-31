@@ -78,6 +78,7 @@ async function openFixture(root: string, checkScriptSkips = () => Effect.succeed
         ownsRoutine: () => true,
         hasRoutine: () => true,
         requireKnownAgent: () => {},
+        wokenWaitClosed: () => null,
         isSideThread: () => false,
       },
     });

@@ -27,6 +27,7 @@ import {
   AGENT_MEMORY_APP_URLS,
   AGENT_PROVIDERS,
   AGENT_RUNTIME_SNAPSHOT_BYTES_LIMIT,
+  type AgentAccessLevel,
   type AgentEvent,
   type AgentModelId,
   type AgentModelOption,
@@ -34,13 +35,11 @@ import {
   type AgentStatus,
   type AgentSummary,
   type AgentTask,
-  type AgentAccessLevel,
   type AgentTaskHold,
   type AttachmentDataInput,
   agentMemoryAppAccountId,
   agentMemoryAppConfig,
   agentMemoryAppServerId,
-  isValidMemoryAppUrl,
   type BitwardenConnectorStatus,
   type CentralAuthUser,
   CHANNEL_CHATS_CAPABILITY,
@@ -59,6 +58,7 @@ import {
   DEFAULT_MCP_SERVER_ACCESS,
   DEFAULT_VOICE_SETTINGS,
   DEFAULT_WHATSAPP_FAILURE_NOTICES,
+  DISCONNECTED_GITHUB_CONNECTOR,
   dashboardPageEvent,
   dashboardPageEventItemType,
   dashboardPageLinkId,
@@ -73,11 +73,13 @@ import {
   decodeHostWhatsAppLinkState,
   decodeHostWhatsAppOverview,
   decodeInstalledSkills,
+  decodeMessagingStatusSettings,
   decodeServerRecap,
   disconnectedPasswordManager,
   EMAIL_PICTURE_ERROR,
   EMAIL_TEMPLATE_LIMITS,
   type GeminiLiveEvent,
+  type GitHubConnectorStatus,
   type HermesImportPreview,
   type HiddenAgentsSnapshot,
   type HostedSiteSummary,
@@ -87,10 +89,10 @@ import {
   isConversationMessage,
   isLocalVoiceModelId,
   isQueueSnapshot,
+  isValidMemoryAppUrl,
   isWhatsAppEveryMessageList,
   isWhatsAppReadOnlyList,
   isWhatsAppStatusReactionsList,
-  decodeMessagingStatusSettings,
   isWhatsAppWorkingMessageList,
   type LibraryFolderAction,
   LOCAL_VOICE_MODEL_IDS,
@@ -142,17 +144,11 @@ import {
   withWhatsAppSettings,
   withWhatsAppStatusReactions,
   withWhatsAppWorkingMessages,
-  DISCONNECTED_GITHUB_CONNECTOR,
-  type GitHubConnectorStatus,
 } from "@openbot/contracts/ipc";
 import { mcpAccountUrl } from "@openbot/contracts/mcp-accounts";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { TEAM_API_ROUTES, WORKSPACE_FILE_EXACT_PATH_QUERY } from "@openbot/contracts/team-api-routes";
 import { TEAM_PROTOCOL_V1_WEBSOCKET } from "@openbot/contracts/team-protocol";
-import {
-  AGENT_BACKGROUND_WORK_STOP_CAPABILITY,
-  AGENT_BACKGROUND_WORK_STOP_ROUTE,
-} from "@openbot/contracts/team-protocol/agent-background-work-v1";
 import {
   AGENT_ACTIVE_QUEUE_DELIVERY_LIMIT,
   AGENT_ACTIVE_QUEUES_CAPABILITY,
@@ -162,6 +158,10 @@ import {
   AGENT_ARCHIVED_THREADS_CAPABILITY,
   AGENT_ARCHIVED_THREADS_ROUTES,
 } from "@openbot/contracts/team-protocol/agent-archived-threads-v1";
+import {
+  AGENT_BACKGROUND_WORK_STOP_CAPABILITY,
+  AGENT_BACKGROUND_WORK_STOP_ROUTE,
+} from "@openbot/contracts/team-protocol/agent-background-work-v1";
 import {
   AGENT_BACKUP_MODEL_EFFORT_CAPABILITY,
   AGENT_BACKUP_MODELS_CAPABILITY,
@@ -173,6 +173,10 @@ import {
 } from "@openbot/contracts/team-protocol/agent-builtin-memory-v1";
 import { AGENT_COLORS_CAPABILITY, AGENT_COLORS_ROUTES } from "@openbot/contracts/team-protocol/agent-colors-v1";
 import { AGENT_DEFAULTS_CAPABILITY, AGENT_DEFAULTS_ROUTES } from "@openbot/contracts/team-protocol/agent-defaults-v1";
+import {
+  AGENT_EMAIL_SEND_CAPABILITY,
+  AGENT_EMAIL_SEND_ROUTES,
+} from "@openbot/contracts/team-protocol/agent-email-send-v1";
 import {
   AGENT_FAST_MODE_CAPABILITY,
   AGENT_FAST_MODE_ROUTES,
@@ -191,6 +195,12 @@ import {
   AGENT_INSTRUCTIONS_ROUTES,
 } from "@openbot/contracts/team-protocol/agent-instructions-v1";
 import {
+  AGENT_MEMORY_ARCHIVE_CAPABILITY,
+  AGENT_MEMORY_ARCHIVE_ROUTE,
+  AGENT_MEMORY_ARCHIVED_PAGE_ROUTE,
+  AGENT_MEMORY_RESTORE_ROUTE,
+} from "@openbot/contracts/team-protocol/agent-memory-archive-v1";
+import {
   AGENT_MEMORY_SOURCE_CAPABILITY,
   AGENT_MEMORY_SOURCE_ROUTES,
   AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY,
@@ -199,10 +209,6 @@ import {
   AGENT_MODEL_INPUTS_CAPABILITY,
   AGENT_MODEL_INPUTS_ROUTES,
 } from "@openbot/contracts/team-protocol/agent-model-inputs-v1";
-import {
-  AGENT_EMAIL_SEND_CAPABILITY,
-  AGENT_EMAIL_SEND_ROUTES,
-} from "@openbot/contracts/team-protocol/agent-email-send-v1";
 import { AGENT_NEW_CHAT_CAPABILITY, AGENT_NEW_CHAT_ROUTES } from "@openbot/contracts/team-protocol/agent-new-chat-v1";
 import {
   AGENT_NOTIFICATION_LEVELS_CAPABILITY,
@@ -283,6 +289,11 @@ import {
   decodeAttentionQueueResponse,
 } from "@openbot/contracts/team-protocol/attention-queue-v1";
 import {
+  BACKGROUND_COMPACTION_CAPABILITY,
+  BACKGROUND_COMPACTION_CODECS,
+  BACKGROUND_COMPACTION_ROUTES,
+} from "@openbot/contracts/team-protocol/background-compaction-v1";
+import {
   BACKGROUND_PROCESS_COMMAND_LIMIT,
   BACKGROUND_PROCESSES_CAPABILITY,
   BACKGROUND_PROCESSES_ROUTES,
@@ -325,11 +336,6 @@ import {
   BROWSING_MEMORY_CAPABILITY,
   BROWSING_MEMORY_ROUTES,
 } from "@openbot/contracts/team-protocol/browsing-memory-v1";
-import {
-  BACKGROUND_COMPACTION_CAPABILITY,
-  BACKGROUND_COMPACTION_CODECS,
-  BACKGROUND_COMPACTION_ROUTES,
-} from "@openbot/contracts/team-protocol/background-compaction-v1";
 import {
   CACHE_EXPIRY_COMPACTION_CAPABILITY,
   CACHE_EXPIRY_COMPACTION_CODECS,
@@ -376,6 +382,11 @@ import {
 } from "@openbot/contracts/team-protocol/client-computer-v1";
 import { TEAM_CLIENT_KIND_HEADER, type TeamClientUseKind } from "@openbot/contracts/team-protocol/client-kind-v1";
 import { CODEX_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/codex-api-key-v1";
+import {
+  CONNECTORS_CAPABILITY,
+  GITHUB_ACCOUNTS_CAPABILITY,
+  GITHUB_ACCOUNTS_ROUTES,
+} from "@openbot/contracts/team-protocol/connectors-v1";
 import {
   CONTEXT_COMPACT_CAPABILITY,
   CONTEXT_COMPACT_ROUTES,
@@ -427,16 +438,17 @@ import {
   CUSTOM_PROVIDER_HARNESS_CHOICE_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-harness-choice-v1";
 import {
+  CUSTOM_PROVIDER_HARNESS_CAPABILITY,
+  CUSTOM_PROVIDER_HARNESS_CODECS,
+  CUSTOM_PROVIDER_HARNESS_ROUTES,
+} from "@openbot/contracts/team-protocol/custom-provider-harness-v1";
+import {
   CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY,
   CUSTOM_PROVIDER_MODEL_SETTINGS_CODECS,
   CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES,
   decodeCustomProviderModelSettingsSummaries,
 } from "@openbot/contracts/team-protocol/custom-provider-model-settings-v1";
-import {
-  CUSTOM_PROVIDER_HARNESS_CAPABILITY,
-  CUSTOM_PROVIDER_HARNESS_CODECS,
-  CUSTOM_PROVIDER_HARNESS_ROUTES,
-} from "@openbot/contracts/team-protocol/custom-provider-harness-v1";
+import { CUSTOM_WIDGETS_CAPABILITY, CUSTOM_WIDGETS_ROUTES } from "@openbot/contracts/team-protocol/custom-widgets-v1";
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
@@ -447,20 +459,15 @@ import {
   DASHBOARD_REFRESH_CAPABILITY,
   DASHBOARD_ROUTES,
 } from "@openbot/contracts/team-protocol/dashboard-v1";
-import { CUSTOM_WIDGETS_CAPABILITY, CUSTOM_WIDGETS_ROUTES } from "@openbot/contracts/team-protocol/custom-widgets-v1";
-import {
-  SPREADSHEET_CELLS_CAPABILITY,
-  SPREADSHEET_CELLS_ROUTES,
-} from "@openbot/contracts/team-protocol/spreadsheet-cells-v1";
 import { EMAIL_DRAFTS_CAPABILITY, EMAIL_DRAFTS_ROUTES } from "@openbot/contracts/team-protocol/email-drafts-v1";
 import {
   EMAIL_CAPABILITY,
   EMAIL_DOMAIN_RULES_CAPABILITY,
   EMAIL_FILES_CAPABILITY,
-  EMAIL_MULTI_ACCOUNT_CAPABILITY,
-  EMAIL_ORDER_CAPABILITY,
   EMAIL_LINK_ROUTES,
   EMAIL_LINKS_CAPABILITY,
+  EMAIL_MULTI_ACCOUNT_CAPABILITY,
+  EMAIL_ORDER_CAPABILITY,
   EMAIL_ROUTES,
   EMAIL_SIGNATURE_CARD_ROUTES,
   EMAIL_SIGNATURE_CARDS_CAPABILITY,
@@ -566,15 +573,15 @@ import {
 import { LOCAL_SERVERS_CAPABILITY, LOCAL_SERVERS_ROUTES } from "@openbot/contracts/team-protocol/local-servers-v1";
 import { MAC_APPS_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/mac-apps-limit-v1";
 import {
+  MACHINE_PROCESS_RESOURCES_CAPABILITY,
+  MACHINE_PROCESS_RESOURCES_ROUTES,
+} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
+import {
   MACHINE_RESOURCES_CAPABILITY,
   MACHINE_RESOURCES_ROUTES,
   type MachineAlertEvent,
   machineAlertEvent,
 } from "@openbot/contracts/team-protocol/machine-resources-v1";
-import {
-  MACHINE_PROCESS_RESOURCES_CAPABILITY,
-  MACHINE_PROCESS_RESOURCES_ROUTES,
-} from "@openbot/contracts/team-protocol/machine-process-resources-v1";
 import {
   decodeCreditsHoldResponse,
   decodeMediaApprovalReadResponse,
@@ -593,14 +600,13 @@ import {
   MEMBER_MESSAGE_STATS_ROUTE,
 } from "@openbot/contracts/team-protocol/member-message-stats-v1";
 import { MEMORY_REVIEW_CAPABILITY, MEMORY_REVIEW_ROUTES } from "@openbot/contracts/team-protocol/memory-review-v1";
-import {
-  AGENT_MEMORY_ARCHIVE_CAPABILITY,
-  AGENT_MEMORY_ARCHIVED_PAGE_ROUTE,
-  AGENT_MEMORY_ARCHIVE_ROUTE,
-  AGENT_MEMORY_RESTORE_ROUTE,
-} from "@openbot/contracts/team-protocol/agent-memory-archive-v1";
 import { MESSAGE_DELETE_CAPABILITY, MESSAGE_DELETE_ROUTES } from "@openbot/contracts/team-protocol/message-delete-v1";
 import { MESSAGE_PINS_CAPABILITY, MESSAGE_PINS_ROUTES } from "@openbot/contracts/team-protocol/message-pins-v1";
+import {
+  MESSAGING_STATUS_CAPABILITY,
+  MESSAGING_STATUS_CODECS,
+  MESSAGING_STATUS_ROUTE,
+} from "@openbot/contracts/team-protocol/messaging-status-v1";
 import { MISTRAL_CODE_SIGN_IN_CAPABILITY } from "@openbot/contracts/team-protocol/mistral-code-sign-in-v1";
 import { MODEL_STEERING_CAPABILITY, MODEL_STEERING_ROUTES } from "@openbot/contracts/team-protocol/model-steering-v1";
 import { MODEL_SWITCH_ERROR_CAPABILITY } from "@openbot/contracts/team-protocol/model-switch-error-v1";
@@ -694,14 +700,14 @@ import {
   PROVIDER_MODEL_SOURCE_ROUTES,
 } from "@openbot/contracts/team-protocol/provider-model-source-v1";
 import {
-  PROVIDER_USAGE_RESET_CAPABILITY,
-  PROVIDER_USAGE_RESET_ROUTES,
-} from "@openbot/contracts/team-protocol/provider-usage-reset-v1";
-import {
   PROVIDER_SIGN_OUT_CAPABILITY,
   PROVIDER_SIGN_OUT_KEEPS_ACCOUNTS_CAPABILITY,
   PROVIDER_SIGN_OUT_ROUTES,
 } from "@openbot/contracts/team-protocol/provider-sign-out-v1";
+import {
+  PROVIDER_USAGE_RESET_CAPABILITY,
+  PROVIDER_USAGE_RESET_ROUTES,
+} from "@openbot/contracts/team-protocol/provider-usage-reset-v1";
 import {
   PROVIDER_USE_CAPABILITY,
   PROVIDER_USE_CODECS,
@@ -772,17 +778,22 @@ import { SKILL_LEARNING_CAPABILITY, SKILL_LEARNING_ROUTES } from "@openbot/contr
 import { SKILL_LIBRARY_CAPABILITY, SKILL_LIBRARY_ROUTES } from "@openbot/contracts/team-protocol/skill-library-v1";
 import { SKILL_PROBLEMS_CAPABILITY } from "@openbot/contracts/team-protocol/skill-problems-v1";
 import { SKILLS_ADMIN_CAPABILITY, SKILLS_ADMIN_ROUTES } from "@openbot/contracts/team-protocol/skills-admin-v1";
-import { STORAGE_DISK_CAPABILITY, STORAGE_DISK_ROUTES } from "@openbot/contracts/team-protocol/storage-disk-v1";
+import { SPOKEN_MESSAGE_CAPABILITY, SPOKEN_MESSAGE_ROUTES } from "@openbot/contracts/team-protocol/spoken-message-v1";
 import {
-  decodeT3CodeFindResponse,
-  T3_CODE_CAPABILITY,
-  T3_CODE_ROUTES,
-} from "@openbot/contracts/team-protocol/t3-code-v1";
+  SPREADSHEET_CELLS_CAPABILITY,
+  SPREADSHEET_CELLS_ROUTES,
+} from "@openbot/contracts/team-protocol/spreadsheet-cells-v1";
+import { STORAGE_DISK_CAPABILITY, STORAGE_DISK_ROUTES } from "@openbot/contracts/team-protocol/storage-disk-v1";
 import {
   STORAGE_USER_FILES_CAPABILITY,
   STORAGE_USER_FILES_ROUTES,
 } from "@openbot/contracts/team-protocol/storage-user-files-v1";
 import { STORAGE_ROUTES } from "@openbot/contracts/team-protocol/storage-v1";
+import {
+  decodeT3CodeFindResponse,
+  T3_CODE_CAPABILITY,
+  T3_CODE_ROUTES,
+} from "@openbot/contracts/team-protocol/t3-code-v1";
 import {
   THREAD_MESSAGE_SEARCH_CAPABILITY,
   THREAD_MESSAGE_SEARCH_ROUTES,
@@ -804,16 +815,10 @@ import {
 import { TEAM_LONG_CAPABILITY_LISTS_CAPABILITY, TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
 import { encodeTeamProtocolV9WebRtcHttpRequest } from "@openbot/contracts/team-protocol/v9-webrtc-adapter";
 import { TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
-import {
-  CONNECTORS_CAPABILITY,
-  GITHUB_ACCOUNTS_CAPABILITY,
-  GITHUB_ACCOUNTS_ROUTES,
-} from "@openbot/contracts/team-protocol/connectors-v1";
 import { decodeTeamProtocolV10WebRtcHttpResponse } from "@openbot/contracts/team-protocol/v10-webrtc-adapter";
 import { VAULT_IMPORT_CAPABILITY, VAULT_IMPORT_ROUTES } from "@openbot/contracts/team-protocol/vault-import-v1";
 import { VAULT_MEMBER_SAVE_CAPABILITY } from "@openbot/contracts/team-protocol/vault-member-save-v1";
 import { VAULT_CAPABILITY, VAULT_ROUTES } from "@openbot/contracts/team-protocol/vault-v1";
-import { SPOKEN_MESSAGE_CAPABILITY, SPOKEN_MESSAGE_ROUTES } from "@openbot/contracts/team-protocol/spoken-message-v1";
 import { VAULT_V2_CAPABILITY, VAULT_V2_ROUTES } from "@openbot/contracts/team-protocol/vault-v2";
 import { VAULT_V3_CAPABILITY, VAULT_V3_ROUTES } from "@openbot/contracts/team-protocol/vault-v3";
 import { VAULT_V4_CAPABILITY, VAULT_V4_ROUTES } from "@openbot/contracts/team-protocol/vault-v4";
@@ -866,11 +871,6 @@ import {
   WHATSAPP_STATUS_REACTIONS_ROUTES,
 } from "@openbot/contracts/team-protocol/whatsapp-status-reactions-v1";
 import {
-  MESSAGING_STATUS_CAPABILITY,
-  MESSAGING_STATUS_CODECS,
-  MESSAGING_STATUS_ROUTE,
-} from "@openbot/contracts/team-protocol/messaging-status-v1";
-import {
   WHATSAPP_WORKING_MESSAGE_CAPABILITY,
   WHATSAPP_WORKING_MESSAGE_CODECS,
   WHATSAPP_WORKING_MESSAGE_ROUTES,
@@ -889,12 +889,13 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { runClientBrowserTool, withClientTabs } from "../src/backend/agent/client-browser-tools";
 import { runUserComputerTool } from "../src/backend/agent/client-computer-tools";
 import { compactsOnRequest } from "../src/backend/agent/context-compaction";
+import { CustomWidgetInputFailed, runCustomWidgetTool } from "../src/backend/agent/custom-widget-tools";
 import {
   type DashboardPageRoutine,
   type DashboardPageSaved,
   runDashboardPageTool,
 } from "../src/backend/agent/dashboard-page-tools";
-import { CustomWidgetInputFailed, runCustomWidgetTool } from "../src/backend/agent/custom-widget-tools";
+import { handleExternalMemoryTool } from "../src/backend/agent/external-memory";
 import { GeminiLiveVoice } from "../src/backend/agent/gemini-live-voice";
 import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "../src/backend/agent/inactive-attention-request";
 import type { LiveVoiceRelayed, LiveVoiceReply } from "../src/backend/agent/live-voice";
@@ -933,13 +934,16 @@ import {
 import { HostAccountActivity } from "../src/main/account-activity-reporter";
 import { type AgentAccessState, otherMembersAgentIds } from "../src/main/agent-access-store";
 import { createAgentDefaultsPreferenceStore } from "../src/main/agent-defaults-preference-store";
-import { handleExternalMemoryTool } from "../src/backend/agent/external-memory";
 import { createAgentDefaultsSettings } from "../src/main/agent-defaults-settings";
 import { createAgentFolders } from "../src/main/agent-folders";
 import { createAgentHostSettings } from "../src/main/agent-host-settings";
 import { AgentImportService } from "../src/main/agent-import-service";
 import { createAgentInstructionsFiles } from "../src/main/agent-instructions-files";
 import { AgentNotificationLevelStore } from "../src/main/agent-notification-level-store";
+import {
+  backgroundCompactionControl,
+  createBackgroundCompactionPreferenceStore,
+} from "../src/main/background-compaction-preference-store";
 import {
   type BitwardenCliRunner,
   BitwardenConnectorService,
@@ -949,10 +953,6 @@ import { BitwardenConnectorStore } from "../src/main/bitwarden-connector-store";
 import { createBrowserProfileService } from "../src/main/browser-profile-service";
 import { BrowsingMemoryPreferenceStore } from "../src/main/browsing-memory-preference-store";
 import { BusyMessageModePreferenceStore } from "../src/main/busy-message-mode-preference-store";
-import {
-  backgroundCompactionControl,
-  createBackgroundCompactionPreferenceStore,
-} from "../src/main/background-compaction-preference-store";
 import {
   cacheExpiryCompactionControl,
   createCacheExpiryCompactionPreferenceStore,
@@ -4555,6 +4555,8 @@ try {
             }),
         },
         customProviders: {
+          listUnreadable: () => [],
+          removeUnreadable: () => Effect.succeed([]),
           list: () => customEndpoints,
           save: (input) =>
             Effect.sync(() => {
@@ -9725,11 +9727,7 @@ try {
     const singleBankConfig = agentMemoryAppConfig("hindsight", "agent-ada", {
       url: "http://localhost:8888/mcp/my-bank/",
     });
-    const runExternalTool = (
-      config: typeof multiBankConfig,
-      bankId: string,
-      text: string,
-    ) =>
+    const runExternalTool = (config: typeof multiBankConfig, bankId: string, text: string) =>
       Effect.runPromise(
         handleExternalMemoryTool({
           params: {
@@ -10924,7 +10922,10 @@ try {
   }
 
   {
-    const spokenV10 = { capabilities: [AGENT_HIDDEN_CAPABILITY, SPOKEN_MESSAGE_CAPABILITY], protocol: TEAM_PROTOCOL_V10 };
+    const spokenV10 = {
+      capabilities: [AGENT_HIDDEN_CAPABILITY, SPOKEN_MESSAGE_CAPABILITY],
+      protocol: TEAM_PROTOCOL_V10,
+    };
     const compatibility = await call("GET", TEAM_API_ROUTES.compatibility, { protocol: TEAM_PROTOCOL_V10 });
     const unsupported = await call("POST", SPOKEN_MESSAGE_ROUTES.send, {
       token: bobToken,
@@ -18076,6 +18077,7 @@ try {
           ["qwen3-coder", ["contextWindow", "inputs"] as const],
           ["gpt-oss", ["contextWindow", "maxOutput", "reasoningEfforts"] as const],
         ]),
+        64,
       ),
     );
     check(
@@ -18105,6 +18107,7 @@ try {
           models: [{ id: "qwen3-coder", name: "Qwen3" }],
         },
         new Map([["qwen3-coder", []]]),
+        64,
       ),
     );
     check(
@@ -20906,7 +20909,9 @@ try {
     check(
       "a member reads the end time of each released schedule routine, an admin also reads the webhook routines, and nobody reads a `once` routine",
       member.status === 200 &&
-        isDeepStrictEqual(member.body, { routines: [{ routineId: "routine-ada", endsAt: "2026-12-31T23:00:00.000Z" }] }) &&
+        isDeepStrictEqual(member.body, {
+          routines: [{ routineId: "routine-ada", endsAt: "2026-12-31T23:00:00.000Z" }],
+        }) &&
         isDeepStrictEqual(admin.body, {
           routines: [
             { routineId: "routine-ada", endsAt: "2026-12-31T23:00:00.000Z" },
@@ -24313,7 +24318,14 @@ try {
           }) &&
           isDeepStrictEqual(remoteOrigin.body, { runtime: null }) &&
           isDeepStrictEqual(stopped.body, { runtime: null }),
-        [summary(missing), summary(unsupported), summary(member), summary(running), summary(remoteOrigin), summary(stopped)],
+        [
+          summary(missing),
+          summary(unsupported),
+          summary(member),
+          summary(running),
+          summary(remoteOrigin),
+          summary(stopped),
+        ],
       );
     } finally {
       if (previousHome === undefined) delete process.env.T3CODE_HOME;
@@ -25126,6 +25138,8 @@ try {
     const groupListed = withClientTabs({ success: true, contentItems: [] }, clientBrowser, [adaId, bobId]);
     const listedText = listed.contentItems[0]?.type === "inputText" ? listed.contentItems[0].text : "";
     const chromeTabs = list(field(parseJson(listedText), "chromeTabs"));
+    const groupText = groupListed.contentItems[0]?.type === "inputText" ? groupListed.contentItems[0].text : "";
+    const groupPayload = parseJson(groupText);
     const chromeTabId = field(chromeTabs[0] ?? null, "id");
     check(
       "a member shares tabs; list_tabs of a turn that only the member requested shows them as chrome: tabs, and a turn of many people shows none",
@@ -25139,10 +25153,11 @@ try {
         ) &&
         clientBrowser.tabs(adaId) === null &&
         chromeTabs.length === 1 &&
-        groupListed.contentItems.length === 0 &&
+        isDeepStrictEqual(field(groupPayload, "chromeTabs"), []) &&
+        String(field(groupPayload, "note")).includes("more than one person") &&
         typeof chromeTabId === "string" &&
         /^chrome:[0-9a-f]{8}:[0-9a-f]{6}:41$/u.test(chromeTabId),
-      [summary(shared), listedText],
+      [summary(shared), listedText, groupText],
     );
     assert.ok(typeof chromeTabId === "string", "The shared tab is not listed.");
     const fromChrome = await call("POST", AGENT_THREAD_REPLIES_ROUTES.send, {
@@ -25310,9 +25325,13 @@ try {
         text(script).startsWith("On a Chrome tab, use only") &&
         !role.success &&
         !notRequester.success &&
-        text(notRequester).startsWith("No Chrome tabs are shared in this turn") &&
+        text(notRequester).startsWith(
+          "The person sent this message from their own Chrome, but its tabs are not shared now",
+        ) &&
         !groupTurn.success &&
-        text(groupTurn).startsWith("No Chrome tabs are shared in this turn") &&
+        text(groupTurn).startsWith(
+          "Chrome tabs are not available in this turn, because it answers messages from more than one person",
+        ) &&
         !otherChrome.success &&
         text(otherChrome).startsWith("The tab is not shared now") &&
         !httpOnly.success &&
@@ -25485,7 +25504,9 @@ try {
       "a member who stops sharing ends the waiting command, and the tabs go away",
       stopped.status === 200 &&
         !stoppedResult.success &&
-        text(stoppedResult).startsWith("No Chrome tabs are shared in this turn") &&
+        text(stoppedResult).startsWith(
+          "The person sent this message from their own Chrome, but its tabs are not shared now",
+        ) &&
         clientBrowser.tabs(bobId) === null,
       [summary(stopped), stoppedResult],
     );
@@ -25922,7 +25943,9 @@ try {
       arguments: { x: 1, y: 2 },
     });
     const clickCommand = { kind: "computer_use" as const, tool: "click", arguments: { x: 1, y: 2 } };
-    const hubRefused = await Effect.runPromise(Effect.flip(clientComputer.call(bobId, computer.id, agent, clickCommand)));
+    const hubRefused = await Effect.runPromise(
+      Effect.flip(clientComputer.call(bobId, computer.id, agent, clickCommand)),
+    );
     check(
       "the host advertises client-computer-use-v1 to a protocol 10 peer, and sends no Computer Use command to a computer whose presence does not have computerUse",
       decodeTeamProtocolSupportExpanded(compatibility.body).capabilities.includes(CLIENT_COMPUTER_USE_CAPABILITY) &&
@@ -27086,9 +27109,30 @@ try {
       type: "hstack",
       spacing: 16,
       children: [
-        { type: "vstack", spacing: 2, children: [{ type: "text", text: "High", style: "caption", color: soft }, { type: "text", text: "{high}", style: "headline", color: white }] },
-        { type: "vstack", spacing: 2, children: [{ type: "text", text: "Low", style: "caption", color: soft }, { type: "text", text: "{low}", style: "headline", color: white }] },
-        { type: "vstack", spacing: 2, children: [{ type: "text", text: "Rain", style: "caption", color: soft }, { type: "text", text: "{rain}", style: "headline", color: white }] },
+        {
+          type: "vstack",
+          spacing: 2,
+          children: [
+            { type: "text", text: "High", style: "caption", color: soft },
+            { type: "text", text: "{high}", style: "headline", color: white },
+          ],
+        },
+        {
+          type: "vstack",
+          spacing: 2,
+          children: [
+            { type: "text", text: "Low", style: "caption", color: soft },
+            { type: "text", text: "{low}", style: "headline", color: white },
+          ],
+        },
+        {
+          type: "vstack",
+          spacing: 2,
+          children: [
+            { type: "text", text: "Rain", style: "caption", color: soft },
+            { type: "text", text: "{rain}", style: "headline", color: white },
+          ],
+        },
       ],
     };
     const hourly = (kind: string, height: number) => ({
@@ -27134,7 +27178,8 @@ try {
       },
     };
     const preview = await tool({ action: "preview", design: weatherDesign, pictures: { sky: skyPath } }, [bobId]);
-    for (const page of previewPages) writeFileSync(join(OUT, `custom-widget-preview-${page.appearance}.html`), page.html);
+    for (const page of previewPages)
+      writeFileSync(join(OUT, `custom-widget-preview-${page.appearance}.html`), page.html);
     const designCreate = await tool(
       { action: "create", name: "Weather", design: weatherDesign, pictures: { sky: skyPath } },
       [bobId],
@@ -27207,7 +27252,10 @@ try {
       ...weatherDesign,
       families: {
         ...weatherDesign.families,
-        small: { type: "vstack", children: [{ ...place, children: [...place.children, refreshIcon] }, { type: "spacer" }, ...now] },
+        small: {
+          type: "vstack",
+          children: [{ ...place, children: [...place.children, refreshIcon] }, { type: "spacer" }, ...now],
+        },
       },
     };
     const goodCommand = `printf '%s\\n' 'reading the forecast' '{"values":{"temp":"5°","summary":"Snow"}}'`;
@@ -27339,7 +27387,12 @@ try {
     await Effect.runPromise(customWidgetRefresher.dispose());
     const healthDesign = {
       ...weatherDesign,
-      values: { ...weatherDesign.values, steps: "0", week: [0, 0, 0, 0, 0, 0, 0], days: ["M", "T", "W", "T", "F", "S", "S"] },
+      values: {
+        ...weatherDesign.values,
+        steps: "0",
+        week: [0, 0, 0, 0, 0, 0, 0],
+        days: ["M", "T", "W", "T", "F", "S", "S"],
+      },
     };
     const healthMissing = await tool(
       {

@@ -2,8 +2,6 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
-  "error.backend.browserScreenshotViewportCut":
-    "截图无法显示完整的模拟视口，因为浏览器视图在截取时改变了大小。重新截图。",
   "error.backend.localServiceUnavailable": "本地 BO&CO 不提供此功能。",
   "error.backend.eventsUnavailable": "该主机不支持事件。",
   "error.backend.databaseIntegrity": "BO&CO 数据库未通过完整性检查。",
@@ -109,6 +107,7 @@ export const messages = {
   "error.backend.channelLeadRequired": "选择一位可用的频道负责人，或把该任务分配给某位成员。",
   "error.backend.channelRoutingTooLong": "该请求超出了路由上下文上限。请选择一位成员，或发送更短的请求。",
   "error.backend.channelTaskMemberRequired": "为该任务选择一位成员。",
+  "error.backend.channelPromptBlocked": "Codex 在任务开始前阻止了请求。请修改请求或重新分配任务。",
   "error.backend.channelTaskStopped": "已停止。请继续或重新分派该任务。",
   "error.backend.channelSteerUnconfirmed":
     "智能体没有确认收到你的新消息。请查看它的最后一条回复，然后继续或重新分派该任务。",
@@ -125,6 +124,8 @@ export const messages = {
   "error.backend.channelLeadBilling": "频道主责的账户没有余额，或其套餐不包含此模型。请检查套餐，或选择一位成员。",
   "error.backend.channelLeadUsageLimit": "频道主责的模型已达到使用上限。请选择一位成员，或为主责选择其他模型。",
   "error.backend.channelLeadBlocked": "频道主责的提供方拦截了此请求。请修改请求，或选择一位成员。",
+  "error.backend.channelLeadSafetyBlocked":
+    "频道主责的模型因其安全规则拦截了此请求。此频道中较早的消息也可能导致这种情况。要继续，请将此任务重新分配给一位成员。或者选择“取消任务”，在频道设置中开始新对话，然后换一种说法重新发送请求。",
   "error.backend.channelLeadNoAnswer": "频道主责的模型没有给出回答。请重试，或选择一位成员。",
   "error.backend.channelLeadProviderError": "频道主责的提供方出现错误。请几分钟后重试，或选择一位成员。",
   "error.backend.channelLeadStopped": "频道主责的模型在回答前停止了。请重试，或选择一位成员。",
@@ -455,6 +456,7 @@ export const messages = {
   "error.backend.steerQueuedOnly": "只有排队中的消息可以引导。",
   "error.backend.promptInactive": "此提示已失效。",
   "error.backend.promptAnswerMismatch": "提示的回答与当前有效的问题不匹配。",
+  "error.backend.promptChoiceOnly": "该问题只接受列出的选项。用其中一个选项来回答。",
   "error.backend.uiBlockAnswerInvalid": "该回答不适用于助手的这个区块。",
   "error.backend.uiBlockActionNotAllowed": "只有服务器所有者或管理员可以选择此操作。",
   "error.backend.approvalInactive": "该批准已不再有效。",
@@ -514,6 +516,7 @@ export const messages = {
   "error.backend.popupUnsupportedAddress": "该弹出窗口使用了不支持的地址。请使用页面上的 HTTP 或 HTTPS 登录选项。",
   "error.backend.popupTabLimit": "已达到浏览器标签页上限。请关闭一个标签页，然后在页面上重试。",
   "error.backend.popupLoadFailed": "无法加载该弹出窗口。请在原页面上重新登录。",
+  "error.backend.browserTabClosed": "浏览器标签页已关闭。",
   "error.backend.browserTabNotFound": "找不到该浏览器标签页。",
   "error.backend.authActive": "认证已在进行中。",
   "error.backend.authWebPageRequired": "安全验证需要 HTTP/HTTPS。",
@@ -528,6 +531,8 @@ export const messages = {
   "error.backend.browserTypingFocusMoved": "在输入前，页面已将焦点移离目标。未输入任何内容。请重新获取快照。",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "页面在所有文本输入完成前将焦点移开，导致仅部分文本被输入到字段中。请重新捕获快照并再次检查字段后再继续输入。",
+  "error.backend.browserScreenshotViewportCut":
+    "截图无法显示完整的模拟视口，因为浏览器视图在截取时改变了大小。重新截图。",
   "error.backend.browserTypingSubmitSkipped":
     "文本已成功输入到字段中，但页面已将焦点移开，因此未发送Enter键。请勿重复输入文本，重新捕获快照即可。",
   "error.backend.mcpServerHttpCredentials": "该服务器返回了 {status}。请检查 API 密钥或其他凭据。",

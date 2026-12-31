@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/prompt";
 
 export const messages = {
+  "prompt.approval.skill.replaceTitle": "Thay skill {skill} bằng v{version}?",
+  "prompt.approval.skill.removeTitle": "Xóa skill {skill}?",
+  "prompt.approval.skill.editsLost": "Các chỉnh sửa trong {files} sẽ bị mất.",
+  "prompt.approval.skill.keepEdits": "Giữ chỉnh sửa",
   "prompt.question.label": "Câu hỏi của tác nhân",
   "prompt.question.cancelled": "Đã hủy câu hỏi",
   "prompt.question.expired": "Câu hỏi đã hết hạn",

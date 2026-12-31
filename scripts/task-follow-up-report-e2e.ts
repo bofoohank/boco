@@ -10,6 +10,7 @@ import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import type { OpenBotToolResponse } from "../src/backend/agent/routine-tools";
 import { AgentStore } from "../src/backend/agent-store";
 import { AgentTasks, type ShownTaskReport } from "../src/backend/agent-tasks/agent-tasks";
+import { TaskReportRetries } from "../src/backend/agent-tasks/task-report-retries";
 import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import {
@@ -18,6 +19,7 @@ import {
   SKIPPABLE_TASK_REPORT_KEY_PREFIX,
 } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { StoredStateFailure } from "../src/backend/stored-state-effects";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT = join(ROOT, ".boco-build", "task-follow-up-report-e2e");
@@ -65,7 +67,20 @@ const threads = new AgentThreadStore(database);
 const answers = new Map<string, string>();
 const shown: ShownTaskReport[] = [];
 const reportWork: Promise<void>[] = [];
+const retryErrors: string[] = [];
+const makeRetries = (): TaskReportRetries =>
+  new TaskReportRetries({
+    database,
+    arm: () => {},
+    excludedAgents: () => new Set(),
+    emitError: (code) => {
+      retryErrors.push(code);
+    },
+    deliver: (report) => tasks.retryReport(report),
+  });
+const retries = makeRetries();
 const tasks = new AgentTasks({
+  reports: retries,
   store: threads,
   mailbox,
   conversation,
@@ -328,6 +343,74 @@ try {
     assert.equal(tasks.briefedTaskWorks(agent.id, null, null), false);
     return { ownerScoped: true, laneScoped: true, turnScoped: true, rebriefed: true, completed: true };
   });
+
+  for (const failureAt of ["chat", "queue", "restart"] as const) {
+    await step(`A busy ${failureAt} report is retried without a duplicate answer`, async () => {
+      const value = await callTaskTool(agent.id, mainThread, "start_task", {
+        title: `Busy ${failureAt}`,
+        brief: "Report the result.",
+      });
+      const taskId = String(value.taskId);
+      const task = threads.task(taskId);
+      const brief = mailbox.queuedTaskMessages(agent.id, taskId)[0];
+      assert.ok(task && brief);
+      const turnId = `busy-report-${failureAt}`;
+      answers.set(turnId, `Complete answer ${failureAt}.`);
+      await runTurn(brief.deliveryId, turnId);
+      await runCauseEffect(mailbox.markTerminal(brief.deliveryId, "completed"));
+      let failures = 0;
+      const busy = () => Object.assign(new Error("database is locked"), { code: "ERR_SQLITE_ERROR", errcode: 5 });
+      const persist = database.persistConversationChanges.bind(database);
+      const enqueue = mailbox.enqueue;
+      database.persistConversationChanges = (input) => {
+        if (failureAt === "chat" && failures < 2 && input.eventType === "conversation.task-report-shown") {
+          failures += 1;
+          throw busy();
+        }
+        return persist(input);
+      };
+      mailbox.enqueue = (input) => {
+        if (failureAt !== "chat" && failures < 2 && input.idempotencyKey?.endsWith(turnId)) {
+          failures += 1;
+          return Effect.fail(new StoredStateFailure({ cause: busy() }));
+        }
+        return enqueue(input);
+      };
+      try {
+        await endTurn(agent.id, task.threadId, turnId, "completed");
+        assert.equal(failures, 1);
+        assert.equal(reportFor(turnId).queued, false);
+        assert.notEqual(retries.nextDueAt(), null);
+        if (failureAt === "chat")
+          assert.equal(
+            conversation
+              .ensureSnapshot(agent.id, mainThread)
+              .messages.some((message) => message.text === answers.get(turnId)),
+            false,
+          );
+        const active = failureAt === "restart" ? makeRetries() : retries;
+        if (failureAt === "restart") active.restore();
+        await runCauseEffect(active.processDue(new Date(Date.now() + 65_000), () => false));
+        assert.equal(failures, 1);
+        await runCauseEffect(active.processDue(new Date(Date.now() + 65_000), () => true));
+        assert.equal(failures, 2);
+        assert.equal(reportFor(turnId).queued, false);
+        await runCauseEffect(active.processDue(new Date(Date.now() + 65_000), () => true));
+        assert.deepEqual(reportFor(turnId), { shown: answers.get(turnId), queued: true });
+        assert.equal(shown.filter((entry) => entry.turnId === turnId).length, 1);
+        assert.equal(active.nextDueAt(), null);
+        assert.equal(retryErrors.length, 0);
+        const waiting = database.connection
+          .prepare("SELECT COUNT(*) AS n FROM orchestration_command_receipts WHERE command_id LIKE 'task:report-due:%'")
+          .get();
+        assert.equal(waiting?.n, 0);
+        return { failures, deliveredOnce: true, restored: failureAt === "restart" };
+      } finally {
+        database.persistConversationChanges = persist;
+        mailbox.enqueue = enqueue;
+      }
+    });
+  }
 
   report.passed = true;
 } finally {

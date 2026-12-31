@@ -1,4 +1,5 @@
 import type { BrowserDiagnosticEntry, BrowserSiteMemory, BrowserSnapshot, BrowserTarget } from "@openbot/contracts/ipc";
+import { sourceText } from "@openbot/i18n/source";
 import { Context, Deferred, Effect, Fiber, Option, Result } from "effect";
 import type { WebContents } from "electron";
 import type { BrowserDialog, BrowserDialogOwner, BrowserPageStatus, SnapshotReadResult } from "./browser-cdp";
@@ -102,6 +103,7 @@ export const enqueueTabOperation = Effect.fn("BrowserTab.enqueue")(function* <A>
           yield* Deferred.await(previous);
           yield* Deferred.succeed(started, undefined);
           if (cancelled) return yield* Effect.interrupt;
+          if (tab.pageClosing) return yield* browserFailure(new Error(sourceText("error.backend.browserTabClosed")));
           if (heldByUser(tab.id)) return yield* browserFailure(new BrowserUserControlHeld(tab.id));
           if (tab.secret?.submitted && !allowProtected) {
             return yield* browserFailure(

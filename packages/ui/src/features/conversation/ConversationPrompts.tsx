@@ -13,6 +13,7 @@ import { browserPermissionSite } from "@openbot/contracts/team-protocol/browser-
 import { approvalToolKey } from "@openbot/team-client/approval-tool";
 import { type FeedbackApproval, feedbackApproval } from "@openbot/team-client/feedback-approval";
 import { approvalIsCut } from "@openbot/team-client/runtime-attention";
+import { skillEditsApproval } from "@openbot/team-client/skill-edits-approval";
 import { classifyFailure } from "@openbot/telemetry";
 import { Button, LogIn, Maximize2, Monitor, toast } from "@openbot/ui";
 import { StandingApprovalConfirmation } from "@openbot/ui/components/StandingApprovalConfirmation";
@@ -45,7 +46,7 @@ export function ApprovalCard(props: {
   mediaProgress?: MediaApprovalProgress | undefined;
   onHold?: HoldAnswer;
 }) {
-  const { t, errorMessage, sourceText } = useText();
+  const { t, format, errorMessage, sourceText } = useText();
   const [submitting, setSubmitting] = createSignal(false);
   const [accepting, setAccepting] = createSignal(false);
   const [confirmingAlways, setConfirmingAlways] = createSignal(false);
@@ -54,14 +55,28 @@ export function ApprovalCard(props: {
   const cut = () => approvalIsCut(props.approval);
   const appTool = createMemo(() => appToolCall(props.approval));
   const appToolFields = createMemo(() => (appTool() ? appToolInputFields(props.approval.command) : null));
+  const skillEdits = createMemo(() => skillEditsApproval(props.approval));
   const cardTitle = () => {
+    const edits = skillEdits();
+    if (edits)
+      return edits.replaceWith === null
+        ? t("prompt.approval.skill.removeTitle", { skill: edits.skill })
+        : t("prompt.approval.skill.replaceTitle", { skill: edits.skill, version: edits.replaceWith });
     const call = appTool();
     return call ? t("prompt.approval.title.appTool", { ...call }) : t(approvalTitle(props.approval));
   };
   const cardSubtitle = () => {
+    const edits = skillEdits();
+    if (edits) return t("prompt.approval.skill.editsLost", { files: format.list(edits.files) });
     if (!appTool()) return props.approval.reason ? sourceText(props.approval.reason) : undefined;
     const agent = props.agentName;
     return agent ? t("prompt.approval.appTool.agentAsks", { agent }) : t("prompt.approval.appTool.asks");
+  };
+  const denyLabel = () => (skillEdits() ? t("prompt.approval.skill.keepEdits") : t("prompt.approval.deny"));
+  const allowLabel = () => {
+    const edits = skillEdits();
+    if (!edits) return t("prompt.approval.allow");
+    return edits.replaceWith === null ? t("skill.confirm.remove") : t("skill.confirm.replace");
   };
   const mediaSource = () => {
     const media = props.media;
@@ -204,9 +219,9 @@ export function ApprovalCard(props: {
                     data-cuelume-emphasis="normal"
                     onClick={() => void submit("decline")}
                   >
-                    {t("prompt.approval.deny")}
+                    {denyLabel()}
                   </Button>
-                  <Show when={props.onAlwaysAllow && !cut()}>
+                  <Show when={props.onAlwaysAllow && !cut() && !skillEdits()}>
                     <Button
                       ref={alwaysAllowButton}
                       variant="secondary"
@@ -237,7 +252,7 @@ export function ApprovalCard(props: {
                       disabled={submitting()}
                       onClick={() => void submit("accept")}
                     >
-                      {t("prompt.approval.allow")}
+                      {allowLabel()}
                     </Button>
                   </Show>
                 </>

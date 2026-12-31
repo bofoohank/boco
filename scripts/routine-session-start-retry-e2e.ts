@@ -26,11 +26,15 @@ function fasterSetTimeout(...args: Parameters<typeof setTimeout>) {
 }
 Object.defineProperty(globalThis, "setTimeout", { value: fasterSetTimeout, configurable: true, writable: true });
 
-process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
+const { CodexAppServerClient } = await import("../src/backend/app-server-client");
+class TemporaryCodexClient extends CodexAppServerClient {
+  override homeDirectory(): string {
+    return join(home, ".codex");
+  }
+}
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
@@ -180,6 +184,7 @@ const agents = new AgentService({
   mailbox,
   browser,
   requestTimeoutMs: 2_000,
+  clientFactory: (_provider, cli) => new TemporaryCodexClient(cli.executable, 2_000),
   preferredProvider: "codex",
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
 });

@@ -2,9 +2,9 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/channel";
 
 export const messages = {
+  "channel.retry.backupModel": "Mẫu dự phòng",
   "channel.parallel.label": "Số tác nhân làm việc cùng lúc",
   "channel.parallel.default": "{count} (mặc định)",
-  "channel.retry.backupModel": "Mẫu dự phòng",
   "channel.retry.when": "Không nhận được phản hồi từ đại diện",
   "channel.retry.wait": "Chờ tôi",
   "channel.retry.backup": "Thử lại, sau đó sử dụng mẫu dự phòng",
@@ -106,7 +106,7 @@ export const messages = {
   "channel.settings.deleteHistory.button": "Xóa",
   "channel.settings.deleteHistory.confirmTitle": "Xóa lịch sử {name}?",
   "channel.settings.deleteHistory.confirmDescription":
-    "Tất cả thông điệp và file của kênh này được BO&CO xóa đi, và các thành viên quên chúng. Bạn không thể hoàn tác điều này. Các thành viên, hướng dẫn, ký ức, quy trình và nhiệm vụ không thay đổi.",
+    "Tất cả thông điệp và file của kênh này được BO&CO xóa đi, và các thành viên quên chúng. Bạn không thể hoàn tác điều này. Các thành viên, hướng dẫn, ký ức, quy trình và nhiệm vụ không thay đổi. BO&CO cũng xóa lịch sử kênh do nhà cung cấp CLI lưu. Một phần có thể còn lại vì Codex chỉ lưu trữ chat, một số nhà cung cấp không hỗ trợ xóa và máy chủ phiên bản cũ vẫn giữ lịch sử này.",
   "channel.settings.deleteHistory.confirm": "Xóa lịch sử",
   "channel.settings.deleteHistory.failed": "Không thể xóa lịch sử.",
   "channel.settings.routines": "Quy trình",

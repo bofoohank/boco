@@ -2,6 +2,13 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/server";
 
 export const messages = {
+  "mobile.server.customProviders.tooManyModels":
+    "Một endpoint có tối đa {max} mô hình. Hãy sửa endpoint này và xóa các mô hình không cần dùng.",
+  "mobile.server.customProviders.unreadableRemoveBody":
+    "Thao tác này xóa địa chỉ, mô hình và API key đã lưu. Không thể hoàn tác.",
+  "mobile.server.customProviders.unreadable":
+    "BO&CO không đọc được endpoint đã lưu này nên tác nhân không thể dùng các mô hình của nó. Hãy xóa rồi thêm lại.",
+  "mobile.server.customProviders.unreadableUnnamed": "Endpoint chưa có tên",
   "mobile.server.connectors.whatsapp.helpReconnecting":
     "BO&CO mất kết nối WhatsApp và đang tự kết nối lại. Tin nhắn của tác nhân sẽ đợi vài phút.",
   "mobile.server.incomingMcp.title": "Truy cập MCP",

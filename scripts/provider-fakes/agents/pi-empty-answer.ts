@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { isDynamicRecord, type DynamicRecord as RpcRecord } from "@openbot/contracts/runtime-values";
@@ -8,7 +8,10 @@ if (process.argv.includes("--version")) {
   process.exit(0);
 }
 
-let sessionFile = join(process.env.FAKE_DIR ?? process.cwd(), `pi-${process.pid}.jsonl`);
+const sessionArgument = process.argv.indexOf("--session");
+let sessionFile =
+  (sessionArgument < 0 ? undefined : process.argv[sessionArgument + 1]) ??
+  join(process.env.FAKE_DIR ?? process.cwd(), `pi-${process.pid}.jsonl`);
 const usage = { input: 1, output: 1, cacheRead: 0, cacheWrite: 0 };
 
 function log(entry: RpcRecord): void {
@@ -39,6 +42,16 @@ function refuseUnreadBodyOnce(): boolean {
   writeFileSync(unreadBodyMarker, sessionFile);
   assistant([], "error", "hiwork: failed to read request body (HTTP 400)");
   return true;
+}
+
+const guardrailMarker = join(process.env.FAKE_DIR ?? process.cwd(), "guardrail-sessions");
+
+function guardrailError(text: string): string | null {
+  const sessions = existsSync(guardrailMarker) ? readFileSync(guardrailMarker, "utf8").split("\n") : [];
+  if (text.includes("GUARDRAIL-TRIGGER")) appendFileSync(guardrailMarker, `${sessionFile}\n`);
+  else if (!sessions.includes(sessionFile)) return null;
+  const body = { code: 403, message: "Request blocked: prompt injection patterns detected" };
+  return `403: ${JSON.stringify(text.includes("NO-PATTERNS") ? body : { ...body, metadata: { patterns: ["role_tag_injection"] } })}`;
 }
 
 const reactionSavedMarker = join(process.env.FAKE_DIR ?? process.cwd(), "reaction-saved");
@@ -77,7 +90,30 @@ function toolStep(toolName = "read", args: RpcRecord = { path: "notes.txt" }, no
 function turn(text: string): void {
   const reactionTool = /REACT-WITH (\S+)/u.exec(text)?.[1];
   const answeredTool = /ANSWER-AFTER (\S+)/u.exec(text)?.[1];
-  if (text.includes("UNREAD-BODY")) {
+  const format = /GUARDRAIL-FORMAT (\S+)/u.exec(text)?.[1];
+  if (format) {
+    const message = "Request blocked: prompt injection patterns detected";
+    const formats: Record<string, string> = {
+      nested: `403: ${JSON.stringify({ error: { message, metadata: { patterns: ["role_tag_injection"] } } })}`,
+      malformed: `403: ${message} {`,
+      wrongType: `403: ${JSON.stringify({ message, metadata: { patterns: [42] } })}`,
+      unsafe: `403: ${JSON.stringify({ message, metadata: { patterns: ["https://private.invalid/path", "<unsafe>", "role_tag_injection"] } })}`,
+      secret: `403: ${JSON.stringify({ message, metadata: { patterns: ["fake-key", "role_tag_injection"] } })}`,
+      bounded: `403: ${JSON.stringify({ message, metadata: { patterns: ["a".repeat(35), "b".repeat(35), "role_tag_injection"] } })}`,
+      oversized: `403: ${JSON.stringify({ message, metadata: { patterns: ["a".repeat(61), "role_tag_injection"] } })}`,
+      empty: `403: ${JSON.stringify({ message, metadata: { patterns: [] } })}`,
+      noPhrase: `403: ${JSON.stringify({ message: "Region is unavailable", metadata: { patterns: ["role_tag_injection"] } })}`,
+      non403: `500: ${message}`,
+    };
+    assistant([], "error", formats[format] ?? "Unknown guardrail fixture.");
+    write({ type: "agent_settled" });
+    return;
+  }
+  const blocked = guardrailError(text);
+  if (blocked) assistant([], "error", blocked);
+  else if (text.includes("OTHER-REFUSAL"))
+    assistant([], "error", '403: {"code":403,"message":"This model is not available in your region"}');
+  else if (text.includes("UNREAD-BODY")) {
     if (!refuseUnreadBodyOnce()) done();
   } else if (text.includes("EMPTY-TURN")) assistant([]);
   else if (text.includes("KEY-CAP"))

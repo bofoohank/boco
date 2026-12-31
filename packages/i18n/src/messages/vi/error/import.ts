@@ -153,4 +153,6 @@ export const messages = {
   "error.import.transferPartInvalid": "Phần tệp chuyển phát không được gửi đúng. Vui lòng thử lại.",
   "error.import.transferStepFailed": "Tài khoản này không được lưu trữ.",
   "error.import.transferNoSpace": "Không đủ không gian trống trên máy chủ để chuyển tệp này.",
+  "error.import.transferFoldersLeftOut":
+    "Các thư mục như node_modules, .venv và .git được bỏ qua khi xuất tệp workspace.",
 } as const satisfies PartialTranslation<typeof source>;

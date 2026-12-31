@@ -13,6 +13,7 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Fiber, Result, Schema } from "effect";
 import type { AgentClient } from "../agent-client";
 import { causeHelpers } from "../effect-boundary";
+import { codexTurnedOffServers } from "../mcp-provider-shapes";
 import {
   type AppServerNotification,
   type AppServerRequest,
@@ -181,14 +182,15 @@ const TOOLLESS_FEATURES = { ...NO_TOOL_FEATURES, web_search: false, standalone_w
 
 const NO_AGENTS = { enabled: false };
 
-const SEARCH_PROMPT_CONFIG = {
+const TEXT_PROMPT_CONFIG = {
   "skills.include_instructions": false,
   include_permissions_instructions: false,
-  include_environment_context: false,
   include_collaboration_mode_instructions: false,
   "tools.update_plan.enabled": false,
   "tools.experimental_request_user_input.enabled": false,
 };
+
+const SEARCH_PROMPT_CONFIG = { ...TEXT_PROMPT_CONFIG, include_environment_context: false };
 
 const TURN_INSTRUCTIONS: Record<ToollessMode, { base: string; developer: string }> = {
   text: {
@@ -226,8 +228,7 @@ export const toollessConfig = Effect.fnUntraced(function* (client: AgentClient, 
           .request("config/read", { includeLayers: false }, decodeRecordResponse)
           .pipe(toProfileGenerationFailed)
       : {};
-  const configuredServers = getRecord(getRecord(providerConfig, "config"), "mcp_servers");
-  const mcpServers = Object.fromEntries(Object.keys(configuredServers ?? {}).map((name) => [name, { enabled: false }]));
+  const mcpServers = codexTurnedOffServers(getRecord(getRecord(providerConfig, "config"), "mcp_servers"));
   if (mode === "media")
     return {
       web_search: "disabled",
@@ -286,6 +287,7 @@ export const toollessTurn = Effect.fnUntraced(function* (
             ephemeral: true,
             persistSession: false,
             profileGeneration: true,
+            promptCache: mode !== "text" || structured,
             sandbox: "read-only",
             approvalPolicy: "never",
             dynamicTools: [],
@@ -293,7 +295,7 @@ export const toollessTurn = Effect.fnUntraced(function* (
             environments: [],
             baseInstructions: instructions.base,
             developerInstructions: instructions.developer,
-            config,
+            config: mode === "text" ? { ...config, ...TEXT_PROMPT_CONFIG } : config,
             ...(structured ? { outputSchema } : {}),
           },
           decodeRecordResponse,

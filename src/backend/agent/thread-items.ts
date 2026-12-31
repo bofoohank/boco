@@ -59,6 +59,7 @@ export function isNonActionableCodexWarning(message: string): boolean {
     message.startsWith("Configured service tier ") ||
     message.startsWith("Codex could not update marketplace") ||
     message.startsWith("This session was recorded with model ") ||
+    message.startsWith("Model metadata for ") ||
     message.startsWith("`[features].multi_agent` is deprecated.")
   );
 }
@@ -73,11 +74,17 @@ export function isArchivedThreadError(error: unknown): boolean {
   return error instanceof AppServerError && /\bis archived\b/i.test(error.message);
 }
 
+const CODEX_EMPTY_ROLLOUT = /: rollout at .+ is empty$/;
+
+function isCodexEmptyRollout(error: AppServerError): boolean {
+  return error.code === -32603 && CODEX_EMPTY_ROLLOUT.test(error.message);
+}
+
 const CODEX_MISSING_SOURCE_ROLLOUT = /^invalid paginated history lineage for \S+: missing source rollout$/;
 
 export function isCodexMissingRollout(error: unknown): boolean {
   if (!(error instanceof AppServerError)) return false;
-  if (CODEX_MISSING_SOURCE_ROLLOUT.test(error.message)) return true;
+  if (CODEX_MISSING_SOURCE_ROLLOUT.test(error.message) || isCodexEmptyRollout(error)) return true;
   return error.code === -32600 && error.message.startsWith("thread not loaded:");
 }
 
@@ -97,12 +104,18 @@ export function isCodexTurnNotRunning(error: unknown): boolean {
   );
 }
 
+export function codexRunningTurnId(error: unknown): string | null {
+  if (!(error instanceof AppServerError)) return null;
+  return /^expected active turn id \S+ but found (\S+)$/.exec(error.message)?.[1] ?? null;
+}
+
 function isCodexMissingThreadError(error: unknown): boolean {
   return (
     error instanceof AppServerError &&
     (/thread not found:/i.test(error.message) ||
       /\bno rollout found\b/i.test(error.message) ||
       CODEX_MISSING_SOURCE_ROLLOUT.test(error.message) ||
+      isCodexEmptyRollout(error) ||
       isCodexUnconfiguredThreadProvider(error))
   );
 }
@@ -147,6 +160,10 @@ function isDuplicateToolResult(message: string): boolean {
 
 function isCodexUnstoredItem(provider: AgentProvider, message: string): boolean {
   return provider === "codex" && /\bItems are not persisted when `?store`? is set to false\b/i.test(message);
+}
+
+function isCodexUnmatchedToolOutput(provider: AgentProvider, message: string): boolean {
+  return provider === "codex" && /\bNo tool call found for (?:custom tool|function) call output\b/i.test(message);
 }
 
 function isCodexBareBadRequest(provider: AgentProvider, message: string): boolean {
@@ -225,6 +242,13 @@ function isUnsendableOpenCodeMedia(provider: AgentProvider, message: string): bo
       message,
     )
   );
+}
+
+export function cancelledImageRequestFailure(provider: AgentProvider, message: string): string | null {
+  return provider === "opencode" &&
+    /\bProvider request failed with HTTP 499\b|\bThe operation was cancelled\./u.test(message)
+    ? sourceText("error.provider.opencodeImageRequestCancelled")
+    : null;
 }
 
 function isMuseMcpStartupFault(provider: AgentProvider, message: string): boolean {
@@ -306,6 +330,7 @@ export function refusedSessionFailure(
   if (isDuplicateToolResult(message))
     return sourceText("error.provider.duplicateToolResult", { provider: providerLabel(provider) });
   if (isCodexUnstoredItem(provider, message)) return sourceText("error.provider.codexHistoryItemMissing");
+  if (isCodexUnmatchedToolOutput(provider, message)) return sourceText("error.provider.codexHistoryStepIncomplete");
   if (isCodexBareBadRequest(provider, message))
     return sourceText("error.provider.codexRequestRefused", { provider: providerLabel(provider) });
   if (isCodexRefusedAudio(provider, message)) return sourceText("error.provider.codexAudioRefused");
@@ -502,6 +527,17 @@ export function toolUsage(item: ThreadItem): ToolUsage | null {
   if (!mcp?.[1] || !mcp[2]) return { kind: "other", failed };
   if (mcp[2].includes("__")) return { kind: "mcp", failed };
   return { kind: "mcp", server: mcp[1], tool: mcp[2], failed };
+}
+
+const MCP_CALL_NOT_ABOUT_CONNECTION =
+  /user (?:rejected|cancelled) MCP tool call|MCP tool call (?:requires approval|blocked by app configuration)|MCP error:? -32602\b/iu;
+
+export function codexMcpCallResult(item: DynamicRecord): { server: string; failed: boolean } | null {
+  const server = getString(item, "server");
+  if (getString(item, "type") !== "mcpToolCall" || !server) return null;
+  const failed = getString(item, "status") === "failed";
+  if (failed && resultParts(item).some((part) => MCP_CALL_NOT_ABOUT_CONNECTION.test(part))) return null;
+  return { server, failed };
 }
 
 const WEB_SEARCH_NAME = /^(?:[a-z]+_)*web[ _-]?search|^search(?:ing|ed)?(?: the)?[ _-]?web\b/iu;

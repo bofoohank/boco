@@ -17,6 +17,18 @@ During desktop setup, BO&CO can read up to 100 recent, distinct local Codex, Cla
 
 Setup answers and first-chat choices remain in this app's local storage to support restart and resume. Selected names, goals and tasks can become agent instructions on the workspace host. The user can edit those instructions. First-chat choices are cleared after completion or Skip; a pending weekly routine can keep them until it is saved or skipped. A suggested routine does not run until the user saves it. BO&CO does not enable OpenBot account services, analytics transport or public mobile-store onboarding through this change.
 
+Plugent và Monid là các tích hợp tùy chọn trong Marketplace. Khi bạn kết nối và dùng Plugent, yêu cầu đi qua máy chủ Plugent; Plugent giữ khóa truy cập của các ứng dụng bạn kết nối tại đó. Khi bạn dùng Monid, yêu cầu đi qua Monid tới nhà cung cấp công cụ; công cụ trả phí dùng số dư Monid của bạn. Việc thêm hai mục vào danh mục BO&CO không tự kết nối tài khoản hoặc chạy công cụ.
+
+Plugent and Monid are optional Marketplace apps. When you connect and use Plugent, requests pass through Plugent, which keeps the access keys of the apps you connect there. Monid passes requests to the tool provider; paid tools use your Monid balance. Adding these catalog entries does not connect an account or run a tool.
+
+Kiểm tra hoàn tất có thể gửi phần hướng dẫn hiện tại đã lưu của tác nhân, sau khi che thông tin nhạy cảm, tới nhà cung cấp AI của tác nhân cùng yêu cầu và kết quả công việc. Kiểm tra hoàn tất và rà soát bộ nhớ của Gemini có thể dùng Hydrogen từ cùng nhà cung cấp nếu có và rẻ hơn.
+
+The finish check can send the agent's current saved instructions, with secrets masked, to the agent's AI provider with the request and work results. Gemini finish checks and memory reviews can use Hydrogen from the same provider when it is listed and costs less.
+
+Khi bước agent hoặc LLM trong workflow có nhiều đầu vào văn bản, đầu vào gửi tới nhà cung cấp AI của bước đó gồm tên các bước nguồn, hoặc loại bước và đoạn trích ngắn khi bước nguồn chưa được đặt tên. Các nhãn này giúp nhà cung cấp phân biệt từng đầu vào.
+
+When an agent or LLM workflow step has several text inputs, the input sent to that step's AI provider includes source-step names, or the step kind and a short excerpt when a source step has no name. These labels identify each input.
+
 ---
 
 # Privacy
@@ -1958,7 +1970,9 @@ Network traffic can also occur when:
   OpenBot does not know, the computer that runs OpenBot, or the joined server, asks the domain of the
   address for its settings file (`autoconfig.<domain>` and `<domain>/.well-known/autoconfig`, with
   the address, as mail apps do), asks Mozilla's settings list at `autoconfig.thunderbird.net` with the
-  domain only, and reads the MX and SRV records of the domain through the system's DNS. Then it
+  domain only, and reads the MX and SRV records of the domain through the system's DNS. It checks MX
+  records in parallel with the settings files; Google Workspace mail records take priority over a
+  web host settings file. Then it
   connects to the IMAP and SMTP servers of the account over TLS, signs in with the password, reads
   folders and messages, sends the messages that a user writes, and keeps one connection open to the
   inbox, so new mail shows at once and sender rules move it. While Email is on, it also checks the
@@ -2985,6 +2999,8 @@ that you use, to see that you signed in. Hermes can also use the network
 for its own tools and plugins, as you set them up in Hermes. Nous Research's terms apply. Team
 members see the host's Hermes agents, as for the other providers, when their app supports Hermes.
 
+BO&CO asks Hermes to delete helper sessions that it opened for provider checks, profile generation or a memory review. It keeps the sessions of your chats. If Hermes cannot delete a helper through ACP, BO&CO uses `hermes sessions delete <session-id> --yes` with the same Hermes profile. A busy helper gets one delayed retry. This cleanup uses the local Hermes CLI and does not upload the session files.
+
 ### Inception
 
 Inception agents run in the Pi CLI that OpenBot downloads for Pi. On this computer, Sign in on the
@@ -3481,3 +3497,9 @@ Registry install records remain on the host, separate from conversations and cre
 An authorized remote administrator can install, update, cancel, or remove a registry runtime on
 the host through the encrypted Team connection. Removal does not delete agent configuration,
 credentials, or conversations. The existing cloud service does not store those files.
+
+When you delete the history of an agent chat or a channel, BO&CO also asks its CLI providers to
+delete their copies. Claude and Pi transcript files are removed within their configured session
+folders. Codex archives chats, and providers without a delete operation can keep their copies.
+Older joined servers keep their existing behavior. Deleting a chat in BO&CO can also remove it
+from the provider's own application. Other chats and side threads keep their data.

@@ -258,4 +258,8 @@ export const messages = {
   "error.agent.retryUnavailable": "Lần này không thể thử lại.",
   "error.agent.retryModelUnavailable": "Mô hình này không khả dụng cho tác nhân này lúc này.",
   "error.agent.memorySourceAccount": "Vui lòng đăng nhập vào ứng dụng bộ nhớ cho tác nhân này trước.",
+  "error.agent.repetitionStopped":
+    "{provider} lặp lại cùng một nội dung nên BO&CO đã dừng lượt này. Gửi lại tin nhắn hoặc chọn mô hình khác.",
+  "error.agent.lowMemoryComputer":
+    "Máy tính này đang thiếu bộ nhớ. Tin nhắn của bạn chờ trong hàng đợi và bắt đầu khi có bộ nhớ trống. Hãy đóng các ứng dụng không dùng để giải phóng bộ nhớ.",
 } as const satisfies PartialTranslation<typeof source>;

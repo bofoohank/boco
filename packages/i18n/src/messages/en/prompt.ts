@@ -1,6 +1,10 @@
 import { defineMessages } from "../../message";
 
 export const messages = defineMessages("prompt", {
+  "prompt.approval.skill.replaceTitle": "Replace the {skill} skill with v{version}?",
+  "prompt.approval.skill.removeTitle": "Remove the {skill} skill?",
+  "prompt.approval.skill.editsLost": "Your edits in {files} will be lost.",
+  "prompt.approval.skill.keepEdits": "Keep my edits",
   "prompt.question.label": "Agent questions",
   "prompt.question.cancelled": "Questions cancelled",
   "prompt.question.expired": "Questions expired",

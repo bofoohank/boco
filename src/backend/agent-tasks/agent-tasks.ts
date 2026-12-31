@@ -26,7 +26,7 @@ import {
 import { agentThreadRequestsOf } from "@openbot/contracts/team-protocol/agent-thread-requests-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
-import { Deferred, Effect, Schema, Semaphore } from "effect";
+import { Cause, Deferred, Effect, Schema, Semaphore } from "effect";
 import { z } from "zod";
 import type { ConversationRuntime } from "../agent/conversation-runtime";
 import {
@@ -54,7 +54,8 @@ import {
   type TaskWork,
 } from "../mailbox-store";
 import type { DynamicToolCallParams } from "../protocol";
-import { storedSync } from "../stored-state-effects";
+import { StoredStateFailure, storedSync } from "../stored-state-effects";
+import { isTaskReportDatabaseBusy, type TaskReport, type TaskReportRetries } from "./task-report-retries";
 
 const logger = createOpenBotLogger("agent-tasks");
 
@@ -175,6 +176,7 @@ export interface AgentTasksOptions {
   mailbox: MailboxStore;
   conversation: ConversationRuntime;
   hooks: AgentTasksHooks;
+  reports?: TaskReportRetries;
 }
 
 export class AgentTasks implements TaskLanes {
@@ -182,6 +184,7 @@ export class AgentTasks implements TaskLanes {
   readonly #mailbox: MailboxStore;
   readonly #conversation: ConversationRuntime;
   readonly #hooks: AgentTasksHooks;
+  readonly #reports: TaskReportRetries | undefined;
   readonly #progress = new Map<string, string>();
   readonly #naming = new Set<string>();
   readonly #stoppedTurns = new Map<string, string>();
@@ -190,6 +193,7 @@ export class AgentTasks implements TaskLanes {
   readonly #progressPublish = new Map<string, NodeJS.Timeout>();
   readonly #turnEndWaiters = new Map<string, Set<Deferred.Deferred<void>>>();
   readonly #pendingReports = new Map<string, number>();
+  readonly #closedWithWork = new Set<string>();
   readonly #archiveWhenIdle = new Map<string, string>();
   readonly #briefTurns = new Map<string, TaskBrief>();
   readonly #notedReports = new Set<string>();
@@ -202,6 +206,7 @@ export class AgentTasks implements TaskLanes {
     this.#mailbox = options.mailbox;
     this.#conversation = options.conversation;
     this.#hooks = options.hooks;
+    this.#reports = options.reports;
   }
 
   threadId(taskId: string): string | null {
@@ -636,6 +641,7 @@ export class AgentTasks implements TaskLanes {
     this.#userStops.delete(task.taskId);
     this.#reportResults.delete(task.taskId);
     this.#turnEndWaiters.delete(task.taskId);
+    this.#closedWithWork.delete(task.threadId);
     this.#store.delete(task.taskId);
     this.changed(task.agentId);
   }
@@ -647,6 +653,15 @@ export class AgentTasks implements TaskLanes {
   close(task: AgentThreadRecord): void {
     this.#closeQuietly(task);
     this.changed(task.agentId);
+  }
+
+  closeWithWork(task: AgentThreadRecord): void {
+    this.#closedWithWork.add(task.threadId);
+    this.close(task);
+  }
+
+  threadClosedWithWork(threadId: string): boolean {
+    return this.#closedWithWork.has(threadId);
   }
 
   archiveStartedWhenIdle(agentId: string, taskId: string): void {
@@ -681,6 +696,7 @@ export class AgentTasks implements TaskLanes {
 
   reopen(task: AgentThreadRecord): void {
     if (task.closedAt !== null) this.#requireRoom(task.agentId);
+    this.#closedWithWork.delete(task.threadId);
     this.#store.reopen(task.taskId);
     this.#conversation.registerTaskThread(task.agentId, task.threadId);
     this.changed(task.agentId);
@@ -780,6 +796,7 @@ export class AgentTasks implements TaskLanes {
       this.#userStops.delete(taskId);
       this.#reportResults.delete(taskId);
     }
+    for (const threadId of this.#store.threadIdsForAgent(agentId)) this.#closedWithWork.delete(threadId);
     this.#store.deleteForAgent(agentId);
   }
 
@@ -870,7 +887,7 @@ export class AgentTasks implements TaskLanes {
   ): Effect.fn.Return<OpenBotToolResponse> {
     const task = this.#startedBy(caller.agentId, taskId);
     if (!task) return openBotToolFailure(sourceText("error.backend.taskNotFound"));
-    if (task.closedAt === null) {
+    if (task.closedAt === null || !this.#finished(task) || this.#hooks.backgroundWork(task.agentId, task.threadId)) {
       const closed = yield* this.#hooks.closeTask(caller.agentId, task.taskId).pipe(
         Effect.as(true),
         Effect.catch((failure) =>
@@ -1011,17 +1028,17 @@ export class AgentTasks implements TaskLanes {
     taskId: string,
   ): Effect.fn.Return<void> {
     const task = this.#store.task(taskId);
-    if (
-      !task ||
-      task.closedAt !== null ||
-      this.#mailbox.taskAwaitsTeammate(task.agentId, taskId) ||
-      this.#requestsLeft(task).length === 0
-    )
-      return;
+    if (!task || !this.reportsLostWork(taskId)) return;
     this.#store.setOutcome(taskId, "interrupted");
     this.changed(task.agentId);
     yield* this.releaseHeldRequests(task);
   });
+
+  reportsLostWork(taskId: string): boolean {
+    const task = this.#store.task(taskId);
+    if (!task || task.closedAt !== null || this.#mailbox.taskAwaitsTeammate(task.agentId, taskId)) return false;
+    return this.#requestsLeft(task).length > 0;
+  }
 
   #requestsLeft(task: AgentThreadRecord): string[] {
     return this.#mailbox.requestsLeftByTask(task.agentId, task.taskId).filter((requestId) => {
@@ -1117,6 +1134,8 @@ export class AgentTasks implements TaskLanes {
         const task = this.#taskOf(event.threadId);
         if (!task) return false;
         const announced = !event.quiet && !event.continues;
+        if (task.routineId !== null && event.status !== "completed")
+          this.#reports?.settled({ taskId: task.taskId, event, direct: false });
         const reports = announced && this.#reportsTurn(task, event);
         const direct = reports && this.#decideDirectReport(task, event);
         this.#progress.delete(task.taskId);
@@ -1148,7 +1167,8 @@ export class AgentTasks implements TaskLanes {
   }
 
   #reportsTurn(task: AgentThreadRecord, event: AgentTurnCompletedEvent): boolean {
-    if (!isStartedTask(task) || task.closedAt !== null) return false;
+    if ((!isStartedTask(task) && task.routineId === null) || task.closedAt !== null) return false;
+    if (task.routineId !== null && event.status !== "completed") return false;
     const heldForTeammates = this.#mailbox.openRequestsHeldByTask(task.agentId, task.taskId).length > 0;
     if (event.origin === "user" && !heldForTeammates) return false;
     if (
@@ -1162,7 +1182,16 @@ export class AgentTasks implements TaskLanes {
 
   #reportOnce(task: AgentThreadRecord, event: AgentTurnCompletedEvent, direct: boolean): Effect.Effect<void> {
     this.#pendingReports.set(task.taskId, (this.#pendingReports.get(task.taskId) ?? 0) + 1);
+    const report = { taskId: task.taskId, event, direct };
+    this.#reports?.expect(report);
     return this.#report(task, event, direct).pipe(
+      Effect.tap(() => Effect.sync(() => this.#reports?.settled(report))),
+      Effect.catchCause((cause) =>
+        Effect.sync(() => {
+          if (this.#reports) this.#reports.failed(report, cause);
+          else logger.warn("Could not deliver a task report.", { agentId: task.agentId, cause });
+        }),
+      ),
       Effect.ensuring(
         Effect.sync(() => {
           const left = (this.#pendingReports.get(task.taskId) ?? 1) - 1;
@@ -1173,21 +1202,71 @@ export class AgentTasks implements TaskLanes {
     );
   }
 
+  expectRoutineReport(agentId: string, deliveryId: string, turnId: string): void {
+    const taskId = this.#mailbox.taskIdForDelivery(deliveryId);
+    const task = taskId ? this.#store.task(taskId) : null;
+    if (!task || task.agentId !== agentId || task.routineId === null || task.closedAt !== null) return;
+    const event: AgentTurnCompletedEvent = {
+      type: "turn-completed",
+      agentId,
+      threadId: task.threadId,
+      turnId,
+      status: "completed",
+      origin: "routine",
+    };
+    this.#reports?.expect({
+      taskId: task.taskId,
+      event,
+      direct: this.#decideDirectReport(task, event),
+      routineDeliveryId: deliveryId,
+    });
+  }
+
+  recoverRoutineReport(deliveryId: string, turnId: string): Effect.Effect<void> {
+    const taskId = this.#mailbox.taskIdForDelivery(deliveryId);
+    const task = taskId ? this.#store.task(taskId) : null;
+    if (!task || task.routineId === null || task.closedAt !== null) return Effect.void;
+    if (!this.#hooks.turnAnswer(task.agentId, task.threadId, turnId)?.trim()) return Effect.void;
+    const event: AgentTurnCompletedEvent = {
+      type: "turn-completed",
+      agentId: task.agentId,
+      threadId: task.threadId,
+      turnId,
+      status: "completed",
+      origin: "routine",
+    };
+    return this.#reportOnce(task, event, this.#decideDirectReport(task, event));
+  }
+
+  readonly retryReport = Effect.fn("AgentTasks.retryReport")(function* (this: AgentTasks, report: TaskReport) {
+    const task = this.#store.task(report.taskId);
+    if (!task || task.closedAt !== null || !this.#hooks.agent(task.agentId)) return "settled" as const;
+    if (report.routineDeliveryId) {
+      const status = this.#mailbox.getDelivery(report.routineDeliveryId)?.delivery.status;
+      if (status === "queued" || status === "starting" || status === "running") return "turn-open" as const;
+      if (status !== "completed") return "settled" as const;
+    }
+    yield* this.#report(task, report.event, report.direct);
+    return "settled" as const;
+  });
+
   readonly #report = Effect.fn("AgentTasks.report")(function* (
     this: AgentTasks,
     ended: AgentThreadRecord,
     event: AgentTurnCompletedEvent,
     direct: boolean,
-  ): Effect.fn.Return<void> {
+  ): Effect.fn.Return<void, StoredStateFailure> {
     const task = this.#store.task(ended.taskId) ?? ended;
     const resultsShown =
       event.status === "completed" &&
       (yield* this.#showTaskResults(task, event.turnId).pipe(
         Effect.catchCause((cause) =>
-          Effect.sync(() => {
-            logger.warn("Could not show task pages and files in the main chat.", { agentId: task.agentId, cause });
-            return false;
-          }),
+          isTaskReportDatabaseBusy(Cause.squash(cause))
+            ? Effect.fail(new StoredStateFailure({ cause: Cause.squash(cause) }))
+            : Effect.sync(() => {
+                logger.warn("Could not show task pages and files in the main chat.", { agentId: task.agentId, cause });
+                return false;
+              }),
         ),
       ));
     const answer = this.#hooks.turnAnswer(task.agentId, task.threadId, event.turnId)?.trim() ?? "";
@@ -1195,7 +1274,7 @@ export class AgentTasks implements TaskLanes {
     const mainThreadId = this.#hooks.agent(task.agentId)?.threadId ?? null;
     const answerShown = direct && mainThreadId !== null;
     if (answerShown) {
-      const createdAt = this.#showReport(task, mainThreadId, event.turnId, shownId, answer);
+      const createdAt = yield* storedSync(() => this.#showReport(task, mainThreadId, event.turnId, shownId, answer));
       if (createdAt !== null)
         yield* this.#hooks.reportShown({
           agentId: task.agentId,
@@ -1221,13 +1300,6 @@ export class AgentTasks implements TaskLanes {
       })
       .pipe(
         Effect.tap((receipt) => Effect.sync(() => this.#rememberReportResults(task, receipt.messageId, resultsShown))),
-        Effect.as(true),
-        Effect.catch((failure) =>
-          Effect.sync(() => {
-            logger.warn("Could not queue a task report.", { agentId: task.agentId, error: failure.cause });
-            return false;
-          }),
-        ),
       );
     if (queued) this.#hooks.queued(task.agentId);
   });
@@ -1303,7 +1375,7 @@ export class AgentTasks implements TaskLanes {
   }
 
   #showReport(task: AgentThreadRecord, threadId: string, turnId: string, id: string, text: string): string | null {
-    const chat = this.#conversation.ensureSnapshot(task.agentId, threadId);
+    const chat = structuredClone(this.#conversation.ensureSnapshot(task.agentId, threadId));
     if (chat.messages.some((message) => message.id === id)) return null;
     const createdAt = new Date().toISOString();
     chat.messages.push({ id, author: "assistant", source: "assistant", text, createdAt, status: "completed" });

@@ -65,7 +65,7 @@ serveFakeAcpAgent(
           }
         : {};
       const response = {
-        sessionId: `s-${sessions}`,
+        sessionId: process.env.FAKE_UNIQUE_SESSIONS ? `s-${process.pid}-${sessions}` : `s-${sessions}`,
         ...models,
         ...(process.env.FAKE_EFFORTS ? { configOptions: effortOptions("plain") } : {}),
       };

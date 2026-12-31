@@ -121,6 +121,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.channelRoutingTooLong":
     "This request exceeds the routing context limit. Select a member or send a shorter request.",
   "error.backend.channelTaskMemberRequired": "Choose a member for this task.",
+  "error.backend.channelPromptBlocked":
+    "Codex blocked the request before the task started. Change the request or reassign the task.",
   "error.backend.channelTaskStopped": "Stopped. Continue or reassign this task.",
   "error.backend.channelSteerUnconfirmed":
     "The agent did not confirm that it got your new message. Check its last reply, then continue or reassign this task.",
@@ -143,6 +145,8 @@ export const messages = defineMessages("error.backend", {
     "The lead's model reached its usage limit. Choose a member, or choose another model for the lead.",
   "error.backend.channelLeadBlocked":
     "The lead's provider blocked this request. Change the request, or choose a member.",
+  "error.backend.channelLeadSafetyBlocked":
+    "The lead's model blocked this request because of its safety rules. Earlier messages in this channel can also cause this. To continue, reassign this task to a member. Or select Cancel task, start a new conversation in Channel settings, and send the request again with different words.",
   "error.backend.channelLeadNoAnswer": "The lead's model gave no answer. Try again, or choose a member.",
   "error.backend.channelLeadProviderError":
     "The lead's provider had an error. Try again in a few minutes, or choose a member.",
@@ -507,6 +511,7 @@ export const messages = defineMessages("error.backend", {
   "error.backend.steerQueuedOnly": "Only queued messages can be steered.",
   "error.backend.promptInactive": "This prompt is no longer active.",
   "error.backend.promptAnswerMismatch": "A prompt answer does not match an active question.",
+  "error.backend.promptChoiceOnly": "This question accepts only its listed choices. Answer with one of them.",
   "error.backend.uiBlockAnswerInvalid": "This answer does not fit the agent's block.",
   "error.backend.uiBlockActionNotAllowed": "Only the server owner or an admin can choose this action.",
   "error.backend.approvalInactive": "This approval is no longer active.",
@@ -573,6 +578,7 @@ export const messages = defineMessages("error.backend", {
     "This popup uses an unsupported address. Use an HTTP or HTTPS sign-in option on the page.",
   "error.backend.popupTabLimit": "The browser tab limit was reached. Close a tab, then retry from the page.",
   "error.backend.popupLoadFailed": "The popup could not load. Retry sign-in from the original page.",
+  "error.backend.browserTabClosed": "Browser tab was closed.",
   "error.backend.browserTabNotFound": "Browser tab not found.",
   "error.backend.authActive": "Authentication is already active.",
   "error.backend.authWebPageRequired": "Secure authentication requires HTTP or HTTPS.",

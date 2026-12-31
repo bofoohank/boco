@@ -7,6 +7,10 @@ export const messages = defineMessages("error.provider", {
     "BO&CO could not register MCP servers in the Codex configuration. Check that your Codex config.toml is valid and writable, then restart BO&CO.",
   "error.provider.computerUseConfig":
     "BO&CO could not register Computer Use in the Codex configuration. Check that your Codex config.toml is valid and writable, then restart BO&CO. You can turn off Computer Use in the teammate settings to continue without it.",
+  "error.provider.codexSettingsRefused":
+    "Codex did not accept its settings. Correct the problem below, then send the message again.\n{detail}",
+  "error.provider.codexComputerUseSettingsRefused":
+    "Codex did not accept its settings. Correct this problem, then send the message again.\n{detail}\nYou can turn off Computer Use in the teammate settings to continue without it.",
   "error.provider.codexUnresponsive": "Codex stopped answering, so BO&CO ended its process.",
   "error.provider.acpUnresponsive": "{provider} did not answer in time, so BO&CO ended its process.",
   "error.provider.acpSignInLost": "{provider} lost its sign-in, so BO&CO ended its process. Send your message again.",
@@ -14,6 +18,8 @@ export const messages = defineMessages("error.provider", {
     "{provider} refused a message, so BO&CO ended its process. Send your message again.",
   "error.provider.acpServerLost": "{provider} lost its connection. Send your message again.",
   "error.provider.acpServerLostEnded": "{provider} lost its connection, so BO&CO ended its process.",
+  "error.provider.acpModelLimited":
+    "{provider} cannot run this model now. Try again in a moment, or choose another model.",
   "error.provider.acpSettingsTimedOut": "{provider} did not answer in time. Try again in a moment.",
   "error.provider.acpPlanUsedUp":
     "{provider} says that your plan is used up. Choose another model, or upgrade your {provider} plan.",
@@ -425,6 +431,10 @@ export const messages = defineMessages("error.provider", {
     "Cursor did not send its list of models. Select Connect to sign in to Cursor again. If this message stays, check that your Cursor plan includes models.",
   "error.provider.geminiNoModels":
     "Gemini did not send its list of models. Select Connect to sign in with Google again. If this message stays, check that your Google account can use Gemini.",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google must verify this Google account before Gemini can use it. Sign in to the Google Antigravity app with this account and finish the steps to verify it. Then select Connect.",
+  "error.provider.geminiModelsAccountRefused":
+    "Google does not let this Google account use Gemini. Signing in again with this account does not help. Select Connect and sign in with a different Google account.",
   "error.provider.clineArchivePath": "The Cline archive has an unexpected path.",
   "error.provider.clinePackageMismatch": "The Cline package does not match the runtime catalog.",
   "error.provider.clineChecksum": "Cline runtime checksum mismatch.",
@@ -492,6 +502,8 @@ export const messages = defineMessages("error.provider", {
     "The model rejected this chat because its history has two results for one tool call. BO&CO started a new {provider} session with the chat history. Try again.",
   "error.provider.codexHistoryItemMissing":
     "Codex could not continue this chat, because an item in its saved history is missing. BO&CO started a new Codex session with the chat history. Try again.",
+  "error.provider.codexHistoryStepIncomplete":
+    "Codex could not continue this chat, because a step in its saved history is not complete. Your next message goes to a new Codex session with the chat history. Try again.",
   "error.provider.codexRequestRefused":
     "{provider} refused the request for this chat and did not give the cause. This can occur in a long chat with many images. BO&CO started a new {provider} session with the chat history. Try again.",
   "error.provider.codexSafetyBlocked":
@@ -532,6 +544,8 @@ export const messages = defineMessages("error.provider", {
     "OpenCode refused the request and did not give the cause. This can occur in a long chat or after a model change. BO&CO started a new OpenCode session with the chat history. Try again. If the error continues, select a different model or a lower effort.",
   "error.provider.opencodeInputRefused":
     "The model refused the content of this chat and did not give the cause. A file in the chat, such as a PDF or an image, can cause this. BO&CO started a new OpenCode session with the chat history. Send your message again without the file, or select a different model.",
+  "error.provider.opencodeImageRequestCancelled":
+    "The model provider stopped the request with your image and did not give the cause. BO&CO continues this chat without the image. Send your message again without the image, or select a model that can read images.",
   "error.provider.opencodeCompactionFailed":
     "The model could not summarize this long chat to make room in its context window. BO&CO started a new OpenCode session with the chat history. Try again. If the error continues, select a stronger model.",
   "error.provider.museMcpStartupFault":
@@ -584,6 +598,8 @@ export const messages = defineMessages("error.provider", {
     "Google must verify this Google account before Gemini can use it. In the first Antigravity tab in your browser, click Verify and finish the Google steps. Then try again.",
   "error.provider.geminiSignInAccountRefused":
     "Google does not let this Google account use Gemini. The first Antigravity tab in your browser shows the reason. Fix the problem on that page, or use a different Google account. Then try again.",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini could not reach Google to check the sign-in. Check the network connection of the computer that runs BO&CO, and its VPN or proxy if it uses one. Then try again.",
   "error.provider.geminiSignInGoogleUnreachable":
     "Google accepted the sign-in, but Gemini could not reach Google after that. Check the network connection of the computer that runs BO&CO, and its proxy if it uses one. Then try again.",
   "error.provider.geminiSignInSetupFailed":
@@ -598,6 +614,10 @@ export const messages = defineMessages("error.provider", {
     "The model service refused the request. Select a different model, or check your access to this model at the service.",
   "error.provider.modelServiceRefusedReason":
     "The model service refused the request: {reason}. Select a different model, or check your access to this model at the service.",
+  "error.provider.openrouterGuardrailBlocked":
+    "OpenRouter's prompt injection guardrail blocked this request. Your key works. On openrouter.ai, set Prompt injection detection to Flag or Off. This chat or thread keeps the blocked text. If you cannot change this setting, continue in a new one.",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "OpenRouter's prompt injection guardrail blocked this request. Your key works. On openrouter.ai, set Prompt injection detection to Flag or Off. This chat or thread keeps the blocked text. If you cannot change this setting, continue in a new one.\nPatterns: {patterns}",
   "error.provider.messageTooLarge": "BO&CO stopped {provider} because it sent a message larger than {limit} MB.",
   "error.provider.customAgentIdInvalid":
     "An agent ID must be lowercase letters, digits or `-`, and cannot be the ID of a built-in provider.",
@@ -757,4 +777,6 @@ export const messages = defineMessages("error.provider", {
   "error.provider.hermesNeedsGitCurl": "Hermes Agent needs git and curl. Install them, then try again.",
   "error.provider.registryRemoveBusy":
     "Wait for the agent installation and active ACP work to finish before you remove it.",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} stopped while this computer was low on memory. Let fewer agents work at the same time, then send the message again.",
 });

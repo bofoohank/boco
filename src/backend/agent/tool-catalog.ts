@@ -122,7 +122,7 @@ const kimiCallShape = {
 };
 
 const TOOL_SEARCH_DESCRIPTION =
-  "Search by keyword or qualified name with queries (array) or query. Returns summaries (default 5, max 10) and top schemas. Describe only missing schemas. Run with tool_call, never directly.";
+  "Keyword/name search via queries[] or query. 5 summaries (max10) + top schemas. Describe missing schemas. Use tool_call.";
 
 function toolDefinitions(catalog: typeof BUILTIN_TOOL_CATALOG) {
   return [

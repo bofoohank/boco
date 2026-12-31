@@ -8,12 +8,16 @@ export const messages = {
     "BO&CO 无法在 Codex 配置中注册 MCP 服务器。请检查你的 Codex config.toml 是否有效且可写，然后重启 BO&CO。",
   "error.provider.computerUseConfig":
     "BO&CO 无法在 Codex 配置中注册 Computer Use。请检查你的 Codex config.toml 是否有效且可写，然后重启 BO&CO。你也可以在助手设置中关闭 Computer Use，不使用它而继续。",
+  "error.provider.codexSettingsRefused": "Codex 不接受其设置。请修正下方的问题，然后重新发送消息。\n{detail}",
+  "error.provider.codexComputerUseSettingsRefused":
+    "Codex 不接受其设置。请修正下方的问题，然后重新发送消息。\n{detail}\n你也可以在助手设置中关闭 Computer Use，不使用它而继续。",
   "error.provider.codexUnresponsive": "Codex 停止响应，BO&CO 已结束其进程。",
   "error.provider.acpUnresponsive": "{provider} 未及时响应，BO&CO 已结束其进程。",
   "error.provider.acpSignInLost": "{provider} 的登录已失效，BO&CO 已结束其进程。请重新发送消息。",
   "error.provider.acpRefusedUntilRestart": "{provider} 拒绝了一条消息，BO&CO 已结束其进程。请重新发送消息。",
   "error.provider.acpServerLost": "{provider} 的连接已断开。请重新发送消息。",
   "error.provider.acpServerLostEnded": "{provider} 的连接已断开，BO&CO 已结束其进程。",
+  "error.provider.acpModelLimited": "{provider} 目前无法运行此模型。请稍后再试，或选择其他模型。",
   "error.provider.acpSettingsTimedOut": "{provider} 未及时响应。请稍后重试。",
   "error.provider.acpPlanUsedUp": "{provider} 提示你的套餐额度已用完。请选择其他模型，或升级你的 {provider} 套餐。",
   "error.provider.acpMcpNotLoaded":
@@ -385,6 +389,10 @@ export const messages = {
     "Cursor 没有发送模型列表。请选择“连接”，重新登录 Cursor。如果此消息仍然存在，请确认你的 Cursor 套餐包含模型。",
   "error.provider.geminiNoModels":
     "Gemini 没有发送模型列表。请选择“连接”，重新使用 Google 登录。如果此消息仍然存在，请确认你的 Google 账号可以使用 Gemini。",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google 必须验证此 Google 账号后，Gemini 才能使用它。请使用此账号登录 Google Antigravity 应用并完成验证步骤，然后选择连接。",
+  "error.provider.geminiModelsAccountRefused":
+    "Google 不允许此 Google 账号使用 Gemini。再次登录此账号也无济于事。请选择连接，并使用其他 Google 账号登录。",
   "error.provider.clineArchivePath": "Cline 压缩包的路径不符合预期。",
   "error.provider.clinePackageMismatch": "Cline 软件包与运行环境目录不匹配。",
   "error.provider.clineChecksum": "Cline 运行环境的校验和不匹配。",
@@ -451,6 +459,8 @@ export const messages = {
     "已保存的历史记录中，同一次工具调用有两个结果，因此模型未接受此聊天。BO&CO 已带着聊天记录开启新的 {provider} 会话，请重试。",
   "error.provider.codexHistoryItemMissing":
     "Codex 保存的历史记录中缺少一项内容，因此无法继续此聊天。BO&CO 已带着聊天记录开启新的 Codex 会话，请重试。",
+  "error.provider.codexHistoryStepIncomplete":
+    "Codex 保存的历史记录中有一个步骤不完整，因此无法继续此聊天。你的下一条消息将发送到带有聊天记录的新 Codex 会话，请重试。",
   "error.provider.codexRequestRefused":
     "{provider} 拒绝了此聊天的请求，但没有给出原因。在包含大量图片的长聊天中可能出现这种情况。BO&CO 已使用聊天记录开始新的 {provider} 会话。请重试。",
   "error.provider.codexSafetyBlocked":
@@ -491,6 +501,8 @@ export const messages = {
     "OpenCode 拒绝了该请求，但没有说明原因。长对话中或更换模型后可能出现这种情况。BO&CO 已带着对话历史开启了新的 OpenCode 会话。请重试。如果错误仍然出现，请选择其他模型或降低强度。",
   "error.provider.opencodeInputRefused":
     "模型拒绝了这个聊天的内容，但没有给出原因。聊天中的文件（例如 PDF 或图片）可能导致这种情况。BO&CO 已带着聊天记录开启新的 OpenCode 会话。请去掉该文件后重新发送消息，或换一个模型。",
+  "error.provider.opencodeImageRequestCancelled":
+    "模型提供商停止了包含你的图片的请求，但没有给出原因。BO&CO 将在不带图片的情况下继续这个聊天。请去掉图片后重新发送消息，或换一个能读取图片的模型。",
   "error.provider.opencodeCompactionFailed":
     "模型无法总结这段长对话，因此无法在上下文窗口中腾出空间。BO&CO 已带着聊天记录开启新的 OpenCode 会话，请重试。如果仍然报错，请选择更强的模型。",
   "error.provider.museMcpStartupFault":
@@ -539,6 +551,8 @@ export const messages = {
     "Gemini 使用该 Google 账号前，Google 需要验证该账号。在浏览器的第一个 Antigravity 标签页中点击“Verify”，并完成 Google 的步骤。然后重试。",
   "error.provider.geminiSignInAccountRefused":
     "Google 不允许该 Google 账号使用 Gemini。浏览器中的第一个 Antigravity 标签页会显示原因。在该页面上解决问题，或使用其他 Google 账号。然后重试。",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini 无法连接 Google 来检查登录状态。请检查运行 BO&CO 的电脑的网络连接，以及所用的 VPN 或代理，然后重试。",
   "error.provider.geminiSignInGoogleUnreachable":
     "Google 已接受登录，但之后 Gemini 无法连接到 Google。请检查运行 BO&CO 的电脑的网络连接；如果使用代理，也请检查代理。然后重试。",
   "error.provider.geminiSignInSetupFailed": "Google 已接受登录，但无法为该账号设置 Gemini。请稍后重试。",
@@ -549,6 +563,10 @@ export const messages = {
   "error.provider.modelServiceRefused": "模型服务拒绝了该请求。请选择其他模型，或在该服务中检查你对此模型的访问权限。",
   "error.provider.modelServiceRefusedReason":
     "模型服务拒绝了该请求：{reason}。请选择其他模型，或在该服务中检查你对此模型的访问权限。",
+  "error.provider.openrouterGuardrailBlocked":
+    "OpenRouter 的提示注入防护拦截了此请求。你的密钥可以使用。在 openrouter.ai 上，把 Prompt injection detection 设为 Flag 或 Off。此聊天或线程会保留被拦截的文本。如果无法更改此设置，请在新的聊天或线程中继续。",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "OpenRouter 的提示注入防护拦截了此请求。你的密钥可以使用。在 openrouter.ai 上，把 Prompt injection detection 设为 Flag 或 Off。此聊天或线程会保留被拦截的文本。如果无法更改此设置，请在新的聊天或线程中继续。\n模式：{patterns}",
   "error.provider.messageTooLarge": "BO&CO 停止了 {provider}，因为它发送了超过 {limit} MB 的消息。",
   "error.provider.customAgentIdInvalid": "助手 ID 必须由小写字母、数字或 `-` 组成，且不能是内置服务商的 ID。",
   "error.provider.customAgentEnvInvalid":
@@ -689,4 +707,6 @@ export const messages = {
   "error.provider.hermesInstallFailed": "Hermes Agent 未能安装。请重试，或使用安装指南。",
   "error.provider.hermesNeedsGitCurl": "Hermes Agent 需要 git 和 curl。请先安装它们，然后重试。",
   "error.provider.registryRemoveBusy": "请等助手安装和正在进行的 ACP 工作完成后，再移除它。",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} 在这台电脑内存不足时停止了。请减少同时工作的智能体数量，然后重新发送消息。",
 } as const satisfies PartialTranslation<typeof source>;

@@ -143,8 +143,8 @@ try {
     const model = modelOf(agent).id;
     const thread = await startThread(client, { model, cwd: workspace, runtimeWorkspaceRoots: [workspace] });
     const turn = await runTurn(client, thread, { model, text: "routine run" });
-    assert.ok(client.deleteThread, "The ACP client can delete a finished routine session.");
-    await runCauseEffect(client.deleteThread(thread));
+    assert.ok(client.deleteSessionHistory, "The ACP client can report deletion support.");
+    assert.equal(await runCauseEffect(client.deleteSessionHistory(thread)), agent === "deletes");
     if (client.releaseThread) await runCauseEffect(client.releaseThread(thread));
     await runCauseEffect(client.stop());
     const log = await entries(agent, from);

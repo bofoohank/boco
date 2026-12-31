@@ -254,4 +254,8 @@ export const messages = defineMessages("error.agent", {
   "error.agent.retryUnavailable": "This turn cannot be retried now.",
   "error.agent.retryModelUnavailable": "This model is not available for this agent now.",
   "error.agent.memorySourceAccount": "Sign in to the memory app for this agent first.",
+  "error.agent.repetitionStopped":
+    "{provider} repeated the same text, so BO&CO stopped this turn. Send the message again or choose another model.",
+  "error.agent.lowMemoryComputer":
+    "This computer is low on memory. Your message waits in the queue and starts when memory is free. Close apps that you do not use to free memory.",
 });

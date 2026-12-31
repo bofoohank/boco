@@ -1,6 +1,5 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
-import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { type ClientSideConnection, type InitializeResponse, RequestError } from "@agentclientprotocol/sdk";
 import {
@@ -84,6 +83,7 @@ import { clineFreeModels } from "./cline-free-models";
 import { trustCursorFolder } from "./cursor-mcp-disabled";
 import { checkCursorApiKey, readCursorUsage } from "./cursor-usage";
 import { CustomAcpAgentsClient, type CustomAgentConfig, type CustomAgentSource } from "./custom-acp-agents-client";
+import { discoveryFolder } from "./discovery-folder";
 import { isMissingFileError } from "./file-errors";
 import { GrokAgentClient } from "./grok-client";
 import { hermesSettingsEnvironment } from "./hermes-settings";
@@ -104,6 +104,7 @@ import { MuseAgentClient } from "./muse-client";
 import { isPublicAddress } from "./network-address";
 import {
   openCodeAgentDefaultsEnv,
+  openCodeUserConfigFiles,
   openCodeUserConfigHasMediaSetup,
   openCodeUserExperimental,
 } from "./opencode-agent-defaults";
@@ -336,7 +337,7 @@ function readAntigravityPlanUsage(
   }).pipe(Effect.mapError((failure) => providerFailure(failure.cause)));
 }
 
-function antigravityKeyOptions(context: ProviderClientContext, agentEnvironment: boolean) {
+function antigravityKeyOptions(cli: AgentCliInfo, context: ProviderClientContext, agentEnvironment: boolean) {
   const account = context.accountEnvironment;
   const variables = () => context.providerEnvironment?.("antigravity") ?? {};
   const accountKey = account?.GEMINI_API_KEY || null;
@@ -350,7 +351,7 @@ function antigravityKeyOptions(context: ProviderClientContext, agentEnvironment:
       importAntigravityToken(antigravityAppDataDir({ ...process.env, ...account }));
       const saved = savedKey();
       return {
-        ...windowsPowerShellPathEnv(process.env),
+        ...windowsPowerShellPathEnv({ ...process.env, ...cliPathEnvironment(cli) }),
         ...(agentEnvironment ? context.agentEnvironment?.() : {}),
         ...account,
         ...(saved ? { GEMINI_API_KEY: saved } : {}),
@@ -465,6 +466,11 @@ function confineClineTarget(target: SpawnTarget, confinement: ProcessConfinement
 }
 
 const HERMES_ARGV: readonly string[] = ["acp"];
+
+const HERMES_REPAIR_LINE = /^From the Hermes environment, run: /u;
+function isHermesRepairLine(message: string): boolean {
+  return HERMES_REPAIR_LINE.test(message);
+}
 
 const HERMES_NOUS_SIGN_IN: readonly string[] = ["auth", "add", "nous", "--type", "oauth"];
 
@@ -671,6 +677,7 @@ export interface BuiltInProviderDriver {
   id: AgentProviderId;
   signIn: ProviderSignIn;
   signInFiles?(): readonly string[];
+  modelFiles?(environment: NodeJS.ProcessEnv): readonly string[];
   rechecksFirstSignInFailure?: boolean;
   retriesUsageAfterRecovery?: boolean;
   hasSavedSignIn?(): boolean;
@@ -799,6 +806,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
     id: "pi",
     signIn: { kind: "terminal", timeoutMs: CLI_LOGIN_TIMEOUT_MS },
     signInFiles: () => ["auth.json", "models.json"].map((name) => join(piAgentDirectory(), name)),
+    modelFiles: (environment) => [join(piAgentDirectory(environment), "models.json")],
     catalog: { relistWhileRunning: true },
     resolveCli: resolvePiCli,
     createClient: (cli, timeout, context, confinement) => piClient("pi", cli, timeout, context, confinement),
@@ -951,7 +959,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
       keyAccount: { variable: "ANTHROPIC_API_KEY", checkKey: checkAnthropicApiKey },
       modelHasOwnUsageWindow: claudeHasOwnWeeklyLimit,
     },
-    catalog: { modelName: claudeModelName, modelFields: serviceTierFields },
+    catalog: { modelName: claudeModelName, modelFields: serviceTierFields, relistWhileRunning: true },
     resolveCli: resolveClaudeCli,
     createClient: (cli, requestTimeoutMs, context) =>
       new ClaudeAgentClient(
@@ -1049,11 +1057,12 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
       ),
     authState: (account) => ({ kind: "grok", email: account?.email ?? null }),
     validateAccount: () => undefined,
-    catalog: { partialListAtStart: true, relistAfterStart: true },
+    catalog: { partialListAtStart: true, relistAfterStart: true, relistWhileRunning: true },
   },
   {
     id: "opencode",
     signIn: { kind: "external" },
+    modelFiles: openCodeUserConfigFiles,
     catalog: {
       hiddenWhenSignedOut: true,
       partialListAtStart: true,
@@ -1236,7 +1245,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         ...(confinement
           ? { confine: (target) => confineSpawnTarget(target, confinement, antigravityAccountStatePaths(context)) }
           : {}),
-        ...antigravityKeyOptions(context, true),
+        ...antigravityKeyOptions(cli, context, true),
         signInMessage: sourceText("error.provider.antigravitySignIn"),
         servesModel: context.servesModel,
         mcpServers: context.mcpServers,
@@ -1262,7 +1271,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         profileGeneration: true,
         discoveryCwd: () => discoveryFolder("antigravity"),
         privateTemp: antigravityTemp(context),
-        ...antigravityKeyOptions(context, false),
+        ...antigravityKeyOptions(cli, context, false),
         signInMessage: sourceText("error.provider.antigravitySignIn"),
         servesModel: context.servesModel,
       }),
@@ -1653,6 +1662,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         flavor: HERMES_ACP_FLAVOR,
         argv: HERMES_ARGV,
         env: {},
+        causeLine: isHermesRepairLine,
         ...(confinement
           ? {
               confine: (target) =>
@@ -1684,6 +1694,7 @@ export const BUILT_IN_PROVIDER_DRIVERS: readonly BuiltInProviderDriver[] = [
         argv: HERMES_ARGV,
         profileGeneration: true,
         env: {},
+        causeLine: isHermesRepairLine,
         extraEnv: () => hermesSettingsEnvironment(process.env, context.providerStateDirectory),
         signInMessage: sourceText("error.provider.hermesSignIn"),
         authenticate: requireHermesProvider,
@@ -1787,15 +1798,6 @@ function customAgentChild(
 
 export function savedCustomAgents(context: ProviderClientContext): readonly CustomAgentConfig[] {
   return context.customAgents?.() ?? [];
-}
-
-let customAgentDiscoveryRoot: string | undefined;
-
-function discoveryFolder(agentId: string): string {
-  customAgentDiscoveryRoot ??= mkdtempSync(join(tmpdir(), "openbot-custom-agents-"));
-  const folder = join(customAgentDiscoveryRoot, agentId);
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
-  return folder;
 }
 
 function cursorDiscoveryFolder(): string {

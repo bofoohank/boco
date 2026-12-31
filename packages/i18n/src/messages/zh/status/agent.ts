@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.skillReplaceEdits": "要将技能 {skill} 替换为 v{version} 吗？你在 {files} 中的编辑会丢失。",
+  "status.agent.skillRemoveEdits": "要移除技能 {skill} 吗？你在 {files} 中的编辑会丢失。",
   "status.agent.routineBackupWait": "等待中：提供商因速率限制拒绝了请求，备用模型尚未就绪。此运行将在几分钟后开始。",
   "status.agent.gitSlashHelp":
     "| 顺序 | 命令 | 操作 |\n| --- | --- | --- |\n| 1 | `/git audit` | 读取分支、状态、差异、历史和版本；检查机密和测试结果。不写入。 |\n| 2 | `/git plan` | 提议分支、文件、Conventional Commit、版本、发行说明和 Git 步骤。等待批准。 |\n| 3 | `/git approve` | 明确选择允许的步骤：branch、stage、commit、push、PR、merge、tag 或 release。 |\n| 4 | `/git branch` | 如有必要，创建已批准的分支。 |\n| 5 | `/git stage` | 只暂存计划中的文件并检查暂存的差异。 |\n| 6 | `/git commit` | 确认作者身份和可选的 BoCoGit 共同作者，然后提交。 |\n| 7 | `/git push` | 推送已批准的分支并验证远端。 |\n| 8 | `/git pr` | 创建已批准的草稿 PR。 |\n\n可选发布步骤：`/git merge`、`/git tag`、`/git release`。每一步都须通过 `/git approve` 批准。例如：`/git approve branch,stage,commit,push,pr`。一次运行一个命令。",
@@ -19,13 +21,13 @@ export const messages = {
   "status.agent.mcpSignInPageDecline": "不要登录",
   "status.agent.mcpSignInPageDeclineDetail": "请求已停止。",
   "status.agent.mcpToolApproval": "使用 {app} 应用：{tool}",
+  "status.agent.elicitationMoreOptions": "更多选项：{options}。请选择一项，输入它作为您的回答。",
   "status.agent.mcpConsentAllowOnce": "允许一次",
   "status.agent.mcpConsentAllowOnceDetail": "允许 {name} 的这次请求。",
   "status.agent.mcpConsentAllowAlways": "始终允许",
   "status.agent.mcpConsentAllowAlwaysDetail": "为以后的 {name} 请求记住此访问权限。",
   "status.agent.mcpConsentDecline": "不允许",
   "status.agent.mcpConsentDeclineDetail": "继续阻止访问。",
-  "status.agent.elicitationMoreOptions": "更多选项：{options}。请选择一项，输入它作为您的回答。",
   "status.agent.planApprovalHeader": "计划审批",
   "status.agent.planApprovalEmpty": "代理未编写计划。",
   "status.agent.planApprovalDetail": "批准计划以让代理构建它。如需更改，请输入更改内容。",

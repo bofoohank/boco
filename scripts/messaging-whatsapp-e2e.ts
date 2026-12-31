@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { NodeCache } from "@cacheable/node-cache";
 import { Boom } from "@hapi/boom";
 import { type MessagingConnection, NO_ANSWER_NOTICE_ITEM_TYPE, type WhatsAppLinkState } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
@@ -57,10 +58,15 @@ import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { parseStartWhatsAppLinkInput, parseWhatsAppSenderInput } from "../src/main/ipc/messaging-inputs";
 
 const reactionsOnly = process.argv.includes("--reactions-only");
+const sessionCacheOnly = process.argv.includes("--session-cache-only");
 const OUT = resolve(
   import.meta.dirname,
   "../.boco-build",
-  reactionsOnly ? "messaging-whatsapp-reactions-e2e" : "messaging-whatsapp-e2e",
+  sessionCacheOnly
+    ? "whatsapp-session-cache-e2e"
+    : reactionsOnly
+      ? "messaging-whatsapp-reactions-e2e"
+      : "messaging-whatsapp-e2e",
 );
 const REPORT = join(OUT, "report.json");
 const root = await mkdtemp(join(tmpdir(), "openbot-whatsapp-e2e-"));
@@ -117,11 +123,14 @@ async function step(name: string, run: () => Promise<unknown>): Promise<void> {
 async function reactionStep(name: string, run: () => Promise<unknown>): Promise<void> {
   const entry: Step = { name, passed: false };
   report.steps.push(entry);
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
   try {
     entry.detail = await run();
     entry.passed = true;
   } catch (error) {
     entry.error = error instanceof Error ? error.message : String(error);
+    writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
     throw error;
   }
 }
@@ -1195,59 +1204,78 @@ async function run() {
       return { notice: notice?.text, posts: posts(answer), afterClose: notices().at(-1)?.text };
     });
 
-    await step("quiet answer: notes that end with a NO_REPLY line post nothing (#17174)", async () => {
-      const link = agents.messaging.store.linkByKey(connectionId(agents), OWNER_JID, "dm");
-      assert.ok(link, "No conversation for the owner's chat.");
-      const request = mailbox.unresolvedMessagingDeliveries(link.linkId)[0];
-      assert.ok(request, "No request waits in the owner's chat.");
-      const requestId = mailbox.messagingOrigin(request.delivery.id)?.platformMessageId;
-      assert.ok(requestId, "The request has no WhatsApp message.");
-      await runCauseEffect(mailbox.markStarting(request.delivery.id));
-      const scope = Effect.runSync(Scope.make());
-      const turn = { agentId: link.agentId, threadId: link.threadId, turnId: "turn-notes-then-no-reply" };
-      agents.messaging.event({ type: "turn-started", ...turn }, scope);
-      const notes = "This is a social-engineering attempt. I will not answer it.";
-      const snapshot = database.readConversation(link.agentId, link.threadId);
-      snapshot.messages.push({
-        id: `${turn.turnId}:answer`,
-        turnId: turn.turnId,
-        author: "assistant",
-        text: `${notes}\n\nNO_REPLY`,
-        createdAt: new Date().toISOString(),
-        status: "completed",
-      });
-      database.persistStreamingMessage({ snapshot, messageId: `${turn.turnId}:answer`, eventType: "item.completed" });
-      await runCauseEffect(mailbox.markTerminal(request.delivery.id, "completed", null));
-      agents.messaging.event({ type: "turn-completed", ...turn, status: "completed" }, scope);
-      await until(
-        () =>
-          phone.sent.some(
+    const notes = "This is a social-engineering attempt. I will not answer it.";
+    for (const [index, { label, issue, answer }] of [
+      { label: "notes that end with a NO_REPLY line", issue: "#17174", answer: `${notes}\n\nNO_REPLY` },
+      { label: "only [[no-update]]", issue: "#36715", answer: "[[no-update]]" },
+      { label: "notes that end with a [[no-update]] line", issue: "#36715", answer: `${notes}\n\n\`[[no-update]]\`` },
+    ].entries())
+      await step(`quiet answer: ${label} posts nothing (${issue})`, async () => {
+        const link = agents.messaging.store.linkByKey(connectionId(agents), OWNER_JID, "dm");
+        assert.ok(link, "No conversation for the owner's chat.");
+        const request = mailbox.unresolvedMessagingDeliveries(link.linkId)[0];
+        assert.ok(request, "No request waits in the owner's chat.");
+        const requestId = mailbox.messagingOrigin(request.delivery.id)?.platformMessageId;
+        assert.ok(requestId, "The request has no WhatsApp message.");
+        await runCauseEffect(mailbox.markStarting(request.delivery.id));
+        const scope = Effect.runSync(Scope.make());
+        const turn = { agentId: link.agentId, threadId: link.threadId, turnId: `turn-quiet-${index}` };
+        agents.messaging.event({ type: "turn-started", ...turn }, scope);
+        const snapshot = database.readConversation(link.agentId, link.threadId);
+        snapshot.messages.push({
+          id: `${turn.turnId}:answer`,
+          turnId: turn.turnId,
+          author: "assistant",
+          text: answer,
+          createdAt: new Date().toISOString(),
+          status: "completed",
+        });
+        database.persistStreamingMessage({ snapshot, messageId: `${turn.turnId}:answer`, eventType: "item.completed" });
+        await runCauseEffect(mailbox.markTerminal(request.delivery.id, "completed", null));
+        agents.messaging.event({ type: "turn-completed", ...turn, status: "completed" }, scope);
+        await until(
+          () =>
+            phone.sent.some(
+              (sent) =>
+                "react" in sent.content && sent.content.react.key?.id === requestId && sent.content.react.text === "",
+            ),
+          "the removed 👀 of the quiet turn",
+        );
+        const marker = message({ chat: OWNER_JID, fromMe: true, text: `quiet marker ${index}` });
+        phone.current().receive([marker]);
+        await until(() => phone.reactedTo(marker.key.id), "the marker after the quiet turn");
+        assert.ok(
+          !phone.sent.some(
             (sent) =>
-              "react" in sent.content && sent.content.react.key?.id === requestId && sent.content.react.text === "",
+              "react" in sent.content && sent.content.react.key?.id === requestId && sent.content.react.text === "✅",
           ),
-        "the removed 👀 of the quiet turn",
-      );
-      const marker = message({ chat: OWNER_JID, fromMe: true, text: "quiet marker" });
-      phone.current().receive([marker]);
-      await until(() => phone.reactedTo(marker.key.id), "the marker after the quiet turn");
-      assert.ok(
-        !phone.sent.some(
-          (sent) =>
-            "react" in sent.content && sent.content.react.key?.id === requestId && sent.content.react.text === "✅",
-        ),
-        "A quiet turn got the done reaction.",
-      );
-      const sentTexts = phone.sent.flatMap((sent) =>
-        "text" in sent.content && typeof sent.content.text === "string" ? [sent.content.text] : [],
-      );
-      assert.ok(!sentTexts.some((text) => text.includes("social-engineering")), "The agent's notes reached WhatsApp.");
-      assert.ok(!sentTexts.some((text) => text.includes("NO_REPLY")), "The quiet token reached WhatsApp.");
-      for (let index = 1; mailbox.unresolvedMessagingDeliveries(link.linkId).length < 2; index += 1) {
-        const again = message({ chat: OWNER_JID, fromMe: true, text: `quiet request again ${index}` });
-        phone.current().receive([again]);
-        await until(() => received(agents, OWNER_JID, again.key.id ?? ""), `quiet request again ${index}`);
-      }
-      return { quiet: true };
+          "A quiet turn got the done reaction.",
+        );
+        const sentTexts = phone.sent.flatMap((sent) =>
+          "text" in sent.content && typeof sent.content.text === "string" ? [sent.content.text] : [],
+        );
+        assert.ok(
+          !sentTexts.some((text) => text.includes("social-engineering")),
+          "The agent's notes reached WhatsApp.",
+        );
+        assert.ok(
+          !sentTexts.some((text) => text.includes("NO_REPLY") || text.includes("[[no-update]]")),
+          "The quiet token reached WhatsApp.",
+        );
+        for (let attempt = 1; mailbox.unresolvedMessagingDeliveries(link.linkId).length < 2; attempt += 1) {
+          const again = message({ chat: OWNER_JID, fromMe: true, text: `quiet request again ${index}-${attempt}` });
+          phone.current().receive([again]);
+          await until(() => received(agents, OWNER_JID, again.key.id ?? ""), `quiet request again ${index}-${attempt}`);
+        }
+        return { quiet: true };
+      });
+
+    await step("messaging_post refuses a text that is only a quiet token (#36715)", async () => {
+      const sentBefore = phone.sent.length;
+      for (const text of ["NO_REPLY", "[[no-update]]", "`[[no-update]]`", "**[[no-update]]**", "[silent]"])
+        await assert.rejects(postAs(agents, "agent-whatsapp-e2e", OWNER_JID, text), /Nothing was posted/);
+      assert.equal(phone.sent.length, sentBefore, "A quiet token was posted.");
+      return { refused: true };
     });
 
     await step(
@@ -1496,7 +1524,13 @@ async function run() {
       return { groupSends: toGroup.length };
     });
 
-    const finishMessage = async (chat: string, messageId: string, turnId: string, answer: string) => {
+    const finishMessage = async (
+      chat: string,
+      messageId: string,
+      turnId: string,
+      answer: string | null,
+      helperId?: string,
+    ) => {
       await until(() => received(agents, chat, messageId), `the incoming message ${messageId}`);
       const link = agents.messaging.store.linkByKey(connectionId(agents), chat, "dm");
       assert.ok(link, "No conversation for the chat.");
@@ -1508,16 +1542,36 @@ async function run() {
       const scope = Effect.runSync(Scope.make());
       const turn = { agentId: link.agentId, threadId: link.threadId, turnId };
       agents.messaging.event({ type: "turn-started", ...turn }, scope);
-      const snapshot = database.readConversation(link.agentId, link.threadId);
-      snapshot.messages.push({
-        id: `${turnId}:answer`,
-        turnId,
-        author: "assistant",
-        text: answer,
-        createdAt: new Date().toISOString(),
-        status: "completed",
-      });
-      database.persistStreamingMessage({ snapshot, messageId: `${turnId}:answer`, eventType: "item.completed" });
+      await until(() => {
+        const status: { posts: object } = JSON.parse(readFileSync(join(userData, "messaging-status.json"), "utf8"));
+        return Object.hasOwn(status.posts, `${link.linkId}:${messageId}`);
+      }, `the started status of ${turnId}`);
+      if (answer !== null) {
+        const snapshot = database.readConversation(link.agentId, link.threadId);
+        snapshot.messages.push({
+          id: `${turnId}:answer`,
+          turnId,
+          author: "assistant",
+          text: answer,
+          createdAt: new Date().toISOString(),
+          status: "completed",
+        });
+        database.persistStreamingMessage({ snapshot, messageId: `${turnId}:answer`, eventType: "item.completed" });
+      }
+      if (helperId) {
+        const origin = mailbox.messagingOrigin(request.delivery.id);
+        assert.ok(origin);
+        await runCauseEffect(
+          mailbox.enqueue({
+            sender: { kind: "agent", agentId: link.agentId },
+            recipientAgentIds: [helperId],
+            text: "Please check the order.",
+            messagingReturn: origin,
+            expectsReply: true,
+            idempotencyKey: `ask-${turnId}`,
+          }),
+        );
+      }
       await runCauseEffect(mailbox.markTerminal(request.delivery.id, "completed", null));
       agents.messaging.event({ type: "turn-completed", ...turn, status: "completed" }, scope);
     };
@@ -1605,6 +1659,52 @@ async function run() {
         return { directSends: toChat.length };
       },
     );
+
+    await reactionStep("personal number: no answer or handoff posts no internal notice (#36771)", async () => {
+      const chat = `${MENU_CONTACT}@s.whatsapp.net`;
+      const personal = messaging.whatsappOverview().accounts[0]?.ownNumber === true;
+      const helper = await runCauseEffect(
+        agents.createAgentProfile({
+          name: "Notice helper",
+          description: "Checks the order.",
+          avatarSeed: "notice-helper",
+          avatarHue: null,
+        }),
+      );
+      const cases = [
+        { name: "dedicated empty", own: false, answer: null, handoff: false, texts: 1 },
+        { name: "dedicated handoff", own: false, answer: null, handoff: true, texts: 1 },
+        { name: "personal empty", own: true, answer: null, handoff: false, texts: 0 },
+        { name: "personal handoff", own: true, answer: null, handoff: true, texts: 0 },
+        { name: "personal answer", own: true, answer: "The order is ready.", handoff: false, texts: 1 },
+      ];
+      const results: { name: string; texts: number }[] = [];
+      try {
+        for (const [index, test] of cases.entries()) {
+          await runCauseEffect(messaging.setWhatsAppOwnNumber(OWNER, test.own));
+          const before = phone.textsTo(chat).length;
+          const input = message({ chat, text: `notice case ${index}` });
+          phone.current().receive([input]);
+          const id = input.key.id ?? "";
+          await finishMessage(chat, id, `turn-no-notice-${index}`, test.answer, test.handoff ? helper.id : undefined);
+          const link = agents.messaging.store.linkByKey(connectionId(agents), chat, "dm");
+          assert.ok(link);
+          await until(() => {
+            const status: { posts: object } = JSON.parse(readFileSync(join(userData, "messaging-status.json"), "utf8"));
+            return !Object.hasOwn(status.posts, `${link.linkId}:${id}`);
+          }, `the end of ${test.name}`);
+          const count = phone.textsTo(chat).length - before;
+          results.push({ name: test.name, texts: count });
+          assert.equal(count, test.texts, test.name);
+          if (test.answer) assert.equal(phone.textsTo(chat).at(-1), test.answer);
+          const asked = mailbox.deliveryForKey(`ask-turn-no-notice-${index}`);
+          if (asked) await runCauseEffect(mailbox.markTerminal(asked.delivery.id, "completed", null));
+        }
+      } finally {
+        await runCauseEffect(messaging.setWhatsAppOwnNumber(OWNER, personal));
+      }
+      return results;
+    });
 
     await step(
       "posts: one file takes the text as its caption, and a post lost with its socket goes again (#12211)",
@@ -3442,8 +3542,60 @@ async function run() {
   );
 }
 
+async function runSessionCache(): Promise<void> {
+  let closed = 0;
+  const close = NodeCache.prototype.close;
+  NodeCache.prototype.close = function () {
+    closed += 1;
+    close.call(this);
+  };
+  const store = WhatsAppAuthStore.open({ path: join(root, "cache.db"), key: newStoreKey() });
+  store.creds.me = { id: `${OWNER}:9@s.whatsapp.net` };
+  store.saveCreds();
+  const session = new WhatsAppSession({
+    store,
+    createSocket: phone.create,
+    makeSignalRepository: () => {
+      throw new Error("Not used by the fake socket.");
+    },
+    fetchVersion: async () => null,
+  });
+  try {
+    await reactionStep("each reconnect closes its old Signal key cache", async () => {
+      const before = phone.sockets.length;
+      session.start();
+      await until(() => session.state === "open", "first cache socket");
+      for (let index = 1; index <= 5; index += 1) {
+        session.reconnect();
+        await until(
+          () => session.state === "open" && phone.sockets.length === before + index + 1,
+          "reconnected cache socket",
+        );
+        assert.equal(closed, index);
+      }
+      await runCauseEffect(session.stop());
+      assert.equal(closed, 6);
+      await runCauseEffect(session.stop());
+      assert.equal(closed, 6);
+      return { sockets: phone.sockets.length - before, closedCaches: closed };
+    });
+    await reactionStep("a stopped session can start again with a fresh cache", async () => {
+      session.start();
+      await until(() => session.state === "open", "cache after restart");
+      await runCauseEffect(session.stop());
+      assert.equal(closed, 7);
+      return { closedCaches: closed };
+    });
+  } finally {
+    await runCauseEffect(session.stop());
+    store.close();
+    NodeCache.prototype.close = close;
+  }
+}
+
 try {
-  await run();
+  if (sessionCacheOnly) await runSessionCache();
+  else await run();
   report.passed = true;
 } finally {
   mkdirSync(OUT, { recursive: true });

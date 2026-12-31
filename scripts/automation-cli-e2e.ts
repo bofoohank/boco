@@ -12,10 +12,13 @@ import {
   type UpdateAgentInput,
 } from "@openbot/contracts/ipc";
 import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
+import { sourceText } from "@openbot/i18n/source";
 import { registerSecretValue } from "@openbot/logging";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect } from "effect";
 import { AgentSettingsRefused } from "../src/backend/agent/agent-settings-refused";
+import { UnlistedPromptAnswer } from "../src/backend/agent/inactive-attention-request";
+import { AgentLifecycleFailed } from "../src/backend/agent-service";
 import { AgentInstructionsRefusedError } from "../src/main/agent-instructions-files";
 import { AutomationServer, type AutomationTeammateInput, type UpdatedAgent } from "../src/main/automation-server";
 
@@ -240,7 +243,15 @@ const options: ConstructorParameters<typeof AutomationServer>[0] = {
       browserTakeovers: waiting ? [{ requestId: "takeover-1", requiresOpenBot: true }] : [],
     };
   },
-  respondToLocalAttention: () => Effect.void,
+  respondToLocalAttention: (_agentId, input) =>
+    input.kind === "prompt" && input.requestId === "choice-only"
+      ? Effect.fail(
+          new AgentLifecycleFailed({
+            operation: "respondToLocalAttention",
+            cause: new UnlistedPromptAnswer({ message: sourceText("error.backend.promptChoiceOnly") }),
+          }),
+        )
+      : Effect.void,
   delivery: (deliveryId) => {
     const delivery = deliveries.get(deliveryId);
     return delivery ? deliveryState(delivery) : null;
@@ -318,6 +329,7 @@ async function postSettings(
   return post(`/v1/agents/${agentId}/settings`, body);
 }
 interface RawRequest {
+  answers?: Record<string, string[]>;
   name?: string;
   description?: string;
   initialMessage?: string;
@@ -630,6 +642,14 @@ try {
     (run) => parsed(run).instructions.text === "From stdin" && instructions.get("agent-ada") === "From stdin",
     "From stdin",
   );
+  const typed = { answers: { "question-0": ["Make it shorter first"] } };
+  const accepted = await post("/v1/agents/agent-ada/prompts/open-question/answer", typed);
+  const unlisted = await post("/v1/agents/agent-ada/prompts/choice-only/answer", typed);
+  checks.push({
+    name: "an answer that is no listed choice is refused",
+    passed: accepted === 200 && unlisted === 400,
+    detail: { accepted, unlisted },
+  });
   const stale = await post("/v1/agents/agent-ada/instructions", { text: "late", expected: "old text" });
   checks.push({
     name: "an instructions save with an old expected text is refused",

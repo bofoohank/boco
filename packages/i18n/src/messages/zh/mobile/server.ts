@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/server";
 
 export const messages = {
+  "mobile.server.customProviders.tooManyModels": "一个端点的模型数量上限为 {max} 个。请编辑此端点，移除不需要的模型。",
+  "mobile.server.customProviders.unreadableRemoveBody": "它已保存的地址、模型和 API 密钥会被删除。你无法撤销此操作。",
+  "mobile.server.customProviders.unreadable":
+    "BO&CO 无法读取这个已保存的端点，因此助手无法使用它的模型。请移除它，然后重新添加。",
+  "mobile.server.customProviders.unreadableUnnamed": "未命名的端点",
   "mobile.server.connectors.whatsapp.helpReconnecting":
     "OpenBot 与 WhatsApp 的连接已断开，正在自动重新连接。助手的消息会等待几分钟。",
   "mobile.server.incomingMcp.title": "MCP 访问",

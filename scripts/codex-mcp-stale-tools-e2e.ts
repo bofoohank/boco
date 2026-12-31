@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { EventEmitter } from "node:events";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type RequestListener, type Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -10,6 +11,7 @@ import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { resolveCodexCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { getString, isRecord } from "../src/backend/protocol";
+import { requireProviderDriver } from "../src/backend/provider-drivers";
 
 const caseName = process.argv.find((argument) => argument.startsWith("--case="))?.slice("--case=".length);
 const OUT = resolve(import.meta.dirname, "../.boco-build/codex-mcp-stale-tools-e2e");
@@ -45,8 +47,10 @@ interface Case {
   testDuringTurn?: true;
   startsLate?: true;
   repairs: boolean;
+  failedCall?: true;
 }
 const CASES: Case[] = [
+  { name: "failed", first: MAIL, tested: MAIL, repairs: true, failedCall: true },
   { name: "empty", first: [], tested: MAIL, repairs: true },
   { name: "old", first: [tool("list_servers")], tested: MAIL, repairs: true },
   { name: "during", first: [], tested: MAIL, testDuringTurn: true, repairs: true },
@@ -238,6 +242,45 @@ async function runCase(entry: Case): Promise<void> {
     mailbox,
     browser,
     preferredProvider: "codex",
+    clientFactory: (provider, cli, confinement) => {
+      const client = requireProviderDriver(provider).createClient(
+        cli,
+        30_000,
+        {
+          apiKey: () => null,
+          customProviders: () => [],
+          mcpServers: () => [],
+        },
+        confinement,
+      );
+      let injected = false;
+      if (entry.failedCall && client instanceof EventEmitter)
+        client.on("notification", (notification) => {
+          if (injected || notification.method !== "turn/started") return;
+          const params = notification.params;
+          if (!isRecord(params) || !isRecord(params.turn)) return;
+          injected = true;
+          const turnId = params.turn.id;
+          queueMicrotask(() =>
+            client.emit("notification", {
+              method: "item/completed",
+              params: {
+                threadId: params.threadId,
+                turnId,
+                item: {
+                  id: "fixture-lost-mcp-call",
+                  type: "mcpToolCall",
+                  server: "openbot_mail_failed",
+                  tool: "search_threads",
+                  status: "failed",
+                  error: { message: "Connection closed" },
+                },
+              },
+            }),
+          );
+        });
+      return client;
+    },
     offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
     credentials: { ...NO_PROVIDER_CREDENTIALS, mcpServers: () => agents.enabledMcpServers() },
   });
@@ -339,7 +382,7 @@ async function runCase(entry: Case): Promise<void> {
     const first = await message("Message 1");
     assert.equal(
       first.hasSearch,
-      !entry.repairs && !entry.startsLate,
+      (!entry.repairs || entry.failedCall === true) && !entry.startsLate,
       `${entry.name}: the chat starts with the first list`,
     );
     served.set(entry.name, entry.tested);

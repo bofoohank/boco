@@ -110,7 +110,10 @@ interface Family {
   readonly models: readonly string[];
 }
 
-const keptReadings = new Map<string, { readonly at: number; readonly groups: readonly QuotaGroup[] }>();
+const keptReadings = new Map<
+  string,
+  { readonly token: string; readonly at: number; readonly groups: readonly QuotaGroup[] }
+>();
 const executablesThatPrompt = new Set<string>();
 
 export const readAntigravityUsage = Effect.fn("AntigravityUsage.read")(function* (options: {
@@ -125,9 +128,9 @@ export const readAntigravityUsage = Effect.fn("AntigravityUsage.read")(function*
   const tokenFile = join(options.appDataDir, ANTIGRAVITY_TOKEN_FILE);
   const token = yield* Effect.tryPromise(() => stat(tokenFile)).pipe(Effect.option);
   if (Option.isNone(token) || !token.value.isFile()) return NO_USAGE;
-  const key = `${tokenFile}:${token.value.ino}:${token.value.mtimeMs}`;
-  const kept = keptReadings.get(key);
-  if (kept && Date.now() - kept.at < KEPT_READING_MS && !windowResetSince(kept.groups, kept.at))
+  const tokenVersion = `${token.value.ino}:${token.value.mtimeMs}`;
+  const kept = keptReadings.get(tokenFile);
+  if (kept?.token === tokenVersion && Date.now() - kept.at < KEPT_READING_MS && !windowResetSince(kept.groups, kept.at))
     return antigravityRateLimits(kept.groups, options.model);
   const requestedAt = Date.now();
   const run = yield* runUsageCommand(
@@ -145,7 +148,7 @@ export const readAntigravityUsage = Effect.fn("AntigravityUsage.read")(function*
   }
   const groups = usageGroups(output, requestedAt);
   if (!groups) return yield* usageFailure(run);
-  keptReadings.set(key, { at: requestedAt, groups });
+  keptReadings.set(tokenFile, { token: tokenVersion, at: requestedAt, groups });
   return antigravityRateLimits(groups, options.model);
 });
 

@@ -4,8 +4,14 @@ import { createInterface } from "node:readline";
 import { isDynamicRecord, type DynamicRecord as RpcRecord } from "@openbot/contracts/runtime-values";
 
 const sessionFile = join(process.env.FAKE_DIR ?? process.cwd(), `pi-${process.pid}.jsonl`);
+const QUEUE_THAT_REFUSES_CLEAR = "hold and refuse the clear";
 let streaming = false;
+let refusesAbort = false;
 let queue: string[] = [];
+let questionsLeft = 0;
+let questionOpen = false;
+let questionMethod = "confirm";
+let abortWaiting: RpcRecord | null = null;
 
 function log(entry: RpcRecord): void {
   const path = process.env.FAKE_LOG;
@@ -33,6 +39,25 @@ function settle(text: string): void {
   write({ type: "agent_settled" });
 }
 
+function askNext(): void {
+  questionOpen = questionsLeft > 0;
+  if (questionOpen) {
+    questionsLeft -= 1;
+    write({
+      type: "extension_ui_request",
+      id: `question-${questionsLeft}`,
+      method: questionMethod,
+      ...(questionMethod === "select" ? { options: ["Run", "Cancel"] } : {}),
+      title: "Gate",
+      message: "Run it?",
+    });
+  } else if (abortWaiting) {
+    answer(abortWaiting);
+    abortWaiting = null;
+    settle("aborted");
+  }
+}
+
 const handlers: Record<string, (command: RpcRecord) => void> = {
   get_state: (command) => answer(command, { sessionFile, isStreaming: streaming, isCompacting: false }),
   switch_session: (command) => answer(command, { cancelled: false }),
@@ -42,9 +67,14 @@ const handlers: Record<string, (command: RpcRecord) => void> = {
     if (streaming) return refuse(command, "Agent is already processing.");
     streaming = true;
     answer(command, { disposition: "started" });
+    const question = /^ask (\d+)(?: (confirm|select|input|editor))?$/u.exec(String(command.message));
+    questionsLeft = Number(question?.[1] ?? 0);
+    questionMethod = question?.[2] ?? "confirm";
+    if (questionsLeft > 0) askNext();
   },
   steer: (command) => {
     const text = String(command.message);
+    if (text === "hold and refuse the abort") refusesAbort = true;
     log({ event: "steer", text, images: Array.isArray(command.images) ? command.images.length : 0 });
     if (text.startsWith("refuse")) return refuse(command, `Pi refused the steer: ${text}`);
     queue.push(text);
@@ -59,12 +89,30 @@ const handlers: Record<string, (command: RpcRecord) => void> = {
   },
   clear_queue: (command) => {
     log({ event: "clear_queue", steering: queue.join(", ") });
+    if (queue.includes(QUEUE_THAT_REFUSES_CLEAR)) return refuse(command, "Pi refused to clear the queue.");
     answer(command, { steering: queue, followUp: [] });
     queue = [];
   },
   abort: (command) => {
     log({ event: "abort" });
+    if (refusesAbort) {
+      refusesAbort = false;
+      refuse(command, "Pi refused to abort.");
+      if (streaming) settle("Work ended after the abort was refused.");
+      return;
+    }
+    if (questionOpen) {
+      abortWaiting = command;
+      return;
+    }
     answer(command);
+    queue = [];
+    if (streaming) settle("aborted");
+  },
+  extension_ui_response: (command) => {
+    log({ event: "dialog_answer", cancelled: command.cancelled === true });
+    if (command.cancelled !== true) questionsLeft = 0;
+    askNext();
   },
 };
 

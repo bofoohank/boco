@@ -93,8 +93,13 @@ function decodeStored(parsed: unknown): StoredAccess | null {
   const revision = parsed.revision;
   if (!isNumber(revision)) return null;
   const servers = new Map<string, McpServerAccess>();
-  for (const [mcpServerId, access] of Object.entries(parsed.servers))
-    servers.set(mcpServerId, parseSetMcpAccessInput({ revision, mcpServerId, access }).access);
+  for (const [mcpServerId, access] of Object.entries(parsed.servers)) {
+    try {
+      servers.set(mcpServerId, parseSetMcpAccessInput({ revision, mcpServerId, access }).access);
+    } catch {
+      servers.set(mcpServerId, copyMcpServerAccess(CLOSED));
+    }
+  }
   return { revision, servers, memberServersLimited: parsed.memberServersLimited === true };
 }
 

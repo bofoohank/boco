@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./skill-edits-approval": "./src/skill-edits-approval.ts",
     ".": "./src/index.ts",
     "./ed25519": "./src/ed25519.ts",
     "./feedback-approval": "./src/feedback-approval.ts",

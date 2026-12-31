@@ -166,6 +166,7 @@ async function openFixture(root: string): Promise<Fixture> {
         ownsRoutine: () => true,
         hasRoutine: () => true,
         requireKnownAgent: () => {},
+        wokenWaitClosed: () => null,
         isSideThread: () => false,
       },
     });

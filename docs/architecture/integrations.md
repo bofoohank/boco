@@ -658,6 +658,17 @@ Outlook Mail exposes drafts, but an agent cannot send one directly. `openbot.sen
 shows the draft and sends it only after owner or admin approval. The host checks the draft's
 `changeKey` again before sending. Joined clients use the existing MCP sign-in and access routes.
 
+`list_folders` reads all levels of an Outlook mailbox and returns at most 100 folders per call,
+with their IDs and paths. `skip` and `parentFolder` reach other pages and subfolders. Folder reads
+use at most 3 concurrent requests and keep the Graph origin when the response has a next link.
+`create_folder` creates one level or reuses a sibling with the same name, without changing case.
+Moves take IDs, because names can repeat. Message results include `parentFolderId`.
+
+These tools use the existing Mail.ReadWrite grant. They add no OAuth scope or account storage.
+The draft send confirmation and its owner/admin and changeKey checks stay in place. Fixture E2E
+covers folder reads and changes, authentication, Graph errors and draft checks; it does not use
+a live mailbox. A joined server must update to expose the new tool and folder behavior.
+
 ## Add a connector
 
 A connector links OpenBot to an outside account for all agents. Each one has a main-process

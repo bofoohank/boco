@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/chat";
 
 export const messages = {
+  "mobile.chat.approval.skill.remove": "Xóa",
+  "mobile.chat.approval.skill.keepEdits": "Giữ chỉnh sửa",
+  "mobile.chat.approval.skill.editsLost": "Các chỉnh sửa trong {files} sẽ bị mất.",
+  "mobile.chat.approval.skill.removeTitle": "Xóa skill {skill}?",
+  "mobile.chat.approval.skill.replaceTitle": "Thay skill {skill} bằng v{version}?",
   "mobile.chat.dictation.microphoneOffTitle": "Quyền truy cập micrô bị tắt",
   "mobile.chat.dictation.microphoneOffMessage":
     "Để đọc chính tả tin nhắn, hãy cho phép BO&CO sử dụng micrô và nhận dạng giọng nói trong Cài đặt.",

@@ -1,6 +1,13 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("mobile.server", {
+  "mobile.server.customProviders.tooManyModels":
+    "An endpoint can have no more than {max} models. Edit this one and remove the models that you do not need.",
+  "mobile.server.customProviders.unreadableRemoveBody":
+    "This deletes its saved address, models and API key. You cannot undo this.",
+  "mobile.server.customProviders.unreadable":
+    "BO&CO cannot read this saved endpoint, so agents cannot use its models. Remove it, then add it again.",
+  "mobile.server.customProviders.unreadableUnnamed": "Endpoint with no name",
   "mobile.server.connectors.whatsapp.helpReconnecting":
     "BO&CO lost the connection to WhatsApp and connects again by itself. Agent posts wait a few minutes for it.",
   "mobile.server.incomingMcp.title": "MCP access",

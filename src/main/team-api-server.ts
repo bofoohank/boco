@@ -87,6 +87,7 @@ import { ANTIGRAVITY_ACCOUNT_CODE_SIGN_IN_CAPABILITY } from "@openbot/contracts/
 import { ANTIGRAVITY_CODE_SIGN_IN_CAPABILITY } from "@openbot/contracts/team-protocol/antigravity-code-sign-in-v1";
 import {
   type AttachmentSizeLookup,
+  addAttachmentDimensions,
   TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY,
   withAttachmentDimensions,
 } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
@@ -305,10 +306,12 @@ import {
   WORKFLOWS_TELEGRAM_DIRECT_CAPABILITY,
 } from "@openbot/contracts/team-protocol/current";
 import { CUSTOM_AGENTS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-agents-v1";
+import { CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-all-models-v1";
 import { CUSTOM_PROVIDER_EDIT_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-edit-v1";
 import { CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-harness-choice-v1";
 import { CUSTOM_PROVIDER_HARNESS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-harness-v1";
 import { CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-model-settings-v1";
+import { CUSTOM_PROVIDER_UNREADABLE_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-unreadable-v1";
 import { CUSTOM_WIDGETS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-widgets-v1";
 import { DASHBOARD_PAGES_CAPABILITY } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import {
@@ -376,7 +379,11 @@ import { MISTRAL_CODE_SIGN_IN_CAPABILITY } from "@openbot/contracts/team-protoco
 import { MODEL_STEERING_CAPABILITY } from "@openbot/contracts/team-protocol/model-steering-v1";
 import { MODEL_SWITCH_ERROR_CAPABILITY } from "@openbot/contracts/team-protocol/model-switch-error-v1";
 import { MODEL_VISIBILITY_KEPT_CAPABILITY } from "@openbot/contracts/team-protocol/model-visibility-kept-v1";
-import { TEAM_NEAR_PAYMENT_CAPABILITY, withNearPayments } from "@openbot/contracts/team-protocol/near-payment-v1";
+import {
+  addNearPayments,
+  TEAM_NEAR_PAYMENT_CAPABILITY,
+  withNearPayments,
+} from "@openbot/contracts/team-protocol/near-payment-v1";
 import {
   NOTIFICATION_ONLY_MY_AGENTS_CAPABILITY,
   NOTIFICATION_RULES_CAPABILITY,
@@ -388,6 +395,7 @@ import { OWNER_TRANSFER_CAPABILITY } from "@openbot/contracts/team-protocol/owne
 import { PLUGIN_CATALOG_CAPABILITY } from "@openbot/contracts/team-protocol/plugin-catalog-v1";
 import { ASSISTANCE_CAPABILITY } from "@openbot/contracts/team-protocol/proactive-assistance-v1";
 import {
+  addPromptQuestionDetails,
   TEAM_PROMPT_DETAIL_CAPABILITY,
   withPromptQuestionDetails,
 } from "@openbot/contracts/team-protocol/prompt-detail-v1";
@@ -449,7 +457,7 @@ import {
   SIDEBAR_FOLDER_PINS_CAPABILITY,
   SIDEBAR_PINS_CAPABILITY,
 } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
-import { withSkillSuggestionNames } from "@openbot/contracts/team-protocol/skill-learning-v1";
+import { addSkillSuggestionNames, withSkillSuggestionNames } from "@openbot/contracts/team-protocol/skill-learning-v1";
 import {
   noticeTurnsForPeer,
   STOPPED_NOTICE_TURN_CAPABILITY,
@@ -479,22 +487,27 @@ import {
 } from "@openbot/contracts/team-protocol/sync-logs";
 import { decodeSyncClientMessage, SYNC_CAPABILITY, syncName } from "@openbot/contracts/team-protocol/sync-v1";
 import {
+  addUiBlockAdminActions,
   TEAM_UI_BLOCK_ADMIN_ACTIONS_CAPABILITY,
   withUiBlockAdminActions,
 } from "@openbot/contracts/team-protocol/ui-block-admin-actions-v1";
 import {
+  addUiBlockAutoAnswers,
   TEAM_UI_BLOCK_AUTO_ANSWER_CAPABILITY,
   withUiBlockAutoAnswers,
 } from "@openbot/contracts/team-protocol/ui-block-auto-answer-v1";
 import {
+  addUiBlockHealthRequests,
   TEAM_UI_BLOCK_HEALTH_CAPABILITY,
   withUiBlockHealthRequests,
 } from "@openbot/contracts/team-protocol/ui-block-health-v1";
 import {
+  addUiBlockLocationRequests,
   TEAM_UI_BLOCK_LOCATION_CAPABILITY,
   withUiBlockLocationRequests,
 } from "@openbot/contracts/team-protocol/ui-block-location-v1";
 import {
+  addUiBlockVaultRequests,
   TEAM_UI_BLOCK_VAULT_CAPABILITY,
   withUiBlockVaultRequests,
 } from "@openbot/contracts/team-protocol/ui-block-vault-v1";
@@ -526,6 +539,7 @@ import { encodeTeamProtocolV8BaseCurrentEvent } from "@openbot/contracts/team-pr
 import { TEAM_PROTOCOL_V10, type TeamProtocolSupportV10 } from "@openbot/contracts/team-protocol/v10";
 import { VOICE_AGENT_PREPARE_CAPABILITY } from "@openbot/contracts/team-protocol/voice-agent-prepare-v1";
 import {
+  addVoiceRecordings,
   VOICE_MESSAGE_AUDIO_CAPABILITY,
   withVoiceRecordings,
 } from "@openbot/contracts/team-protocol/voice-message-audio-v1";
@@ -554,6 +568,7 @@ import { AgentMemorySelectionError } from "../backend/agent-memory-store";
 import { AgentHostLimitError } from "../backend/agent-store";
 import { AgentThreadLimitError } from "../backend/agent-tasks/agent-tasks";
 import { crmChangedCustomerIds } from "../backend/crm/crm-changed-event";
+import { isDatabaseBusy } from "../backend/database/busy-database";
 import { runCauseEffect } from "../backend/effect-boundary";
 import { FollowUpChangeError } from "../backend/follow-ups/policy";
 import { McpServerError } from "../backend/mcp-server-store";
@@ -813,6 +828,7 @@ import { visibleWorkflowIds, workflowVisibleTo } from "./team-api/workflow-visib
 import { TeamStoreError } from "./team-store";
 import type { WatchRelayTeamApi } from "./watch-relay-commands";
 
+const NO_HIDDEN_AGENTS: ReadonlySet<string> = new Set();
 const EVENT_PAYLOAD_LIMIT = 256 * 1_024;
 const SLOW_SYNC_CLIENT_CLOSE_REASON = "Sync client is too slow";
 const LATEST_STATE_EVENT_TYPES: ReadonlySet<AgentEvent["type"]> = new Set([
@@ -910,18 +926,16 @@ export class TeamApiServer {
         workflows: () => this.#options.workflows,
         crm: () => this.#options.crm,
         response: (viewer, method, path, value) =>
-          JSON.parse(
-            this.#encodeBody(
-              {
-                method,
-                path,
-                protocol: viewer.protocol,
-                capabilities: viewer.capabilities,
-                hiddenAgentIds: viewer.hiddenAgentIds,
-              },
-              200,
-              value,
-            ),
+          this.#encodeBodyValue(
+            {
+              method,
+              path,
+              protocol: viewer.protocol,
+              capabilities: viewer.capabilities,
+              hiddenAgentIds: viewer.hiddenAgentIds,
+            },
+            200,
+            value,
           ),
       }).concat(teamSyncPageMetas(this.#syncLogSources)),
       logs: teamSyncLogs(this.#syncLogSources),
@@ -2276,7 +2290,7 @@ export class TeamApiServer {
       const message =
         expected || (error instanceof Error && isFixedSourceText(error.message))
           ? error.message
-          : sourceText("error.team.requestFailed");
+          : sourceText(isDatabaseBusy(error) ? "error.kind.databaseBusy" : "error.team.requestFailed");
       const code = error instanceof RemoteScreenError ? error.code : undefined;
       if (!expected) (this.#options.logger ?? logger).error("Team API request failed:", toLogValue(error));
       if (response.headersSent) {
@@ -2489,6 +2503,20 @@ export class TeamApiServer {
       return this.#withMessageExtensions(encoded, visible, capabilities);
     }
     return encodeTeamProtocolV1CurrentEvent(visible, options);
+  }
+
+  #applyMessageExtensions(target: unknown, source: unknown, capabilities: ReadonlySet<string>): void {
+    if (capabilities.has(TEAM_UI_BLOCK_AUTO_ANSWER_CAPABILITY)) addUiBlockAutoAnswers(target, source);
+    if (capabilities.has(TEAM_UI_BLOCK_VAULT_CAPABILITY)) addUiBlockVaultRequests(target, source);
+    if (capabilities.has(TEAM_UI_BLOCK_LOCATION_CAPABILITY)) addUiBlockLocationRequests(target, source);
+    if (capabilities.has(TEAM_UI_BLOCK_HEALTH_CAPABILITY)) addUiBlockHealthRequests(target, source);
+    if (capabilities.has(TEAM_UI_BLOCK_ADMIN_ACTIONS_CAPABILITY)) addUiBlockAdminActions(target, source);
+    if (capabilities.has(TEAM_NEAR_PAYMENT_CAPABILITY)) addNearPayments(target, source);
+    if (capabilities.has(SKILL_LEARNING_CAPABILITY)) addSkillSuggestionNames(target, source);
+    if (capabilities.has(TEAM_PROMPT_DETAIL_CAPABILITY)) addPromptQuestionDetails(target, source);
+    if (capabilities.has(VOICE_MESSAGE_AUDIO_CAPABILITY)) addVoiceRecordings(target, source);
+    if (capabilities.has(TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY))
+      addAttachmentDimensions(target, source, this.#attachmentSizes, this.#thumbhashesFor(capabilities));
   }
 
   #withMessageExtensions(encoded: string, source: unknown, capabilities: ReadonlySet<string>): string {
@@ -3621,6 +3649,21 @@ export class TeamApiServer {
     value: object | null,
   ): string {
     if (route.path === TEAM_API_ROUTES.localMobilePairing) return JSON.stringify(value);
+    return JSON.stringify(this.#encodeBodyValue(route, status, value));
+  }
+
+  #encodeBodyValue(
+    route: {
+      method: string;
+      path: string;
+      protocol: number;
+      capabilities: ReadonlySet<string>;
+      hiddenAgentIds?: ReadonlySet<string>;
+    },
+    status: number,
+    value: object | null,
+  ): unknown {
+    if (route.path === TEAM_API_ROUTES.localMobilePairing) return hiddenAgentView(value, NO_HIDDEN_AGENTS, 8);
     const options = {
       preserveSemanticTags: supportsTeamSemanticTags(route.capabilities),
       historyExtent: route.capabilities.has(TEAM_HISTORY_EXTENT_CAPABILITY),
@@ -3658,8 +3701,11 @@ export class TeamApiServer {
       queueHoldSignIn: route.capabilities.has(QUEUE_HOLD_SIGN_IN_CAPABILITY),
       queueWelcome: route.capabilities.has(QUEUE_WELCOME_CAPABILITY),
     };
+    const projected = Boolean(
+      status < 400 && route.hiddenAgentIds && (route.protocol < 8 || route.hiddenAgentIds.size > 0),
+    );
     const visibleValue =
-      status < 400 && route.hiddenAgentIds
+      projected && route.hiddenAgentIds
         ? route.protocol < 4
           ? legacyProviderView(value, route.hiddenAgentIds)
           : hiddenAgentView(
@@ -3676,10 +3722,19 @@ export class TeamApiServer {
           )
         : visibleValue;
     const sideRoute = teamSideRouteCodec(route.path);
+    const codec = teamHttpCodec(route.protocol);
     const encoded = sideRoute
-      ? JSON.stringify(sideRoute.response(route.path, status, effortValue, options))
-      : teamHttpCodec(route.protocol).encodeResponse(route.method, route.path, status, effortValue, options);
-    return this.#withMessageExtensions(encoded, effortValue, route.capabilities);
+      ? sideRoute.response(
+          route.path,
+          status,
+          projected ? effortValue : hiddenAgentView(effortValue, NO_HIDDEN_AGENTS, 8),
+          options,
+        )
+      : codec.encodeResponseValue
+        ? codec.encodeResponseValue(route.method, route.path, status, effortValue, options)
+        : JSON.parse(codec.encodeResponse(route.method, route.path, status, effortValue, options));
+    this.#applyMessageExtensions(encoded, effortValue, route.capabilities);
+    return encoded;
   }
 
   #unrepresentableAgentIds(
@@ -3912,18 +3967,16 @@ export class TeamApiServer {
   }
 
   #syncLogResponse(viewer: TeamSyncViewer, method: string, path: string, value: TeamSyncLogBody): unknown {
-    return JSON.parse(
-      this.#encodeBody(
-        {
-          method,
-          path,
-          protocol: viewer.protocol,
-          capabilities: viewer.capabilities,
-          hiddenAgentIds: viewer.hiddenAgentIds,
-        },
-        200,
-        value,
-      ),
+    return this.#encodeBodyValue(
+      {
+        method,
+        path,
+        protocol: viewer.protocol,
+        capabilities: viewer.capabilities,
+        hiddenAgentIds: viewer.hiddenAgentIds,
+      },
+      200,
+      value,
     );
   }
 
@@ -4245,7 +4298,9 @@ export class TeamApiServer {
           capability === CUSTOM_PROVIDER_HARNESS_CAPABILITY ||
           capability === CUSTOM_PROVIDER_EDIT_CAPABILITY ||
           capability === CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY ||
-          capability === CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY
+          capability === CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY ||
+          capability === CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY ||
+          capability === CUSTOM_PROVIDER_UNREADABLE_CAPABILITY
         )
           return this.#options.admin?.providers !== undefined;
         if (

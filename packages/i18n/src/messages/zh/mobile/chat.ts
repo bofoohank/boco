@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/chat";
 
 export const messages = {
+  "mobile.chat.approval.skill.remove": "移除",
+  "mobile.chat.approval.skill.keepEdits": "保留我的编辑",
+  "mobile.chat.approval.skill.editsLost": "你在 {files} 中的编辑会丢失。",
+  "mobile.chat.approval.skill.removeTitle": "要移除技能 {skill} 吗？",
+  "mobile.chat.approval.skill.replaceTitle": "要将技能 {skill} 替换为 v{version} 吗？",
   "mobile.chat.dictation.microphoneOffTitle": "麦克风访问已关闭",
   "mobile.chat.dictation.microphoneOffMessage": "要听写消息，请在设置中允许 BO&CO 使用麦克风和语音识别。",
   "mobile.chat.dictation.stopped": "听写已中止",

@@ -57,6 +57,31 @@ A similar lifetime issue applies to windows: a constructor needs the current win
 that runs later must obtain it again. macOS can close and rebuild the main window without ending
 the application.
 
+## Headless startup
+
+`index.ts` treats hosted servers, server mode and local server children as headless. These modes
+pass a null main window to `createApplicationServices`. They do not restore desktop window bounds,
+load the main renderer, register desktop IPC groups or construct desktop window controllers.
+`desktop-only-modules.ts` is the dynamic import boundary for those controllers and joined-server
+client services. `ipc/all-ipc-handlers.ts` exports the existing registrars for desktop startup;
+the typed group registration and sender checks stay in place. Team API routes stay on the host.
+Some IPC modules also export helpers used by those host routes, so they stay in the static graph.
+
+`BrowserHost` accepts a null main window. Its first tab creates a native `BaseWindow`, with no main
+renderer, to own browser views. Later tabs reuse it. Browser shutdown closes the views and their
+owned native window. Desktop browser windows keep their existing path.
+
+`ensureDefaultSessionConfigured` installs CSP, renderer permissions and the application protocol
+once, before a window that uses them opens. Computer Use windows, WebRTC windows and safe mode
+call it on demand. Earlier HTTP requests use the in-memory `openbot-http` partition, and proxy
+resolution uses `openbot-proxy`. Session HTTP requests still omit credentials and disable caching.
+Headless modes keep host account handling, agent analytics, routine wake handling and teardown
+ordinals, while desktop listeners and theme palette watches stay out of their startup path.
+
+`bun scripts/browser-headless-e2e.ts` checks native browser loading, renderer isolation, captures,
+tab reuse and repeated shutdown in isolated headless and desktop fixtures. Its resource samples
+measure those fixtures only; they are not full application startup or packaged server benchmarks.
+
 ## MCP sign-in redirect address
 
 An MCP server that asks its users to sign in sends the grant back to a redirect address. OpenBot
@@ -158,3 +183,24 @@ and `decode*FromMain` in the preload. This prevents deleting one side and redire
 to the other, which could apply trusted-main validation to a remote server. A second test rejects a
 decoder that is a bare alias of its twin. Review must still detect a wrapper that calls the other
 decoder.
+
+`bun scripts/headless-boot-e2e.ts` builds the current main process and its workers with the existing
+Electron Vite configuration, then boots the actual application as a local server child. It uses a
+new test HOME, workspace and profile, plus a mock keychain. It makes one first-profile boot and two
+boots that reuse that profile. It checks owner sign-in, the Team API agent list, the absence of
+renderer windows and WebContents, and shutdown of the observed application and service processes. Chromium Crashpad helpers can
+finish after the app exits; the report lists any still alive separately from that shutdown check. The fixture has no
+agents or model turns. Installed CLIs can still start during provider discovery; the RSS samples
+include them and record their executable names without arguments. The probe records time to the
+loopback API ready message, not completion of every provider check. RSS is sampled every 500 ms
+for 15 seconds after API readiness. A sum of process RSS can count shared pages more than once.
+The test keeps its reports and isolated profile under `.boco-build/headless-boot-e2e/`. It does not
+build the renderer, package a release, or verify Linux-only hosted/server-mode startup on macOS.
+
+`launch-working-directory.ts` checks whether the process can search its launch directory. Before
+service setup, `index.ts` moves from an unusable directory to an available home or temporary
+folder. An explicit user-data directory is resolved first and pinned in Electron's switches and
+both supported command argument forms, so a restart keeps the same app profile. The headless boot
+fixture also starts once from a directory with no search permission and checks the fallback folder,
+owner sign-in, profile reuse and Stop. This Unix permission case does not simulate every Windows
+folder restriction or the case where all fallback folders are unavailable.

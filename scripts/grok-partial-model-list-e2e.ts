@@ -19,7 +19,7 @@ const MODEL = "grok-4.7";
 const FALLBACK = "grok-4.6";
 const MODEL_READS_PER_START = 3;
 
-process.env.HOME = home;
+process.env.GROK_HOME = home;
 process.env.OPENBOT_GROK_PATH = fakeGrok;
 mkdirSync(home, { recursive: true });
 
@@ -71,6 +71,7 @@ async function waitFor<T>(label: string, read: () => Promise<T | null | undefine
 
 const report: {
   passed: boolean;
+  liveRelist?: { before: string | undefined; after: string | undefined; pid: number };
   restartWithLateList?: { setups: string[][]; model: string | undefined };
   restartDuringWait?: { setups: string[][]; model: string | undefined };
   oneStartWithoutModel?: { setups: string[][]; model: string | undefined };
@@ -88,6 +89,7 @@ const agents = new AgentService({
   mailbox,
   browser,
   preferredProvider: "grok",
+  providerIdleRelease: { afterMs: 1_000_000_000_000, checkMs: 100 },
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "grok"),
 });
 
@@ -99,7 +101,8 @@ const setups = async () => (await readJsonl<SetupLine>(logPath)).filter((line) =
 async function everyStartReadModelsAgain(agentFolder: string) {
   await waitFor("each start to read the models again", async () => {
     const reads = (await setups()).filter((line) => line.cwd !== agentFolder);
-    return reads.length === MODEL_READS_PER_START * new Set(reads.map((line) => line.pid)).size;
+    const currentPid = reads.at(-1)?.pid;
+    return currentPid !== undefined && reads.filter((line) => line.pid === currentPid).length >= MODEL_READS_PER_START;
   });
 }
 
@@ -145,6 +148,30 @@ try {
   );
   await waitFor("the first turn to end", async () => idle(agent.id));
   assert.equal(modelOf(agent.id), MODEL, "The agent starts on the model it was created with.");
+
+  await everyStartReadModelsAgain(agent.workspacePath);
+  const livePid = (await setups()).at(-1)?.pid;
+  assert.ok(livePid, "Grok has a running process.");
+  const beforeMark = listMark();
+  writeFileSync(controlPath, JSON.stringify({ partial: 0, markLive: true }));
+  const realNow = Date.now;
+  Date.now = () => realNow() + 11 * 60_000;
+  let afterMark: string;
+  try {
+    afterMark = await waitFor(
+      "a changed Grok model list while the process runs",
+      async () => {
+        const mark = listMark();
+        return mark && mark !== beforeMark ? mark : null;
+      },
+      2_000,
+    );
+  } finally {
+    Date.now = realNow;
+  }
+  report.liveRelist = { before: beforeMark, after: afterMark, pid: livePid };
+  assert.ok((await setups()).some((line) => line.pid === livePid && line.models.includes(afterMark)));
+  assert.equal(modelOf(agent.id), MODEL, "A live model relist does not move the pinned model.");
 
   const late = await restartGrok(agent.workspacePath, 2);
   const lateLists = await listsAfter(

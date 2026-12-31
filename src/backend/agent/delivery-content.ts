@@ -6,6 +6,7 @@ import { chatTagReferences, expandChatTagReferences } from "@openbot/contracts/c
 import { feedbackRequest, feedbackSentIssue } from "@openbot/contracts/feedback";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
+  AgentProviderId,
   AgentSummary,
   AgentTaskHold,
   AgentWait,
@@ -146,6 +147,7 @@ export interface DeliveryPromptSources {
   liveVoice?: LiveVoiceRelayed | null;
   fromChrome?: boolean;
   sendsVoiceAudio?: boolean;
+  provider?: AgentProviderId;
   sharedComputers?: readonly ClientComputerInfo[];
   sender?: ConversationMessageSender | undefined;
   closedQuestions?: readonly string[];
@@ -174,6 +176,20 @@ export interface ShownReport {
   taskId: string;
   title: string;
   text: string;
+}
+
+export interface QueuedWait {
+  reason: AgentTaskHold | "provider-restart";
+  endsAt: number | null;
+}
+
+export function queuedStepNote(wait: QueuedWait | null): string {
+  if (!wait)
+    return "This step waits in the agent's queue, and BO&CO has no reason for the wait. A queued step normally starts by itself, so do not run it again now.";
+  if (wait.reason === "sign-in")
+    return `This step ${TASK_HOLD_REASON["sign-in"]}. Tell the user to sign in. The step starts by itself after that, so do not run it again.`;
+  const hold = wait.reason === "provider-restart" ? "agent-restarting" : wait.reason;
+  return `This step ${TASK_HOLD_REASON[hold]}. It starts by itself after that, so do not run it again. Tell the user that it waits and why.`;
 }
 
 export interface OpenThreadNote {
@@ -315,6 +331,16 @@ const COLLABORATOR_SEPARATOR = "--- collaborator message ---";
 const ROUTINE_TASK_START = "--- routine task ---";
 const ROUTINE_TASK_END = "--- end of routine task ---";
 const ATTACHED_FILES_HEADER = "\n\nAttached local files:\n";
+const READ_PDF_NOTE = "Read the text of an attached PDF with openbot.read_document.";
+const READ_PDF_FALLBACK_NOTE =
+  "If your own file reader cannot open an attached PDF, read its text with openbot.read_document.";
+const PROVIDERS_WITHOUT_PDF_READER: ReadonlySet<AgentProviderId | undefined> = new Set<AgentProviderId>([
+  "codex",
+  "pi",
+  "inception",
+  "deepseek",
+  "openrouter",
+]);
 const PASTED_TEXT_FILE_NAME = /^pasted-text(?:-\d+)?\.txt$/iu;
 const MOST_UTF8_BYTES_PER_UTF16_UNIT = 3;
 
@@ -793,7 +819,9 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
       ROUTINE_TASK_START,
       displayText,
       ROUTINE_TASK_END,
-      wokenWaitsPromptText(wokenWaits) ?? "The wait closed before this message. Do nothing more for it.",
+      context.waitClosed
+        ? "You closed this wait in an earlier turn. Write the result for the user now. Do not call routine_no_update."
+        : (wokenWaitsPromptText(wokenWaits) ?? "The wait closed before this message. Do nothing more for it."),
     ].join("\n");
   } else if (delivery.sender.kind === "routine") {
     const run = sources.routineRun;
@@ -848,6 +876,9 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
       ROUTINE_TASK_START,
       displayText,
     ].join("\n");
+    if (context.waitClosed)
+      text +=
+        "\n\nYou closed this wait in an earlier turn. Write the full result for the user. Do not call routine_no_update.";
     const waits = wokenWaitsPromptText(wokenWaits);
     if (waits) text += `\n\n${waits}`;
   }
@@ -871,6 +902,8 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   if (skillSuggestion) text = `${skillSuggestion}${CURRENT_MESSAGE_SEPARATOR}${text}`;
   if (managedAttachments.length) {
     text += `${ATTACHED_FILES_HEADER}${managedAttachments.map((item) => `- ${item.name}: ${item.path}`).join("\n")}`;
+    if (managedAttachments.some((item) => item.previewKind === "pdf"))
+      text += `\n${PROVIDERS_WITHOUT_PDF_READER.has(sources.provider) ? READ_PDF_NOTE : READ_PDF_FALLBACK_NOTE}`;
     text += pastedTextBlocks(context, sources);
   }
   if (context.resumeAfterUsageLimit) {
@@ -1223,6 +1256,18 @@ export function agentNamesById(agents: AgentSummary[]): ReadonlyMap<string, stri
   return new Map(agents.map((agent) => [agent.id, agent.name]));
 }
 
+export function stoppedBeforeStart(message: ConversationMessage): boolean {
+  return (
+    message.author === "user" &&
+    message.source === "user" &&
+    message.delivery?.status === "interrupted" &&
+    message.turnId === undefined
+  );
+}
+
+const NOT_STARTED_NOTE =
+  "[This message was stopped before you got it. Do not do its work unless the user asks for it again.]";
+
 export function renderHandoffMessage(
   message: ConversationSnapshot["messages"][number],
   agentNames: ReadonlyMap<string, string>,
@@ -1235,7 +1280,10 @@ export function renderHandoffMessage(
       ? ` ${personLabel(message.senderMember)}`
       : "";
   const body = displayMessageReferences(message.text, message.attachments ?? [], agentNames);
-  return [`[${message.createdAt}] ${message.author}${sender}:`, body, attachmentMetadata].filter(Boolean).join("\n");
+  const note = stoppedBeforeStart(message) ? NOT_STARTED_NOTE : "";
+  return [`[${message.createdAt}] ${message.author}${sender}:`, note, body, attachmentMetadata]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function personLabel(sender: ConversationMessageSender): string {

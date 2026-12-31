@@ -9,7 +9,7 @@ import { UsageLimitGate } from "../src/backend/agent/usage-limit-gate";
 import { AgentStore } from "../src/backend/agent-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/usage-limit-blind-recheck-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/usage-limit-blind-recheck-e2e");
 const MINUTE = 60_000;
 
 interface CaseReport {
@@ -183,6 +183,19 @@ try {
   restarted.push(minutesSince(start));
   assert.deepEqual(restarted, [15, 15], "A completed turn starts the waits again at 15 minutes.");
   report.cases.push({ name: "a completed turn starts the waits again", details: { minutes: restarted }, passed: true });
+  await Effect.runPromise(gate.completed(agent.id));
+  usage = weekly(99);
+  await refused();
+  start = now;
+  await advanceUntil(() => !held(), 16 * MINUTE);
+  assert.equal(held(), false, "Codex with 1% left must keep the existing non-full-window policy.");
+  const codexNearlyFull = minutesSince(start);
+  assert.equal(codexNearlyFull, 15);
+  report.cases.push({
+    name: "a 99% used Codex window permits return",
+    details: { minutes: codexNearlyFull },
+    passed: true,
+  });
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

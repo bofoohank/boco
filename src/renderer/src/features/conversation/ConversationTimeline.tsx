@@ -122,7 +122,7 @@ import { desktopChatEventRoutinesApi } from "./routine-webhooks-api";
 import { ServerInstallChatCard } from "./ServerInstallChatCard";
 import { SettingLinkChatCard } from "./SettingLinkChatCard";
 import { SkillSuggestionChatCard, skillSuggestionOutcome } from "./SkillSuggestionChatCard";
-import { PENDING_SEND_ID_PREFIX, pendingSendRetrySafe } from "./stores/pending-send-store";
+import { PENDING_SEND_ID_PREFIX, pendingSendRestorable, pendingSendRetrySafe } from "./stores/pending-send-store";
 import { createSubagentDock } from "./subagent-dock";
 import { createTurnSteps, SUBAGENT_SPAN_PREFIX } from "./turn-steps";
 import { useTurnTrace } from "./turn-trace";
@@ -184,13 +184,12 @@ export function ConversationTimeline() {
     chatSearchTotal,
     clearNewMessages,
     closeChatSearch,
-    composerHasContent,
     quotedMessageId,
     branchThread,
-    dismissPendingSend,
     downloadMessageImageFile,
     editingDeliveryId,
-    editPendingSend,
+    restorePendingSend,
+    deletePendingSend,
     copyMessage,
     copiedMessageId,
     messageText,
@@ -1198,6 +1197,10 @@ export function ConversationTimeline() {
                   const state = pendingSend()?.state;
                   return state === "failed" || state === "waiting" ? state : "sending";
                 };
+                const pendingRestorable = () => {
+                  const send = pendingSend();
+                  return send ? pendingSendRestorable(send) : false;
+                };
                 const pendingRetrySafe = () => {
                   const send = pendingSend();
                   return send ? pendingSendRetrySafe(send) : false;
@@ -1912,18 +1915,21 @@ export function ConversationTimeline() {
                                     error={pendingSend()?.error ?? null}
                                     errorReference={pendingSend()?.errorReference ?? null}
                                     retrySafe={pendingRetrySafe()}
-                                    canEdit={!composerHasContent() && !editingDeliveryId()}
+                                    restorable={pendingRestorable()}
+                                    canEdit={!editingDeliveryId()}
                                     onRetry={() => {
                                       const send = pendingSend();
                                       if (send) retryPendingSend(send.clientMessageId);
                                     }}
                                     onEdit={() => {
                                       const send = pendingSend();
-                                      if (send) editPendingSend(send.clientMessageId);
+                                      if (send) restorePendingSend(send.clientMessageId);
                                     }}
                                     onDismiss={() => {
                                       const send = pendingSend();
-                                      if (send) dismissPendingSend(send.clientMessageId);
+                                      if (!send) return;
+                                      if (pendingSendRestorable(send)) restorePendingSend(send.clientMessageId);
+                                      else deletePendingSend(send.clientMessageId);
                                     }}
                                   />
                                 </Show>

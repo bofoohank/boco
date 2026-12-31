@@ -2,8 +2,6 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
-  "error.backend.browserScreenshotViewportCut":
-    "Ảnh chụp không hiển thị đủ khung trang giả lập vì kích thước cửa sổ trình duyệt thay đổi trong lúc chụp. Hãy chụp lại.",
   "error.backend.localServiceUnavailable": "Tính năng này không có trong BO&CO chạy cục bộ.",
   "error.backend.eventsUnavailable": "Không có sự kiện nào được cung cấp trên máy chủ này.",
   "error.backend.databaseIntegrity": "Cơ sở dữ liệu BO&CO đã thất bại kiểm tra tính toàn vẹn.",
@@ -126,6 +124,8 @@ export const messages = {
   "error.backend.channelRoutingTooLong":
     "Yêu cầu này vượt quá giới hạn ngữ cảnh định tuyến. Vui lòng chọn một thành viên hoặc gửi yêu cầu ngắn hơn.",
   "error.backend.channelTaskMemberRequired": "Chọn một thành viên cho nhiệm vụ này.",
+  "error.backend.channelPromptBlocked":
+    "Codex đã chặn yêu cầu trước khi nhiệm vụ bắt đầu. Hãy sửa yêu cầu hoặc giao lại nhiệm vụ.",
   "error.backend.channelTaskStopped": "Đã dừng. Tiếp tục hoặc giao lại nhiệm vụ này.",
   "error.backend.channelSteerUnconfirmed":
     "Tác nhân chưa xác nhận đã nhận được tin nhắn mới của bạn. Kiểm tra phản hồi gần nhất của nó, sau đó tiếp tục hoặc giao lại nhiệm vụ này.",
@@ -153,6 +153,8 @@ export const messages = {
     "Mô hình của lead đã đạt giới hạn sử dụng. Chọn một thành viên hoặc chọn mô hình khác cho lead.",
   "error.backend.channelLeadBlocked":
     "Chủ cung cấp của lead đã chặn yêu cầu này. Thay đổi yêu cầu hoặc chọn một thành viên.",
+  "error.backend.channelLeadSafetyBlocked":
+    "Model của trưởng kênh đã chặn yêu cầu này theo quy tắc an toàn. Các tin nhắn trước trong kênh cũng có thể gây chặn. Để tiếp tục, hãy giao lại tác vụ cho một thành viên. Hoặc chọn Hủy tác vụ, bắt đầu cuộc trò chuyện mới trong cài đặt kênh rồi gửi lại yêu cầu bằng cách diễn đạt khác.",
   "error.backend.channelLeadNoAnswer": "Mô hình của lead không trả lời. Thử lại hoặc chọn một thành viên.",
   "error.backend.channelLeadProviderError":
     "Chủ cung cấp của lead có lỗi. Thử lại sau vài phút hoặc chọn một thành viên.",
@@ -276,10 +278,10 @@ export const messages = {
     "Tác nhân này đang xử lý một nhiệm vụ mà tin nhắn của bạn không bắt đầu. Chỉ người dùng hoặc người gửi nhiệm vụ đó mới có thể dừng nó.",
   "error.backend.interruptSharedWork":
     "Tác nhân này đang thực hiện nhiệm vụ trên tin nhắn của bạn và cũng trên tin nhắn từ người dùng hoặc tác nhân khác. Chỉ người dùng có thể dừng nó bằng cách chọn Dừng tác nhân trong cuộc trò chuyện của tác nhân đó.",
-  "error.backend.interruptStartingCancelled":
-    "Đã hủy các yêu cầu đang chờ của bạn. Lượt chạy vẫn đang khởi động. Để dừng lượt, hãy thử lại sau khi khởi động xong.",
   "error.backend.interruptStarting":
     "Tác nhân này vẫn đang khởi tạo lượt xử lý. Hãy thử lại sau khi lượt xử lý bắt đầu.",
+  "error.backend.interruptStartingCancelled":
+    "Đã hủy các yêu cầu đang chờ của bạn. Lượt chạy vẫn đang khởi động. Để dừng lượt, hãy thử lại sau khi khởi động xong.",
   "error.backend.interruptNoSession":
     "BO&CO không thể can thiệp vào tác nhân này vì phiên làm việc của nhà cung cấp không thể truy cập.",
   "error.backend.memoryTextRequired": "Yêu cầu văn bản bộ nhớ.",
@@ -350,9 +352,9 @@ export const messages = {
     "Server đăng nhập không chấp nhận ứng dụng đăng nhập của server này. Kiểm tra ID và secret ứng dụng đăng nhập, sau đó đăng nhập lại.",
   "error.backend.mcpSignInAppSecretMissing":
     "Server đăng nhập cần một client secret. Vui lòng nhập client secret trong ứng dụng đăng nhập của máy chủ này, sau đó đăng nhập lại.",
+  "error.backend.mcpCommandNotFound": "Lệnh không được tìm thấy: {command}",
   "error.backend.mcpPaperDesktopMissing":
     "BO&CO không tìm thấy Paper. Cài Paper Desktop trên máy chạy BO&CO. Khởi động Paper Desktop, mở một tệp rồi kết nối lại. Hoặc kết nối ứng dụng Paper Cloud để sử dụng mà không cần Paper Desktop.",
-  "error.backend.mcpCommandNotFound": "Lệnh không được tìm thấy: {command}",
   "error.backend.mcpProviderLimit":
     "Tác nhân này chỉ có thể sử dụng một số lượng hạn chế các máy chủ MCP. Để sử dụng máy chủ này, hãy tắt một máy chủ MCP mà tác nhân không cần.",
   "error.backend.mcpRegistrationRefused":
@@ -528,6 +530,8 @@ export const messages = {
   "error.backend.steerQueuedOnly": "Chỉ có tin nhắn trong hàng đợi mới có thể được điều hướng.",
   "error.backend.promptInactive": "Mẫu nhắc này không còn hoạt động.",
   "error.backend.promptAnswerMismatch": "Trả lời mẫu không khớp với câu hỏi đang hoạt động.",
+  "error.backend.promptChoiceOnly":
+    "Câu hỏi này chỉ nhận các lựa chọn đã liệt kê. Hãy trả lời bằng một lựa chọn trong đó.",
   "error.backend.uiBlockAnswerInvalid": "Trả lời này không phù hợp với khối chặn của người dùng.",
   "error.backend.uiBlockActionNotAllowed": "Chỉ người sở hữu máy chủ hoặc quản trị viên có thể chọn hành động này.",
   "error.backend.approvalInactive": "Phê duyệt này không còn hoạt động.",
@@ -595,6 +599,7 @@ export const messages = {
   "error.backend.popupTabLimit":
     "Giới hạn tab trình duyệt đã được đạt. Vui lòng đóng một tab, sau đó thử lại từ trang web.",
   "error.backend.popupLoadFailed": "Pop-up không thể tải. Vui lòng thử lại đăng nhập từ trang web gốc.",
+  "error.backend.browserTabClosed": "Tab trình duyệt đã đóng.",
   "error.backend.browserTabNotFound": "Tab trình duyệt không được tìm thấy.",
   "error.backend.authActive": "Đăng nhập đã được kích hoạt.",
   "error.backend.authWebPageRequired": "Đăng nhập an toàn yêu cầu HTTP hoặc HTTPS.",
@@ -610,6 +615,8 @@ export const messages = {
     "Trang web đã chuyển mất tập trung trước khi nhập. Không có gì được nhập. Hãy chụp lại một bản sao mới.",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "Trang web đã chuyển mất tập trung trước khi nhập xong. Chỉ phần đầu của văn bản được nhập vào trường. Hãy chụp lại một bản sao mới và kiểm tra trường trước khi nhập lại.",
+  "error.backend.browserScreenshotViewportCut":
+    "Ảnh chụp không hiển thị đủ khung trang giả lập vì kích thước cửa sổ trình duyệt thay đổi trong lúc chụp. Hãy chụp lại.",
   "error.backend.browserTypingSubmitSkipped":
     "Văn bản có trong trường, nhưng trang web đã chuyển mất tập trung, do đó phím Enter không được gửi. Không nhập văn bản lại. Hãy chụp lại một bản sao mới.",
   "error.backend.mcpServerHttpCredentials": "Server trả về {status}. Kiểm tra khóa API hoặc các thông tin khác.",

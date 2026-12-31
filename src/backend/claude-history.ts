@@ -46,6 +46,8 @@ export interface ClaudeSessionMessage {
   parent_agent_id: string | null;
   timestamp?: string;
   task_run_id?: string;
+  error?: string;
+  is_api_error_message?: boolean;
 }
 
 interface ParsedRecord {
@@ -67,6 +69,8 @@ interface ParsedRecord {
   origin?: unknown;
   forkedFrom?: unknown;
   message?: unknown;
+  error?: unknown;
+  isApiErrorMessage?: unknown;
 }
 
 interface TranscriptRow {
@@ -125,7 +129,12 @@ const SCHEMA = `
     timestamp TEXT,
     final_answer_uuid TEXT
   );
+  CREATE TRIGGER IF NOT EXISTS derived_key_cleared AFTER UPDATE ON history_meta WHEN NEW.key = 'size'
+  BEGIN
+    DELETE FROM history_meta WHERE key = 'derived_key';
+  END;
 `;
+const DERIVED_TABLES_VERSION = 1;
 const MAX_TRANSCRIPT_RECORD_BYTES = 256 * 1024 * 1024;
 const MAX_TURN_FRAGMENT_ITEMS = 50;
 
@@ -172,6 +181,17 @@ export function isClaudeNoResponsePlaceholder(message: unknown): boolean {
   if (!isRecord(message) || message.model !== "<synthetic>" || !Array.isArray(message.content)) return false;
   const [block, ...rest] = message.content;
   return rest.length === 0 && isRecord(block) && block.type === "text" && block.text === CLAUDE_NO_RESPONSE_TEXT;
+}
+
+export function isClaudeErrorReply(error: unknown, apiErrorMessage: unknown = false): boolean {
+  if (error === "max_output_tokens") return false;
+  return (typeof error === "string" && error.length > 0) || apiErrorMessage === true;
+}
+
+export function isClaudeSkippedReply(message: ClaudeSessionMessage): boolean {
+  return (
+    isClaudeNoResponsePlaceholder(message.message) || isClaudeErrorReply(message.error, message.is_api_error_message)
+  );
 }
 
 export function claudeTaskTurnId(sessionId: string, taskId: string, runId: string): string {
@@ -250,18 +270,26 @@ async function scanClaudeHistory(
               (before.size === stored.scanOffset && before.mtimeMs !== stored.mtimeMs);
         if (reset) resetIndex(database);
         const startOffset = reset ? 0 : (stored?.scanOffset ?? 0);
-        const nextOffset = await buildIndex(transcript, database, startOffset, before.size, before, signal);
-        const after = await fileIdentity(transcript);
-        const afterCommittedPrefixHash = after
-          ? await prefixHash(transcript, Math.min(before.size, PREFIX_FINGERPRINT_BYTES))
-          : null;
-        if (!after || changed(before, after) || afterCommittedPrefixHash !== before.prefixHash) {
-          resetIndex(database);
-          continue;
+        if (reset || readDerivedKey(database) !== derivedKey(before, startOffset, request.items)) {
+          const nextOffset = await buildIndex(transcript, database, startOffset, before.size, before, signal);
+          const after = await fileIdentity(transcript);
+          const afterCommittedPrefixHash = after
+            ? await prefixHash(transcript, Math.min(before.size, PREFIX_FINGERPRINT_BYTES))
+            : null;
+          if (!after || changed(before, after) || afterCommittedPrefixHash !== before.prefixHash) {
+            resetIndex(database);
+            continue;
+          }
+          writeHistoryState(database, after, nextOffset, await scanBoundaryHash(transcript, nextOffset));
+          await selectConversation(database, signal);
+          await populateTurnMetadata(
+            database,
+            transcript,
+            request.items === "full",
+            derivedKey(before, nextOffset, request.items),
+            signal,
+          );
         }
-        writeHistoryState(database, after, nextOffset, await scanBoundaryHash(transcript, nextOffset));
-        await selectConversation(database, signal);
-        await populateTurnMetadata(database, transcript, request.items === "full", signal);
         if (request.items === "none") await emitMetadata(database, consume, signal);
         else {
           const { resumeKey } = request;
@@ -363,27 +391,31 @@ async function* readTranscriptLines(
 ): AsyncGenerator<{ line: string; byteLength: number; complete: boolean; offset: number }> {
   if (startOffset >= endOffset) return;
   const input = createReadStream(filePath, { encoding: "utf8", start: startOffset, end: endOffset - 1 });
-  let carry = "";
+  let carry: string[] = [];
+  let carryBytes = 0;
   let offset = startOffset;
   try {
     for await (const chunk of input) {
       if (signal.aborted) throw signal.reason;
-      carry += chunk;
-      if (Buffer.byteLength(carry) > MAX_TRANSCRIPT_RECORD_BYTES) {
+      const text = String(chunk);
+      carryBytes += Buffer.byteLength(text);
+      if (carryBytes > MAX_TRANSCRIPT_RECORD_BYTES) {
         throw new LineTooLongError("Claude");
       }
-      let newline = carry.indexOf("\n");
-      while (newline >= 0) {
-        const rawLine = carry.slice(0, newline);
+      let start = 0;
+      for (let newline = text.indexOf("\n"); newline >= 0; newline = text.indexOf("\n", start)) {
+        const rawLine = [...carry, text.slice(start, newline)].join("");
+        carry = [];
+        start = newline + 1;
         const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
         const byteLength = Buffer.byteLength(rawLine);
         yield { line, byteLength, complete: true, offset };
         offset += byteLength + 1;
-        carry = carry.slice(newline + 1);
-        newline = carry.indexOf("\n");
+        carryBytes -= byteLength + 1;
       }
+      if (start < text.length) carry.push(text.slice(start));
     }
-    if (carry.length > 0) yield { line: carry, byteLength: Buffer.byteLength(carry), complete: false, offset };
+    if (carry.length > 0) yield { line: carry.join(""), byteLength: carryBytes, complete: false, offset };
   } finally {
     input.destroy();
   }
@@ -453,6 +485,17 @@ function writeHistoryState(database: DatabaseSync, identity: FileIdentity, scanO
   }
 }
 
+function derivedKey(scanned: FileIdentity, scanOffset: number, items: ProviderHistoryRequest["items"]): string {
+  const { dev, ino, size, mtimeMs, prefixHash } = scanned;
+  return JSON.stringify([DERIVED_TABLES_VERSION, dev, ino, size, mtimeMs, prefixHash, scanOffset, items]);
+}
+
+function readDerivedKey(database: DatabaseSync): string | null {
+  const raw = database.prepare("SELECT value FROM history_meta WHERE key = 'derived_key'").get();
+  const row = raw === undefined ? null : databaseRow(raw);
+  return row ? requiredStringColumn(row, "value") : null;
+}
+
 function resetIndex(database: DatabaseSync): void {
   withTransaction(database, () => {
     database.exec(
@@ -513,7 +556,7 @@ async function writeSelectedConversation(database: DatabaseSync, signal: AbortSi
     .prepare(
       `SELECT e.uuid FROM entries e
        WHERE NOT EXISTS (SELECT 1 FROM entries child WHERE child.parent_uuid = e.uuid)
-       AND e.type IN ('user', 'assistant') AND e.is_sidechain = 0 AND e.is_meta = 0 AND e.team_name IS NULL
+       AND +e.type IN ('user', 'assistant') AND e.is_sidechain = 0 AND e.is_meta = 0 AND e.team_name IS NULL
        ORDER BY e.seq DESC LIMIT 1`,
     )
     .get();
@@ -564,6 +607,7 @@ async function populateTurnMetadata(
   database: DatabaseSync,
   filePath: string,
   includeAnswerMetadata: boolean,
+  completedKey: string,
   signal: AbortSignal,
 ): Promise<void> {
   const turnRows = database.prepare(
@@ -572,8 +616,8 @@ async function populateTurnMetadata(
      WHERE e.type = 'user' AND e.visible_user = 1 AND e.is_meta = 0 ORDER BY e.seq`,
   );
   const nextTurn = database.prepare(
-    `SELECT MIN(e.seq) AS seq FROM entries e JOIN selected s ON s.seq = e.seq
-     WHERE e.type = 'user' AND e.visible_user = 1 AND e.is_meta = 0 AND e.seq > ?`,
+    `SELECT e.seq FROM entries e JOIN selected s ON s.seq = e.seq
+     WHERE e.type = 'user' AND e.visible_user = 1 AND e.is_meta = 0 AND e.seq > ? ORDER BY e.seq LIMIT 1`,
   );
   const insert = database.prepare(
     "INSERT OR REPLACE INTO turn_metadata (turn_id, start_seq, end_seq, timestamp, final_answer_uuid) VALUES (?, ?, ?, ?, ?)",
@@ -594,6 +638,7 @@ async function populateTurnMetadata(
     } finally {
       if (file) await file.close();
     }
+    database.prepare("INSERT OR REPLACE INTO history_meta (key, value) VALUES ('derived_key', ?)").run(completedKey);
   });
 }
 
@@ -614,7 +659,7 @@ async function findFinalAnswer(
     if (signal.aborted) throw signal.reason;
     const row = decodeTranscriptRow(raw);
     const message = await readMessage(file, row);
-    if (message?.type !== "assistant" || isClaudeNoResponsePlaceholder(message.message)) continue;
+    if (message?.type !== "assistant" || isClaudeSkippedReply(message)) continue;
     const text = messageText(message.message);
     const thinking = messageThinking(message.message);
     const endsStep = messageToolCalls(message.message).length > 0;
@@ -831,7 +876,7 @@ async function emitTurnFragments(
           break;
         continue;
       }
-      if (message.type !== "assistant" || isClaudeNoResponsePlaceholder(message.message)) continue;
+      if (message.type !== "assistant" || isClaudeSkippedReply(message)) continue;
       const apiMessageId = getString(message.message, "id");
       if (wakeWithoutRun && apiMessageId && message.session_id) {
         wakeWithoutRun = false;
@@ -948,6 +993,8 @@ async function readMessage(
     parent_agent_id: stringOrNull(parsed.parentAgentId ?? parsed.parent_agent_id),
     ...(parsed.timestamp ? { timestamp: String(parsed.timestamp) } : {}),
     ...(taskRunId ? { task_run_id: taskRunId } : {}),
+    ...(typeof parsed.error === "string" ? { error: parsed.error } : {}),
+    ...(parsed.isApiErrorMessage === true ? { is_api_error_message: true } : {}),
   };
 }
 
@@ -988,7 +1035,7 @@ function historyFragments(messages: readonly ClaudeSessionMessage[], includeItem
         });
       continue;
     }
-    if (message.type !== "assistant" || skippingCompaction || isClaudeNoResponsePlaceholder(message.message)) continue;
+    if (message.type !== "assistant" || skippingCompaction || isClaudeSkippedReply(message)) continue;
     const thinking = messageThinking(message.message);
     const endsStep = messageToolCalls(message.message).length > 0;
     if (!thinking && !text && !endsStep) continue;
@@ -1096,6 +1143,8 @@ function parseRecord(line: string): ParsedRecord | null {
       origin: value.origin,
       forkedFrom: value.forkedFrom,
       message: value.message,
+      error: value.error,
+      isApiErrorMessage: value.isApiErrorMessage,
     };
   } catch {
     return null;

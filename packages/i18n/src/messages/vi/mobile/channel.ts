@@ -132,7 +132,7 @@ export const messages = {
     "Những tin nhắn trôi đi và các thành viên sẽ quên chúng. Thiết lập kênh vẫn còn.",
   "mobile.channel.deleteHistory.confirmTitle": "Xóa lịch sử của {name}?",
   "mobile.channel.deleteHistory.confirmBody":
-    "Tất cả tin nhắn và tập tin của kênh này đều đến từ BO&CO và các thành viên sẽ quên chúng. Bạn không thể hoàn tác việc này. Các thành viên, hướng dẫn, ký ức, thói quen và nhiệm vụ không thay đổi.",
+    "Tất cả tin nhắn và tập tin của kênh này đều đến từ BO&CO và các thành viên sẽ quên chúng. Bạn không thể hoàn tác việc này. Các thành viên, hướng dẫn, ký ức, thói quen và nhiệm vụ không thay đổi. BO&CO cũng xóa lịch sử kênh do nhà cung cấp CLI lưu. Một phần có thể còn lại vì Codex chỉ lưu trữ chat, một số nhà cung cấp không hỗ trợ xóa và máy chủ phiên bản cũ vẫn giữ lịch sử này.",
   "mobile.channel.deleteHistory.confirm": "Xóa lịch sử",
   "mobile.channel.deleteHistory.failed": "Không thể xóa lịch sử",
   "mobile.channel.deleteHistory.failedBody": "Máy chủ không thể xóa lịch sử.",

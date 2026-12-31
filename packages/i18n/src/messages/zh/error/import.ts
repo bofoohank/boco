@@ -132,4 +132,5 @@ export const messages = {
   "error.import.transferPartInvalid": "传输文件部分未正确到达。请重试。",
   "error.import.transferStepFailed": "该服务器未保存它。",
   "error.import.transferNoSpace": "服务器上没有足够的空闲磁盘空间用于此传输文件。",
+  "error.import.transferFoldersLeftOut": "工作区文件会跳过 node_modules、.venv 和 .git 等文件夹。",
 } as const satisfies PartialTranslation<typeof source>;

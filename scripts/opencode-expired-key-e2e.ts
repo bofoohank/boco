@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { sourceText } from "@openbot/i18n/source";
+import { refusedSessionFailure } from "../src/backend/agent/thread-items";
 import type { AgentClient } from "../src/backend/agent-client";
 import type { AgentCliInfo } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -33,12 +34,20 @@ interface Report {
   noStoredKey?: { configKey: string | null; key: string | null };
   endpoint?: { baseURL: string | null; zenKey: string | null };
   authRequired?: { error: string };
-  refusedV2?: { saved: string; notSaved: string; refused401: string | null; refused403: string | null };
+  refusedV2?: {
+    saved: string;
+    notSaved: string;
+    refused401: string | null;
+    refused403: string | null;
+    invalidRequest403: string | null;
+  };
   providerRefused?: { error: string; keyRefused: string };
   inheritedEnvKey?: { envKey: string | null; configKey: string | null };
   ownGoKey?: { error: string; firstMajorError: string; pluginError: string; plugins: string[] };
   endpointPlugins?: string[];
   sameGoKey?: { error: string };
+  negativeContentRefusals?: { name: string; error: string; shown: string | null }[];
+  storedImageRefusal?: { error: string; shown: string | null; withoutBody: string; shownWithoutBody: string | null };
   mediaTools?: {
     goKeyOnly: (boolean | null)[];
     otherProviderEnvKey: (boolean | null)[];
@@ -307,9 +316,9 @@ try {
   sessions.exec(
     "CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, type TEXT, seq INTEGER, data TEXT)",
   );
-  const refusal = async (status: number) => {
+  const refusal = async (status: number, type = "provider.auth") => {
     const session = await startThread(sixth, { cwd: workspace });
-    const error = { type: "provider.auth", message: "refused", status, response: { body: "{}" } };
+    const error = { type, message: "refused", status, response: { body: "{}" } };
     const insert = sessions.prepare(
       "INSERT INTO session_message (id, session_id, type, seq, data) VALUES (?, ?, ?, ?, ?)",
     );
@@ -319,6 +328,7 @@ try {
   };
   let refused401: string | null;
   let refused403: string | null;
+  let invalidRequest403: string | null;
   try {
     refused401 = await refusal(401);
     assert.equal(refused401, sourceText("error.provider.opencodeKeyRefused"), "A 401 names the refused key.");
@@ -327,6 +337,12 @@ try {
       refused403,
       sourceText("error.provider.opencodeGoRequestRefused"),
       "A 403 with a saved key does not ask for a new key.",
+    );
+    invalidRequest403 = await refusal(403, "provider.invalid-request");
+    assert.equal(
+      invalidRequest403,
+      sourceText("error.provider.opencodeKeyRefused"),
+      "An invalid-request row does not supply an authentication status.",
     );
   } finally {
     sessions.close();
@@ -346,7 +362,7 @@ try {
     sourceText("error.provider.opencodeAuthRequired", { provider: "opencode-go" }),
     "With no saved key, the error stays the missing sign-in.",
   );
-  report.refusedV2 = { saved, notSaved, refused401, refused403 };
+  report.refusedV2 = { saved, notSaved, refused401, refused403, invalidRequest403 };
   await runCauseEffect(seventh.stop());
 
   const database = new DatabaseSync(join(openCodeData, "opencode.db"));
@@ -491,6 +507,71 @@ try {
     "When OpenCode's own Go key is the saved key, the saved key is named as refused.",
   );
   report.sameGoKey = { error: sameGo };
+  await runCauseEffect(tenth.stop());
+
+  storedKey = "fresh";
+  process.env.FAKE_INVALID_REQUEST = "1";
+  const eleventh = open(cli);
+  const turns = new DatabaseSync(join(openCodeData, "opencode.db"));
+  const invalidRequest = async (body: unknown, type = "provider.invalid-request", sameSession = true) => {
+    const session = await startThread(eleventh, { cwd: workspace });
+    const error = {
+      type,
+      message: "Invalid request parameters",
+      status: 400,
+      ...(body === null ? {} : { response: { body } }),
+    };
+    const storedSession = sameSession ? session : `${session}-other`;
+    const insert = turns.prepare(
+      "INSERT INTO session_message (id, session_id, type, seq, data) VALUES (?, ?, ?, ?, ?)",
+    );
+    insert.run(`${storedSession}-1`, storedSession, "user", 1, JSON.stringify({ text: "Read the screenshot" }));
+    insert.run(`${storedSession}-2`, storedSession, "idle", 2, JSON.stringify({ outcome: "failed", error }));
+    const failure = (await runTurn(eleventh, session)).error;
+    assert.ok(failure, "The refused turn fails.");
+    return failure;
+  };
+  try {
+    const imageRefused = await invalidRequest(
+      JSON.stringify({
+        error: "Invalid request parameters",
+        details: "Image content is not supported by this model. Please use a model that supports vision.",
+        privateValue: "fixture-private-provider-response",
+      }),
+    );
+    assert.doesNotMatch(imageRefused, /fixture-private-provider-response/u);
+    const shown = refusedSessionFailure("opencode", imageRefused);
+    assert.equal(
+      shown,
+      sourceText("error.provider.opencodeUnreadableContent"),
+      "A stored image refusal shows that the model cannot read the image and starts a new session (#18983).",
+    );
+    const withoutBody = await invalidRequest(null);
+    const shownWithoutBody = refusedSessionFailure("opencode", withoutBody);
+    assert.equal(
+      shownWithoutBody,
+      sourceText("error.provider.opencodeSessionRejected"),
+      "With no stored reason, the refused request keeps its message and new session.",
+    );
+    report.storedImageRefusal = { error: imageRefused, shown, withoutBody, shownWithoutBody };
+    report.negativeContentRefusals = [];
+    for (const item of [
+      { name: "unrelated body", body: "The request is invalid. fixture-private-provider-response" },
+      { name: "authentication row", body: "Image content is not supported", type: "provider.auth" },
+      { name: "non-string body", body: { detail: "Image content is not supported" } },
+      { name: "another session", body: "Image content is not supported", sameSession: false },
+      { name: "unknown refusal type", body: "Image content is not supported", type: "provider.other" },
+    ]) {
+      const error = await invalidRequest(item.body, item.type, item.sameSession);
+      const shown = refusedSessionFailure("opencode", error);
+      assert.equal(shown, sourceText("error.provider.opencodeSessionRejected"), item.name);
+      assert.doesNotMatch(error, /fixture-private-provider-response/u);
+      report.negativeContentRefusals.push({ name: item.name, error, shown });
+    }
+  } finally {
+    turns.close();
+    delete process.env.FAKE_INVALID_REQUEST;
+  }
   report.passed = true;
 } finally {
   await stopClients(clients);

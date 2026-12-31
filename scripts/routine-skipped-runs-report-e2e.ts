@@ -87,6 +87,7 @@ async function openFixture(queueHold: () => string | null = () => null, waitsFor
       ownsRoutine: () => true,
       hasRoutine: () => true,
       requireKnownAgent: () => {},
+      wokenWaitClosed: () => null,
       isSideThread: () => false,
     },
   });

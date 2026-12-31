@@ -393,7 +393,9 @@ import type {
   CustomProviderResult,
   CustomProviderSummary,
   DeleteCustomProviderInput,
+  RemoveUnreadableCustomProviderInput,
   SaveCustomProviderInput,
+  UnreadableCustomProvider,
   UpdateCustomProviderInput,
 } from "./ipc-custom-providers";
 import type {
@@ -1034,6 +1036,7 @@ export const IPC_ENDPOINTS = {
     openExternal: request<ExternalDestination, void>()("app:open-external"),
     getSentMessageStats: request<undefined, SentMessageStats>()("app:get-sent-message-stats"),
     openUrl: request<string, void>()("app:open-url"),
+    saveLocalStorage: request<undefined, void>()("app:save-local-storage"),
     getExternalLinkPreference: request<undefined, ExternalLinkPreference>()("app:get-external-link-preference"),
     setExternalLinkPreference: request<ExternalLinkPreference, ExternalLinkPreference>()(
       "app:set-external-link-preference",
@@ -1262,6 +1265,10 @@ export const IPC_ENDPOINTS = {
     save: request<SaveCustomProviderInput, CustomProviderResult>()("custom-providers:save"),
     delete: request<DeleteCustomProviderInput, CustomProviderResult>()("custom-providers:delete"),
     update: request<UpdateCustomProviderInput, CustomProviderResult>()("custom-providers:update"),
+    listUnreadable: request<undefined, UnreadableCustomProvider[]>()("custom-providers:list-unreadable"),
+    removeUnreadable: request<RemoveUnreadableCustomProviderInput, UnreadableCustomProvider[]>()(
+      "custom-providers:remove-unreadable",
+    ),
   },
   localPlugins: {
     list: request<undefined, LocalPlugin[]>()("local-plugins:list"),
@@ -1384,6 +1391,14 @@ export const IPC_ENDPOINTS = {
     deleteCustomProvider: scopedRequest<DeleteCustomProviderInput, CustomProviderResult, "required">()(
       "provider-admin:delete-custom-provider",
     ),
+    listUnreadableCustomProviders: scopedQuery<UnreadableCustomProvider[], "required">()(
+      "provider-admin:list-unreadable-custom-providers",
+    ),
+    removeUnreadableCustomProvider: scopedRequest<
+      RemoveUnreadableCustomProviderInput,
+      UnreadableCustomProvider[],
+      "required"
+    >()("provider-admin:remove-unreadable-custom-provider"),
     providerUse: scopedQuery<AgentProviderId[], "required">()("provider-admin:provider-use"),
     setProviderUse: scopedRequest<{ provider: AgentProviderId; on: boolean }, AgentProviderId[], "required">()(
       "provider-admin:set-provider-use",

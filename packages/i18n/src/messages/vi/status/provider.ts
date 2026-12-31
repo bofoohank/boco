@@ -12,6 +12,9 @@ export const messages = {
   "status.provider.retryServerError": "Máy chủ {provider} đang bận hoặc gặp lỗi. Thử lại {attempt} của {maxAttempts}.",
   "status.provider.retryUnreachableAgain": "{provider} không thể kết nối với máy chủ của nó và thử lại.",
   "status.provider.retryServerErrorAgain": "Máy chủ {provider} đang bận hoặc gặp lỗi. {provider} thử lại.",
+  "status.provider.retryEmptyAnswer":
+    "Model trả phản hồi rỗng cho {provider}. Thử lại {attempt} trên {maxAttempts} lần.",
+  "status.provider.retryEmptyAnswerAgain": "Model trả phản hồi rỗng cho {provider}. {provider} thử lại.",
   "status.provider.modelRetryUnreachable":
     "{provider} không thể kết nối với nhà cung cấp mô hình. Nó thử lại: thử {attempt}.",
   "status.provider.modelRetryServerError":

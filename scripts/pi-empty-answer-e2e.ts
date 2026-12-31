@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, agentProviderDescriptor, TURN_FAILURE_NOTICE_ITEM_TYPE } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
-import { sourceText } from "@openbot/i18n/source";
+import { localizeSourceText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { AgentClient, DiagnosticOrigin } from "../src/backend/agent-client";
@@ -28,7 +28,6 @@ const DISPLAY_NAME = agentProviderDescriptor(PROVIDER).displayName;
 const NO_ANSWER = sourceText("error.provider.acpNoAnswer", { provider: DISPLAY_NAME });
 const NO_ANSWER_AFTER_STEPS = sourceText("error.provider.stepsWithoutAnswer", { provider: DISPLAY_NAME });
 
-process.env.HOME = home;
 process.env.OPENBOT_PI_PATH = executable;
 process.env.PI_CODING_AGENT_DIR = piDirectory;
 mkdirSync(home, { recursive: true });
@@ -43,7 +42,7 @@ const { piMcpServerName } = await import("../src/backend/pi-mcp-names");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
-const { requireProviderDriver } = await import("../src/backend/provider-drivers");
+const { PiAgentClient } = await import("../src/backend/pi-client");
 
 interface ClientEvents {
   notification: [notification: AppServerNotification];
@@ -59,9 +58,11 @@ class OpenRouterStandIn extends EventEmitter<ClientEvents> implements AgentClien
 
   constructor(cli: AgentCliInfo) {
     super();
-    this.#real = requireProviderDriver(PROVIDER).createClient(cli, 10_000, {
-      apiKey: () => "fake-key",
-      customProviders: () => [],
+    this.#real = new PiAgentClient(cli, {
+      requestTimeoutMs: 10_000,
+      keyProvider: { id: PROVIDER, apiKey: () => "fake-key" },
+      providerStateDirectory: join(root, "provider-state"),
+      extraEnv: () => ({ PI_CODING_AGENT_DIR: piDirectory, PI_OFFLINE: "1" }),
       mcpServers: () => [],
     });
     this.#real.on("notification", (notification) => this.emit("notification", notification));
@@ -151,6 +152,8 @@ const report: {
   cases: Record<string, CaseResult>;
   failureNotices: { stored: string[]; history: string[]; afterRestart: string[] };
   storedNoUpdateCalls: Record<string, boolean>;
+  guardrail: Record<string, { status: string; error: string | null; runs: number }>;
+  guardrailLocales: Record<string, string[]>;
   passed: boolean;
   failures: string[];
   error?: string;
@@ -158,6 +161,8 @@ const report: {
   cases: {},
   failureNotices: { stored: [], history: [], afterRestart: [] },
   storedNoUpdateCalls: {},
+  guardrail: {},
+  guardrailLocales: {},
   passed: false,
   failures: [],
 };
@@ -349,6 +354,97 @@ try {
         ? [entry.text]
         : [],
     );
+
+  const guarded = await runCauseEffect(
+    agents.createAgent({
+      name: "Guarded",
+      description: "Checks a request that the OpenRouter guardrail blocks.",
+      avatarSeed: "guarded",
+      avatarHue: null,
+      initialMessage: "First guarded message.",
+      provider: PROVIDER,
+      model: MODEL,
+    }),
+  );
+  await waitFor("the first guarded turn to end", () => idle(guarded.id));
+  const guardedCase = async (label: string, text: string, status: string, error: string | null, taskId?: string) => {
+    const before = prompts().length;
+    const receipt = await runCauseEffect(
+      agents.sendMessage({ agentId: guarded.id, text, ...(taskId ? { taskId } : {}) }),
+    );
+    const deliveryId = receipt.deliveries[0]?.id;
+    if (!deliveryId) throw new Error(`"${text}" has no delivery.`);
+    const delivery = await waitFor(`the message "${text}" to settle`, () => {
+      const found = mailbox.getDelivery(deliveryId)?.delivery;
+      return found && ["completed", "failed"].includes(found.status) && idle(guarded.id) ? found : null;
+    });
+    const runs = prompts()
+      .slice(before)
+      .filter((prompt) => prompt.includes(text)).length;
+    report.guardrail[label] = { status: delivery.status, error: delivery.error, runs };
+    if (delivery.status !== status || delivery.error !== error || runs !== 1)
+      report.failures.push(`${label}: ${JSON.stringify(report.guardrail[label])}, not ${status} with ${error}.`);
+  };
+  const blocked = sourceText("error.provider.openrouterGuardrailBlockedPatterns", { patterns: "role_tag_injection" });
+  const plainBlock = sourceText("error.provider.openrouterGuardrailBlocked");
+  for (const [name, expected] of [
+    ["nested", blocked],
+    ["malformed", plainBlock],
+    ["wrongType", plainBlock],
+    ["unsafe", blocked],
+    ["secret", blocked],
+    ["bounded", sourceText("error.provider.openrouterGuardrailBlockedPatterns", { patterns: "a".repeat(35) })],
+    ["oversized", plainBlock],
+    ["empty", plainBlock],
+    ["noPhrase", sourceText("error.provider.modelServiceRefusedReason", { reason: "Region is unavailable" })],
+    ["non403", "500: Request blocked: prompt injection patterns detected"],
+  ] as const) {
+    await guardedCase(`format ${name}`, `GUARDRAIL-FORMAT ${name}`, "failed", expected);
+  }
+  for (const key of [
+    "error.provider.openrouterGuardrailBlocked",
+    "error.provider.openrouterGuardrailBlockedPatterns",
+  ] as const) {
+    const text = sourceText(key, { patterns: "role_tag_injection" });
+    if (JSON.stringify(matchingSourceKeys(text)) !== JSON.stringify([key]))
+      report.failures.push(`${key}: the source text is ambiguous.`);
+    for (const locale of ["en", "vi", "zh"] as const) {
+      const translated = localizeSourceText(text, locale);
+      const translations = report.guardrailLocales[locale] ?? [];
+      translations.push(translated);
+      report.guardrailLocales[locale] = translations;
+      if (locale !== "en" && translated === text) report.failures.push(`${key}: missing ${locale} translation.`);
+      if (translated.includes("{patterns}")) report.failures.push(`${key}: unresolved patterns in ${locale}.`);
+    }
+  }
+  await guardedCase(
+    "another refusal",
+    "OTHER-REFUSAL",
+    "failed",
+    sourceText("error.provider.modelServiceRefusedReason", { reason: "This model is not available in your region" }),
+  );
+  const side = await runCauseEffect(agents.startTask({ agentId: guarded.id, text: "First side message." }));
+  await waitFor("the side thread to answer", () =>
+    agents.readTask(guarded.id, side.id).messages.some((message) => message.text === "Done."),
+  );
+  await guardedCase("a block in a side thread", "GUARDRAIL-TRIGGER side", "failed", blocked, side.id);
+  await guardedCase("a later message in the blocked side thread", "side again", "failed", blocked, side.id);
+  await guardedCase("the main chat beside a blocked side thread", "main message", "completed", null);
+  const nextSide = await runCauseEffect(agents.startTask({ agentId: guarded.id, text: "Next side message." }));
+  await waitFor("the new side thread to answer", () =>
+    agents.readTask(guarded.id, nextSide.id).messages.some((message) => message.text === "Done."),
+  );
+  await guardedCase(
+    "a block with no pattern names",
+    "GUARDRAIL-TRIGGER NO-PATTERNS",
+    "failed",
+    sourceText("error.provider.openrouterGuardrailBlocked"),
+  );
+  await guardedCase("a later message in the blocked main chat", "main again", "failed", blocked);
+  await runCauseEffect(agents.clearAgentContext(guarded.id));
+  await guardedCase("the main chat after New chat", "main after new chat", "completed", null);
+  await guardedCase("the blocked side thread after New chat", "side after new chat", "failed", blocked, side.id);
+
   await runCauseEffect(agents.stop());
   database.close();
   const reopened = new OpenBotDatabase(userData);

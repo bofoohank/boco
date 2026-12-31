@@ -23,6 +23,7 @@ const CODE_ROOTS = [
 const CODE_EXTENSIONS = /\.(?:ts|tsx)$/;
 const SKIPPED_DIRECTORIES = new Set(["node_modules", "dist", "build", "out", ".expo"]);
 const RELEASED_SOURCE_KEYS = new Set([
+  "error.backend.channelLeadBlocked",
   "status.agent.feedbackSending",
   "error.update.downloadStalled",
   "error.agent.noStartingModel",
@@ -44,6 +45,7 @@ const RELEASED_SOURCE_KEYS = new Set([
   "error.backend.channelRequestMemberRequired",
   "error.backend.recipientHidden",
   "error.provider.customEndpointKeyRefused",
+  "error.provider.endpointSecretUnreadable",
   "error.provider.noAnswerAfterSteps",
   "error.connector.protonPassPlan",
   "error.remote.fileSetTooLarge",

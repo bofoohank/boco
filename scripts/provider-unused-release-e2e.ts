@@ -15,7 +15,7 @@ import {
   requireProviderDriver,
 } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-unused-release-e2e");
+const OUT = resolve(import.meta.dirname, "../.boco-build/provider-unused-release-e2e");
 
 const FAKE_PI = `#!${process.execPath}
 const fs = require("node:fs");
@@ -74,10 +74,15 @@ interface Report {
   wakeMs?: number;
   assignedKeptRunning?: boolean;
   firstRunKeptRunning?: boolean;
+  headlessStopped?: boolean;
+  headlessModelsKept?: boolean;
+  headlessWake?: boolean;
+  headlessAssignedKept?: boolean;
   error?: string;
 }
 
 const report: Report = { passed: false };
+const instances: { providers: ProviderRuntime; database: OpenBotDatabase }[] = [];
 const names = ["OPENBOT_PI_PATH", "OPENBOT_CODEX_PATH", "PI_CODING_AGENT_DIR", "FAKE_LAUNCH_LOG"] as const;
 const saved = names.map((name) => [name, process.env[name]] as const);
 const root = await mkdtemp(join(tmpdir(), "openbot-provider-unused-release-e2e-"));
@@ -99,7 +104,7 @@ async function until(condition: () => boolean, message: string): Promise<void> {
   }
 }
 
-async function launch(name: string, assigned: ReadonlySet<string>) {
+async function launch(name: string, assigned: ReadonlySet<string>, releaseUnassignedAfterDiscovery = false) {
   const directory = join(root, name);
   const log = join(directory, "launch.log");
   await mkdir(directory, { recursive: true });
@@ -138,12 +143,18 @@ async function launch(name: string, assigned: ReadonlySet<string>) {
     bundledExecutables: {},
     credentials: NO_PROVIDER_CREDENTIALS,
     redactMcp: (text) => text,
-    idleRelease: { afterMs: NEVER_CHECK_MS, checkMs: NEVER_CHECK_MS, unassignedAfterMs: UNASSIGNED_AFTER_MS },
+    releaseUnassignedAfterDiscovery,
+    idleRelease: {
+      afterMs: NEVER_CHECK_MS,
+      checkMs: NEVER_CHECK_MS,
+      ...(releaseUnassignedAfterDiscovery ? {} : { unassignedAfterMs: UNASSIGNED_AFTER_MS }),
+    },
     clientFactory: (provider, cli) =>
       provider === "codex"
         ? new CodexAppServerClient(cli.executable, 5_000, { CODEX_HOME: join(directory, "codex-home") })
         : requireProviderDriver(provider).createClient(cli, 5_000, NO_PROVIDER_CREDENTIALS),
   });
+  instances.push({ providers, database: store.database });
   const pidsOf = async (provider: string) =>
     (await readFile(log, "utf8"))
       .split("\n")
@@ -207,11 +218,35 @@ try {
   report.firstRunKeptRunning = running(firstRun.codex);
   assert.ok(report.firstRunKeptRunning, "no CLI stops early while the user has not chosen a provider");
   await close(firstRun.providers);
+  const headless = await launch("headless-none-assigned", new Set(), true);
+  const headlessModels = headless.models();
+  await until(() => !running(headless.codex), "headless closes the unassigned discovery client");
+  report.headlessStopped = !running(headless.codex);
+  report.headlessModelsKept = headless.models() === headlessModels;
+  assert.ok(report.headlessModelsKept);
+  assert.equal(headless.state("codex"), "available");
+  await runCauseEffect(headless.providers.ensureProvider("codex"));
+  const headlessWoken = (await headless.pidsOf("codex")).at(-1);
+  report.headlessWake = Boolean(headlessWoken && headlessWoken !== headless.codex && running(headlessWoken));
+  assert.ok(report.headlessWake);
+  await close(headless.providers);
+
+  const headlessAssigned = await launch("headless-assigned", new Set(["codex"]), true);
+  const [headlessPi] = await headlessAssigned.pidsOf("pi");
+  assert.ok(headlessPi);
+  await until(() => !running(headlessPi), "headless releases its unused Pi discovery process");
+  report.headlessAssignedKept = running(headlessAssigned.codex);
+  assert.ok(report.headlessAssignedKept);
+  await close(headlessAssigned.providers);
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? error.message : String(error);
   throw error;
 } finally {
+  for (const { providers, database } of instances) {
+    await close(providers);
+    database.close();
+  }
   for (const [name, value] of saved) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;

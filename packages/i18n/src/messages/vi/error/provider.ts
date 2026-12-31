@@ -8,6 +8,10 @@ export const messages = {
     "BO&CO không thể đăng ký máy chủ MCP trong cấu hình Codex. Kiểm tra xem config.toml của Codex có hợp lệ và có quyền ghi không, sau đó khởi động lại BO&CO.",
   "error.provider.computerUseConfig":
     "BO&CO không thể đăng ký Computer Use trong cấu hình Codex. Kiểm tra xem config.toml của Codex có hợp lệ và có quyền ghi không, sau đó khởi động lại BO&CO. Bạn có thể tắt Computer Use trong cài đặt đồng đội để tiếp tục mà không cần nó.",
+  "error.provider.codexSettingsRefused":
+    "Codex không chấp nhận cấu hình. Sửa lỗi bên dưới rồi gửi lại tin nhắn.\n{detail}",
+  "error.provider.codexComputerUseSettingsRefused":
+    "Codex không chấp nhận cấu hình. Sửa lỗi này rồi gửi lại tin nhắn.\n{detail}\nBạn có thể tắt Computer Use trong cài đặt đồng đội để tiếp tục mà không cần nó.",
   "error.provider.codexUnresponsive": "Codex không trả lời, do đó BO&CO đã kết thúc quá trình của mình.",
   "error.provider.acpUnresponsive": "{provider} không trả lời kịp thời, do đó BO&CO đã kết thúc quá trình của mình.",
   "error.provider.acpSignInLost":
@@ -16,6 +20,8 @@ export const messages = {
     "{provider} từ chối tin nhắn, do đó BO&CO đã kết thúc quá trình của mình. Vui lòng gửi lại tin nhắn của bạn.",
   "error.provider.acpServerLost": "{provider} mất kết nối. Vui lòng gửi lại tin nhắn của bạn.",
   "error.provider.acpServerLostEnded": "{provider} mất kết nối, do đó BO&CO đã kết thúc quá trình của mình.",
+  "error.provider.acpModelLimited":
+    "{provider} hiện không thể chạy model này. Hãy thử lại sau ít phút hoặc chọn model khác.",
   "error.provider.acpSettingsTimedOut": "{provider} không trả lời kịp thời. Hãy thử lại sau một chút.",
   "error.provider.acpPlanUsedUp":
     "{provider} báo rằng kế hoạch của bạn đã hết. Chọn một mô hình khác, hoặc nâng cấp kế hoạch {provider} của bạn.",
@@ -330,6 +336,8 @@ export const messages = {
     "Đơn vị cung cấp này cần IPv6, nhưng IPv6 bị tắt trên máy tính này. Bật IPv6, sau đó thử lại. Trên WSL, xóa ipv6.disable=1 từ .wslconfig và chạy wsl --shutdown.",
   "error.provider.windowsBlocked":
     "Các cài đặt bảo mật Windows, chẳng hạn như Smart App Control, đã ngăn đơn vị cung cấp này khởi động. Sử dụng một đơn vị cung cấp khác.",
+  "error.provider.windowsBlockedUpdate":
+    "Windows hoặc phần mềm bảo mật trên máy này, như Smart App Control hay chương trình diệt virus, đã chặn một tệp của phiên bản {provider} mới. BO&CO tiếp tục dùng phiên bản hiện tại.",
   "error.provider.opencodeDatabaseNewer":
     "OpenCode không thể mở cơ sở dữ liệu của nó vì phiên bản OpenCode mới đã thay đổi nó. Cập nhật OpenCode lên phiên bản 2 hoặc sau đó, rồi thử lại.",
   "error.provider.grokDefaultModelNotAllowed":
@@ -430,6 +438,10 @@ export const messages = {
     "Cursor không gửi danh sách các mô hình của nó. Chọn Kết nối để đăng nhập lại với Cursor. Nếu thông báo này vẫn còn, hãy kiểm tra xem gói Cursor của bạn có bao gồm các mô hình không.",
   "error.provider.geminiNoModels":
     "Gemini không gửi danh sách các mô: Chọn Kết nối để đăng nhập lại với Google. Nếu thông báo này vẫn còn, hãy kiểm tra xem tài khoản Google của bạn có thể sử dụng Gemini không.",
+  "error.provider.geminiModelsVerifyAccount":
+    "Google cần xác minh tài khoản Google này trước khi Gemini có thể sử dụng. Đăng nhập ứng dụng Google Antigravity bằng tài khoản này và hoàn tất các bước xác minh. Sau đó chọn Kết nối.",
+  "error.provider.geminiModelsAccountRefused":
+    "Google không cho phép tài khoản Google này dùng Gemini. Đăng nhập lại bằng tài khoản này không giải quyết được vấn đề. Chọn Kết nối và đăng nhập bằng tài khoản Google khác.",
   "error.provider.clineArchivePath": "Tệp lưu trữ Cline có đường dẫn không mong đợi.",
   "error.provider.clinePackageMismatch": "Bộ phần mềm Cline không khớp với danh mục chạy.",
   "error.provider.clineChecksum": "Kiểm tra chữ ký Cline runtime không khớp.",
@@ -499,6 +511,8 @@ export const messages = {
     "Mô hình từ chối cuộc trò chuyện vì lịch sử có hai kết quả cho cùng một lệnh gọi công cụ. BO&CO đã mở phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.codexHistoryItemMissing":
     "Codex không thể tiếp tục cuộc trò chuyện này, vì một mục trong lịch sử đã lưu bị thiếu. BO&CO đã bắt đầu một phiên Codex mới với lịch sử trò chuyện. Hãy thử lại.",
+  "error.provider.codexHistoryStepIncomplete":
+    "Codex không thể tiếp tục cuộc trò chuyện vì một bước trong lịch sử đã lưu chưa hoàn tất. Tin nhắn tiếp theo của bạn sẽ dùng phiên Codex mới cùng lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.codexRequestRefused":
     "{provider} từ chối yêu cầu cho cuộc trò chuyện này và không cung cấp nguyên nhân. Điều này có thể xảy ra trong một cuộc trò chuyện dài với nhiều hình ảnh. BO&CO đã bắt đầu một phiên {provider} mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.codexSafetyBlocked":
@@ -539,6 +553,8 @@ export const messages = {
     "OpenCode từ chối yêu cầu và không cung cấp nguyên nhân. Điều này có thể xảy ra trong một cuộc trò chuyện dài hoặc sau khi thay đổi mô hình. BO&CO đã bắt đầu một phiên OpenCode mới với lịch sử trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, hãy chọn mô hình khác hoặc mức độ thấp hơn.",
   "error.provider.opencodeInputRefused":
     "Mô hình từ chối nội dung cuộc trò chuyện này và không cung cấp nguyên nhân. Một tập tin trong cuộc trò chuyện, như PDF hoặc hình ảnh, có thể gây ra điều này. BO&CO đã bắt đầu một phiên OpenCode mới với lịch sử trò chuyện. Gửi lại tin nhắn của bạn mà không có tập tin, hoặc chọn một mô hình khác.",
+  "error.provider.opencodeImageRequestCancelled":
+    "Nhà cung cấp model đã hủy yêu cầu có ảnh mà không nêu lý do. BO&CO tiếp tục chat này mà không có ảnh đó. Hãy gửi lại tin nhắn không kèm ảnh hoặc chọn model có thể đọc ảnh.",
   "error.provider.opencodeCompactionFailed":
     "Mô hình không thể tóm tắt cuộc trò chuyện dài này để tạo không gian trong cửa sổ ngữ cảnh của nó. BO&CO đã bắt đầu một phiên OpenCode mới với lịch sử trò chuyện. Hãy thử lại. Nếu lỗi tiếp tục, hãy chọn một mô hình mạnh hơn.",
   "error.provider.museMcpStartupFault":
@@ -591,6 +607,8 @@ export const messages = {
     "Google cần xác minh tài khoản này trước khi Gemini có thể sử dụng. Trong thẻ Antigravity đầu tiên của trình duyệt, chọn Verify và hoàn tất các bước của Google. Sau đó thử lại.",
   "error.provider.geminiSignInAccountRefused":
     "Google không cho phép tài khoản này dùng Gemini. Thẻ Antigravity đầu tiên của trình duyệt nêu nguyên nhân. Hãy giải quyết vấn đề tại trang đó hoặc dùng tài khoản Google khác, rồi thử lại.",
+  "error.provider.geminiSignInCheckUnreachable":
+    "Gemini không thể kết nối Google để kiểm tra phiên đăng nhập. Kiểm tra kết nối mạng của máy tính chạy BO&CO và VPN hoặc proxy nếu có. Sau đó thử lại.",
   "error.provider.geminiSignInGoogleUnreachable":
     "Google đã chấp nhận đăng nhập nhưng Gemini không thể kết nối lại với Google. Hãy kiểm tra mạng và proxy trên máy chạy BO&CO, rồi thử lại.",
   "error.provider.geminiSignInSetupFailed":
@@ -605,6 +623,10 @@ export const messages = {
     "Dịch vụ mô hình từ chối yêu cầu. Chọn mô hình khác hoặc kiểm tra quyền truy cập vào mô hình này tại dịch vụ.",
   "error.provider.modelServiceRefusedReason":
     "Dịch vụ mô hình từ chối yêu cầu: {reason}. Chọn mô hình khác hoặc kiểm tra quyền truy cập vào mô hình này tại dịch vụ.",
+  "error.provider.openrouterGuardrailBlocked":
+    "Cơ chế chống prompt injection của OpenRouter đã chặn yêu cầu này. Khóa của bạn vẫn hoạt động. Trên openrouter.ai, đặt Prompt injection detection thành Flag hoặc Off. Cuộc trò chuyện hoặc luồng này vẫn giữ nội dung bị chặn. Nếu không thể đổi thiết lập, hãy tiếp tục trong cuộc trò chuyện hoặc luồng mới.",
+  "error.provider.openrouterGuardrailBlockedPatterns":
+    "Cơ chế chống prompt injection của OpenRouter đã chặn yêu cầu này. Khóa của bạn vẫn hoạt động. Trên openrouter.ai, đặt Prompt injection detection thành Flag hoặc Off. Cuộc trò chuyện hoặc luồng này vẫn giữ nội dung bị chặn. Nếu không thể đổi thiết lập, hãy tiếp tục trong cuộc trò chuyện hoặc luồng mới.\nMẫu: {patterns}",
   "error.provider.messageTooLarge": "BO&CO đã dừng {provider} vì đã gửi tin nhắn lớn hơn {limit} MB.",
   "error.provider.customAgentIdInvalid":
     "ID của tác nhân phải là chữ cái thường, chữ số hoặc `-`, và không thể là ID của cung cấp mặc định.",
@@ -702,6 +724,8 @@ export const messages = {
   "error.provider.piSessionIdentity": "Pi trả về phiên khác. Phiên đã lưu không được thay thế.",
   "error.provider.piExtensionFailed":
     "Pi dừng lại vì không thể tải mở rộng. Loại hoặc cập nhật mở rộng này, sau đó thử lại. {detail}",
+  "error.provider.piWorkspaceOnlyBlocked":
+    "Pi dừng vì chế độ Chỉ workspace chặn tệp mà Pi cần dùng. Bạn có thể thử Toàn quyền.",
   "error.provider.piThreadStopped": "Pi dừng bất ngờ trước khi hoàn thành lượt này. Gửi tin nhắn để tiếp tục.",
   "error.provider.piModelInvalid": "Chọn một mô hình Pi bao gồm nhà cung cấp của nó.",
   "error.provider.piToolInvalid": "Công cụ trả về kết quả không hợp lệ.",
@@ -770,8 +794,6 @@ export const messages = {
   "error.provider.hermesNeedsGitCurl": "Hermes Agent cần git và curl. Hãy cài đặt chúng và thử lại.",
   "error.provider.registryRemoveBusy":
     "Đợi cho quá trình cài đặt và hoạt động ACP của tác nhân kết thúc trước khi bạn xóa nó.",
-  "error.provider.windowsBlockedUpdate":
-    "Windows hoặc phần mềm bảo mật trên máy này, như Smart App Control hay chương trình diệt virus, đã chặn một tệp của phiên bản {provider} mới. BO&CO tiếp tục dùng phiên bản hiện tại.",
-  "error.provider.piWorkspaceOnlyBlocked":
-    "Pi dừng vì chế độ Chỉ workspace chặn tệp mà Pi cần dùng. Bạn có thể thử Toàn quyền.",
+  "error.provider.lowMemoryStoppedComputer":
+    "{provider} đã dừng khi máy tính này thiếu bộ nhớ. Hãy giảm số tác nhân làm việc cùng lúc, rồi gửi lại tin nhắn.",
 } as const satisfies PartialTranslation<typeof source>;

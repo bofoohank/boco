@@ -176,6 +176,7 @@ export const messages = {
   "composer.voice.prepareFailed": "Không thể chuẩn bị mẫu giọng nói. Hãy thử lại.",
   "composer.voice.noSpeechRecorded": "Không có bài phát biểu nào được ghi lại.",
   "composer.voice.noSpeechDetected": "Không có lời nói nào được phát hiện.",
+  "composer.voice.transcriptTooShort": "Chỉ một phần nhỏ của bản ghi âm được chuyển thành văn bản.",
   "composer.voice.silentMicrophone": "Micrô “{microphone}” không gửi được âm thanh.",
   "composer.voice.silentMicrophoneUnnamed": "Micrô không gửi âm thanh.",
   "composer.voice.silentMicrophoneHelp.mac":
@@ -239,5 +240,4 @@ export const messages = {
   "composer.token.thread": "Chủ đề {name}",
   "composer.token.unavailableTab": "Đã đóng tab trình duyệt {name}",
   "composer.token.unavailableThread": "Chủ đề không có sẵn {name}",
-  "composer.voice.transcriptTooShort": "Chỉ một phần nhỏ của bản ghi âm được chuyển thành văn bản.",
 } as const satisfies PartialTranslation<typeof source>;

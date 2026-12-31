@@ -1,6 +1,11 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("mobile.chat", {
+  "mobile.chat.approval.skill.remove": "Remove",
+  "mobile.chat.approval.skill.keepEdits": "Keep my edits",
+  "mobile.chat.approval.skill.editsLost": "Your edits in {files} will be lost.",
+  "mobile.chat.approval.skill.removeTitle": "Remove the {skill} skill?",
+  "mobile.chat.approval.skill.replaceTitle": "Replace the {skill} skill with v{version}?",
   "mobile.chat.dictation.microphoneOffTitle": "Microphone access is off",
   "mobile.chat.dictation.microphoneOffMessage":
     "To dictate a message, allow BO&CO to use the microphone and speech recognition in Settings.",

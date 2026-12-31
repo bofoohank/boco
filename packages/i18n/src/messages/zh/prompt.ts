@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/prompt";
 
 export const messages = {
+  "prompt.approval.skill.replaceTitle": "要将技能 {skill} 替换为 v{version} 吗？",
+  "prompt.approval.skill.removeTitle": "要移除技能 {skill} 吗？",
+  "prompt.approval.skill.editsLost": "你在 {files} 中的编辑会丢失。",
+  "prompt.approval.skill.keepEdits": "保留我的编辑",
   "prompt.question.label": "助手的提问",
   "prompt.question.cancelled": "提问已作废",
   "prompt.question.expired": "提问已失效",

@@ -6,6 +6,8 @@ export const messages = {
   "error.kind.timeout": "Yêu cầu đã quá lâu. Kiểm tra xem hành động có hoàn thành trước khi thử lại không.",
   "error.kind.storage":
     "Không đủ không gian lưu trữ. Giải phóng một số không gian trên máy tính chạy BO&CO, sau đó thử lại.",
+  "error.kind.databaseBusy":
+    "BO&CO không thể lưu vì cơ sở dữ liệu đang bận. Hãy đợi một lát rồi thử lại. Một chương trình khác trên máy chạy BO&CO có thể gây ra việc này.",
   "error.kind.filePermission":
     "BO&CO không có quyền thực hiện hành động này. Kiểm tra quyền truy cập tập tin hoặc thư mục, sau đó thử lại.",
   "error.kind.notFound":

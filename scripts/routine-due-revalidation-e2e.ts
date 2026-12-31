@@ -128,6 +128,7 @@ async function openFixture(root: string): Promise<Fixture> {
         ownsRoutine: () => true,
         hasRoutine: () => true,
         requireKnownAgent: () => {},
+        wokenWaitClosed: () => null,
         isSideThread: () => false,
       },
     });
@@ -408,7 +409,11 @@ async function clockCorrection(): Promise<void> {
     const now = new Date("2026-09-11T00:02:00Z");
     await runCauseEffect(scheduler.processDue(now));
     assert.deepEqual(fixture.errors, []);
-    assert.deepEqual(runs.listRuns(agentId, routine.id, 50, true), history);
+    assert.equal(
+      runs.listRuns(agentId, routine.id, 50, true).some((run) => run.missed),
+      false,
+    );
+    assert.equal(deliveryCount(fixture, routine), 1);
     assert.equal(runs.get(agentId, routine.id)?.trigger.nextRunAt, "2026-09-11T01:01:00.000Z");
     assert.equal(deliveryCount(fixture, other), 1);
     await runCauseEffect(scheduler.processDue(new Date("2026-09-11T01:01:00Z")));

@@ -3,7 +3,6 @@ import type { messages as source } from "../en/connector";
 
 export const messages = {
   "connector.whatsapp.helpReconnecting": "OpenBot 与 WhatsApp 的连接已断开，正在自动重新连接。助手的消息会等待几分钟。",
-  "connector.whatsapp.summaryReconnecting": "OpenBot 正在重新连接 WhatsApp",
   "connector.github.title": "GitHub",
   "connector.github.description": "这台电脑上的每个助手都可以使用你的 GitHub 仓库、Issue 和合并请求，以及 gh 和 git。",
   "connector.github.connect": "接入 GitHub",
@@ -291,6 +290,7 @@ export const messages = {
     one: "{count} 个号码 · 还没有助手回答",
     other: "{count} 个号码 · 还没有助手回答",
   },
+  "connector.whatsapp.summaryReconnecting": "OpenBot 正在重新连接 WhatsApp",
   "connector.whatsapp.attentionTitle": { one: "{count} 个号码需要关注", other: "{count} 个号码需要关注" },
   "connector.whatsapp.attentionDescription": "下方状态说明了该怎么做。",
   "connector.whatsapp.connect": "关联 WhatsApp",

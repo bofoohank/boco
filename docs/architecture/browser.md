@@ -44,7 +44,9 @@ base64 data only for frames that the frame pacer selects. The gateway keeps the 
 on each connection. If the viewer has acknowledged that frame, the gateway skips a new frame
 with the same JPEG bytes and the same viewport size. A change in size must reach the viewer
 because the host uses the frame size to calculate click coordinates. A new connection always
-gets its first frame.
+gets its first frame. The WebRTC bridge sends the payloads of the `desktop` channel one at a time
+(`sendInOrder` in `team-webrtc.ts`). Otherwise a small new frame overtakes the parts of a large older
+one, the viewer names a frame that the gateway has forgotten, and the gateway ignores each click.
 
 An owner or admin gets the host controls of a desktop remote admin. Shared components keep their
 desktop port as the default and take injected calls: `web-server-settings.ts` gives
@@ -1084,3 +1086,11 @@ open an unsolicited approval. The main process captures only a detected check re
 password entry, refuses overlapping secret-bearing elements or frames, and checks the rectangle
 again after capture. A full-page capture remains refused while a kept password is present.
 Existing renderer permissions, sandboxing, navigation policy and IPC sender checks stay in force.
+
+### Closing a crashed tab
+
+When a tab closes after its page crashes, a queued action is refused before it uses the destroyed page. The close path marks the page as closing when it ends a blocked operation. The other tabs and the browser host stay available. The English error text keeps the existing closed-tab wording for released clients.
+
+## Saving a page before unload
+
+When a page sleeps or closes, BrowserHost allows its beforeunload handler to save sign-in state. The wait is limited to three seconds and a page cannot keep a leave-confirmation dialog open. Interruption clears the listeners and timer and closes the owned WebContents. Session clearing waits for closing tabs of the same partition before it removes their data, so a late unload cannot write the old sign-in back. The idle-freeze Electron fixture covers normal, guarded and stalled page leave, close, host shutdown and concurrent session clearing.

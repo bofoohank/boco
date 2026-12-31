@@ -5,6 +5,7 @@ import type {
   CustomProviderHeaderInput,
   CustomProviderModel,
   DeleteCustomProviderInput,
+  RemoveUnreadableCustomProviderInput,
   SaveCustomProviderInput,
   UpdateCustomProviderInput,
 } from "@openbot/contracts/ipc";
@@ -194,4 +195,9 @@ export function parseUpdateCustomProvider(input: unknown): UpdateCustomProviderI
 export function parseDeleteCustomProvider(input: unknown): DeleteCustomProviderInput {
   if (!isObject(input)) throw new Error("Invalid endpoint.");
   return { id: parseSavedProviderId(input.id) };
+}
+
+export function parseRemoveUnreadableCustomProvider(input: unknown): RemoveUnreadableCustomProviderInput {
+  if (!isObject(input)) throw new Error("Invalid endpoint.");
+  return { key: requireString(input.key, "Endpoint", INPUT_LIMITS.identifier) };
 }

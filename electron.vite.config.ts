@@ -1,15 +1,30 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, externalizeDepsPlugin } from "electron-vite";
-import type { Plugin } from "vite";
+import { normalizePath, type Plugin } from "vite";
 import { GOOGLE_CLIENT_ID_PATTERN } from "./packages/contracts/src/signal-protocol/google-oauth";
 import { languageCatalogsOnDisk } from "./packages/i18n/src/disk-catalogs-plugin";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
 import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
 
 const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
+
+const UNBUNDLED_MAIN_PACKAGES = new Set([
+  "@1password/sdk",
+  "@anthropic-ai/claude-agent-sdk",
+  "@betteroffice/xlsx",
+  "@indutny/simple-windows-notifications",
+  "@jitl/quickjs-wasmfile-release-sync",
+  "@lydell/node-pty",
+  "@norbert_bodziony/bloub",
+  "@solidjs/web",
+  "electron-updater",
+  "fflate",
+  "koffi",
+  "solid-js",
+]);
 
 const devWatch = { exclude: ["**/node_modules/**"] };
 
@@ -37,24 +52,18 @@ export default defineConfig({
     define: { ...perfProbesDefine, ...bocoGoogleDefine },
     plugins: [
       benchBuildMarker(),
+      pdfCMapFiles(),
       languageCatalogsOnDisk(),
-      externalizeDepsPlugin({
-        exclude: [
-          "@openbot/brand",
-          "@openbot/contracts",
-          "@openbot/i18n",
-          "@openbot/logging",
-          "@openbot/team-client",
-          "@openbot/telemetry",
-          "@openbot/user-errors",
-          "@openbot/whatsapp",
-        ],
-      }),
+      databaseHostImportsEffect(),
+      externalizeDepsPlugin({ exclude: bundledMainPackages() }),
     ],
     build: {
       watch: devWatch,
       rollupOptions: {
-        external: ["jimp", "sharp", "audio-decode", "link-preview-js"],
+        external: ["jimp", "sharp", "audio-decode", "link-preview-js", "x11"],
+        output: {
+          chunkFileNames: "[name]-[hash].js",
+        },
         input: {
           start: resolve("src/main/start.ts"),
           index: resolve("src/main/index.ts"),
@@ -66,6 +75,7 @@ export default defineConfig({
           "conversation-search-worker": resolve("src/backend/database/conversation-search-worker.ts"),
           "main-stall-stack-worker": resolve("src/main/main-stall-stack-worker.ts"),
           "spreadsheet-cell-worker": resolve("src/main/spreadsheet-cell-worker.ts"),
+          "pdf-text-worker": resolve("src/backend/agent/pdf-text-worker.ts"),
         },
       },
     },
@@ -137,6 +147,41 @@ function benchBuildMarker(): Plugin {
         resolve(options.dir, "bench-build.json"),
         `${JSON.stringify({ perfProbes: true, solidObserve: true, builtAt: new Date().toISOString() })}\n`,
       );
+    },
+  };
+}
+
+function bundledMainPackages(): string[] {
+  const { dependencies }: { dependencies: Record<string, string> } = JSON.parse(
+    readFileSync(resolve("package.json"), "utf8"),
+  );
+  return Object.keys(dependencies).filter((name) => !UNBUNDLED_MAIN_PACKAGES.has(name));
+}
+
+function databaseHostImportsEffect(): Plugin {
+  const host = normalizePath(resolve("src/backend/agent-data/agent-database-host.ts"));
+  return {
+    name: "openbot:database-host-imports-effect",
+    enforce: "pre",
+    resolveId: (source, importer) =>
+      source === "effect" && importer !== undefined && normalizePath(importer) === host
+        ? { id: source, external: true }
+        : null,
+  };
+}
+
+function pdfCMapFiles(): Plugin {
+  const directory = resolve("node_modules/pdfjs-dist/cmaps");
+  return {
+    name: "openbot-pdf-cmap-files",
+    apply: "build",
+    generateBundle() {
+      for (const name of readdirSync(directory))
+        this.emitFile({
+          type: "asset",
+          fileName: `pdf-cmaps/${name}`,
+          source: readFileSync(resolve(directory, name)),
+        });
     },
   };
 }

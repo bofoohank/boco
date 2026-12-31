@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { localizeSourceText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
@@ -15,11 +15,15 @@ const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeCodex = join(root, "codex");
 
-process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
+const { CodexAppServerClient } = await import("../src/backend/app-server-client");
+class TemporaryCodexClient extends CodexAppServerClient {
+  override homeDirectory(): string {
+    return join(home, ".codex");
+  }
+}
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
@@ -48,6 +52,20 @@ const turnStart = (message) => {
   write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
   write({ method: "turn/started", params: { threadId, turn: { id: turnId } } });
   if (text.includes("ROUTE-EXIT")) return setTimeout(() => process.exit(1), 20);
+  const gateway = /ROUTE-502 ([a-z-]+)/.exec(text)?.[1];
+  if (gateway) {
+    const plain = { message: "HTTP 502 Bad Gateway", codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 502 } } };
+    const tls = { ...plain, additionalDetails: "TLS verification failed" };
+    if (gateway === "retry") write({ method: "error", params: { threadId, turnId, willRetry: true, error: tls } });
+    if (gateway !== "turn") {
+      const error = gateway === "message" ? { message: "HTTP 502: TLS verification failed" } : tls;
+      const causeCode = gateway === "auth" ? "authentication" : gateway === "billing" ? "billing" : gateway === "rate" ? "rate_limit" : undefined;
+      const diagnostic = gateway === "plain" || gateway === "retry" ? plain : error;
+      write({ method: "error", params: { threadId, turnId, willRetry: false, causeCode, error: diagnostic } });
+    }
+    const error = gateway === "turn" ? { ...plain, message: "HTTP 502: certificate verify failed" } : plain;
+    return write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "failed", error } } });
+  }
   const failedThenExited = /ROUTE-FAIL-EXIT cause:([a-z_]+)/.exec(text);
   if (failedThenExited) {
     const error = { message: "The upstream service refused the call." };
@@ -113,7 +131,13 @@ interface CaseResult {
   coordinatorMessages: string[];
 }
 
-const report: { cases: CaseResult[]; passed: boolean; checkedAt?: string; error?: string } = {
+const report: {
+  cases: CaseResult[];
+  translations?: Record<string, string>;
+  passed: boolean;
+  checkedAt?: string;
+  error?: string;
+} = {
   cases: [],
   passed: false,
 };
@@ -158,6 +182,7 @@ const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({
+  clientFactory: (_provider, cli) => new TemporaryCodexClient(cli.executable),
   store,
   mailbox,
   browser,
@@ -234,6 +259,23 @@ async function route(name: string, text: string, leadId: string, memberId: strin
 }
 
 const CASES = [
+  { name: "plain gateway error", text: "ROUTE-502 plain", shown: sourceText("error.backend.channelLeadBusy") },
+  { name: "TLS in message", text: "ROUTE-502 message", shown: sourceText("error.backend.channelLeadOffline") },
+  { name: "TLS in details", text: "ROUTE-502 details", shown: sourceText("error.backend.channelLeadOffline") },
+  { name: "TLS in failed turn", text: "ROUTE-502 turn", shown: sourceText("error.backend.channelLeadOffline") },
+  { name: "TLS only before retry", text: "ROUTE-502 retry", shown: sourceText("error.backend.channelLeadBusy") },
+  {
+    name: "sign-in error with TLS details",
+    text: "ROUTE-502 auth",
+    shown: sourceText("error.backend.channelLeadSignIn"),
+  },
+  {
+    name: "billing error with TLS details",
+    text: "ROUTE-502 billing",
+    shown: sourceText("error.backend.channelLeadBilling"),
+  },
+  { name: "rate limit with TLS details", text: "ROUTE-502 rate", shown: sourceText("error.backend.channelLeadBusy") },
+  { name: "rate limit", text: "ROUTE-FAIL cause:rate_limit", shown: sourceText("error.backend.channelLeadBusy") },
   { name: "billing", text: "ROUTE-FAIL cause:billing", shown: sourceText("error.backend.channelLeadBilling") },
   {
     name: "usage limit",
@@ -248,7 +290,7 @@ const CASES = [
   {
     name: "content blocked",
     text: "ROUTE-FAIL cause:content_blocked",
-    shown: sourceText("error.backend.channelLeadBlocked"),
+    shown: sourceText("error.backend.channelLeadSafetyBlocked"),
   },
   {
     name: "empty answer",
@@ -283,6 +325,14 @@ try {
   await runCauseEffect(agents.initialize());
   const lead = await createAgent("Lead");
   const writer = await createAgent("Writer");
+  const safetyText = sourceText("error.backend.channelLeadSafetyBlocked");
+  assert.deepEqual(matchingSourceKeys(safetyText), ["error.backend.channelLeadSafetyBlocked"]);
+  report.translations = {};
+  for (const locale of ["en", "vi", "zh"] as const) {
+    const translated = localizeSourceText(safetyText, locale);
+    report.translations[locale] = translated;
+    if (locale !== "en") assert.notEqual(translated, safetyText);
+  }
   for (const item of CASES) {
     const result = await route(item.name, item.text, lead.id, writer.id);
     assert.equal(result.ownerAgentId, null, `${item.name}: the request has no owner.`);

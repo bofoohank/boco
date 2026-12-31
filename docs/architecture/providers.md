@@ -3,6 +3,10 @@
 To add a provider, or to see how a provider signs in on a joined server, read
 [Integrations and sign-in](integrations.md#add-a-provider).
 
+## Model discovery folders
+
+ACP model discovery reuses an empty folder in the current user's temporary directory. It refuses a symlink, a folder with another owner, or a folder with existing files. In these cases it uses a private process folder and removes that folder at exit. Existing files stay in place. Cursor trusts only the selected discovery folder. This prevents a new folder and trust entry at each start.
+
 ## Built-in tool discovery
 
 `agent/tool-catalog.ts` exposes eleven direct tools and three discovery tools to every adapter.
@@ -122,6 +126,37 @@ runs real Mercury turns and reports the system prompt sections, tools, and promp
 variant in `.boco-build/pi-prompt-settings-bench/report.json`. `bun run smoke:pi-agent` runs one
 agent session through the core tools, a commit, and a hidden tool, checks each request, and writes
 `.boco-build/pi-agent-smoke/report.json`.
+
+When a BO&CO search, description, or failed call names a user's deferred MCP server, the Pi extension
+can load up to eight matching tools on Pi's existing connection. It tells the model their direct
+names; it does not run them. Successful BO&CO calls keep their results, and invalid parameter names
+stay out of model declarations. A pending server has one wait of up to five seconds. Pi 1.1.0 has no
+pending-namespace API, so that version polls the registered tools within the same deadline; a failed
+server can use the full wait. Newer Pi versions wait on the named namespace only. The extension
+removes its abort listener and timer after that wait. `bun scripts/pi-mcp-tool-call-e2e.ts` checks the
+bridge with real Pi and loopback MCP/model servers.
+
+Stopping a Pi turn still sends `abort` when `clear_queue` fails. A refused queue clear does not keep
+the turn running. An error from `abort` still reaches the caller. `scripts/pi-steer-e2e.ts` checks
+this path, the next turn and an abort refusal, along with the existing steer cases.
+
+Before Pi reads RPC input, a startup guard cancels up to 100 extension dialogs that cannot receive a
+reply. Later dialogs keep their normal RPC path. Model discovery owns a scoped guard folder; chat
+sessions keep the guard in their existing MCP extension folder. Cleanup removes only folders that
+this request made. `bun scripts/pi-startup-dialog-e2e.ts` checks startup and later dialogs with the
+executable selected by `OPENBOT_PI_PATH`.
+
+Codex app tools on an OpenAI route get `tool_input_schema_max_bytes: 65536`, so nested fields of
+large schemas remain available when Codex loads the tool. Custom routes and Computer Use keep the
+CLI default. An unreadable route keeps hosted web search and does not raise the schema limit. The
+route is read once for the thread configuration. The BO&CO merge below still copies only tool policy
+from a disabled entry into a live server, so its placeholder transport cannot replace that server.
+`bun scripts/codex-tool-schema-limit-e2e.ts` checks three real-CLI model views and start/resume config
+through AgentService with a fake CLI. All model and MCP endpoints in that check are loopback.
+
+Codex MCP entries that are off keep a placeholder command or URL, so Codex can decode their
+transport without using the saved private transport. Chat and tool-free requests use this shape.
+An active BO&CO server with the same name keeps the saved tool policy and replaces the placeholder.
 
 Codex adds its own base prompt, tools, and skill listing to each Codex request.
 `agent/codex-prompt-settings.ts` turns off `features.tool_suggest` and `features.recommended_plugins`,
@@ -312,6 +347,8 @@ start old provider processes to get work steps. Existing stored conversations an
 Two deferred tools recover omitted text without model calls for search or summarization:
 
 - `history_search` searches the calling conversation, with five results by default and ten maximum.
+  A query also matches redacted attachment names and MIME types together with the message text.
+  Results return the same file metadata as `history_read`; offsets still refer to the message text.
   Each excerpt is at most 400 characters. Its serialized tool result is at most 8,000 characters.
 - `history_read` returns recent messages, a named message, or a page before a returned cursor or
   a returned `messageId` of the same conversation.
@@ -536,6 +573,15 @@ OpenBot unloads a session that has no turn, keeps its identity, and resumes it a
   up to `mcp_optional_startup_grace_ms` (10 s) for each slow server. So `ProviderRuntime` stops an
   idle Codex app server 30 minutes after its last use, not after the 10 minutes of the other
   provider CLIs (#16388). A Workspace only Codex process still stops after 10 minutes.
+- A headless host closes unassigned discovery processes as soon as startup metadata is ready.
+  It keeps the provider status and model catalog, and an explicit use starts the provider again.
+  Assigned or busy providers and sign-in operations keep their existing release guards and deadlines.
+  Desktop first-run discovery keeps its existing warm processes for provider selection.
+- Pi and OpenCode model files are checked after two stable polls. A stopped provider uses a temporary
+  discovery client, which closes after the read. File versions, CLI/client identity and configuration
+  revisions guard the catalog update. OpenCode can reread a change after a live process stops.
+- Runtime snapshots read the last known context compaction mode without acquiring a provider client.
+  Reading a chat state keeps the provider's idle deadline and preserves the saved mode after it stops.
 - A message to a provider CLI that stopped for idleness is stored at once
   (`ProviderRuntime.wakesAfterIdleStop`), and the drain starts the CLI again, so the chat shows the
   agent working during the start. After a failed start, or after any other stop, a send waits for
@@ -583,6 +629,8 @@ the number of turns that supplied a value. A zero count means the value is unkno
   report alone cannot verify a subscription charge.
 
 ## Compaction ownership
+
+Claude emits the internal `stopped` compaction status when it skips compaction or ends a successful turn without a compaction result. The runtime clears only the running display and its estimates. A later boundary starts its own completed report. A permission-mode status does not stop compaction, and an unsuccessful turn still reports failure.
 
 Codex and Muse complete explicit compaction through turn events. Pi completes it through the request
 response. Claude manages compaction natively. OpenCode also uses turn events: `thread/compact/start`
@@ -638,6 +686,12 @@ driver in `src/backend/provider-drivers.ts`: Codex pages its list and reports a 
 Code names its models itself, OpenCode drops models that the stored key cannot use and keeps its
 free tier when discovery fails, and a custom agent gets the full request timeout. A new provider
 adds its rule there, not in the catalog.
+
+Claude sets `relistWhileRunning`, so a Claude Code that the user updates shows its new models within
+about 10 minutes, without a restart (#37968). Claude lists short names such as `sonnet`, and each
+version gives them its newest model. A session that started before the update still runs the old
+version, so `ClaudeAgentClient` keeps the names of the list that was current at the session's start
+(`modelSdkValues`) and sends the full ID of a model that this list does not have.
 
 ## Provider CLI updates
 
@@ -953,6 +1007,17 @@ streamed messages, permissions, tool bridging, and cancellation. `grok-client.ts
 login and billing hooks. The OpenCode driver starts `opencode acp` on the runtime OpenBot pins and
 downloads, or on a CLI the user installed. Profile clients deny tool permissions.
 
+A custom ACP agent can send a question through `session/request_permission`. The adapter treats
+it as a question when `rawInput.question` is nonempty, at least two choices are `allow_once`,
+and the request has no other choice kind. Execute, edit, delete and move requests keep their
+permission path. `acp-permission-question.ts` maps the question to `item/tool/requestUserInput`,
+which Full access does not answer. The selected label maps back to its provider option ID.
+Labels stay unique after truncation; the first five show as choices, with the others in the detail.
+A typed listed choice also selects its option. Other typed text cancels the choice and goes to
+the chat when it can receive a message. Otherwise the host returns the choice-only error and
+keeps the card open. Dismiss, Stop and provider cancellation select no option. `onlyChoices`
+is private host state; the existing question and answer contracts do not change.
+
 OpenCode 2.x keeps the MCP servers of a session for its directory after `session/close`, so the
 stdio servers that each chat and subagent started stayed until OpenCode stopped (#9254). OpenBot
 starts each stdio server itself (`mcp-stdio-relay.ts`) and gives OpenCode a Streamable HTTP URL on
@@ -1169,6 +1234,14 @@ row read-only (`readOpenCodeRefusal` in `opencode-usage.ts`), and with a saved k
 `error.provider.opencodeGoRequestRefused`, which does not ask for a new key (#12281). No row, another
 status, or a database that cannot be read keeps `error.provider.opencodeKeyRefused`.
 
+When OpenCode sends `provider.invalid-request` without the provider's image error, the flavor reads
+that session's newest row from the existing database in read-only mode. A stored string body with a
+known image-refusal diagnostic supplies only the matched phrase to the error path. The existing
+`error.provider.opencodeUnreadableContent` message and session recovery then apply. A missing,
+unrelated or non-string body keeps `error.provider.opencodeSessionRejected`. Only a `provider.auth`
+row can supply a stored status to the authentication error path. A response body is never copied
+whole into the new diagnostic.
+
 OpenCode 2.3.0 also sends each HTTP 401 and 403 of a provider as this `-32000`, with no status, also
 when a firewall blocks a VPN address (#10166). The client's `providerKeyStored` option then reads
 OpenCode's own store (`hasOpenCodeProviderKey` in `opencode-usage.ts`): an active `credential` row
@@ -1362,6 +1435,20 @@ discovery (`session/new`), not the auth methods advertised by `initialize`. A se
 refreshes the token when its session opens. When Google refuses it, 1.5.4 answers `session/new` with
 ACP's `authRequired` error and opens no browser; the flavor's `authRequiredSignsOut` then reports the
 sign-out. Runtime installation alone does not confirm authentication.
+
+A new Gemini session process can fail to refresh its token while an open process still answers.
+Before consulting the main connection, BO&CO reads only the refused process's recent log, matched
+by PID and start time (`sessionSignInRefusal`, Fixed 136/137). An `invalid_grant` refresh failure
+marks the sign-in as ended; queued messages and runs wait for sign-in. A network refresh failure
+keeps Gemini signed in and raises `ProviderSignInUnreachableError`. Quick retries wait 15, 30 and
+60 seconds; routine start retries then wait 5, 15 and 30 minutes. The last failure shows
+`error.provider.geminiSignInCheckUnreachable`. Without either log line, the main connection decides.
+
+After a move up to Gemini, an ended sign-in sends the run back down without the sign-in wait. A
+network failure uses the quick retries before it returns to the lower backup. Existing sessions,
+agent identity and saved requests remain. The expired-token, refused-sign-in-routine and selected
+backup-model-failover E2E cases use executable fixtures; they do not verify a live Google account.
+
 The CLI gives the same `authRequired` answer when it cannot reach Google, and its log then says
 `token may still be valid` (seen with 1.5.19, #18655). So the driver sets `rechecksFirstSignInFailure`:
 the first start that finds no sign-in, also at launch, runs the 5, 10 and 20 s rechecks that other
@@ -1591,6 +1678,14 @@ sign-in. The variable is not in Cursor's documentation. So a CLI before 2026.10.
 after the first (`supports` of the driver). A key account has no browser sign-in, no CLI
 sign-out and no usage reading, and it is not in an account pool. A joined server adds one through
 `provider-account-keys-v1`; the released sign-in routes of `provider-accounts-v1` refuse it.
+
+A standalone `Error: RetriableError: [resource_exhausted] ...` chunk is a temporary model limit.
+The client drops the diagnostic from the reply, keeps earlier answer text, and emits `rate_limit`
+with a localized message. A rejected prompt with the same error details gets the same cause and
+message. This cause uses the existing backup-model rules; it does not mark the whole plan as used
+up. If Cursor sends real answer text after the limit chunk, the turn can complete without an error.
+An answer that quotes the error or puts it in a code block stays an answer. The exact chunk rule is
+specific to the Cursor flavor.
 
 The CLI reports no usage over ACP. The driver's `readRateLimits` (`src/backend/cursor-usage.ts`)
 sends the request that the CLI sends itself, `aiserver.v1.DashboardService/GetCurrentPeriodUsage`
@@ -1922,6 +2017,14 @@ and the user's own older Hermes then cannot read them. `resolveHermesCli` looks 
 On Windows, `where.exe` for each provider CLI also searches the User and Machine `PATH` that the registry
 holds now, after the `PATH` that OpenBot got at start, so a check finds a CLI that was installed or
 repaired while OpenBot was open.
+The version probe, the agent processes and the sign-in of the CLI get the same `PATH` as
+`launchPath` (`cliLaunchPath`), so an npm `.cmd` launcher also finds a Node.js that was installed while
+BO&CO was open. The variable keeps the name that the process has (`Path`), because two names that
+differ only in case break some Windows tools. `cmd.exe` cannot find a program with a `PATH` of more
+than 8,191 characters, so a longer result is not used and the start-time `PATH` stays. Custom agents
+and BO&CO's own lookup of MCP server commands (`agentLaunchPath`) keep the start-time `PATH`. A refresh
+by the user and a new start of one provider for a waiting routine read the registry again.
+`bun scripts/windows-registry-path-cli-e2e.ts` checks this with a simulated Windows; CI does not run it.
 
 A missing CLI is `not-installed`. On macOS and Linux, with no `OPENBOT_HERMES_PATH`, its row has a
 Download: `HermesInstaller` (`src/main/hermes-installer.ts`) runs the official installer as the
@@ -1965,6 +2068,21 @@ each session runs in a Hermes process of its own, as for Mistral. Hermes keeps i
 `state.db`, so an idle session closes with its process and loads again in a new one. A version that
 `isVersion` does not read keeps the shared process. `bun run test:hermes-session-processes` checks
 0.21.3, 0.22.2 and 0.22.3 with a fake `hermes` agent.
+With Hermes 0.22.3 or later, an empty internal error while opening a chat can mean that its
+gateway stopped waiting for MCP connections. BO&CO then opens an empty session and attaches the
+servers through resume or load. Each attach has at most four attempts. A saved chat has the same
+limit, but an open that already sent history does not repeat. A lost gateway during a new open
+waits five seconds before the next attempt. This recovery sends no model prompt, preserves the
+existing open deadline and keeps the released timeout message when the attempts fail. The first
+failed open can leave an empty session in Hermes, which has no session-close operation.
+`bun scripts/hermes-mcp-reopen-e2e.ts` checks the paths with a fake Hermes process and MCP bridge.
+
+When Hermes exits before it can answer, the chat and profile clients keep the first diagnostic that
+starts with `From the Hermes environment, run: `. The error shows the repair command that Hermes
+provided. A crash or a Windows file block before the first answer takes priority. Without those,
+the existing last-diagnostic fallback stays in use. Diagnostics pass through the existing secret
+filter before selection. `scripts/hermes-acp-exit-detail-e2e.ts` checks both client types.
+
 Hermes reads only one project context file: `.hermes.md` or `HERMES.md` before `AGENTS.md`. It
 reads project skills only in a git root that `skills.trusted_project_dirs` names. A turn that fails
 with an exception in Hermes ends as answer text `Error: …`, not as a failed turn. Team API
@@ -2060,10 +2178,16 @@ The `providerDetection` IPC group scans local model servers and custom agents, l
 an address, and reads and writes the Local detection settings
 (`src/main/provider-detection-settings-store.ts`). `customProviders.update` edits a saved endpoint:
 a key or headers that the renderer does not send stay as stored, and a new origin with a kept key is
-refused. Both are local only: `providerAdmin` and the Team API take `PeerCustomProviderChanges`
-(`list`, `save` and `remove`), so a peer cannot reach them. The renderer
-store (`features/custom-providers/stores/provider-detection-store.ts`) marks the found rows that are
-saved, and a joined host gets no detection and no Edit.
+refused. Metadata edits keep an unreadable sealed secret. A new API key or new headers replace it;
+the user must enter all credentials that the provider needs again. The store still requires secure
+storage for a new secret and refuses changes to an unreadable or newer-format provider file.
+
+Endpoint editing also works on joined servers through the capability-gated `custom-provider-edit-v1`
+Team API and `PeerCustomProviderChanges.peerUpdate`. The joined desktop, web client and mobile use
+that path; the host seals and saves the credentials. The local IPC path uses the same store through
+`CustomProviderChanges.update`. The released unreadable-secret error remains in the language catalogs
+so clients can translate it from older hosts. `bun scripts/custom-provider-secret-recovery-e2e.ts`
+checks the real store/service, authenticated Team API, role/capability gates and released decoders.
 
 ### Local provider switches
 
@@ -2164,6 +2288,23 @@ Two holds move an agent:
   after it goes back. The return is marked `cause: "provider-error"`, so the notes read
   `model-switch:provider-error` and `model-switch:provider-error-ended`.
 
+An agent on a lower backup can move up to the first ready higher backup when new work waits and no
+turn runs. The own model remains the return target and is checked first. The move requires automatic
+switching, a current model in the backup order, and the same recovery proof as a return. A Claude
+session with background work keeps its model until that work ends. Account pools compare positions
+by provider and model, then check each ready account.
+
+A failed move up sends pending work back down under the existing failover rules, including channel
+and chat-app deliveries. Work that cannot run again keeps its failure and the next message goes
+down. Repeated failed moves wait 20 minutes, then 40, up to 4 hours. These waits are shared across agents;
+concurrent attempts that began before the wait do not extend it. Billing or a spent balance with no
+reset, and authentication/model-not-found after a move up, wait for a completed turn, usage reset or
+sign-in change. An invalid-request block applies only to that agent. The new holds are not saved.
+Existing model-switch message types carry the notes, so joined clients keep their decoder behavior.
+This change keeps BO&CO's existing held-backup trial policy; it does not add the separate five-minute
+trial from upstream 70624bb767. `scripts/backup-model-failover-e2e.ts --only-higher-backup` selects the
+focused recovery matrix.
+
 `ModelRecovery` (`src/backend/agent/model-recovery.ts`) decides when an agent goes back after a usage
 limit or a spent balance. Only positive proof lets it go back:
 
@@ -2172,6 +2313,13 @@ limit or a spent balance. Only positive proof lets it go back:
 - the reset time that the provider stated, after it passes, when no newer reading shows a full
   window;
 - a user action: a usage reset, a new key or a new sign-in.
+
+After an Antigravity usage limit, `refusedWindowReset` keeps the model on its backup while a future
+usage window is at least 99% used. This applies to the 15-minute recheck and the return read after a
+restart. A full window or a reset that the provider stated determines when the hold ends. Without
+those, the earliest reset of a nearly full window determines it. After that reset, only a full window
+can extend the hold, so a nearly used week does not extend a finished five-hour limit. Other
+providers keep the 100% threshold. A fresh reading above 1% remaining can release the hold early.
 
 No reading, a failed reading and a timeout are not proof. The return read runs beside the backup's
 work and never holds the queue; it waits up to 35 s. A provider with a usage reader is read again
@@ -2418,6 +2566,14 @@ available. Installation always targets the selected host.
 
 ## Pi
 
+A resumed Pi session restores deferred MCP tools from its branch before the first model request. It waits at most 10 seconds for the servers. Runtimes without pending-namespace events poll their registered tools within the same deadline. Stop cancels this wait before a model request, saves the tool names for the next turn and also works during compaction.
+
+Before Pi validates an MCP tool call, the extension decodes JSON text only where the tool schema requires an object or array and has no matching string choice. It follows local references, unions and nested values. String, untyped and invalid JSON values stay unchanged. Schema combinations are bounded; final validation stays with Pi and the server.
+
+Pi ignores a reported context token count that exceeds the model window. Some gateways return summed usage across calls. When these stats accompany a no-op compaction, the client accepts that there is nothing to compact. Valid full-window stats still report a context failure.
+
+Each Pi turn owns a cancellation signal for extension questions. Stop sends abort before it cancels a pending question, which returns an unapproved answer. Late questions use the same signal. After 100 late cancellations, the next question is shown to the user to bound an extension that keeps asking. The next turn owns a new signal.
+
 Pi uses its native `--mode rpc` interface. It does not use an ACP wrapper. Requests have IDs;
 `agent_settled` completes a turn. A successful `prompt` response only accepts the prompt. Cancellation
 clears queued work before abort. Session paths and the active conversation branch are preserved.
@@ -2430,6 +2586,13 @@ would inherit, so OpenBot starts each stdio server itself (`mcp-stdio-relay.ts`)
 in Pi as a Streamable HTTP server on 127.0.0.1, with a bearer token. Each Pi session of the server
 starts its own process, and the process stops with that session or with the thread. The Access
 setting does not limit MCP servers, as for Claude and Codex (#6191).
+
+Pi keeps the answer IDs of failed attempts until a retry supplies another answer. A complete
+answer replaces them; an incomplete retry keeps the longer text. The replacement is saved in the
+same database write that removes the old answer. A queued follow-up does not clear these IDs before
+Pi delivers it. The client restores its own replacement IDs after redaction, as it restores item
+IDs. Channel posting waits for a result instead of copying a failed attempt. Chat, normalized
+provider history and a joined client therefore keep one final answer after a retry.
 
 Managed Pi archives come from official GitHub releases and use the published SHA-256 digest.
 Sign-in opens Pi in a host terminal. Close Pi after sign-in to refresh models in OpenBot.
@@ -2480,6 +2643,15 @@ Pi unchanged. The catalog drops the aliases that start with `~`, such as
 `anthropic/claude-sonnet-5.5`. The model picker groups the models by lab (`openRouterLab` in
 `provider-model-options.ts`) and marks the `:free` models as free. A 402 means the account has no
 credits. Peers see OpenRouter from v8, as Inception.
+
+A 403 with `prompt injection patterns detected` uses the OpenRouter guardrail error text. It
+explains the account setting and that the blocked text stays in the current chat or thread. A new
+chat clears only the main chat context; a blocked side thread keeps its context. The client does
+not change the guardrail setting or retry the blocked request. It redacts the response before
+reading `metadata.patterns` at the top level or inside `error`. Pattern names use only word
+characters, spaces and hyphens, with a combined limit of 60 characters. Malformed or missing
+metadata gives the same guardrail message without pattern names. Other 403 responses keep their
+existing refusal text. English, Vietnamese and Chinese catalogs carry both new messages.
 
 ### OpenRouter speed tiers
 
@@ -2593,3 +2765,101 @@ For OpenCode Go 2.x, the host writes a plugin under its provider state directory
 only the Go integration ID, so the per-agent key takes precedence over a key stored by OpenCode.
 The plugin file contains no key. Other provider entries and the user's configuration stay with
 OpenCode. The 0.95.0 audit records the remaining live CLI checks.
+
+### Windows OpenCode wrapper version reads
+
+An installed `opencode.cmd` can wait for stdin to end before it starts OpenCode. Version reads
+through `ProcessLaunch` keep stdin open for OpenCode launcher scripts only, so such a wrapper
+reaches the existing deadline instead of passing the version check. A working managed copy can
+then stay selected. Other providers and direct executables keep their existing behavior. The
+output reader closes the opted-in stdin on release and keeps its timeout and output limits.
+`scripts/opencode-wrapper-stdin-e2e.ts` checks this Windows branch with child-process fixtures;
+this test does not run `cmd.exe` on Windows.
+
+### Codex after an idle stop
+
+A wake checks that an unchanged installed Codex still has its code-mode host before it reuses
+that CLI. If the host is missing, normal CLI selection can use the managed copy. With no complete
+copy, the existing incomplete flag lets Settings offer Download. A configured executable keeps
+its explicit override. The check follows the existing wrapper and native-layout rules and changes
+no account, agent, thread or workspace identity.
+
+### Long OpenCode commands
+
+A started OpenCode shell command can outlast the open-tool stall limit, including an `execute`
+script that calls `tools.shell`. The exemption applies only when all open, non-failed steps are
+running commands. Pending commands, app calls and mixed steps keep their existing deadline. Stop
+still cancels a hanging command. A background turn read with `session/load` keeps the deadline,
+because it can wait on an approval that the client did not receive. At that deadline, cancellation
+marks the open steps and turn as failed instead of showing completed work. A failed, unprompted
+turn is not saved as a user prompt to replay. These checks use executable ACP fixtures and shorter
+deadlines; they do not verify a real 30-minute OpenCode command.
+
+### Gemini connects without models
+
+When a second Gemini model list is empty, the driver reads model-load failures from the current
+process log, by PID and start time. Account verification has priority over an account refusal.
+A known refusal asks for a different account. Only a set of known network failures gives the
+network refresh message; mixed, unknown and authentication failures keep the generic no-models
+message. Failures from another process do not explain this process's result. The start limit
+keeps the verification or refusal reason. When the user selects Connect for a refused account,
+the provider first ends that sign-in; a verification request keeps it. No sign-in is ended just
+because a model list is empty.
+
+### Codex policy errors and model warnings
+
+A Codex policy refusal is recognized from its error text, including an error reported only when a turn ends. The chat shows the existing blocked-message or stopped-chat action according to the provider result. Work already done in the turn is not reverted. The displayed reason is masked for saved secrets before it is shortened. A model metadata warning that gives no action stays in diagnostics; other model warnings remain visible.
+
+### Kiro open steps
+
+A Kiro CLI command that stops without output has a 30-minute open-step limit. Progress and a pending permission request use the existing ACP exemptions. An open Kiro subagent also keeps its turn active; the limit applies again when its step ends. A hung command fails the turn and allows the next message. This does not change the limits of other custom ACP agents.
+
+### Empty Cursor turns
+
+A Cursor turn with no answer to a user request gets the existing ACP no-answer error. The check runs after the shared quiet-turn rules, so an empty automatic plan continuation and a teammate result while more work is open stay quiet. A turn that only ran a tool does not get a new no-answer notice.
+
+### Grok model refresh
+
+Grok can read its model list again while its process stays open. The existing periodic check handles this read. A short partial list does not move an agent from its selected model; the existing repeated-start rule still chooses a backup when that model stays absent.
+
+### Gemini quota messages
+
+The provider diagnostics recognize newer Gemini quota text, including a five-hour usage limit and an exhausted quota for a model. The existing limit cause is used. The background-command backup flow needs its own turn-level check before it is adopted.
+
+### OpenCode after a cancelled image request
+
+When OpenCode reports HTTP 499 or an operation cancellation for a turn with an image, BO&CO
+shows a localized error and continues the chat without that image. The same image is not retried
+for that delivery. A later text message can continue. Existing backup rules can still send the
+request to an image-capable backup model. A failed session that still carries an earlier image
+gets a fresh session with the chat history. Text-only failures keep their existing handling.
+
+Managed skills use a fast check for real directories, the ownership marker and identical content
+before synchronizing a target. Startup synchronizes at most 16 agent workspaces concurrently.
+A mismatched target keeps the existing ownership and path checks. Symlink directories remain
+refused, including when the saved content already matches.
+
+### Gemini with a silent HTTP MCP server
+
+After a slow session start, the ACP client tests the offered HTTP MCP servers in the background.
+A server that times out is left out of later opens while a new test checks it again. A server that
+requires sign-in stays offered. Before another prompt, an idle resumable chat can open in its own
+process without a silent server. An active turn, held command, background subagent or a tool that
+outlived its turn prevents that reopen. Refreshing apps clears the remembered failures. Server
+identity includes its resolved configuration and authorization, so a changed configuration gets
+a new test. The test uses the existing MCP adapter and timeout cleanup.
+
+When a Gemini background command ends, the ACP client keeps the turn that started it.
+A self-started reply with a plan-limit diagnostic fails as a usage limit and passes those
+turn IDs to `TurnLifecycle` through `openbot/usageLimit`. The configured backup can then
+continue the original request, even if another chat turn finished in between. With no
+backup, that request stays queued. The existing rule for continuing started work also
+applies when automatic backup for new work is off. The limit diagnostic is not a reply.
+
+## Mac desktop memory pressure
+
+The local Mac desktop uses DesktopMemory to read kern.memorystatus_vm_pressure_level every five seconds. Warning pressure alone does not hold agent turns. Critical pressure holds new turns and uses MemoryHold to release idle provider threads, quiet background work and idle browser tabs. Active work is not selected for this cleanup. Normal pressure releases the hold; warning pressure after a critical sample keeps it for up to 30 seconds. Held queue work is scheduled again through the existing queue controller. Claude keeps the existing background-stop note for its next turn.
+
+The monitor has no turn limit of its own. Server and hosted modes keep ServerMemory. The monitor stops at the existing serverMemory teardown ordinal. scripts/desktop-memory-e2e.ts covers the state transitions, callback cleanup and a read of the native Mac pressure value without creating real memory pressure.
+
+Hermes helper sessions are tracked separately from chat sessions. ACP session deletion remains the first path when supported. The Hermes CLI fallback keeps the selected profile, serializes deletion commands, limits each command to 60 seconds and retries a busy response once after 10 seconds. The wrapper command hermes-acp receives no CLI fallback. Diagnostic output uses the provider redactor. scripts/hermes-helper-sessions-e2e.ts verifies temporary helper cleanup without deleting its persistent chat fixture.

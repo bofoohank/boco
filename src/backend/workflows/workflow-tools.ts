@@ -39,6 +39,7 @@ import { isOneOf } from "@openbot/contracts/runtime-values";
 import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect } from "effect";
 import { z } from "zod";
+import { type QueuedWait, queuedStepNote } from "../agent/delivery-content";
 import { openBotToolFailure, openBotToolResult } from "../agent/routine-tools";
 import { ToolOperationFailed, toolStep } from "../agent/tool-operation";
 import { githubTriggerRepositories } from "./github-matching";
@@ -67,6 +68,7 @@ export type WorkflowTools = Pick<
   | "runs"
   | "run"
   | "stepSettings"
+  | "stepWait"
   | "giveAnswer"
 >;
 
@@ -742,6 +744,8 @@ function compactSettings(saved: WorkflowStepSettings | undefined) {
   return { settings, ...(inputs.length > 0 ? { inputs } : {}) };
 }
 
+type StepWaits = ReadonlyMap<string, QueuedWait | null>;
+
 type SavedSettings = ReadonlyMap<string, WorkflowStepSettings>;
 
 function stepOutput(step: WorkflowStep, node: WorkflowNode | undefined) {
@@ -749,14 +753,27 @@ function stepOutput(step: WorkflowStep, node: WorkflowNode | undefined) {
   return step.status === "done" && node?.kind === "agent" ? { output: "", noOutput: true } : {};
 }
 
-function compactStep(step: WorkflowStep, nodes: ReadonlyMap<string, WorkflowNode>, saved: SavedSettings) {
+function compactStep(
+  step: WorkflowStep,
+  nodes: ReadonlyMap<string, WorkflowNode>,
+  saved: SavedSettings,
+  waits: StepWaits,
+) {
   const node = nodes.get(step.nodeId);
+  const wait = waits.get(step.id) ?? null;
   return {
     stepId: step.id,
     nodeId: step.nodeId,
     ...stepLabel(node),
     status: step.status,
-    ...(step.waiting ? { waitsInAgentQueue: true } : {}),
+    ...(step.waiting
+      ? {
+          waitsInAgentQueue: true,
+          ...(wait ? { queuedBecause: wait.reason } : {}),
+          ...(wait?.endsAt != null ? { limitResetsAt: new Date(wait.endsAt).toISOString() } : {}),
+          note: queuedStepNote(wait),
+        }
+      : {}),
     ...(step.branch ? { branch: step.branch } : {}),
     ...(step.error ? { error: step.error } : {}),
     ...stepOutput(step, node),
@@ -764,14 +781,19 @@ function compactStep(step: WorkflowStep, nodes: ReadonlyMap<string, WorkflowNode
   };
 }
 
-function compactRun(detail: WorkflowRunDetail, nodes: ReadonlyMap<string, WorkflowNode>, saved: SavedSettings) {
+function compactRun(
+  detail: WorkflowRunDetail,
+  nodes: ReadonlyMap<string, WorkflowNode>,
+  saved: SavedSettings,
+  waits: StepWaits,
+) {
   return {
     runId: detail.run.id,
     number: detail.run.number,
     status: detail.run.status,
     ...(detail.run.error ? { error: detail.run.error } : {}),
     startedAt: detail.run.startedAt,
-    steps: detail.steps.map((step) => compactStep(step, nodes, saved)),
+    steps: detail.steps.map((step) => compactStep(step, nodes, saved, waits)),
   };
 }
 
@@ -949,11 +971,18 @@ export const handleWorkflowTool = Effect.fn("WorkflowTools.handle")(function* (
       Effect.forEach(steps, (step) =>
         Effect.map(workflows.stepSettings(step.id), (saved) => [step.id, saved] as const),
       ).pipe(Effect.map((entries): SavedSettings => new Map(entries)));
+    const waitsOf = (steps: readonly WorkflowStep[]) =>
+      Effect.forEach(
+        steps.filter((step) => step.waiting),
+        (step) => Effect.map(workflows.stepWait(step.id), (wait) => [step.id, wait] as const),
+      ).pipe(Effect.map((entries): StepWaits => new Map(entries)));
     if (input.runId !== undefined) {
       const run = yield* workflows.run(input.runId);
       if (run.run.workflowId !== input.workflowId) return openBotToolFailure(`No run ${input.runId} in this workflow.`);
       const detail = { ...run, steps: run.steps.filter(memberSees) };
-      return openBotToolResult(compactRun(detail, nodes, yield* settingsOf(detail.steps)));
+      return openBotToolResult(
+        compactRun(detail, nodes, yield* settingsOf(detail.steps), yield* waitsOf(detail.steps)),
+      );
     }
     const all = yield* workflows.runs({ workflowId: input.workflowId, limit: input.limit ?? 1 });
     const page = {
@@ -961,9 +990,12 @@ export const handleWorkflowTool = Effect.fn("WorkflowTools.handle")(function* (
       soloSteps: all.soloSteps.filter(memberSees),
     };
     const saved = yield* settingsOf([...page.runs.flatMap((detail) => detail.steps), ...page.soloSteps]);
+    const waits = yield* waitsOf([...page.runs.flatMap((detail) => detail.steps), ...page.soloSteps]);
     return openBotToolResult({
-      runs: page.runs.map((detail) => compactRun(detail, nodes, saved)),
-      ...(page.soloSteps.length > 0 ? { steps: page.soloSteps.map((step) => compactStep(step, nodes, saved)) } : {}),
+      runs: page.runs.map((detail) => compactRun(detail, nodes, saved, waits)),
+      ...(page.soloSteps.length > 0
+        ? { steps: page.soloSteps.map((step) => compactStep(step, nodes, saved, waits)) }
+        : {}),
     });
   });
 

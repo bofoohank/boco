@@ -2,9 +2,6 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/agent";
 
 export const messages = {
-  "mobile.agent.runtime.pendingWait":
-    "Model này sẽ bắt đầu khi công việc hiện tại của tác nhân kết thúc, kể cả các luồng phụ. Tin nhắn mới sẽ đợi đến lúc đó.",
-  "mobile.agent.runtime.keepCurrent": "Giữ model hiện tại",
   "mobile.agent.session.title": "Cài đặt nhà cung cấp",
   "mobile.agent.session.failed": "Không thể thay đổi cài đặt nhà cung cấp.",
   "mobile.agent.session.readFailed": "Không thể đọc cài đặt của nhà cung cấp.",
@@ -376,6 +373,9 @@ export const messages = {
   "mobile.agent.runtime.usageLimit": "Đã đạt đến giới hạn sử dụng",
   "mobile.agent.runtime.usageLimitWindow": "Giới hạn {window}",
   "mobile.agent.runtime.usageLimitResets": "{limit} · Đặt lại {time}",
+  "mobile.agent.runtime.pendingWait":
+    "Model này sẽ bắt đầu khi công việc hiện tại của tác nhân kết thúc, kể cả các luồng phụ. Tin nhắn mới sẽ đợi đến lúc đó.",
+  "mobile.agent.runtime.keepCurrent": "Giữ model hiện tại",
   "mobile.agent.access.title": "Truy cập",
   "mobile.agent.access.label": "Quyền truy cập của tác nhân",
   "mobile.agent.access.workspace": "Chỉ trong không gian làm việc",
@@ -837,7 +837,7 @@ export const messages = {
     "Tin nhắn của cuộc trò chuyện này sẽ biến mất và tác nhân sẽ quên chúng. Thiết lập của nó vẫn còn.",
   "mobile.agent.deleteHistory.confirmTitle": "Xóa lịch sử trò chuyện với {name}?",
   "mobile.agent.deleteHistory.confirmBody":
-    "Tất cả tin nhắn và tệp của cuộc trò chuyện này đều đến từ BO&CO và tác nhân hỗ trợ sẽ quên chúng. Bạn không thể hoàn tác việc này. Chủ đề phụ, hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Tất cả tin nhắn và tệp của cuộc trò chuyện này đều đến từ BO&CO và tác nhân hỗ trợ sẽ quên chúng. Bạn không thể hoàn tác việc này. Chủ đề phụ, hướng dẫn, mô hình, công cụ, bộ nhớ, không gian làm việc và trình duyệt không thay đổi. BO&CO cũng xóa lịch sử chat do nhà cung cấp CLI lưu. Một phần có thể còn lại vì Codex chỉ lưu trữ chat, một số nhà cung cấp không hỗ trợ xóa và máy chủ phiên bản cũ vẫn giữ lịch sử này.",
   "mobile.agent.deleteHistory.confirm": "Xóa lịch sử",
   "mobile.agent.deleteHistory.failed": "Không thể xóa lịch sử",
   "mobile.agent.deleteHistory.failedBody": "Máy chủ không thể xóa lịch sử.",

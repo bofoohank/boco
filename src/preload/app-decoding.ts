@@ -118,6 +118,7 @@ import {
   isSpeechModelId,
   isSpeechSpeed,
   isSpeechVoice,
+  isUnreadableCustomProvider,
   isVoiceLanguage,
   isVoiceModelId,
   isVoiceServerProbe,
@@ -154,6 +155,7 @@ import {
   type SpeechModelStatus,
   type SpeechSettings,
   type TelemetryPreference,
+  type UnreadableCustomProvider,
   UPDATE_PHASES,
   type UpdatePreference,
   type UpdateStatus,
@@ -1042,6 +1044,13 @@ export function decodeHostedServerList(value: unknown): HostedServerList {
 export function decodeCustomProviders(value: unknown): CustomProviderSummary[] {
   if (!Array.isArray(value) || !value.every(isCustomProviderSummary)) {
     throw new Error("Invalid custom provider list response.");
+  }
+  return value;
+}
+
+export function decodeUnreadableCustomProviders(value: unknown): UnreadableCustomProvider[] {
+  if (!Array.isArray(value) || !value.every(isUnreadableCustomProvider)) {
+    throw new Error("Invalid unreadable custom provider list response.");
   }
   return value;
 }

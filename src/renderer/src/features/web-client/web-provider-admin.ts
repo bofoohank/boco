@@ -17,6 +17,10 @@ import { CLAUDE_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/clau
 import { CODEX_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/codex-api-key-v1";
 import { CUSTOM_AGENTS_CAPABILITY } from "@openbot/contracts/team-protocol/custom-agents-v1";
 import {
+  CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY,
+  CUSTOM_PROVIDER_ALL_MODELS_ROUTES,
+} from "@openbot/contracts/team-protocol/custom-provider-all-models-v1";
+import {
   CUSTOM_PROVIDER_EDIT_CAPABILITY,
   CUSTOM_PROVIDER_EDIT_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-edit-v1";
@@ -32,6 +36,7 @@ import {
   CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY,
   CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES,
 } from "@openbot/contracts/team-protocol/custom-provider-model-settings-v1";
+import { CUSTOM_PROVIDER_UNREADABLE_CAPABILITY } from "@openbot/contracts/team-protocol/custom-provider-unreadable-v1";
 import { LIVE_VOICE_ACCOUNT_CAPABILITY } from "@openbot/contracts/team-protocol/live-voice-account-v1";
 import { PROVIDER_ACCOUNT_CODE_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-code-v1";
 import {
@@ -97,6 +102,7 @@ import {
   type HostProviderDefault,
   listCustomAgents,
   listCustomProviders,
+  listUnreadableCustomProviders,
   loadProviderAccountParts,
   type ProviderAccountPartsEntry,
   type ProviderAccountPartsStore,
@@ -109,6 +115,7 @@ import {
   providerHostSignInStatus,
   providerUsageResets,
   removeProviderAccount,
+  removeUnreadableCustomProvider,
   renameProviderAccount,
   resetProviderUsage,
   saveCustomAgent,
@@ -188,6 +195,7 @@ function webProviderAdmin(
   signInRoutes: () => ProviderCodeLoginRoutes,
   keyRoutes: () => typeof PROVIDERS_ADMIN_ROUTES | typeof PROVIDERS_V5_ROUTES | typeof PROVIDERS_V8_ROUTES,
   customRoutes: () => CustomProviderRoutes,
+  listsUnreadableEndpoints: () => boolean,
   accountRelay: () => ProviderAccountRelay | null,
   accountModels: () => boolean,
   accountPools: () => boolean,
@@ -279,6 +287,14 @@ function webProviderAdmin(
     deleteCustomProvider: async (input, serverId) =>
       runTeamEffect(
         deleteCustomProvider(request(serverId), input, customRoutes()).pipe(Effect.mapError((error) => error.cause)),
+      ),
+    listUnreadableCustomProviders: async (serverId) =>
+      listsUnreadableEndpoints()
+        ? runTeamEffect(listUnreadableCustomProviders(request(serverId)).pipe(Effect.mapError((error) => error.cause)))
+        : [],
+    removeUnreadableCustomProvider: async (input, serverId) =>
+      runTeamEffect(
+        removeUnreadableCustomProvider(request(serverId), input).pipe(Effect.mapError((error) => error.cause)),
       ),
     accounts: async (reload, serverId) => {
       const loaders = providerAccountPartLoaders(request(serverId), {
@@ -435,6 +451,7 @@ export function createWebProviderSettings(options: WebProviderSettingsOptions) {
           ? PROVIDERS_V5_ROUTES
           : PROVIDERS_ADMIN_ROUTES,
     () => webCustomProviderRoutes(options.server()),
+    () => serverSupportsCapability(options.server(), CUSTOM_PROVIDER_UNREADABLE_CAPABILITY),
     accountRelayOfServer,
     () => serverSupportsCapability(options.server(), PROVIDER_ACCOUNT_MODELS_CAPABILITY),
     () => serverSupportsCapability(options.server(), PROVIDER_ACCOUNT_POOL_CAPABILITY),
@@ -461,9 +478,13 @@ export function createWebProviderSettings(options: WebProviderSettingsOptions) {
   const editsCustomProviders = createMemo(() =>
     serverSupportsCapability(options.server(), CUSTOM_PROVIDER_EDIT_CAPABILITY),
   );
+  const listsUnreadableEndpoints = createMemo(() =>
+    serverSupportsCapability(options.server(), CUSTOM_PROVIDER_UNREADABLE_CAPABILITY),
+  );
   const customProviders = createMemo(() => {
     const id = serverId();
     editsCustomProviders();
+    listsUnreadableEndpoints();
     if (!id) return undefined;
     const store = createCustomProvidersStore(() => hostCustomProvidersApi(() => admin, id));
     void untrack(() => store.refreshCustomProviders()).catch(() => undefined);
@@ -853,6 +874,14 @@ export function createWebProviderSettings(options: WebProviderSettingsOptions) {
     get customProviders() {
       return customProviders()?.customProviders() ?? [];
     },
+    get unreadableCustomProviders() {
+      return customProviders()?.unreadableCustomProviders() ?? [];
+    },
+    onRemoveUnreadableCustomProvider: async (key) => {
+      const store = customProviders();
+      if (!store) throw new Error(currentText().t("webClient.error.removeEndpointOffline"));
+      await store.removeUnreadableCustomProvider(key);
+    },
     onAddCustomProvider: async (value) => {
       const store = customProviders();
       if (!store) throw new Error(currentText().t("webClient.error.saveEndpointOffline"));
@@ -921,6 +950,7 @@ export function createWebProviderSettings(options: WebProviderSettingsOptions) {
 }
 
 function webCustomProviderRoutes(server: ServerSummary | undefined): CustomProviderRoutes {
+  if (serverSupportsCapability(server, CUSTOM_PROVIDER_ALL_MODELS_CAPABILITY)) return CUSTOM_PROVIDER_ALL_MODELS_ROUTES;
   if (serverSupportsCapability(server, CUSTOM_PROVIDER_MODEL_SETTINGS_CAPABILITY))
     return CUSTOM_PROVIDER_MODEL_SETTINGS_ROUTES;
   if (serverSupportsCapability(server, CUSTOM_PROVIDER_HARNESS_CHOICE_CAPABILITY))

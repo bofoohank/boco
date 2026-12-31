@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { AgentSummary, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
 import { Effect, Schema } from "effect";
-import { zipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { CentralAuthOperationError } from "../src/main/central-auth-effects";
 import { CentralAuthManager } from "../src/main/central-auth-manager";
 import { type InstanceTransferOptions, InstanceTransferService } from "../src/main/instance-transfer-service";
@@ -130,6 +130,24 @@ try {
   const source = agentSummary("agent-source", "Source");
   const agents: AgentSummary[] = [source];
   await mkdir(source.workspacePath, { recursive: true });
+  for (const folder of [
+    "node_modules",
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".tox",
+    ".nox",
+    "src/.venv",
+  ]) {
+    await mkdir(join(source.workspacePath, folder), { recursive: true });
+    await writeFile(join(source.workspacePath, folder, "skip.txt"), "rebuildable");
+  }
+  await writeFile(join(source.workspacePath, "src/.venv/pyvenv.cfg"), "home = /usr/bin");
+  await mkdir(join(source.workspacePath, "notes/venv"), { recursive: true });
+  await writeFile(join(source.workspacePath, "notes/venv/idea.txt"), "idea");
+  await writeFile(join(source.workspacePath, "src/kept.txt"), "kept");
   const library = new LocalSkillLibrary(join(root, "local-skills"), () => agents);
   const skills = new SkillMarketplaceService(
     new CatalogAuth({
@@ -237,7 +255,10 @@ try {
     timezone: () => "UTC",
   });
 
-  const summary = await run(transfer.summary());
+  const [summary, concurrentSummary] = await Promise.all([run(transfer.summary()), run(transfer.summary())]);
+  assert.equal(summary, concurrentSummary, "Concurrent summary calls share one scan.");
+  assert.equal(summary.agents[0]?.fileCount, 2);
+  assert.equal(summary.agents[0]?.fileBytes, 8);
   report.summarySkillCount = summary.agents[0]?.skillCount;
   assert.equal(report.summarySkillCount, 2, "The pack counts as one skill.");
 
@@ -248,6 +269,17 @@ try {
   report.exportWarnings = exported.warnings;
   assert.deepEqual(exported.warnings, [], "The export keeps every skill.");
 
+  const workspaceFile = join(root, "workspace.zip");
+  const workspaceExport = await run(
+    transfer.exportTo(workspaceFile, { agentIds: [source.id], includeFiles: true, includeSettings: false }),
+  );
+  assert.equal(workspaceExport.warnings.length, 1);
+  assert.match(workspaceExport.warnings[0] ?? "", /node_modules/);
+  const workspaceEntries = Object.keys(unzipSync(await readFile(workspaceFile)))
+    .filter((name) => name.includes("/workspace/"))
+    .map((name) => name.split("/workspace/")[1])
+    .sort();
+  assert.deepEqual(workspaceEntries, ["notes/venv/idea.txt", "src/kept.txt"]);
   const preview = await run(transfer.stage(file));
   const imported = await run(
     transfer.apply({ token: preview.token, keys: preview.agents.map((agent) => agent.key), includeSettings: false }),

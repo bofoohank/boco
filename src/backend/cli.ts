@@ -136,9 +136,7 @@ export const resolveCodexCli: CliResolver<CodexCliInfo> = Effect.fn("Cli.resolve
       );
       if (Result.isSuccess(attempt)) {
         const cli = attempt.success;
-        if (cli.source === "managed" || cli.executable === configured || (yield* hasCodeModeHost(cli.executable))) {
-          return cli;
-        }
+        if (yield* isCompleteCodex(cli, configured)) return cli;
         incomplete ??= { ...cli, incomplete: true };
         continue;
       }
@@ -303,6 +301,13 @@ const hasCodeModeHost = Effect.fn("Cli.hasCodeModeHost")((executable: string) =>
     return true;
   }).pipe(Effect.orElseSucceed(() => true)),
 );
+
+export const isCompleteCodex = Effect.fn("Cli.isCompleteCodex")(function* (
+  cli: Pick<AgentCliInfo, "executable" | "source">,
+  configured = configuredCliPath("codex"),
+) {
+  return cli.source === "managed" || cli.executable === configured || (yield* hasCodeModeHost(cli.executable));
+});
 
 export const resolveClaudeCli: CliResolver<ClaudeCliInfo> = Effect.fn("Cli.resolveClaudeCli")(
   function* (input: CliResolveInput = {}): Effect.fn.Return<ClaudeCliInfo, ProviderClientOperationError> {
@@ -608,6 +613,7 @@ export const resolveClineCli: CliResolver<ClineCliInfo> = Effect.fn("Cli.resolve
       const error = attempt.failure.cause;
 
       if (isCliTimeout(error)) throw error;
+      if (!(error instanceof CodexCliError)) logStartFailure("cline", candidate, error);
       failures.push(
         error instanceof CodexCliError
           ? error
@@ -869,12 +875,7 @@ const resolveNativeCli = Effect.fn("Cli.resolveNativeCli")(function* (
     else {
       failedSource ??= candidate.source;
       windowsBlocked ||= isWindowsFileBlock(cause);
-      const failure = startFailure(cause);
-      const logged = `${candidate.executable}\0${failure.code}\0${failure.signal ?? ""}`;
-      if (!loggedStartFailures.has(logged)) {
-        loggedStartFailures.add(logged);
-        logger.warn("Provider CLI did not start.", { provider, source: candidate.source, ...failure });
-      }
+      logStartFailure(provider, candidate, cause);
     }
   }
   if (outdated) return yield* Effect.fail(providerFailure(outdated));
@@ -891,6 +892,18 @@ const resolveNativeCli = Effect.fn("Cli.resolveNativeCli")(function* (
     ),
   );
 });
+
+function logStartFailure(
+  provider: AgentProviderId,
+  candidate: { readonly executable: string; readonly source: "system" | "managed" },
+  cause: unknown,
+): void {
+  const failure = startFailure(cause);
+  const logged = `${candidate.executable}\0${failure.code}\0${failure.signal ?? ""}`;
+  if (loggedStartFailures.has(logged)) return;
+  loggedStartFailures.add(logged);
+  logger.warn("Provider CLI did not start.", { provider, source: candidate.source, ...failure });
+}
 
 function startFailure(cause: unknown): { code: string | number | null; signal?: string } {
   if (cause instanceof CodexCliError) return { code: cause.code };
@@ -1282,6 +1295,10 @@ function windowsPathKey(folder: string): string {
   return folder.trim().replace(/\\+$/u, "").toLowerCase();
 }
 
+function windowsPathName(environment: NodeJS.ProcessEnv): string {
+  return Object.keys(environment).find((key) => key.toUpperCase() === "PATH") ?? "Path";
+}
+
 function windowsPathValue(environment: NodeJS.ProcessEnv): string {
   return Object.entries(environment).find(([key]) => key.toUpperCase() === "PATH")?.[1] ?? "";
 }
@@ -1477,12 +1494,56 @@ export function runInLoginShell(
 }
 
 const LOGIN_PATH_TTL_MS = 60_000;
+const SCHEDULED_LOGIN_PATH_TTL_MS = 60 * 60_000;
 const LOGIN_PATH_RECOVERY_DELAY_MS = 30_000;
 const LOGIN_PATH_RECOVERY_READS = 10;
 
-let loginPath: { value: Deferred.Deferred<readonly string[]>; readAt: number } | null = null;
+export type LoginPathCaller = "start" | "schedule";
+
+interface LoginPathRead {
+  readonly value: Deferred.Deferred<readonly string[]>;
+  readonly readAt: number;
+  profileFiles: string | null;
+  keptPastTtl: boolean;
+}
+
+function newLoginPathRead(): LoginPathRead {
+  return { value: Deferred.makeUnsafe(), readAt: Date.now(), profileFiles: null, keptPastTtl: false };
+}
+
+let loginPath: LoginPathRead | null = null;
 let loginPathRefreshing = false;
 let lastShellPath: string | null = null;
+
+function shellProfileFiles(): string[] {
+  const home = homedir();
+  const zsh = process.env.ZDOTDIR || home;
+  const fish = join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "fish");
+  const zshNames = ["zshenv", "zprofile", "zshrc", "zlogin"];
+  return [
+    ...zshNames.flatMap((name) => [`/etc/${name}`, `/etc/zsh/${name}`, join(home, `.${name}`), join(zsh, `.${name}`)]),
+    ...["profile", "profile.d", "paths", "paths.d", "bashrc", "bash.bashrc", "environment"].map((name) =>
+      join("/etc", name),
+    ),
+    ...[".profile", ".bash_profile", ".bash_login", ".bashrc", ".kshrc"].map((name) => join(home, name)),
+    ...["config.fish", "conf.d", "fish_variables"].map((name) => join(fish, name)),
+  ];
+}
+
+const shellProfileState = Effect.fnUntraced(function* () {
+  const files = [...new Set(shellProfileFiles())];
+  const states = yield* Effect.promise(() =>
+    Promise.all(
+      files.map((file) =>
+        stat(file).then(
+          (info) => [info.size, info.mtimeMs, info.ctimeMs, info.ino, info.dev].join(":"),
+          () => "",
+        ),
+      ),
+    ),
+  );
+  return states.join("\n");
+});
 
 const readShellPath = Effect.fnUntraced(function* (limits: LoginShellLimits) {
   const stdout = yield* runInLoginShell('printf %s "$PATH"', loginShellCommand(), limits);
@@ -1492,8 +1553,14 @@ const readShellPath = Effect.fnUntraced(function* (limits: LoginShellLimits) {
   return shellPath;
 });
 
-const readLoginPath = (limits = LOOKUP_SHELL_LIMITS): Effect.Effect<readonly string[]> =>
-  readShellPath(limits).pipe(
+const readLoginPath = Effect.fnUntraced(function* (read: LoginPathRead, limits = LOOKUP_SHELL_LIMITS) {
+  const profileFiles = yield* shellProfileState();
+  const shellPath = yield* readShellPath(limits).pipe(
+    Effect.tap(() =>
+      Effect.sync(() => {
+        read.profileFiles = profileFiles;
+      }),
+    ),
     Effect.catch(({ cause }) =>
       Effect.sync(() => {
         logger.warn("The login shell did not give its PATH.", {
@@ -1503,16 +1570,14 @@ const readLoginPath = (limits = LOOKUP_SHELL_LIMITS): Effect.Effect<readonly str
         return lastShellPath ?? "";
       }),
     ),
-    Effect.map((shellPath) => [
-      ...new Set([...shellPath.split(delimiter), ...(process.env.PATH ?? "").split(delimiter)].filter(Boolean)),
-    ]),
   );
+  return [...new Set([...shellPath.split(delimiter), ...(process.env.PATH ?? "").split(delimiter)].filter(Boolean))];
+});
 
 const replaceLoginPath = Effect.fnUntraced(function* (limits = LOOKUP_SHELL_LIMITS) {
-  const folders = yield* readLoginPath(limits);
-  const value = Deferred.makeUnsafe<readonly string[]>();
-  yield* Deferred.succeed(value, folders);
-  loginPath = { value, readAt: Date.now() };
+  const read = newLoginPathRead();
+  yield* Deferred.succeed(read.value, yield* readLoginPath(read, limits));
+  loginPath = { ...read, readAt: Date.now() };
 });
 
 const refreshLoginPath = Effect.fn("Cli.refreshLoginPath")(function* () {
@@ -1530,19 +1595,33 @@ const refreshLoginPath = Effect.fn("Cli.refreshLoginPath")(function* () {
   );
 });
 
-export const loginSearchPath = Effect.fn("Cli.loginSearchPath")(function* () {
-  const current = loginPath;
-  if (current) {
-    if (Date.now() - current.readAt >= LOGIN_PATH_TTL_MS && Deferred.isDoneUnsafe(current.value))
-      yield* refreshLoginPath();
-    return yield* Deferred.await(current.value);
-  }
-  const value = Deferred.makeUnsafe<readonly string[]>();
-  loginPath = { value, readAt: Date.now() };
-  const exit = yield* Effect.exit(readLoginPath());
-  yield* Deferred.done(value, exit);
+const keepsLoginPath = Effect.fnUntraced(function* (read: LoginPathRead) {
+  if (read.profileFiles === null || Date.now() - read.readAt >= SCHEDULED_LOGIN_PATH_TTL_MS) return false;
+  return read.profileFiles === (yield* shellProfileState());
+});
+
+const readSharedLoginPath = Effect.fnUntraced(function* () {
+  const read = newLoginPathRead();
+  loginPath = read;
+  const exit = yield* Effect.exit(readLoginPath(read));
+  yield* Deferred.done(read.value, exit);
   return yield* exit;
-}, Effect.uninterruptible);
+});
+
+const searchLoginPath = Effect.fnUntraced(function* (caller: LoginPathCaller) {
+  const current = loginPath;
+  if (!current) return yield* readSharedLoginPath();
+  if (Date.now() - current.readAt >= LOGIN_PATH_TTL_MS && Deferred.isDoneUnsafe(current.value)) {
+    if (caller === "schedule" && (yield* keepsLoginPath(current))) current.keptPastTtl = true;
+    else if (caller === "start" && current.keptPastTtl) return yield* readSharedLoginPath();
+    else yield* refreshLoginPath();
+  }
+  return yield* Deferred.await(current.value);
+});
+
+export const loginSearchPath = Effect.fn("Cli.loginSearchPath")(function* (caller: LoginPathCaller = "start") {
+  return yield* Effect.uninterruptible(searchLoginPath(caller));
+});
 
 export function loginShellUnread(): boolean {
   return loginPath !== null && lastShellPath === null;
@@ -1562,10 +1641,18 @@ export const recoverLoginPath = Effect.fn("Cli.recoverLoginPath")(function* () {
 
 export const agentLaunchPath = Effect.fn("Cli.agentLaunchPath")(function* (
   platform: NodeJS.Platform = process.platform,
+  caller: LoginPathCaller = "start",
 ) {
   if (platform === "win32") return null;
-  const folders = (yield* loginSearchPath()).filter((folder) => isAbsolute(folder));
+  const folders = (yield* loginSearchPath(caller)).filter((folder) => isAbsolute(folder));
   return folders.length > 0 ? folders.join(delimiter) : null;
+});
+
+const CMD_PATH_MAX_LENGTH = 8191;
+
+const windowsLaunchPath = Effect.fn("Cli.windowsLaunchPath")(function* () {
+  const path = windowsPathWithRegistry(process.env, yield* windowsRegistryPathFolders());
+  return path !== null && path.length <= CMD_PATH_MAX_LENGTH ? path : null;
 });
 
 export const cliLaunchPath = Effect.fn("Cli.launchPath")(function* (
@@ -1573,7 +1660,7 @@ export const cliLaunchPath = Effect.fn("Cli.launchPath")(function* (
   source: "system" | "managed" | undefined,
   platform: NodeJS.Platform = process.platform,
 ) {
-  if (platform === "win32") return null;
+  if (platform === "win32") return yield* windowsLaunchPath();
   const folders = (yield* agentLaunchPath(platform))?.split(delimiter) ?? [];
   const own = dirname(executable);
   if (source === "system" && !folders.includes(own)) folders.push(own);
@@ -1581,7 +1668,8 @@ export const cliLaunchPath = Effect.fn("Cli.launchPath")(function* (
 });
 
 export function cliPathEnvironment(cli: { readonly launchPath?: string }): Record<string, string> {
-  return cli.launchPath ? { PATH: cli.launchPath } : {};
+  if (!cli.launchPath) return {};
+  return { [process.platform === "win32" ? windowsPathName(process.env) : "PATH"]: cli.launchPath };
 }
 
 function posixFallbackPaths(
@@ -1690,6 +1778,7 @@ export function windowsLauncherScriptTarget(script: string, args: readonly strin
 }
 
 const CLI_VERSION_MAX_BUFFER_BYTES = 64 * 1024;
+const STDIN_OPEN_SCRIPT_VERSION_READS: ReadonlySet<AgentProviderId> = new Set(["opencode"]);
 
 interface VersionReadOptions {
   readonly timeout: number;
@@ -1700,12 +1789,14 @@ function launchedVersionOutput(
   launchProcess: ProcessLaunch,
   target: VersionTarget,
   { timeout, env }: VersionReadOptions,
+  keepStdinOpen = false,
 ): Effect.Effect<{ stdout: string }, ProviderClientOperationError> {
   return launchedProcessOutput(launchProcess, {
     ...target,
     env,
     timeoutMs: timeout,
     maxBuffer: CLI_VERSION_MAX_BUFFER_BYTES,
+    keepStdinOpen,
   }).pipe(Effect.mapError((failure) => providerFailure(failure.cause)));
 }
 
@@ -1736,14 +1827,15 @@ function versionOutput(
   launchPath: { launchPath?: string },
   options: VersionReadOptions,
   launchProcess: ProcessLaunch | undefined,
+  scriptKeepsStdinOpen: boolean,
 ): Effect.Effect<{ stdout: string }, ProviderClientOperationError> {
+  const env = { ...options.env, ...cliPathEnvironment(launchPath) };
   if (isWindowsLauncherScript(candidate)) {
     const target = windowsLauncherScriptTarget(candidate, args);
     return launchProcess
-      ? launchedVersionOutput(launchProcess, target, options)
-      : execFileVersionOutput(target, options);
+      ? launchedVersionOutput(launchProcess, target, { ...options, env }, scriptKeepsStdinOpen)
+      : execFileVersionOutput(target, { ...options, env });
   }
-  const env = { ...options.env, ...cliPathEnvironment(launchPath) };
   if (PROVIDER_PROCESS_GROUP) {
     return Effect.tryPromise({
       try: (signal) =>
@@ -1797,6 +1889,7 @@ const readCliVersion = Effect.fn("Cli.readVersion")(function* (
     launch,
     { timeout, env: { ...process.env, ...providerEnv } },
     launchProcess,
+    STDIN_OPEN_SCRIPT_VERSION_READS.has(provider),
   ).pipe(
     Effect.mapError((failure) => {
       if (!(isDynamicRecord(failure.cause) && failure.cause.killed === true)) {

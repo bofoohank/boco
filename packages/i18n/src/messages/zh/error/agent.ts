@@ -223,4 +223,7 @@ export const messages = {
   "error.agent.retryUnavailable": "现在无法重试此轮。",
   "error.agent.retryModelUnavailable": "此代理现在无法使用该模型。",
   "error.agent.memorySourceAccount": "请先为此助手登录记忆应用。",
+  "error.agent.repetitionStopped": "{provider} 重复输出相同文本，因此 BO&CO 已停止此轮。请重新发送消息或选择其他模型。",
+  "error.agent.lowMemoryComputer":
+    "这台电脑内存不足。你的消息会在队列中等待，内存释放后自动开始。请关闭不用的应用以释放内存。",
 } as const satisfies PartialTranslation<typeof source>;

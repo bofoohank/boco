@@ -79,6 +79,7 @@ import {
 import { createQuitShortcut, isQuitGuarded, type QuitShortcut } from "./quit-shortcut";
 import type { RemoteServerManager } from "./remote-server-manager";
 import type { RemoteWorkflowError } from "./remote-service-effects";
+import type { RendererEntryHold } from "./renderer-entry-hold";
 import { sendToRenderer } from "./renderer-ipc";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 import type { UpdateService } from "./update-service";
@@ -104,7 +105,7 @@ interface MainWindowApplicationServices {
   browser: BrowserHost;
   centralAuth: { getState(): CentralAuthState };
   host: { getStatus(): HostStatus };
-  remoteServers: RemoteServerManager;
+  remoteServers: RemoteServerManager | null;
   interfaceSize: InterfaceSizeService;
 }
 
@@ -167,6 +168,11 @@ export interface MainWindowContext {
 
 export class BlockedWindowError extends Error {}
 
+interface EarlyRendererLoad {
+  loaded: Promise<void>;
+  release: () => void;
+}
+
 export interface MainWindowController {
   getMainWindow: () => BrowserWindow | null;
   getChatWindows: () => BrowserWindow[];
@@ -180,6 +186,7 @@ export interface MainWindowController {
   openMainWindow: () => BrowserWindow;
   ensureMainWindow: () => Promise<BrowserWindow>;
   loadRenderer: (window: BrowserWindow) => Promise<void>;
+  loadRendererEarly: (window: BrowserWindow, entryHold: RendererEntryHold) => EarlyRendererLoad;
   restoreMainWindowBounds: () => Effect.Effect<void>;
   flushMainWindowBounds: () => Effect.Effect<void, RemoteWorkflowError>;
   handleQuitShortcut: (window: BrowserWindow, input: Input) => boolean;
@@ -229,6 +236,7 @@ export function createMainWindowController({
   let firstLoadPending = false;
   let firstLoadRendererExits: boolean[] = [];
   let firstRendererStopped = false;
+  let earlyEntryHold: RendererEntryHold | null = null;
   let rendererStoppedDialogOpen = false;
   let closeConfirmationOpen = false;
   let closeConfirmed = false;
@@ -374,7 +382,9 @@ export function createMainWindowController({
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
 
-    window.once("ready-to-show", () => {
+    window.once("ready-to-show", async () => {
+      await earlyEntryHold?.released;
+      if (window.isDestroyed() || isQuitting()) return;
       performance.mark("openbot:window-ready");
       if (startWindowsShow(developmentRemoteRole, developmentTestClientEnabled)) {
         if (backgroundWindows) window.showInactive();
@@ -446,7 +456,7 @@ export function createMainWindowController({
     });
     window.webContents.on("did-finish-load", () => {
       const services = getServices();
-      if (services) {
+      if (services?.remoteServers) {
         Effect.runFork(services.remoteServers.refreshRuntimeSnapshots());
       }
     });
@@ -454,11 +464,13 @@ export function createMainWindowController({
       const services = getServices();
       if (!services) return;
       sendToRenderer(window, IPC_ENDPOINTS.auth.event, services.centralAuth.getState());
-      sendToRenderer(
-        window,
-        IPC_ENDPOINTS.servers.event,
-        withLocalHostSummary(services.remoteServers.list(), services.host.getStatus()),
-      );
+      if (services.remoteServers) {
+        sendToRenderer(
+          window,
+          IPC_ENDPOINTS.servers.event,
+          withLocalHostSummary(services.remoteServers.list(), services.host.getStatus()),
+        );
+      }
     });
 
     return window;
@@ -473,7 +485,7 @@ export function createMainWindowController({
   function announceChatWindows(): void {
     const targets = chatWindowTargets();
     sendToRenderer(holder.current, IPC_ENDPOINTS.app.chatWindows, targets);
-    getServices()?.remoteServers.setChatWindowServers(new Set(targets.map((target) => target.serverId)));
+    getServices()?.remoteServers?.setChatWindowServers(new Set(targets.map((target) => target.serverId)));
   }
 
   const emailWindows = new Map<string, BrowserWindow>();
@@ -651,6 +663,22 @@ export function createMainWindowController({
     }
   }
 
+  function loadRendererEarly(window: BrowserWindow, entryHold: RendererEntryHold): EarlyRendererLoad {
+    earlyEntryHold = entryHold;
+    const loaded = loadRenderer(window);
+    loaded.catch(() => undefined);
+    return {
+      loaded,
+      release: () => {
+        if (!window.isDestroyed()) {
+          applyMainWindowZoom(window);
+          applyMainWindowMinimumSize(window);
+        }
+        entryHold.release();
+      },
+    };
+  }
+
   function loadRendererOnce(window: BrowserWindow, options: { restarted?: boolean } = {}): Promise<void> {
     stopFirstRendererForTest(window);
     onRendererLoadStarted();
@@ -706,6 +734,7 @@ export function createMainWindowController({
     openMainWindow,
     ensureMainWindow,
     loadRenderer,
+    loadRendererEarly,
     restoreMainWindowBounds,
     flushMainWindowBounds,
     handleQuitShortcut: (window, input) => quitShortcut?.handleInput(window, input) ?? false,
@@ -769,7 +798,7 @@ function attachAppInput(
       !closesBrowserTabs ||
       !services ||
       !tabId ||
-      services.remoteServers.activeServerId !== LOCAL_SERVER_ID ||
+      (services.remoteServers?.activeServerId ?? LOCAL_SERVER_ID) !== LOCAL_SERVER_ID ||
       !services.browser.visible ||
       !isCloseBrowserTabShortcut(input)
     ) {

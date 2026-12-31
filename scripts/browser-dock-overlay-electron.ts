@@ -20,12 +20,13 @@ const runId = argument("run-id");
 const PAGE = { tabId: "fixture-tab", bounds: { x: 0, y: 40, width: 1000, height: 700 }, zoomFactor: 1 };
 const PRELOAD = `const { contextBridge, ipcRenderer } = require("electron");
 const received = [];
-const keep = (value) => received.push(value === null ? null : value.notes.map((note) => note.text));
+const drafts = [];
+const keep = (value) => { received.push(value === null ? null : value.notes.map((note) => note.text)); drafts.push(value?.draft.text ?? null); };
 ipcRenderer.on(${JSON.stringify(IPC_ENDPOINTS.browserDock.presentation.channel)}, (_event, value) => keep(value));
 ipcRenderer.invoke(${JSON.stringify(IPC_ENDPOINTS.browserDock.getPresentation.channel)}).then((value) => {
   if (received.length === 0) keep(value);
 });
-contextBridge.exposeInMainWorld("dockFixture", { received: () => received });`;
+contextBridge.exposeInMainWorld("dockFixture", { received: () => received, drafts: () => drafts });`;
 const DOCK_PAGE = "data:text/html;charset=utf-8,<!doctype html><title>dock</title><body></body>";
 
 const cases: string[] = [];
@@ -174,6 +175,31 @@ async function main(): Promise<void> {
     await runCauseEffect(dock.publish(presentation(["Make this bold", "Make this red"])));
     await shownWithNotes(["Make this bold", "Make this red"]);
     cases.push("opens the dock layer when the notes change after the limit");
+
+    phase("idle-close");
+    const notes = ["Make this bold", "Make this red"];
+    const withDraft = { ...presentation(notes), draft: { text: "Keep this draft", revision: 1 } };
+    await runCauseEffect(dock.publish(withDraft));
+    const retained = await shownWithNotes(notes);
+    const retainedId = retained.webContents.id;
+    await runCauseEffect(dock.publish(null));
+    await runCauseEffect(dock.publish(withDraft));
+    assert.equal((await shownWithNotes(notes)).webContents.id, retainedId);
+    cases.push("reuses the dock process when the browser returns before idle close");
+    await runCauseEffect(dock.publish(null));
+    await new Promise<void>((resolve, reject) => {
+      const deadline = setTimeout(() => reject(new Error("The idle dock renderer did not close")), 65_000);
+      retained.webContents.once("destroyed", () => {
+        clearTimeout(deadline);
+        resolve();
+      });
+    });
+    assert.equal(dock.overlayRendererIds.size, 0);
+    cases.push("closes the hidden dock renderer after one minute");
+    await runCauseEffect(dock.publish(withDraft));
+    const restored = await shownWithNotes(notes, retainedId);
+    assert.equal(await restored.webContents.executeJavaScript("window.dockFixture.drafts().at(-1)"), "Keep this draft");
+    cases.push("recreates the dock renderer with the retained draft");
 
     await writeReport("passed");
     phase("report-written");

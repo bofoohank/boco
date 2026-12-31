@@ -172,6 +172,10 @@ export class OpenBotDatabase {
     return this.#core.commandResult(commandId);
   }
 
+  deleteEventsAndReceipt(commandId: string): void {
+    this.#core.deleteEventsAndReceipt(commandId);
+  }
+
   hasAggregateEvents(aggregateType: string, aggregateId: string): boolean {
     return this.#core.hasAggregateEvents(aggregateType, aggregateId);
   }
@@ -242,6 +246,10 @@ export class OpenBotDatabase {
 
   readTurnAssistantMessages(agentId: string, turnId: string): ConversationMessage[] {
     return this.#conversations.readTurnAssistantMessages(agentId, turnId);
+  }
+
+  readLastSessionTurnId(providerSessionId: string): string | null {
+    return this.#conversations.readLastSessionTurnId(providerSessionId);
   }
 
   readActiveTurnId(agentId: string, threadId: string | null): string | null {
@@ -750,6 +758,10 @@ export class OpenBotDatabase {
     this.#providerHistory.markImportState(sessionId, state, cursor);
   }
 
+  closeDeletedProviderSessions(sessions: readonly ProviderSession[]): void {
+    this.#providerHistory.closeDeletedSessions(sessions);
+  }
+
   saveThreadSummary(
     threadId: string,
     throughMessageId: string | null,
@@ -817,6 +829,10 @@ export class OpenBotDatabase {
 
   isMessageSearchReady(): boolean {
     return this.#conversations.isMessageSearchReady();
+  }
+
+  messageSearchIndexed(): Promise<void> {
+    return this.#core.messageSearchIndexed();
   }
 }
 

@@ -2878,3 +2878,7 @@ and replaces it when the host answers (`src/renderer/src/features/servers/remote
   change the roster. The frame of a server is deleted when the host ends access
   (revoke), and when the server leaves the account's server list. All frames are deleted on
   sign-out.
+
+## Custom provider recovery
+
+Unreadable saved endpoints remain in the host file until an administrator removes them. Valid endpoints stay available. The optional V10 capabilities custom-provider-unreadable-v1 and custom-provider-all-models-v1 add separate routes. Released model-settings routes keep their 64-model response limit. Saving through those routes preserves unlisted models. Desktop, web and mobile select routes from host capabilities.

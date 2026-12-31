@@ -2,14 +2,10 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.skillReplaceEdits": "Thay skill {skill} bằng v{version}? Các chỉnh sửa trong {files} sẽ bị mất.",
+  "status.agent.skillRemoveEdits": "Xóa skill {skill}? Các chỉnh sửa trong {files} sẽ bị mất.",
   "status.agent.routineBackupWait":
     "Đang đợi: provider từ chối do giới hạn tần suất và model dự phòng chưa sẵn sàng. Lượt chạy sẽ bắt đầu sau vài phút.",
-  "status.agent.routineSkippedRunQueued": "Đã bỏ qua: lượt trước vẫn đang đợi trong hàng đợi",
-  "status.agent.routineSkippedRunWaitsOtherWork": "Đã bỏ qua: lượt trước đợi tác nhân hoàn thành công việc khác",
-  "status.agent.routineSkippedRunWaitsUsageLimit": "Đã bỏ qua: lượt trước đợi hết giới hạn sử dụng",
-  "status.agent.routineSkippedRunWaitsSignIn": "Đã bỏ qua: lượt trước đợi đăng nhập provider",
-  "status.agent.routineSkippedRunWaitsComputer": "Đã bỏ qua: lượt trước đợi máy chạy BO&CO còn tài nguyên trống",
-  "status.agent.routineSkippedRunWaitsProvider": "Đã bỏ qua: lượt trước đợi provider khởi động",
   "status.agent.gitSlashHelp":
     "| Thứ tự | Lệnh | Việc thực hiện |\n| --- | --- | --- |\n| 1 | `/git audit` | Đọc branch, status, diff, lịch sử, version; kiểm tra file nhạy cảm và kết quả kiểm thử. Không ghi gì. |\n| 2 | `/git plan` | Đề xuất branch, các file sẽ commit, Conventional Commit, version, ghi chú thay đổi và các bước Git. Dừng chờ bạn duyệt. |\n| 3 | `/git approve` | Bạn chọn rõ các bước được phép: branch, stage, commit, push, PR, merge, tag hoặc release. |\n| 4 | `/git branch` | Tạo branch đã duyệt nếu cần. |\n| 5 | `/git stage` | Stage đúng các file trong kế hoạch; kiểm tra diff đã stage. |\n| 6 | `/git commit` | Xác nhận Git identity và lựa chọn đồng tác giả BoCoGit, rồi tạo commit đã duyệt. |\n| 7 | `/git push` | Đẩy branch đã duyệt và kiểm tra trên remote. |\n| 8 | `/git pr` | Tạo draft PR đã duyệt. |\n\nCác bước phát hành tùy chọn: `/git merge`, `/git tag`, `/git release`. Từng bước phải được duyệt bằng `/git approve`. Ví dụ: `/git approve branch,stage,commit,push,pr`. Chạy từng lệnh một.",
   "status.agent.gitSlashInvalid": "Lệnh /git hoặc đối số không hợp lệ. Dùng /git help.",
@@ -28,14 +24,14 @@ export const messages = {
   "status.agent.mcpSignInPageDecline": "Không đăng nhập",
   "status.agent.mcpSignInPageDeclineDetail": "Yêu cầu dừng lại.",
   "status.agent.mcpToolApproval": "Sử dụng ứng dụng {app}: {tool}",
+  "status.agent.elicitationMoreOptions":
+    "Nhiều lựa chọn hơn: {options}. Để chọn một, hãy nhập nó làm câu trả lời của bạn.",
   "status.agent.mcpConsentAllowOnce": "Cho phép một lần",
   "status.agent.mcpConsentAllowOnceDetail": "Cho phép yêu cầu này của {name}.",
   "status.agent.mcpConsentAllowAlways": "Luôn cho phép",
   "status.agent.mcpConsentAllowAlwaysDetail": "Ghi nhớ quyền này cho các yêu cầu {name} sau.",
   "status.agent.mcpConsentDecline": "Không cho phép",
   "status.agent.mcpConsentDeclineDetail": "Tiếp tục chặn quyền truy cập.",
-  "status.agent.elicitationMoreOptions":
-    "Nhiều lựa chọn hơn: {options}. Để chọn một, hãy nhập nó làm câu trả lời của bạn.",
   "status.agent.planApprovalHeader": "Phê duyệt kế hoạch",
   "status.agent.planApprovalEmpty": "Tác nhân không viết kế hoạch.",
   "status.agent.planApprovalDetail":
@@ -54,6 +50,12 @@ export const messages = {
   "status.agent.modelTriedAfterLimit":
     "Đã chuyển về {model} để thử lại. Nhà cung cấp không hiển thị nếu giới hạn sử dụng đã kết thúc.",
   "status.agent.routineSkippedRunOpen": "Đã bỏ qua: lần chạy cuối cùng chưa kết thúc",
+  "status.agent.routineSkippedRunQueued": "Đã bỏ qua: lượt trước vẫn đang đợi trong hàng đợi",
+  "status.agent.routineSkippedRunWaitsOtherWork": "Đã bỏ qua: lượt trước đợi tác nhân hoàn thành công việc khác",
+  "status.agent.routineSkippedRunWaitsUsageLimit": "Đã bỏ qua: lượt trước đợi hết giới hạn sử dụng",
+  "status.agent.routineSkippedRunWaitsSignIn": "Đã bỏ qua: lượt trước đợi đăng nhập provider",
+  "status.agent.routineSkippedRunWaitsComputer": "Đã bỏ qua: lượt trước đợi máy chạy BO&CO còn tài nguyên trống",
+  "status.agent.routineSkippedRunWaitsProvider": "Đã bỏ qua: lượt trước đợi provider khởi động",
   "status.agent.routineSkippedUsageLimit": "Đã bỏ qua: đã đạt đến giới hạn sử dụng",
   "status.agent.routineProviderFailover":
     "Đang chờ: mô hình gặp lỗi. Lượt chạy bắt đầu khi tác nhân chuyển sang mô hình dự phòng.",

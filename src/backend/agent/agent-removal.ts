@@ -6,6 +6,7 @@ import type { AgentApiKeys } from "../agent-api-keys";
 import type { AgentClient, AgentProvider } from "../agent-client";
 import type { AgentStore } from "../agent-store";
 import type { ChannelService } from "../channel-service";
+import type { ProviderSession } from "../database/provider-sessions";
 import { causeHelpers } from "../effect-boundary";
 import type { MailboxStore } from "../mailbox-store";
 import type { MessagingThreads } from "../messaging/messaging-threads";
@@ -15,12 +16,28 @@ import type { ConversationRuntime } from "./conversation-runtime";
 import type { DrainScheduler } from "./drain-scheduler";
 import type { DuplicationGate } from "./duplication-gate";
 import type { HostedSiteCoordinator } from "./hosted-site-coordinator";
+import {
+  deleteSessionHistoryFiles,
+  type SessionHistory,
+  type SessionHistoryEnvironment,
+  type SessionHistoryOutcome,
+  sessionHistoryInFiles,
+} from "./provider-session-history";
 import type { RoutineScheduler } from "./routine-scheduler";
 import type { ThreadLifecycle } from "./thread-lifecycle";
 import type { AgentBrowserHost, TurnLifecycle } from "./turn-lifecycle";
 
+export type ProviderHistoryChoice = "delete" | "keep";
+
+export interface DeletedChat {
+  agentId: string;
+  sessions: readonly ProviderSession[];
+}
+
 export interface AgentRemovalHooks {
   emit(event: AgentEvent): void;
+  emitQueue(agentId: string): void;
+  taskAnswerLost(agentId: string, taskId: string): void;
   listAgents(): AgentSummary[];
   cancelPlan(agentId: string): void;
   deleteTasks(agentId: string): Effect.Effect<void, AgentRemovalFailed>;
@@ -30,6 +47,9 @@ export interface AgentRemovalHooks {
   releaseFolderHolders(agentId: string): Effect.Effect<boolean, AgentRemovalFailed>;
   folderHeld(agentId: string): boolean;
   currentClient(provider: AgentProvider): AgentClient | null;
+  chatClient(agentId: string, provider: AgentProvider): AgentClient | null;
+  sessionHistoryEnvironments(provider: AgentProvider): SessionHistoryEnvironment[];
+  sessionHistoryClient(provider: AgentProvider): Effect.Effect<AgentClient | null>;
   usageLimitHolds(agentId: string): boolean;
   settleModelMoves(agentId: string): Effect.Effect<void>;
 }
@@ -219,6 +239,59 @@ export class AgentRemoval {
     );
   }
 
+  readonly #deleteSessionHistory = Effect.fn("AgentRemoval.deleteSessionHistory")(function* (
+    this: AgentRemoval,
+    sessions: readonly SessionHistory[],
+  ) {
+    const outcomes: SessionHistoryOutcome[] = [];
+    const clients = new Map<AgentProvider, AgentClient | null>();
+    for (const session of sessions.filter((candidate) => !sessionHistoryInFiles(candidate.provider))) {
+      if (!clients.has(session.provider))
+        clients.set(session.provider, yield* this.#hooks.sessionHistoryClient(session.provider));
+      const client = clients.get(session.provider);
+      const outcome = client?.deleteSessionHistory
+        ? yield* Effect.result(client.deleteSessionHistory(session.externalSessionId))
+        : null;
+      const code = outcome && Result.isFailure(outcome) ? removalErrorCode(outcome.failure).code : undefined;
+      outcomes.push({
+        provider: session.provider,
+        deleted: outcome !== null && Result.isSuccess(outcome) && outcome.success,
+        ...(code ? { code } : {}),
+      });
+    }
+    outcomes.push(
+      ...(yield* deleteSessionHistoryFiles(sessions.filter((session) => sessionHistoryInFiles(session.provider)))),
+    );
+    logKeptSessionHistory(this.#logger, outcomes);
+  });
+
+  readonly deleteChatHistory = Effect.fn("AgentRemoval.deleteChatHistory")(function* (
+    this: AgentRemoval,
+    chats: readonly DeletedChat[],
+  ) {
+    const [first] = chats;
+    if (!first) return;
+    const history = chats
+      .flatMap(({ sessions }) => sessions)
+      .filter((session) => session.provider !== "codex")
+      .map(({ provider, externalSessionId }) => ({
+        provider,
+        externalSessionId,
+        environments: this.#hooks.sessionHistoryEnvironments(provider),
+      }));
+    const archive = Effect.forEach(
+      chats,
+      ({ agentId, sessions }) => this.#threads.archiveDeletedChat(sessions, this.#hooks.chatClient(agentId, "codex")),
+      { discard: true },
+    );
+    yield* this.#providerStep(
+      "provider-history",
+      first.agentId,
+      Effect.andThen(archive, this.#deleteSessionHistory(history)),
+      undefined,
+    );
+  }, Effect.uninterruptible);
+
   #deletable(agentId: string): AgentSummary | undefined {
     if (this.#deleting.has(agentId)) throw new Error(sourceText("error.agent.deletionBusy"));
     const agent = this.#store.agentForDeletion(agentId);
@@ -294,9 +367,11 @@ export class AgentRemoval {
       stage = "tasks";
       yield* this.#hooks.deleteTasks(agent.id);
       stage = "mailbox";
-      yield* this.#mailbox
+      const removedWork = yield* this.#mailbox
         .deleteAgentData(agent.id, this.#channels.store.allContextThreads())
         .pipe(toAgentRemovalFailed);
+      this.#refreshQueues(removedWork.queueAgentIds);
+      for (const { agentId, taskId } of removedWork.tasks) this.#hooks.taskAnswerLost(agentId, taskId);
       stage = "channel-contexts";
       yield* this.#hooks.clearChannelContexts(agent.id);
       stage = "api-keys";
@@ -375,6 +450,16 @@ export class AgentRemoval {
     });
   });
 
+  #refreshQueues(agentIds: readonly string[]): void {
+    for (const agentId of agentIds) {
+      try {
+        this.#hooks.emitQueue(agentId);
+      } catch (error) {
+        this.#logger.warn("Could not refresh a queue after an agent was deleted.", removalErrorCode(error));
+      }
+    }
+  }
+
   readonly closeBrowserTabs = Effect.fn("AgentRemoval.closeBrowserTabs")(function* (
     this: AgentRemoval,
     agent: Pick<AgentSummary, "id" | "threadId">,
@@ -425,3 +510,22 @@ function removalErrorCode(failure: unknown): { code?: string; errcode?: number }
 }
 
 export { toAgentRemovalFailed };
+
+function logKeptSessionHistory(logger: Logger, outcomes: readonly SessionHistoryOutcome[]): void {
+  const kept = new Map<AgentProvider, { sessions: number; code?: string }>();
+  for (const outcome of outcomes) {
+    if (outcome.deleted) continue;
+    const current = kept.get(outcome.provider) ?? { sessions: 0 };
+    kept.set(outcome.provider, {
+      ...current,
+      sessions: current.sessions + 1,
+      ...(outcome.code ? { code: outcome.code } : {}),
+    });
+  }
+  for (const [provider, { sessions, code }] of kept)
+    logger.warn("Some provider history of a deleted chat stays on this computer.", {
+      provider,
+      sessions,
+      ...(code ? { code } : {}),
+    });
+}

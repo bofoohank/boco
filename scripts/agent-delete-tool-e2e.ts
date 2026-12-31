@@ -315,7 +315,7 @@ try {
   const twinB = await profile("Editor B");
   const setup = parseCreateAgent({
     setupGuide: true,
-    name: "OpenBot",
+    name: "BO&CO",
     description: "Research",
     avatarSeed: "openbot:face:243",
     avatarHue: null,

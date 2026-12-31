@@ -39,12 +39,16 @@ const REVIEW_SKILLS = [
   { skillId: UNSAVED_SKILL_ID, name: "Old checklist", description: "Not in the skill library.", updatable: false },
 ];
 
-process.env.HOME = home;
-process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
+const { CodexAppServerClient } = await import("../src/backend/app-server-client");
+class TemporaryCodexClient extends CodexAppServerClient {
+  override homeDirectory(): string {
+    return join(home, ".codex");
+  }
+}
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
@@ -209,6 +213,7 @@ const report: {
 
 const unused = () => Effect.die(new Error("Not used by this check."));
 const LOCAL_SKILL_TOOLS: LocalSkillTools = {
+  edits: () => Effect.die("Not used"),
   create: unused,
   revise: () =>
     Effect.succeed({
@@ -350,6 +355,7 @@ function open() {
     mailbox,
     browser,
     preferredProvider: "codex",
+    clientFactory: (_provider, cli) => new TemporaryCodexClient(cli.executable),
     followUpSources: {
       active: (member) => [SIGNED_OUT_CHANNEL_MEMBER_ID, "private", "sharing"].includes(member),
       canChat: (_member, id) => id === followedAgent,
@@ -472,6 +478,19 @@ function learnedLines(agentId: string) {
 
 function turnPrompt(text: string) {
   return logged("turn").find((entry) => entry.text.includes(text))?.text ?? "";
+}
+
+async function chatPrompt(agentId: string, text: string, scope: "main" | "task") {
+  const offset = logged("turn").length;
+  if (scope === "task") await startTask(agentId, text);
+  else await send(agentId, text);
+  const sent = logged("turn")
+    .slice(offset)
+    .filter((entry) => entry.text.endsWith(text));
+  assert.equal(sent.length, 1);
+  const prompt = sent[0]?.text;
+  assert.ok(prompt);
+  return prompt;
 }
 
 function errorsFor(agentId: string, since: number) {
@@ -1344,6 +1363,90 @@ try {
     },
   );
 
+  await check("automatic: a revision that the secret filter would change asks the user", async () => {
+    const filtered = await createAgent("Filtered");
+    const saves = learned.length;
+    const count = reviews().length;
+    writer({
+      description: "How the user wants release notes.",
+      instructions: [
+        "Write release notes as a short list.",
+        "```python",
+        "prompt_tokens = None",
+        'body = {"model": model,',
+        '        "stream": True}',
+        "```",
+        "## Check",
+        "Count the tokens of each answer.",
+      ].join("\n"),
+    });
+    control({
+      operations: [],
+      skill: {
+        action: "update",
+        signal: "technique",
+        skillId: LOCAL_SKILL_ID,
+        name: "Notes",
+        message: "Change the notes with the token count?",
+      },
+    });
+    try {
+      await chat(filtered.id, 2, "Filtered tokens");
+      await reviewed(count + 1);
+      const question = await waitFor("the question after a filtered revision", () => suggestionLines(filtered.id)[0]);
+      assert.equal(question.itemType, `skill-suggestion:update:${LOCAL_SKILL_ID}`);
+      assert.equal(learnedLines(filtered.id).length, 0, "No saved skill shows.");
+      assert.equal(learned.length, saves, "Nothing was saved.");
+      return { questions: suggestionLines(filtered.id).length };
+    } finally {
+      control({ operations: [] });
+    }
+  });
+
+  await check("automatic: a skill with filter marks copied from the chat asks the user", async () => {
+    const saves = learned.length;
+    const copied = {
+      description: "How the user counts tokens.",
+      instructions: "Count the tokens.\nprompt_tokens = [redacted]\nbody = [redacted-unscanned]",
+    };
+    const documented = "Write release notes as a short list.\nWrite [redacted] in place of a customer name.";
+    const instructions = `${documented}\nTag each release first.`;
+    const update = { action: "update", skillId: LOCAL_SKILL_ID, name: "Notes" };
+    const learn = async (label: string, skill: { action: string; name: string; skillId?: string }) => {
+      const copier = await createAgent(`Copier-${label}`);
+      const count = reviews().length;
+      control({
+        operations: [],
+        skill: { signal: "technique", message: `Save the token count (${label})?`, ...skill },
+      });
+      await chat(copier.id, 1, `Copier ${label}`);
+      await send(copier.id, `Copier ${label}:\nprompt_tokens = None\nbody = {"model": model, "stream": True}`);
+      await reviewed(count + 1);
+      return copier.id;
+    };
+    try {
+      writer(copied);
+      const creator = await learn("create", { action: "create", name: "Token count" });
+      await waitFor("the question for the new skill", () => suggestionLines(creator)[0]);
+      const prompt = writers().at(-1) ?? "";
+      assert.ok(prompt.includes("prompt_tokens = [redacted]"), "The writer reads the filtered chat.");
+      assert.ok(!prompt.includes("prompt_tokens = None"), "The writer does not read the code.");
+      writer({ ...copied, instructions: "Write release notes as a short list.\nDeploy with REGION=•••." });
+      const reviser = await learn("update", update);
+      await waitFor("the question for the revision", () => suggestionLines(reviser)[0]);
+      assert.equal(learned.length, saves, "Nothing was saved.");
+      localSkillInstructions = documented;
+      writer({ description: "How the user wants release notes.", instructions });
+      const keeper = await learn("documented", update);
+      await waitFor("the revision that keeps its own mark", () => learnedLines(keeper)[0]);
+      assert.equal(learned.at(-1)?.draft.instructions, instructions);
+      return { saved: learned.length - saves };
+    } finally {
+      localSkillInstructions = "Write release notes as a short list.";
+      control({ operations: [] });
+    }
+  });
+
   await check("off: a review does not look for skills", async () => {
     skillLearningMode = "off";
     const quiet = await createAgent("Quiet");
@@ -1503,15 +1606,12 @@ try {
       const id = followedAgent;
       assert.ok(id);
       const cue = "one next step easier";
-      await startTask(id, "Can we shorten the release notes?");
-      assert.ok(!logged("turn").at(-1)?.text.includes(cue));
-      await send(id, "Can we shorten the release notes?");
-      const prompt = logged("turn").at(-1)?.text;
-      assert.ok(prompt);
+      const question = "Can we shorten the release notes?";
+      assert.ok(!(await chatPrompt(id, question, "task")).includes(cue));
+      const prompt = await chatPrompt(id, question, "main");
       assert.ok(prompt.includes(cue));
       assert.ok(!prompt.includes("Here are the release notes.") && !prompt.includes(SECRET));
-      await send(id, "How do I make coffee?");
-      assert.ok(!logged("turn").at(-1)?.text.includes(cue));
+      assert.ok(!(await chatPrompt(id, "How do I make coffee?", "main")).includes(cue));
       return { related: true, separateTask: false, unrelated: false };
     },
   );
@@ -1533,18 +1633,14 @@ try {
     assert.equal(waiting.previous?.messageId, original.messageId);
     assert.equal(waiting.draft, null);
     const hint = "check the current sender's earlier messages";
-    await startTask(id, "Read the release notes in a separate task.");
-    assert.ok(!logged("turn").at(-1)?.text.includes(hint));
-    await send(id, "Publish the release notes.");
-    const foreground = logged("turn").at(-1)?.text;
-    assert.ok(foreground);
+    assert.ok(!(await chatPrompt(id, "Read the release notes in a separate task.", "task")).includes(hint));
+    const foreground = await chatPrompt(id, "Publish the release notes.", "main");
     assert.ok(foreground.includes(hint));
     assert.ok(!foreground.includes(waiting.title) && !foreground.includes(request) && !foreground.includes(SECRET));
     await send(id, "Maya approved it.");
     await waitFor("the request to close", () => read()?.state === "done");
     assert.equal(read()?.id, original.id);
-    await send(id, "What can we do next?");
-    assert.ok(!logged("turn").at(-1)?.text.includes(hint));
+    assert.ok(!(await chatPrompt(id, "What can we do next?", "main")).includes(hint));
     return { sameReminder: true, taskIsolated: true, noPrivateItemInForeground: true };
   });
 

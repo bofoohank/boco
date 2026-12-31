@@ -253,9 +253,17 @@ export const messages = {
   "customProvider.list.label": "Điểm cuối tùy chỉnh",
   "customProvider.list.apiKeySaved": "Đã lưu khóa API",
   "customProvider.list.runsOn": "Chạy trên {name}",
+  "customProvider.list.tooManyModels":
+    "Một endpoint có tối đa {max} mô hình. Hãy sửa endpoint này và xóa các mô hình không cần dùng.",
   "customProvider.list.editLabel": "Chỉnh sửa {name}",
   "customProvider.list.deleteLabel": "Xóa {name}",
   "customProvider.list.confirmTitle": "Xóa {name}?",
   "customProvider.list.confirmDescription":
     "Khóa API của nó bị loại bỏ, các mô hình của nó biến mất khỏi bộ chọn và bất kỳ tác nhân nào sử dụng khóa này sẽ quay trở lại mô hình mặc định.",
+  "customProvider.unreadable.unnamed": "Endpoint chưa có tên",
+  "customProvider.unreadable.summary": "Không đọc được: {names}",
+  "customProvider.unreadable.description":
+    "BO&CO không đọc được endpoint đã lưu này nên tác nhân không thể dùng các mô hình của nó. Hãy xóa rồi thêm lại.",
+  "customProvider.unreadable.confirmDescription":
+    "Thao tác này xóa địa chỉ, mô hình và API key đã lưu. Không thể hoàn tác.",
 } as const satisfies PartialTranslation<typeof source>;

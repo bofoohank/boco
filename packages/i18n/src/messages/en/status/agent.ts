@@ -1,6 +1,8 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("status.agent", {
+  "status.agent.skillReplaceEdits": "Replace the {skill} skill with v{version}? Your edits in {files} will be lost.",
+  "status.agent.skillRemoveEdits": "Remove the {skill} skill? Your edits in {files} will be lost.",
   "status.agent.routineBackupWait":
     "Waiting: the provider refused a request because of a rate limit, and the backup model is not ready. This run starts in a few minutes.",
   "status.agent.gitSlashHelp":

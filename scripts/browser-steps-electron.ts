@@ -35,10 +35,17 @@ const scriptSchema = z.object({
   snapshot: snapshotSchema.optional(),
 });
 
+let answeredOnce = false;
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
   response.setHeader("Content-Type", "text/html; charset=utf-8");
   if (url.pathname === "/stalled-image" || url.pathname === "/never-commit") return;
+  if (url.pathname === "/answers-once") {
+    if (answeredOnce) return;
+    answeredOnce = true;
+    response.end(PAGES["/form"]);
+    return;
+  }
   if (url.pathname === "/slow-instances") {
     setTimeout(() => response.end("Instances: vm-1, vm-2"), 2_500);
     return;
@@ -709,6 +716,26 @@ async function main(): Promise<void> {
     assert(measurements.crashedToolMs < 15_000, "A tool call on a crashed page waited for its deadline.");
     recordCases("crashed-tool-call-stops");
     await close(crashing.tab.id);
+
+    phase("close-crashed-tab");
+    const closingTab = await open("/answers-once");
+    const closingPageGone = new Promise<void>((resolve) =>
+      closingTab.contents.once("render-process-gone", () => resolve()),
+    );
+    closingTab.contents.forcefullyCrashRenderer();
+    await closingPageGone;
+    const reloadStarted = new Promise<void>((resolve) =>
+      closingTab.contents.once("did-start-navigation", () => resolve()),
+    );
+    const waitingNavigate = call("navigate", { tabId: closingTab.tab.id, url: `${origin}/form` });
+    await reloadStarted;
+    await close(closingTab.tab.id);
+    const lateNavigate = await waitingNavigate;
+    assert.equal(lateNavigate.success, false, "A waiting call loaded a page in a closed tab.");
+    assert.match(text(lateNavigate), /Browser tab was closed\./u);
+    const openedAfterClose = await open("/form");
+    await close(openedAfterClose.tab.id);
+    recordCases("closed-crashed-tab-refuses-waiting-calls");
 
     phase("busy-page-after-navigation");
     const busy = await open("/form");
